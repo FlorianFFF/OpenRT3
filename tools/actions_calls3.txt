@@ -108,3 +108,8 @@
 125 call 4494c0 f v g62c120 n0 p62c120.15d9 p62c120.15d5   # Map_Resize
 # A developer command: the renderer's +0x22b57 set (single player)
 126 call 42a810 f i                                  # Cmd_SetRenderer22b57
+# A city's cargo tooltip (and its overview), then closed; an event with no dialog open; the game view's tool reset
+127 call 41f720 f v o62bae0.0                         # Obj_ShowCargoTooltip
+128 call 41f7b0 f v
+129 call 5164d0 f i n0                               # Dialog_HandleEvent (no dialog: 1)
+130 call 4dfda0 f v g6d0818                           # View_ResetEditorTool

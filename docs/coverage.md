@@ -12,7 +12,7 @@ Runs: `After_00_3000`, `ai_owned_lol_3000`, `auto_mature_1ac4471689`, `auto_matu
 
 | | Functions | Code bytes |
 |---|---|---|
-| Ran in simcheck | 4096 / 4276 (95.8%) | 1329273 / 1388259 (95.8%) |
+| Ran in simcheck | 4099 / 4276 (95.9%) | 1329469 / 1388259 (95.8%) |
 | Ran or difftest | 4276 / 4276 (100.0%) | 1388259 / 1388259 (100.0%) |
 
 ## Per source file
@@ -26,7 +26,7 @@ Runs: `After_00_3000`, `ai_owned_lol_3000`, `auto_mature_1ac4471689`, `auto_matu
 | game/Cars.cpp | 55/58 | 58/58 | 0 |
 | game/IndustryWindow.cpp | 47/58 | 58/58 | 0 |
 | game/SaveGame.cpp | 5/6 | 6/6 | 0 |
-| game/Cargo.cpp | 44/46 | 46/46 | 0 |
+| game/Cargo.cpp | 45/46 | 46/46 | 0 |
 | game/Cities.cpp | 51/51 | 51/51 | 0 |
 | game/Company.cpp | 105/109 | 109/109 | 0 |
 | game/Records.cpp | 54/54 | 54/54 | 0 |
@@ -55,7 +55,7 @@ Runs: `After_00_3000`, `ai_owned_lol_3000`, `auto_mature_1ac4471689`, `auto_matu
 | game/CompanyList.cpp | 37/37 | 37/37 | 0 |
 | game/EditorDialogs.cpp | 50/52 | 52/52 | 0 |
 | game/RulesDialog.cpp | 77/79 | 79/79 | 0 |
-| game/GameWindows.cpp | 55/59 | 59/59 | 0 |
+| game/GameWindows.cpp | 56/59 | 59/59 | 0 |
 | game/Reports.cpp | 21/22 | 22/22 | 0 |
 | game/MultiplayerDialog.cpp | 56/69 | 69/69 | 0 |
 | game/Newspaper.cpp | 32/37 | 37/37 | 0 |
@@ -66,7 +66,7 @@ Runs: `After_00_3000`, `ai_owned_lol_3000`, `auto_mature_1ac4471689`, `auto_matu
 | game/StockWindow.cpp | 12/13 | 13/13 | 0 |
 | game/TrackTool.cpp | 42/42 | 42/42 | 0 |
 | game/TrainWindow.cpp | 45/50 | 50/50 | 0 |
-| game/Tutorial.cpp | 22/28 | 28/28 | 0 |
+| game/Tutorial.cpp | 23/28 | 28/28 | 0 |
 | engine/CollectionCore.cpp | 33/34 | 34/34 | 0 |
 | engine/TextDate.cpp | 42/42 | 42/42 | 0 |
 | engine/NetCore.cpp | 78/83 | 83/83 | 0 |
@@ -96,10 +96,10 @@ two-player check, the leaf test or a difftest.
 
 ## Not run in a game yet
 
-180 functions ran only in difftests (against the original there), not yet in a
+177 functions ran only in difftests (against the original there), not yet in a
 game check (`docs/simcheck_coverage.txt` lists them with 0 runs):
 
 - 43: network flows two-player checks do not set up yet (internet lobby, map transfer, votes, resync)
-- 66: windows, dialogs and their callbacks in states no script reaches yet
+- 63: windows, dialogs and their callbacks in states no script reaches yet
 - 19: files, devices, textures, sound and the registry
 - 52: game logic in situations the saves do not contain
