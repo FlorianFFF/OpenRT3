@@ -109,3 +109,29 @@ void Ambient_StopSlots() {
     }
     g_62b248 = 0;
 }
+
+// 0x40a9c0 World::EndOfDay
+// (World_EndOfDay) The day's end: terrain corners age, the week ends every 7th day (else
+// the clock steps on), car prices update, a running multiplayer game runs its frame
+// messages and weekly check; the seed moves on unless every peer runs version 1.02.
+void World::EndOfDay() {
+    if (IsMultiplayer() && mpRunning66ae) {
+        g_world->PauseTools();
+        SetSeed(g_5f2b6c);
+    }
+    g_map->AgeCorners();
+    if (day11 % 7 == 0)
+        EndOfWeek();
+    else
+        SetTime(minutes15 + 1);
+    for (int i = 0; i < g_cars->Count(); i++) ((CarRecord*)g_cars->At(i))->ApplyPriceFactor();
+    if (IsMultiplayer() && mpRunning66ae) {
+        g_session->RunFrameMessages();
+        g_session->WeeklyCheck();
+        g_world->RestoreOptions();
+    }
+    if (IsMultiplayer() && Net_AllHaveVersion(1.02f)) return;
+    int clock = g_world->minutes15;
+    unsigned char* date = (unsigned char*)&g_world->year;
+    SetSeed(clock + GetSeed() + date[4] * 0x25);
+}

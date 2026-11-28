@@ -24,6 +24,7 @@ class Map {
 public:
     unsigned RegionTypeAt(float x, float y);   // 0x44e270 Map_RegionTypeAt
     double HeightAtTile(float x, float y);     // 0x448bd0 Terrain_HeightAtTile
+    void AgeCorners();                         // 0x44c670 Terrain_AgeCorners
 };
 
 float __stdcall Distance2D(float x1, float y1, float x2, float y2);    // 0x51db80
@@ -89,6 +90,8 @@ public:
     char pad4c78[0x4c9a - 0x4c78];
     int cars4c9a;                             // vehicles counted by kind
     int planes4c9e;
+    char pad4ca2[0x66ae - 0x4ca2];
+    int mpRunning66ae;                        // a running multiplayer game
     void SetTime(int minutes);                 // 0x409e80 World_SetTime
     void RefreshTime();
     void ApplyWeather();                       // 0x4354a0 Weather_ApplyIntensity
@@ -96,8 +99,22 @@ public:
     void DebugValidate();                      // 0x433b80 RunDebugValidation
     void EndOfMonth();                         // 0x40a590 World_EndOfMonth
     void EndOfWeek();
+    void EndOfDay();
+    int IsMultiplayer();                       // 0x434050
+    void PauseTools();                         // 0x4423a0 Game_PauseTools
+    void RestoreOptions();                     // 0x4423d0 Options_Restore
     void SetFollow(int on, void* o);           // 0x4349f0 World_SetFollow
 };
+
+class CarRecord {
+public:
+    void ApplyPriceFactor();                   // 0x41bee0 Car_ApplyPriceFactor
+};
+extern Collection* g_cars;                     // 0x62ba84
+extern int g_5f2b6c;                           // the shared seed
+void __fastcall SetSeed(int seed);             // 0x518c70
+int GetSeed();                                 // 0x518c60
+int __stdcall Net_AllHaveVersion(float v);     // 0x46d2b0
 
 class Trains : public Collection {
 public:
@@ -231,7 +248,10 @@ public:
     char host8f48[1];                          // the host's name
     void Send(const char* to, unsigned type, int size, const void* data, int flags, int x);   // 0x469d30 Net_Send
     void SendToHost(unsigned type, int size, const void* data);
+    void RunFrameMessages();                   // 0x46b9f0 Net_RunFrameMessages
+    void WeeklyCheck();                        // 0x46b360 Net_WeeklyCheck
 };
+extern Session* g_session;                     // 0x6cd8d8
 
 int __fastcall AI_ConnectCities(int cityA, int cityB, int estimate, float* outCost, int company);
 
