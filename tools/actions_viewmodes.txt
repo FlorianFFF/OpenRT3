@@ -1,0 +1,71 @@
+# View tool modes no other script opens (simcheck mature.gmc 320 --do=@tools/actions_viewmodes.txt):
+# View_SetToolMode on the game view (0x6d0818) builds the mode's window and mode 0 tears it
+# down again: 22 (window 0x4fcf30, destructor 0x4fcb40), 26 (0x4f5670 / 0x4f5750) and 10,
+# the industry window of building 3 (0x4b81d0 / 0x4b3520).
+50 call 4ddbd0 f v g6d0818 n0 n22 n-1
+55 shot
+60 call 4ddbd0 f v g6d0818 n0 n0 n-1
+70 call 4ddbd0 f v g6d0818 n0 n26 n-1
+75 shot
+80 call 4ddbd0 f v g6d0818 n0 n0 n-1
+90 call 4ddbd0 f v g6d0818 n0 n10 i62b26c.3
+95 shot
+100 call 4ddbd0 f v g6d0818 n0 n0 n-1
+# Every other tool mode (selection -1), each set and left again
+110 call 4ddbd0 f v g6d0818 n0 n1 n-1
+113 shot
+116 call 4ddbd0 f v g6d0818 n0 n0 n-1
+120 call 4ddbd0 f v g6d0818 n0 n2 n-1
+123 shot
+126 call 4ddbd0 f v g6d0818 n0 n0 n-1
+130 call 4ddbd0 f v g6d0818 n0 n4 n-1
+133 shot
+136 call 4ddbd0 f v g6d0818 n0 n0 n-1
+140 call 4ddbd0 f v g6d0818 n0 n5 n-1
+143 shot
+146 call 4ddbd0 f v g6d0818 n0 n0 n-1
+150 call 4ddbd0 f v g6d0818 n0 n6 n-1
+153 shot
+156 call 4ddbd0 f v g6d0818 n0 n0 n-1
+160 call 4ddbd0 f v g6d0818 n0 n7 n-1
+163 shot
+166 call 4ddbd0 f v g6d0818 n0 n0 n-1
+170 call 4ddbd0 f v g6d0818 n0 n8 n-1
+173 shot
+176 call 4ddbd0 f v g6d0818 n0 n0 n-1
+180 call 4ddbd0 f v g6d0818 n0 n9 n-1
+183 shot
+186 call 4ddbd0 f v g6d0818 n0 n0 n-1
+190 call 4ddbd0 f v g6d0818 n0 n11 n-1
+193 shot
+196 call 4ddbd0 f v g6d0818 n0 n0 n-1
+200 call 4ddbd0 f v g6d0818 n0 n12 n-1
+203 shot
+206 call 4ddbd0 f v g6d0818 n0 n0 n-1
+210 call 4ddbd0 f v g6d0818 n0 n13 n-1
+213 shot
+216 call 4ddbd0 f v g6d0818 n0 n0 n-1
+220 call 4ddbd0 f v g6d0818 n0 n14 n-1
+223 shot
+226 call 4ddbd0 f v g6d0818 n0 n0 n-1
+230 call 4ddbd0 f v g6d0818 n0 n15 n-1
+233 shot
+236 call 4ddbd0 f v g6d0818 n0 n0 n-1
+240 call 4ddbd0 f v g6d0818 n0 n16 n-1
+243 shot
+246 call 4ddbd0 f v g6d0818 n0 n0 n-1
+250 call 4ddbd0 f v g6d0818 n0 n17 n-1
+253 shot
+256 call 4ddbd0 f v g6d0818 n0 n0 n-1
+260 call 4ddbd0 f v g6d0818 n0 n18 n-1
+263 shot
+266 call 4ddbd0 f v g6d0818 n0 n0 n-1
+270 call 4ddbd0 f v g6d0818 n0 n19 n-1
+273 shot
+276 call 4ddbd0 f v g6d0818 n0 n0 n-1
+280 call 4ddbd0 f v g6d0818 n0 n20 n-1
+283 shot
+286 call 4ddbd0 f v g6d0818 n0 n0 n-1
+290 call 4ddbd0 f v g6d0818 n0 n23 n-1
+293 shot
+296 call 4ddbd0 f v g6d0818 n0 n0 n-1

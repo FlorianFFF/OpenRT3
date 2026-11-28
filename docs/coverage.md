@@ -8,11 +8,11 @@ function ran during the difftests (`build.bat test` with
 RT3RE_COVERAGE set), inside a test that compared it, or a caller,
 with the rewrite. Neither = only checked by reading.
 
-Runs: `After_00_3000`, `ai_owned_lol_3000`, `auto_mature_1ac4471689`, `auto_mature_324782730c`, `auto_mature_33066f8075`, `auto_mature_573e805649`, `auto_mature_5cb825c12a`, `auto_mature_788a9692bf`, `auto_mature_7cd9f8942c`, `auto_mature_89c50269a5`, `auto_mature_8ae9162d2b`, `auto_mature_8d636e423e`, `auto_mature_940e85cdbb`, `auto_mature_9f9a15b9d8`, `auto_mature_bd7d4ff39a`, `auto_mature_chunk_000`, `auto_mature_chunk_001`, `auto_mature_chunk_002`, `auto_mature_chunk_003`, `auto_mature_chunk_004`, `auto_mature_chunk_005`, `auto_mature_chunk_006`, `auto_mature_chunk_008`, `auto_mature_f861bd805a`, `britain_3000`, `calls2`, `calls3`, `editor`, `editor_events`, `editor_paint`, `editor_terrain`, `explore1`, `mature_2000`, `mature_actions`, `mature_calls`, `mature_calls2`, `mature_commands`, `mature_company`, `mature_dialogs`, `mature_events`, `mature_ledger`, `mature_options`, `mature_orders`, `mature_quit`, `mature_sound`, `mature_tour`, `mature_trains`, `mature_windows`, `menus`, `menus2`, `messingbeforeai_3000`, `mp_client`, `mp_client_chat`, `mp_client_explore`, `mp_client_fin`, `mp_client_fin2`, `mp_client_load`, `mp_client_msgs`, `mp_client_msgs2`, `mp_client_msgs3`, `mp_client_play`, `mp_client_play2`, `mp_client_quit`, `mp_client_vote`, `mp_host`, `mp_host_chat`, `mp_host_explore`, `mp_host_fin`, `mp_host_fin2`, `mp_host_load`, `mp_host_msgs`, `mp_host_msgs2`, `mp_host_msgs3`, `mp_host_play`, `mp_host_play2`, `mp_host_quit`, `mp_host_vote`, `scenario2_3000`, `scenario2_merger`, `track1`, `try_mouse`
+Runs: `After_00_3000`, `ai_owned_lol_3000`, `auto_mature_1ac4471689`, `auto_mature_324782730c`, `auto_mature_33066f8075`, `auto_mature_573e805649`, `auto_mature_5cb825c12a`, `auto_mature_788a9692bf`, `auto_mature_7cd9f8942c`, `auto_mature_89c50269a5`, `auto_mature_8ae9162d2b`, `auto_mature_8d636e423e`, `auto_mature_940e85cdbb`, `auto_mature_9f9a15b9d8`, `auto_mature_bd7d4ff39a`, `auto_mature_chunk_000`, `auto_mature_chunk_001`, `auto_mature_chunk_002`, `auto_mature_chunk_003`, `auto_mature_chunk_004`, `auto_mature_chunk_005`, `auto_mature_chunk_006`, `auto_mature_chunk_008`, `auto_mature_f861bd805a`, `britain_3000`, `calls2`, `calls3`, `editor`, `editor_events`, `editor_paint`, `editor_terrain`, `explore1`, `mature_2000`, `mature_actions`, `mature_calls`, `mature_calls2`, `mature_commands`, `mature_company`, `mature_dialogs`, `mature_events`, `mature_ledger`, `mature_options`, `mature_orders`, `mature_quit`, `mature_sound`, `mature_tour`, `mature_trains`, `mature_windows`, `menus`, `menus2`, `messingbeforeai_3000`, `mp_client`, `mp_client_chat`, `mp_client_explore`, `mp_client_fin`, `mp_client_fin2`, `mp_client_load`, `mp_client_msgs`, `mp_client_msgs2`, `mp_client_msgs3`, `mp_client_play`, `mp_client_play2`, `mp_client_quit`, `mp_client_vote`, `mp_host`, `mp_host_chat`, `mp_host_explore`, `mp_host_fin`, `mp_host_fin2`, `mp_host_load`, `mp_host_msgs`, `mp_host_msgs2`, `mp_host_msgs3`, `mp_host_play`, `mp_host_play2`, `mp_host_quit`, `mp_host_vote`, `scenario2_3000`, `scenario2_merger`, `track1`, `try_mouse`, `viewmodes`
 
 | | Functions | Code bytes |
 |---|---|---|
-| Ran in simcheck | 4114 / 4276 (96.2%) | 1340553 / 1388259 (96.6%) |
+| Ran in simcheck | 4117 / 4276 (96.3%) | 1340799 / 1388259 (96.6%) |
 | Ran or difftest | 4276 / 4276 (100.0%) | 1388259 / 1388259 (100.0%) |
 
 ## Per source file
@@ -50,7 +50,7 @@ Runs: `After_00_3000`, `ai_owned_lol_3000`, `auto_mature_1ac4471689`, `auto_matu
 | game/TrackNet.cpp | 86/91 | 91/91 | 0 |
 | engine/Misc.cpp | 63/64 | 64/64 | 0 |
 | game/Train.cpp | 130/130 | 130/130 | 0 |
-| game/Trains.cpp | 43/44 | 44/44 | 0 |
+| game/Trains.cpp | 44/44 | 44/44 | 0 |
 | game/CompanyWindow.cpp | 41/42 | 42/42 | 0 |
 | game/CompanyList.cpp | 37/37 | 37/37 | 0 |
 | game/EditorDialogs.cpp | 50/52 | 52/52 | 0 |
@@ -58,9 +58,9 @@ Runs: `After_00_3000`, `ai_owned_lol_3000`, `auto_mature_1ac4471689`, `auto_matu
 | game/GameWindows.cpp | 56/59 | 59/59 | 0 |
 | game/Reports.cpp | 21/22 | 22/22 | 0 |
 | game/MultiplayerDialog.cpp | 63/69 | 69/69 | 0 |
-| game/Newspaper.cpp | 32/37 | 37/37 | 0 |
+| game/Newspaper.cpp | 33/37 | 37/37 | 0 |
 | game/MapEditor.cpp | 13/16 | 16/16 | 0 |
-| game/OptionsDialog.cpp | 47/51 | 51/51 | 0 |
+| game/OptionsDialog.cpp | 48/51 | 51/51 | 0 |
 | game/SetupScreen.cpp | 8/8 | 8/8 | 0 |
 | game/StationWindow.cpp | 53/55 | 55/55 | 0 |
 | game/StockWindow.cpp | 12/13 | 13/13 | 0 |
@@ -96,10 +96,10 @@ two-player check, the leaf test or a difftest.
 
 ## Not run in a game yet
 
-162 functions ran only in difftests (against the original there), not yet in a
+159 functions ran only in difftests (against the original there), not yet in a
 game check (`docs/simcheck_coverage.txt` lists them with 0 runs):
 
 - 42: network flows two-player checks do not set up yet (internet lobby, map transfer, votes, resync)
-- 52: windows, dialogs and their callbacks in states no script reaches yet
+- 49: windows, dialogs and their callbacks in states no script reaches yet
 - 19: files, devices, textures, sound and the registry
 - 49: game logic in situations the saves do not contain

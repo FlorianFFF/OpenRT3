@@ -39,6 +39,7 @@ mature.gmc 600 --do=@tools/actions_calls.txt
 mature.gmc 300 --do=@tools/actions_calls2.txt --sound
 mature.gmc 300 --do=@tools/actions_calls3.txt
 scenario2.gmc 100 --do=@tools/actions_merger.txt
+mature.gmc 320 --do=@tools/actions_viewmodes.txt
 mature.gmc 600 --do=@tools/actions_windows.txt
 mature.gmc 600 --do=@tools/actions_ledger.txt
 mature.gmc 600 --do=@tools/actions_commands.txt
