@@ -12,7 +12,7 @@ Runs: `After_00_3000`, `ai_owned_lol_3000`, `auto_mature_1ac4471689`, `auto_matu
 
 | | Functions | Code bytes |
 |---|---|---|
-| Ran in simcheck | 4069 / 4276 (95.2%) | 1319975 / 1388259 (95.1%) |
+| Ran in simcheck | 4074 / 4276 (95.3%) | 1321097 / 1388259 (95.2%) |
 | Ran or difftest | 4276 / 4276 (100.0%) | 1388259 / 1388259 (100.0%) |
 
 ## Per source file
@@ -72,8 +72,8 @@ Runs: `After_00_3000`, `ai_owned_lol_3000`, `auto_mature_1ac4471689`, `auto_matu
 | engine/NetCore.cpp | 72/83 | 83/83 | 0 |
 | engine/Scene.cpp | 51/52 | 52/52 | 0 |
 | engine/SceneNode.cpp | 90/90 | 90/90 | 0 |
-| engine/Sound.cpp | 51/56 | 56/56 | 0 |
-| engine/Terrain.cpp | 142/145 | 145/145 | 0 |
+| engine/Sound.cpp | 53/56 | 56/56 | 0 |
+| engine/Terrain.cpp | 143/145 | 145/145 | 0 |
 | engine/EngineContainers.cpp | 120/123 | 123/123 | 0 |
 | engine/MouseCursor.cpp | 35/37 | 37/37 | 0 |
 | engine/Texture.cpp | 63/66 | 66/66 | 0 |
@@ -87,7 +87,7 @@ Runs: `After_00_3000`, `ai_owned_lol_3000`, `auto_mature_1ac4471689`, `auto_matu
 | engine/SysInfo.cpp | 30/30 | 30/30 | 0 |
 | engine/Controls.cpp | 72/76 | 76/76 | 0 |
 | engine/Utilities.cpp | 56/60 | 60/60 | 0 |
-| engine/Sound3D.cpp | 69/73 | 73/73 | 0 |
+| engine/Sound3D.cpp | 71/73 | 73/73 | 0 |
 
 ## Unchecked functions
 
@@ -96,10 +96,10 @@ two-player check, the leaf test or a difftest.
 
 ## Not run in a game yet
 
-207 functions ran only in difftests (against the original there), not yet in a
+202 functions ran only in difftests (against the original there), not yet in a
 game check (`docs/simcheck_coverage.txt` lists them with 0 runs):
 
 - 50: network flows two-player checks do not set up yet (internet lobby, map transfer, votes, resync)
 - 72: windows, dialogs and their callbacks in states no script reaches yet
-- 24: files, devices, textures, sound and the registry
+- 19: files, devices, textures, sound and the registry
 - 61: game logic in situations the saves do not contain

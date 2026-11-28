@@ -3237,7 +3237,7 @@
 00530b70 StreamTell 77
 00530b90 StreamFd 71
 00530ba0 StreamRelease 3
-00530c10 StreamSize 0
+00530c10 StreamSize 1
 00530c20 FileExists 77
 00530c50 StreamReleaseAll 3
 00530c80 StreamOpen 77
@@ -3253,7 +3253,7 @@
 00531520 Sound_StopMusic 3
 00531560 Sound_SetVolume 77
 005315c0 Sound_TransformPoint 4
-00531620 Sound_ActiveProvider 0
+00531620 Sound_ActiveProvider 1
 00531640 Sound_ActiveProviderIndex 77
 005316d0 Sound_ProviderFlagsAt 1
 00531710 Sound_ListenerPos 2
@@ -3378,7 +3378,7 @@
 005345c0 Terrain_NormalAt 77
 00534730 Terrain_PasteTexture 73
 00534910 Render_Get1588 71
-00534920 Render_Get1584 0
+00534920 Render_Get1584 1
 00534930 Terrain_ExtractTexture 77
 00534af0 Terrain_CommitTexture 77
 00534c50 Render_GetSize4 77
@@ -4271,6 +4271,6 @@
 0056bfe0 Lzss_Pack 20
 0056c320 StreamB_Put 0
 0056c370 StreamB_Read 0
-0056c3e0 Rle_Pack 0
-0056c630 Rle_Unpack 0
+0056c3e0 Rle_Pack 1
+0056c630 Rle_Unpack 1
 0056c840 Module_RegisterCleanup 77

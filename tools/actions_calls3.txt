@@ -81,3 +81,6 @@
 # The first scenery effect object: moved, and its tooltip text (scratch 4)
 92 call 474200 f v o6cea50.0 n0 f21.5 f22.5 n0       # EffectObj_PlaceAt
 93 call 474310 f i o6cea50.0 n0 b4 n200 n0 n0 n0      # EffectObj_Tooltip
+# RLE packing without stream callbacks (-3: the entry check)
+94 call 56c3e0 f i n0 n0                             # Rle_Pack
+94 call 56c630 f i n0 n0                             # Rle_Unpack
