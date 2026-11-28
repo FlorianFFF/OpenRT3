@@ -25,6 +25,7 @@ public:
     unsigned RegionTypeAt(float x, float y);   // 0x44e270 Map_RegionTypeAt
     double HeightAtTile(float x, float y);     // 0x448bd0 Terrain_HeightAtTile
     void AgeCorners();                         // 0x44c670 Terrain_AgeCorners
+    void QuarterEconomy();                     // 0x450030 Map_MonthlyEconomy
 };
 
 float __stdcall Distance2D(float x1, float y1, float x2, float y2);    // 0x51db80
@@ -66,6 +67,21 @@ public:
     int ConnectedToHome(unsigned company);     // 0x4801a0 Station_ConnectedToHome
 };
 
+// A game date (8 bytes, passed by value).
+struct GameDate {
+    unsigned short year;
+    unsigned char month;
+    unsigned char b3;
+    unsigned char day;
+    unsigned char b5;
+    unsigned char b6;
+    unsigned char quarter;
+};
+GameDate __fastcall DateAddMinutes(int minutes, GameDate d);               // 0x51d550
+GameDate __fastcall MakeDate(int year, int month, int day, int hour, int minute);   // 0x51d3f0
+int __stdcall DateDiffMinutes(GameDate a, GameDate b);                     // 0x51d5f0
+extern int g_62b240;                           // an advance is running
+
 class World {
 public:
     char pad0[0xd];
@@ -100,6 +116,7 @@ public:
     void EndOfMonth();                         // 0x40a590 World_EndOfMonth
     void EndOfWeek();
     void EndOfDay();
+    void Advance(int minutes, int nested);
     int IsMultiplayer();                       // 0x434050
     void PauseTools();                         // 0x4423a0 Game_PauseTools
     void RestoreOptions();                     // 0x4423d0 Options_Restore

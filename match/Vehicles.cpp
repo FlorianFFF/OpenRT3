@@ -135,3 +135,39 @@ void World::EndOfDay() {
     unsigned char* date = (unsigned char*)&g_world->year;
     SetSeed(clock + GetSeed() + date[4] * 0x25);
 }
+
+// 0x40ab50 World::Advance
+// (World_Advance) The clock advances by `minutes` (not while an outer advance runs, unless
+// `nested`): every quarter-day boundary crossed is stepped (a nested advance to it, the
+// map's quarter economy, the day end on the 4th quarter or one clock step); the rest
+// advances directly.
+void World::Advance(int minutes, int nested) {
+    if (!nested && g_62b240) return;
+    ++g_62b240;
+    int left = minutes;
+    GameDate target = DateAddMinutes(minutes, *(GameDate*)&year);
+    GameDate* now = (GameDate*)&year;
+    if (target.year > now->year || target.month > now->month || target.day > now->day || target.quarter > now->quarter) {
+        GameDate end = MakeDate(now->year, now->month, now->day, 0x17, 0x3b);
+        int first = DateDiffMinutes(end, *now) % 0x168;
+        Advance(first, 1);
+        g_map->QuarterEconomy();
+        if (now->quarter == 4)
+            EndOfDay();
+        else
+            SetTime(minutes15 + 1);
+        left += -1 - first;
+        while (now->year != target.year || now->month != target.month || now->day != target.day ||
+               now->quarter != target.quarter) {
+            Advance(0x167, 1);
+            g_map->QuarterEconomy();
+            if (now->quarter == 4)
+                EndOfDay();
+            else
+                SetTime(minutes15 + 1);
+            left -= 0x168;
+        }
+    }
+    if (left > 0) AdvanceMinutes(left);
+    --g_62b240;
+}
