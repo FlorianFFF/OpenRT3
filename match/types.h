@@ -109,6 +109,8 @@ class Vehicles : public Collection {
 public:
     void Remove(unsigned id);
     void* Add(int type);
+    void* AddNamed(const char* name);
+    void DriveAllV(float dt);
     unsigned Allocate(void* rec, int size, int, int);   // 0x518900 Collection_Allocate
     void Release(unsigned id);                 // 0x518a30 Collection_Release
     char pad0[0x90];
@@ -126,6 +128,7 @@ public:
     char pad0[0x261];
     unsigned char plane261;
     void Teardown();                           // 0x4584e0 CameraObj_Teardown
+    char DriveUpdate(float dt);                // 0x4588e0 Vehicle_DriveUpdate
     void Init(unsigned id, const void* type, int, float, float, float, float);   // 0x458310 Vehicle_Init
 };
 // The vehicle record a new one is built from (NamedObj456900).
@@ -148,6 +151,35 @@ public:
     void Age();                                // 0x468160 Loads_Age
 };
 extern Events* g_events;                       // 0x62be18
+// A collection's virtual functions (slot 2: delete a record).
+class VCollection {
+public:
+    virtual void v0();
+    virtual void v1();
+    virtual void DeleteRecord(unsigned id);
+};
+extern "C" int __cdecl _stricmp(const char* a, const char* b);   // 0x5a57cf
+// The sound system (0x6d402c).
+class SoundSys {
+public:
+    void* LookupSample(unsigned key, int);     // 0x531ef0 Sound_LookupSample
+    void Stop(unsigned key, int);              // 0x5317b0 Sound_Stop
+    unsigned Play3D(const char* name, float, float, float, float, int, int, int prio, float);   // 0x531e50 Sound_Play3D
+};
+extern SoundSys* g_sound;                      // 0x6d402c
+// The eight ambient sound slots (0x5ed238, 0x20 bytes each).
+struct AmbientSlot {
+    unsigned key;
+    char pad4[0x10 - 4];
+    int prio10;
+    void* sample14;
+    char pad18[0x1c - 0x18];
+    const char* name1c;
+};
+extern AmbientSlot g_ambient[8];               // 0x5ed238
+extern int g_62b248;
+void Ambient_StopSlots();
+void __stdcall AmbientSound_Ensure(int i);
 extern Loads* g_loads;                         // 0x6ada90
 class Camera {
 public:

@@ -140,7 +140,9 @@ def normalize(code, base, reloc=None, image=False):
                 inside = base <= target < base + len(code)
                 text = f"{ins.mnemonic} " + (f"+{target - base:x}" if inside else "<sym>")
         elif relocated:  # (an object's unrelocated address can be 0: "[0]", "push 0", "[ecx]")
-            text = re.sub(r"0x[0-9a-f]+|(?<=\[)\d+(?=\])|(?<=[ ,])\d+$", "<sym>", text)
+            text = re.sub(r"0x[0-9a-f]+|(?<=\[)\d+(?=\])", "<sym>", text)
+            if "<sym>" not in text:  # (an immediate operand: "push 0")
+                text = re.sub(r"(?<=[ ,])\d+$", "<sym>", text)
             if "<sym>" not in text:  # a register plus a relocated displacement of 0
                 text = re.sub(r"\[([a-z]{3}(?: \+ [a-z]{3}(?:\*\d)?)?)\]", r"[\1 + <sym>]", text, count=1)
         else:  # absolute addresses of the game image (ours reads globals by address too)

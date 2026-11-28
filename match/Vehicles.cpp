@@ -65,3 +65,47 @@ void* Vehicles::Add(int type) {
     v->Init(id, types90 + type * 0x5c, 1, 0.0f, 0.0f, 0.0f, 0.0f);
     return v;
 }
+
+// 0x40b010 Vehicles::AddNamed
+// (Vehicles_AddNamed) A vehicle of the type named `name` (case-insensitive); null if none.
+void* Vehicles::AddNamed(const char* name) {
+    for (int k = 0; k < 0x20; k++)
+        if (!_stricmp(types90 + k * 0x5c, name)) return k == -1 ? 0 : Add(k);
+    return 0;
+}
+
+// 0x40b060 Vehicles::DriveAllV
+// (Vehicles_DriveAll) Drives every vehicle (last first) and deletes those whose move failed.
+void Vehicles::DriveAllV(float dt) {
+    for (int i = Count() - 1; i >= 0; i--) {
+        if (((Vehicle*)At(i))->DriveUpdate(dt)) continue;
+        ((VCollection*)this)->DeleteRecord(IdAt(i, 0));
+    }
+}
+
+// 0x40b760 AmbientSound_Ensure
+// (AmbientSound_Ensure) Keeps ambient sound i alive: re-finds its sample, else starts it again.
+void __stdcall AmbientSound_Ensure(int i) {
+    if (g_ambient[i].key) {
+        g_ambient[i].sample14 = g_sound->LookupSample(g_ambient[i].key, 1);
+        if (g_ambient[i].sample14) {
+            *(int*)((char*)g_ambient[i].sample14 + 0x44) = 0;
+            if (g_ambient[i].sample14) return;
+        }
+    }
+    g_ambient[i].key = g_sound->Play3D(g_ambient[i].name1c, 0.0f, 0.0f, 0.0f, 0.0f, 1, 1, g_ambient[i].prio10, 0.0f);
+}
+
+// 0x40b7d0 Ambient_StopSlots
+// (Ambient_StopSlots) Stops and clears the eight ambient sound slots.
+void Ambient_StopSlots() {
+    for (int i = 0; i < 8; i++) {
+        if (g_ambient[i].key) {
+            g_ambient[i].sample14 = g_sound->LookupSample(g_ambient[i].key, 1);
+            if (g_ambient[i].sample14) g_sound->Stop(g_ambient[i].key, 1);
+        }
+        g_ambient[i].key = 0;
+        g_ambient[i].sample14 = 0;
+    }
+    g_62b248 = 0;
+}
