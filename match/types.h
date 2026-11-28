@@ -27,6 +27,7 @@ public:
     void AgeCorners();                         // 0x44c670 Terrain_AgeCorners
     void QuarterEconomy();                     // 0x450030 Map_MonthlyEconomy
     void Redraw(void*);                        // 0x450520 Overview_Redraw
+    void RefreshCells();                       // 0x44ffd0 Map_RefreshCells
 };
 
 float __stdcall Distance2D(float x1, float y1, float x2, float y2);    // 0x51db80
@@ -52,12 +53,14 @@ public:
     int editor90;
     char pad94[0xf4 - 0x94];
     int autosaveF4;                            // 1 quarterly .. 5 every 5th year
-    char padf8[0x24b - 0xf8];
+    int noYearReviewF8;
+    char padfc[0x24b - 0xfc];
     int autoCompanies24b;
     char pad24f[0x29f - 0x24f];
     int noAi29f;
     char pad2a3[0x2a7 - 0x2a3];
     int noAiIndustry2a7;
+
     int EffectiveVersion();                    // 0x482e00 Game_EffectiveVersion
 };
 
@@ -94,14 +97,24 @@ extern int g_62b240;                           // an advance is running
 
 class World {
 public:
-    char pad0[0xd];
+    char pad0[5];
+    unsigned short startYear5;
+    char pad7[0xd - 7];
     unsigned short year;                      // +0xd
     unsigned char month;                      // +0xf
     char pad10;
     unsigned char day11;                      // +0x11
     char pad12[0x15 - 0x12];
     int minutes15;                            // the date in minutes
-    char pad19[0x4aa3 - 0x19];
+    char pad19[0x4d - 0x19];
+    int yearReview4d;
+    char pad51[0xbde - 0x51];
+    float growthBde;
+    char padbe2[0xbe6 - 0xbe2];
+    float eraRates[5];                        // +0xbe6, by decade
+    char padbfa[0x4a73 - 0xbfa];
+    int special4a73;
+    char pad4a77[0x4aa3 - 0x4a77];
     int rule4aa3;
     int rule4aa7;
     char pad4aab[0x4ab3 - 0x4aab];
@@ -115,7 +128,9 @@ public:
     int territoryLocks4b07;
     char pad4b0b[0x4c74 - 0x4b0b];
     int electric4c74;
-    char pad4c78[0x4c9a - 0x4c78];
+    char pad4c78[0x4c88 - 0x4c78];
+    int specialStart4c88;
+    char pad4c8c[0x4c9a - 0x4c8c];
     int cars4c9a;                             // vehicles counted by kind
     int planes4c9e;
     char pad4ca2[0x66ae - 0x4ca2];
@@ -137,6 +152,10 @@ public:
     void MarginCalls();                        // 0x433850 World_ProcessMarginCalls
     void Save(const char*, int flags, void*);  // 0x445de0 World_Save
     void AiTick();                             // 0x406c10 AI_Tick
+    void YearNop();                            // 0x433e90 Nop433e90
+    void RollStats();                          // 0x433ea0 World_RollStats
+    void UpdateEraFactor();                    // 0x434130 World_UpdateEraFactor
+    void UpdateSpeedScale();                   // 0x436af0 World_UpdateSpeedScale
     int IsMultiplayer();                       // 0x434050
     void PauseTools();                         // 0x4423a0 Game_PauseTools
     void RestoreOptions();                     // 0x4423d0 Options_Restore
@@ -163,6 +182,7 @@ public:
 class CargoTypes {
 public:
     void UpdateAverages(int);                  // 0x41ea50 CargoTypes_UpdateAverages
+    void Recount();                            // 0x41e970 CargoTypes_Recount
 };
 class CarTypes {
 public:
@@ -177,6 +197,20 @@ void PopSeed();                                // 0x518ca0
 void Net_SendPendingRecords();                 // 0x473b40
 struct div_t { int quot; int rem; };
 extern "C" div_t __cdecl div(int a, int b);  // 0x5a16da
+extern "C" int __cdecl abs(int);              // (intrinsic)
+// Per-record year hooks of other tables.
+class YearRecord {
+public:
+    void BuildingYearNop();                    // 0x40ca60 Nop40ca60
+    void BuildingRollStats();                  // 0x40c9a0 Building_RollStats
+    void SiteRollStats();                      // 0x47d700 Site_RollStats
+    void TerritoryRollStats();                 // 0x487690 Station_RollStats
+    void CityRollover();                       // 0x420c30 Obj_YearRollover
+};
+class IndustryTypes : public Collection {
+public:
+    void BuildCargoLists();                    // 0x412bd0 Industries_BuildCargoLists
+};
 class CarRecord {
 public:
     void ApplyPriceFactor();                   // 0x41bee0 Car_ApplyPriceFactor
@@ -269,6 +303,7 @@ public:
 class Loads {
 public:
     void Age();                                // 0x468160 Loads_Age
+    void RebuildDemand();                      // 0x468300 Lots_RebuildDemand
 };
 extern Events* g_events;                       // 0x62be18
 // A collection's virtual functions (slot 2: delete a record).
@@ -467,6 +502,8 @@ public:
     signed char trait291;
     void MonthNop();                           // 0x476080 Nop476080
     void UpdateCreditRate();                   // 0x476560 Company_UpdateCreditRate
+    void YearNop();                            // 0x476090 Nop476090
+    void RecordWealth();                       // 0x476810 Player_RecordWealth
 };
 
 class Company2 {
@@ -516,6 +553,8 @@ public:
     void AiTurn();
     void MonthNop();                           // 0x423fc0 Obj_Nop423fc0
     void MonthEnd();                           // 0x4276d0 Company_MonthEnd
+    void AnnualReview();                       // 0x428ad0 Company_AnnualReview
+    void YearEnd();                            // 0x425bc0 Company_YearEnd
     int ConnectCityToPiece(int city, int piece, int estimate, float* outCost);
 };
 
@@ -529,6 +568,7 @@ public:
 class Cities : public Collection {
 public:
     void RandomBoom();                         // 0x422100 Cities_RandomBoom
+    void Grow();                               // 0x422320 Cities_Grow
     void UpdateAll(float part, int);           // 0x421c20 Cities_UpdateAll
     const char* NearestName(float x, float y); // 0x4220b0 Table_NearestName
 };
@@ -561,6 +601,8 @@ public:
     void AiNextOrder();                        // 0x409770 AiTrain_NextOrder
     void YearlyUpkeep();                       // 0x4aead0 Train_YearlyUpkeep
     void SmoothSpeed();                        // 0x4a8ec0 Train_SmoothSpeed
+    void YearNop();                            // 0x4a7320 Nop4a7320
+    void RollStats();                          // 0x4a72b0 Train_RollStats
 };
 
 extern Collection* g_tracks;                   // 0x6cfca8

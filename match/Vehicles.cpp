@@ -412,3 +412,46 @@ void World::EndOfMonth() {
     ((TrackNet*)g_tracks)->DecayWear();
     g_map->Redraw(0);
 }
+
+// 0x40a160 World::YearEnd
+// (World_YearEnd) The year's reviews of the companies, players, trains and industries,
+// city growth, trigger 1; the year review is due (+0x4d) unless the game is scripted;
+// then the clock, the stats roll, cargo lists, era and speed factors, the growth rate by
+// decades, every table's year rollover, trigger 0, cargo counts, demand and the map cells.
+void World::YearEnd() {
+    YearNop();
+    for (int i = 0; i < ((Companies*)g_players)->CountActive(); i++) ((Companies*)g_players)->NthActive(i)->AnnualReview();
+    for (int i = 0; i < ((Players*)g_6ceb9c)->CountActive(); i++) ((Players*)g_6ceb9c)->NthActive(i)->YearNop();
+    for (int i = 0; i < g_trains->Count(); i++) ((Train*)g_trains->At(i))->YearNop();
+    for (int i = 0; i < g_buildings->Count(); i++) ((YearRecord*)g_buildings->At(i))->BuildingYearNop();
+    g_cities->Grow();
+    g_events->Fire(1, 0, 0);
+    if (!g_game->noYearReviewF8 && !sandbox46c38 && !g_world->noCityGrowth4aeb && !g_newGame[0x82]) {
+        if (!special4a73 || !((double)abs(g_world->minutes15 - g_world->specialStart4c88) < 20160.0)) yearReview4d = 1;
+    }
+    SetTime(minutes15 + 1);
+    RollStats();
+    ((IndustryTypes*)g_62b268)->BuildCargoLists();
+    UpdateEraFactor();
+    UpdateSpeedScale();
+    int decades = (year - startYear5) / 10;
+    float rate = g_world->eraRates[decades < 4 ? decades : 4];
+    if (decades >= 0x96)
+        rate = 0.0f;
+    else if (decades >= 0x64)
+        rate = (float)(rate * 0.4);
+    else if (decades >= 0x46)
+        rate = (float)(rate * 0.75);
+    growthBde = (float)((rate + 1.0) * growthBde);
+    for (int i = 0; i < ((Companies*)g_players)->CountActive(); i++) ((Companies*)g_players)->NthActive(i)->YearEnd();
+    for (int i = 0; i < ((Players*)g_6ceb9c)->CountActive(); i++) ((Players*)g_6ceb9c)->NthActive(i)->RecordWealth();
+    for (int i = 0; i < g_trains->Count(); i++) ((Train*)g_trains->At(i))->RollStats();
+    for (int i = 0; i < g_buildings->Count(); i++) ((YearRecord*)g_buildings->At(i))->BuildingRollStats();
+    for (int i = 0; i < g_stations->Count(); i++) ((YearRecord*)g_stations->At(i))->SiteRollStats();
+    for (int i = 0; i < g_territories->Count(); i++) ((YearRecord*)g_territories->At(i))->TerritoryRollStats();
+    for (int i = 0; i < g_cities->Count(); i++) ((YearRecord*)g_cities->At(i))->CityRollover();
+    g_events->Fire(0, 0, 0);
+    g_cargoTypes->Recount();
+    g_loads->RebuildDemand();
+    g_map->RefreshCells();
+}
