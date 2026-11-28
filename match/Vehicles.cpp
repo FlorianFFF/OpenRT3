@@ -238,3 +238,36 @@ Vehicles* Vehicles::Construct() {
     LoadTypes();
     return this;
 }
+
+// 0x40b0b0 Vehicles::MaybeSpawn
+// (Vehicles_MaybeSpawn) Maybe launches a random ambient vehicle while fewer than the year's
+// cap fly: of the types in service the one with the best random score, logged at its cell.
+void Vehicles::MaybeSpawn(float chance) {
+    World* w = g_world;
+    if (w->sandbox46c38) return;
+    unsigned short year = w->year;
+    int cap = year > 0x7bc ? 6 : year > 0x79e ? 4 : year > 0x78a ? 2 : 1;
+    if (*(int*)((char*)g_map + 0x2159) * *(int*)((char*)g_map + 0x2155) > 0x31704) cap = (int)((double)cap * 1.5);
+    if (w->cars4c9a > cap) return;
+    int y = year;
+    if (next8c > y) return;
+    float r = (float)Rand(0, (int)(725760.0 / (double)cap));
+    if (r > chance) return;
+    int best = -1;
+    int bestScore = -1;
+    for (int k = 0; k < count88; k++) {
+        VehicleType* t = (VehicleType*)types90 + k;
+        if (t->from24 > y || t->to28 < y || t->retired20) continue;
+        int s = Rand(10, 100);
+        if (s > bestScore) {
+            bestScore = s;
+            best = k;
+        }
+    }
+    Vehicle* v = (Vehicle*)Add(best);
+    g_world->cars4c9a++;
+    char ys[0x20], xs[0x20], msg[0x12c];
+    FormatText(msg, GetString(0xaa), types90 + best * 0x5c, Num_Format(xs, 1, (double)(int)v->CellX(), 10, 1, 0, 0),
+               Num_Format(ys, 1, (double)(int)v->CellY(), 10, 1, 0, 0), 0, 0, 0, 0, 0);
+    g_messageLog->Add(msg, 7, v->obj23a, 0);
+}

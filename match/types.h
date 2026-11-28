@@ -108,6 +108,8 @@ public:
     int planes4c9e;
     char pad4ca2[0x66ae - 0x4ca2];
     int mpRunning66ae;                        // a running multiplayer game
+    char pad66b2[0x46c38 - 0x66b2];
+    int sandbox46c38;
     void SetTime(int minutes);                 // 0x409e80 World_SetTime
     void RefreshTime();
     void ApplyWeather();                       // 0x4354a0 Weather_ApplyIntensity
@@ -153,6 +155,7 @@ public:
     void BaseConstruct();                      // 0x517ce0 Collection_SetVtbl
     void Init(int, int, int, int, int, int, int);   // 0x518570 Collection_Init
     void LoadTypes();                          // 0x40acb0 Airplanes_LoadTypes
+    void MaybeSpawn(float chance);
     int LoadBase(int stream, int recordSize);  // 0x518680 Collection_Load
     void Save(int stream, int recordSize);     // 0x517d90 Collection_Save
     void DriveAllV(float dt);
@@ -162,20 +165,32 @@ public:
     int count88;
     int next8c;
     char types90[1];                           // 0x5c-byte type records
-    void MaybeSpawn(float minutes);            // 0x40b0b0 Vehicles_MaybeSpawn
     void MaybeSpawnFlight(float minutes, int); // 0x40b2d0 Vehicles_MaybeSpawnFlight
     void DriveAll(float minutes);              // 0x40b060 Vehicles_DriveAll (QUIRK: takes the bits)
 };
 extern Vehicles* g_vehicles;                   // 0x62b244
 void Attach_TickAll();                         // 0x45ade0
+// A vehicle type (0x5c bytes from +0x90 of the table).
+struct VehicleType {
+    char name[0x20];
+    int retired20;
+    int from24;                                // years in service
+    int to28;
+    char pad2c[0x5c - 0x2c];
+};
+char* __fastcall Num_Format(char* buf, int style, double v, int width, int a, int b, int c);   // 0x51b700
 
 // A vehicle (0x396 bytes).
 class Vehicle {
 public:
-    char pad0[0x261];
+    char pad0[0x23a];
+    int obj23a;
+    char pad23e[0x261 - 0x23e];
     unsigned char plane261;
     void Teardown();                           // 0x4584e0 CameraObj_Teardown
     char DriveUpdate(float dt);                // 0x4588e0 Vehicle_DriveUpdate
+    float CellX();                             // 0x455800 Obj_CellX
+    float CellY();                             // 0x455810 Obj_CellY
     void Init(unsigned id, const void* type, int, float, float, float, float);   // 0x458310 Vehicle_Init
 };
 // The vehicle record a new one is built from (NamedObj456900).
