@@ -222,7 +222,7 @@ RT3_NOINLINE int32_t __fastcall Company_EntryOpen(void* c, int, int32_t i);
 void __fastcall Company_CountTrack(uint8_t* c, int, uint8_t* t, int32_t add);
 RT3_NOINLINE void __fastcall Company_Dissolve(uint8_t* c);
 RT3_NOINLINE void* __fastcall Company_Owner(void* c);
-void __fastcall Train_AutoName(uint8_t* t, int, uint32_t a, uint32_t b);
+void __fastcall Company_AutoName(uint8_t* t, int, uint32_t a, uint32_t b);
 RT3_NOINLINE void* __fastcall Company_HeadquartersSite(void* c);
 RT3_NOINLINE int32_t __fastcall Company_HasAssets(void* c);
 RT3_NOINLINE void __fastcall Company_BuyBackShares(uint8_t* c, int, int32_t n);
@@ -1293,14 +1293,14 @@ RT3_NOINLINE void* __fastcall Company_Owner(void* c) {
 }
 RT3_REPLACE(0x426ef0, Company_Owner);
 
-// 0x426f20. Names train t (+4, up to 50 chars) after the route between cities a and
-// b. The bigger city (+0x25e) leads; +0xd57 becomes the owner's (t+0) active station
+// 0x426f20. Names company t (+4, up to 50 chars; the AI names its new company) after the route between cities a and
+// b. The bigger city (+0x25e) leads; +0xd57 becomes the company's (id t+0) active station
 // in the bigger city, else in the smaller one. 65% of the time the name is
 // "big-lesser" (0x5c9ba8); otherwise, or when that is too long, a compass name
 // (0xb5d..0xb60) from where the big city lies, in cells from the map centre plus
 // the step towards the lesser city (east/west only beyond 10 cells), and as a last
 // resort 0xb61/0xb62 (60% the latter).
-void __fastcall Train_AutoName(uint8_t* t, int, uint32_t a, uint32_t b) {
+void __fastcall Company_AutoName(uint8_t* t, int, uint32_t a, uint32_t b) {
     Collection* cities = g_cities;
     uint8_t* big = (uint8_t*)Collection_Get(cities, 0, a);
     uint8_t* lesser = (uint8_t*)Collection_Get(cities, 0, b);
@@ -1391,7 +1391,7 @@ done:
     buf[0x32] = 0;
     strcpy((char*)t + 4, buf);
 }
-RT3_REPLACE(0x426f20, Train_AutoName);
+RT3_REPLACE(0x426f20, Company_AutoName);
 
 // 0x427260. The company's headquarters site: +0xd57 if valid, otherwise its
 // active site with the lowest 10 x level - type bonus (+0x8c: 0/1/2 -> 1/2/3).

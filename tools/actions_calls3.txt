@@ -24,3 +24,10 @@
 56 call 42e2b0 f i o62be18.0          # Obj_AnyKind4to7
 # Dev menu: AI players' cash (booked, compared in the save)
 58 call 464260 f v n5000              # Players_AdjustAiCash
+# Companies: the AI's company naming from two cities (renames it, consumes the game RNG)
+59 call 426f20 f v o62be10.1 n0 i62bae0.0 i62bae0.1   # Company_AutoName
+59 call 426f20 f v o62be10.2 n0 i62bae0.3 i62bae0.2
+# Track, camera
+60 call 4937f0 f v g6cfca8 n0 i6cfca8.5 n1 n1         # Tracks_HighlightRun on, along the run
+62 call 4937f0 f v g6cfca8 n0 i6cfca8.5 n0 n0         # and off
+63 call 43a190 f v g62be68                            # Obj_ClearClock346 (main camera)

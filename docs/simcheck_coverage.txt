@@ -467,7 +467,7 @@
 00426c20 Company_CountTrack 21
 00426d60 Company_Dissolve 23
 00426ef0 Company_Owner 31
-00426f20 Train_AutoName 0
+00426f20 Company_AutoName 1
 00427260 Company_HeadquartersSite 24
 00427380 Company_HasAssets 1
 004273c0 Company_BuyBackShares 9
@@ -710,7 +710,7 @@
 0043a0a0 Camera_SetFullView 4
 0043a0f0 Obj_FadedFraction 77
 0043a180 Obj_StampClock346 4
-0043a190 Obj_ClearClock346 0
+0043a190 Obj_ClearClock346 1
 0043a1a0 Camera_MoveEyeTo 1
 0043a1e0 Camera_UpdateShake 76
 0043a560 FollowCamera_Destruct 4
@@ -1763,7 +1763,7 @@
 0048a790 Vehicle_Tilt 25
 0048a7f0 Track_ColorSlope 19
 0048a880 Effect_PointOnSide 45
-0048a9e0 ObjList_SetTint 18
+0048a9e0 ObjList_SetTint 19
 0048aa30 Obj_CenterGridByte 1
 0048aa70 Obj_CenterRegionType 25
 0048aab0 Obj_Mid1ed 48
@@ -1803,7 +1803,7 @@
 0048e180 Track_Node20e 1
 0048e1a0 Track_EndLinksBack 65
 0048e220 Track_EndBackLink 45
-0048e2c0 Track_SetHighlight 14
+0048e2c0 Track_SetHighlight 15
 0048e310 Track_SetBlocked 64
 0048e340 Track_SetOwner 1
 0048e3c0 Node_SameComponent 48
@@ -1872,7 +1872,7 @@
 00493660 Obj_CountTrack 23
 00493770 Table_CountFlag201_40 1
 004937b0 Tracks_ClearHighlights 14
-004937f0 Tracks_HighlightRun 0
+004937f0 Tracks_HighlightRun 1
 00493960 TrackNet_ElectrifyCompany 13
 00493ba0 Tracks_Destruct 4
 00493be0 TrackNet_Load 70
@@ -3457,7 +3457,7 @@
 00539f90 Effect_Blend 65
 00539fb0 Box_EmitVertices 54
 0053a350 Obj_SetArgb 65
-0053a3a0 Obj_SetRgb 11
+0053a3a0 Obj_SetRgb 12
 0053a400 Obj_SetRgbValue 19
 0053a440 Obj_SetAlpha5b 54
 0053a450 Track_DebugTooltip 54

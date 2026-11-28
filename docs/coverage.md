@@ -12,7 +12,7 @@ Runs: `After_00_3000`, `ai_owned_lol_3000`, `auto_mature_1ac4471689`, `auto_matu
 
 | | Functions | Code bytes |
 |---|---|---|
-| Ran in simcheck | 4034 / 4276 (94.3%) | 1299836 / 1388259 (93.6%) |
+| Ran in simcheck | 4037 / 4276 (94.4%) | 1301030 / 1388259 (93.7%) |
 | Ran or difftest | 4276 / 4276 (100.0%) | 1388259 / 1388259 (100.0%) |
 
 ## Per source file
@@ -28,11 +28,11 @@ Runs: `After_00_3000`, `ai_owned_lol_3000`, `auto_mature_1ac4471689`, `auto_matu
 | game/SaveGame.cpp | 4/6 | 6/6 | 0 |
 | game/Cargo.cpp | 43/46 | 46/46 | 0 |
 | game/Cities.cpp | 51/51 | 51/51 | 0 |
-| game/Company.cpp | 101/109 | 109/109 | 0 |
+| game/Company.cpp | 102/109 | 109/109 | 0 |
 | game/Records.cpp | 54/54 | 54/54 | 0 |
 | game/Events.cpp | 8/10 | 10/10 | 0 |
 | game/World.cpp | 92/96 | 96/96 | 0 |
-| game/Camera.cpp | 80/81 | 81/81 | 0 |
+| game/Camera.cpp | 81/81 | 81/81 | 0 |
 | game/Commands.cpp | 62/64 | 64/64 | 0 |
 | game/Map.cpp | 118/120 | 120/120 | 0 |
 | game/SceneObjects.cpp | 138/143 | 143/143 | 0 |
@@ -46,7 +46,7 @@ Runs: `After_00_3000`, `ai_owned_lol_3000`, `auto_mature_1ac4471689`, `auto_matu
 | game/Stations.cpp | 84/84 | 84/84 | 0 |
 | game/StationTypes.cpp | 28/28 | 28/28 | 0 |
 | game/ScenarioText.cpp | 17/18 | 18/18 | 0 |
-| game/Track.cpp | 136/140 | 140/140 | 0 |
+| game/Track.cpp | 137/140 | 140/140 | 0 |
 | game/TrackNet.cpp | 86/91 | 91/91 | 0 |
 | engine/Misc.cpp | 63/64 | 64/64 | 0 |
 | game/Train.cpp | 129/130 | 130/130 | 0 |
@@ -96,10 +96,10 @@ two-player check, the leaf test or a difftest.
 
 ## Not run in a game yet
 
-242 functions ran only in difftests (against the original there), not yet in a
+239 functions ran only in difftests (against the original there), not yet in a
 game check (`docs/simcheck_coverage.txt` lists them with 0 runs):
 
 - 50: network flows two-player checks do not set up yet (internet lobby, map transfer, votes, resync)
 - 81: windows, dialogs and their callbacks in states no script reaches yet
 - 25: files, devices, textures, sound and the registry
-- 86: game logic in situations the saves do not contain
+- 83: game logic in situations the saves do not contain

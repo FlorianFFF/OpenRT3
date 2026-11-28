@@ -184,7 +184,7 @@ float __fastcall City_ServiceValue(uint8_t* o, int, uint32_t company);
 int32_t __fastcall Region_HasConnectedStation(uint8_t* o, int, int32_t active, int32_t ready, int32_t linked, int32_t value);
 RT3_NOINLINE int32_t __fastcall SimRand(int32_t lo, int32_t hi);
 RT3_NOINLINE int32_t __fastcall Company_EntryFlag(void* c, int, int32_t i);
-void __fastcall Train_AutoName(uint8_t* t, int, uint32_t a, uint32_t b);
+void __fastcall Company_AutoName(uint8_t* t, int, uint32_t a, uint32_t b);
 RT3_NOINLINE uint32_t __fastcall Log_Add(Collection* t, int, const char* name, int32_t b, int32_t c, int32_t d);
 RT3_NOINLINE void* __fastcall Company_Owner(void* c);
 RT3_NOINLINE int32_t __fastcall Company_CountCargoSites(void* c, int, int32_t activeOnly);
@@ -1732,7 +1732,7 @@ RT3_NOINLINE int32_t __fastcall AI_PlanFirstRoute(int32_t test, int32_t rival, i
         const char* coName = (const char*)((uintptr_t)co + 4);
         if (co && co[0xd39]) {
             co[0xd39] = 0;
-            if (result) Train_AutoName(co, 0, (uint32_t)idA, (uint32_t)idB);
+            if (result) Company_AutoName(co, 0, (uint32_t)idA, (uint32_t)idB);
             const char* name = rival ? (const char*)Collection_Get(g_players, 0, (uint32_t)rival) + 8 : (const char*)0x5c87a8;
             const char* fmt = GetString(0xb49);
             FormatText(text, fmt, name, coName, 0, 0, 0, 0, 0, 0);

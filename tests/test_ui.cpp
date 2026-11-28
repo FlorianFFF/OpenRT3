@@ -14216,7 +14216,7 @@ DIFFTEST(city_ResetBuildingMix) {
 }
 
 namespace rt3 {
-void __fastcall Train_AutoName(uint8_t* t, int, uint32_t a, uint32_t b);
+void __fastcall Company_AutoName(uint8_t* t, int, uint32_t a, uint32_t b);
 int32_t __fastcall Obj_BuildingValue(void* o);
 int32_t __fastcall Obj_BuildingStateActive(void* o);
 void* __fastcall Obj_BuildingKind(void* o);
@@ -14299,7 +14299,7 @@ DIFFTEST(train_AutoName) {
             *(uint16_t*)(tr + 0xd57) = pre;
             g_b52RandPos = 0;
             logs[s] = t.Run([&] {
-                if (s) rt3::Train_AutoName(tr, 0, a, b);
+                if (s) rt3::Company_AutoName(tr, 0, a, b);
                 else ((void(__fastcall*)(uint8_t*, int, uint32_t, uint32_t))0x426f20)(tr, 0, a, b);
                 Logf("name [%.60s] st %u", (char*)tr + 4, *(uint16_t*)(tr + 0xd57));
             });
@@ -56443,7 +56443,7 @@ float __fastcall City_ServiceValue(uint8_t* o, int, uint32_t company);
 int32_t __fastcall Region_HasConnectedStation(uint8_t* o, int, int32_t active, int32_t ready, int32_t linked, int32_t value);
 int32_t __fastcall SimRand(int32_t lo, int32_t hi);
 int32_t __fastcall Company_EntryFlag(void* c, int, int32_t i);
-void __fastcall Train_AutoName(uint8_t* t, int, uint32_t a, uint32_t b);
+void __fastcall Company_AutoName(uint8_t* t, int, uint32_t a, uint32_t b);
 uint32_t __fastcall Log_Add(Collection* t, int, const char* name, int32_t b, int32_t c, int32_t d);
 }
 
@@ -56541,7 +56541,7 @@ DIFFTEST(game_AIPlanFirstRoute) {
     t.Add(0x44e270, (void*)&rt3::Map_RegionTypeAt, (void*)&FakeB422RegionType);
     t.Add(0x424010, (void*)&rt3::Company_EntryFlag, (void*)&FakeB422Entry);
     t.Add(0x404c60, (void*)&rt3::AI_ConnectCities, (void*)&FakeB422Connect);
-    t.Add(0x426f20, (void*)&rt3::Train_AutoName, (void*)&FakeB422Name);
+    t.Add(0x426f20, (void*)&rt3::Company_AutoName, (void*)&FakeB422Name);
     t.Add(0x5193f0, (void*)&rt3::GetString, (void*)&FakeB422Str);
     t.Add(0x518de0, (void*)&rt3::FormatText, (void*)&FakeB422Format);
     t.Add(0x4554e0, (void*)&rt3::Log_Add, (void*)&FakeB422Log);
