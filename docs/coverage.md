@@ -12,7 +12,7 @@ Runs: `After_00_3000`, `ai_owned_lol_3000`, `auto_mature_1ac4471689`, `auto_matu
 
 | | Functions | Code bytes |
 |---|---|---|
-| Ran in simcheck | 4037 / 4276 (94.4%) | 1301030 / 1388259 (93.7%) |
+| Ran in simcheck | 4041 / 4276 (94.5%) | 1301257 / 1388259 (93.7%) |
 | Ran or difftest | 4276 / 4276 (100.0%) | 1388259 / 1388259 (100.0%) |
 
 ## Per source file
@@ -21,7 +21,7 @@ Runs: `After_00_3000`, `ai_owned_lol_3000`, `auto_mature_1ac4471689`, `auto_matu
 |---|---|---|---|
 | game/AI.cpp | 42/44 | 44/44 | 0 |
 | game/Vehicles.cpp | 22/22 | 22/22 | 0 |
-| game/Buildings.cpp | 130/132 | 132/132 | 0 |
+| game/Buildings.cpp | 132/132 | 132/132 | 0 |
 | game/Sites.cpp | 64/65 | 65/65 | 0 |
 | game/Cars.cpp | 54/58 | 58/58 | 0 |
 | game/IndustryWindow.cpp | 47/58 | 58/58 | 0 |
@@ -31,7 +31,7 @@ Runs: `After_00_3000`, `ai_owned_lol_3000`, `auto_mature_1ac4471689`, `auto_matu
 | game/Company.cpp | 102/109 | 109/109 | 0 |
 | game/Records.cpp | 54/54 | 54/54 | 0 |
 | game/Events.cpp | 8/10 | 10/10 | 0 |
-| game/World.cpp | 92/96 | 96/96 | 0 |
+| game/World.cpp | 93/96 | 96/96 | 0 |
 | game/Camera.cpp | 81/81 | 81/81 | 0 |
 | game/Commands.cpp | 62/64 | 64/64 | 0 |
 | game/Map.cpp | 118/120 | 120/120 | 0 |
@@ -69,7 +69,7 @@ Runs: `After_00_3000`, `ai_owned_lol_3000`, `auto_mature_1ac4471689`, `auto_matu
 | game/Tutorial.cpp | 22/28 | 28/28 | 0 |
 | engine/CollectionCore.cpp | 33/34 | 34/34 | 0 |
 | engine/TextDate.cpp | 42/42 | 42/42 | 0 |
-| engine/NetCore.cpp | 71/83 | 83/83 | 0 |
+| engine/NetCore.cpp | 72/83 | 83/83 | 0 |
 | engine/Scene.cpp | 51/52 | 52/52 | 0 |
 | engine/SceneNode.cpp | 90/90 | 90/90 | 0 |
 | engine/Sound.cpp | 51/56 | 56/56 | 0 |
@@ -96,10 +96,10 @@ two-player check, the leaf test or a difftest.
 
 ## Not run in a game yet
 
-239 functions ran only in difftests (against the original there), not yet in a
+235 functions ran only in difftests (against the original there), not yet in a
 game check (`docs/simcheck_coverage.txt` lists them with 0 runs):
 
 - 50: network flows two-player checks do not set up yet (internet lobby, map transfer, votes, resync)
 - 81: windows, dialogs and their callbacks in states no script reaches yet
 - 25: files, devices, textures, sound and the registry
-- 83: game logic in situations the saves do not contain
+- 79: game logic in situations the saves do not contain

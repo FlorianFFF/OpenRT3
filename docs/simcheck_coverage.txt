@@ -145,8 +145,8 @@
 00411d50 Obj_AllUnusedSomeUndefined 2
 00411d90 Obj_Nop411d90 76
 00411da0 Obj_StaticEntry 70
-00411e10 Obj_TypeValue 0
-00411e50 Obj_TypeRecord 0
+00411e10 Obj_TypeValue 1
+00411e50 Obj_TypeRecord 1
 00411ee0 Industry_BuildCargoLists 76
 004120b0 BuildingType_Load 76
 00412510 Obj_Available 14
@@ -640,7 +640,7 @@
 00434680 World_SetSpeed 70
 00434850 World_StepSpeed 1
 00434870 Obj_Company21 76
-00434890 Obj_SetPlayer 0
+00434890 Obj_SetPlayer 1
 004348c0 Obj_Ref25 29
 004348e0 UiBusy 76
 004349a0 CountHumanPlayers 53
@@ -3006,7 +3006,7 @@
 00520530 Engine_PickDisplayMode 76
 00520620 Engine_DrawFrame 76
 005206b0 Engine_SetDisplayMode 3
-00520790 Obj_Sub2543 0
+00520790 Obj_Sub2543 1
 005207a0 Textures_MemoryTotals 1
 00520830 Engine_PosterScreenshot 0
 00520d70 Engine_Screenshot 1

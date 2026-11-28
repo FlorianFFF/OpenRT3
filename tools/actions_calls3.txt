@@ -31,3 +31,11 @@
 60 call 4937f0 f v g6cfca8 n0 i6cfca8.5 n1 n1         # Tracks_HighlightRun on, along the run
 62 call 4937f0 f v g6cfca8 n0 i6cfca8.5 n0 n0         # and off
 63 call 43a190 f v g62be68                            # Obj_ClearClock346 (main camera)
+# Building types (0x62b268): the type table entry +0x798
+64 call 411e10 f i o62b268.0 n0 b0                    # Obj_TypeValue
+64 call 411e10 f i o62b268.5 n0 b0
+64 call 411e50 f i o62b268.0 n0 b0 b1 b1 b1           # Obj_TypeRecord
+64 call 411e50 f i o62b268.5 n0 b0 b1 b1 b1
+# Engine and world
+65 call 520790 f i g6d4024                            # Obj_Sub2543 (engine: its texture memory field)
+65 call 434890 f v g6cec78 n0 p6cec78.25             # Obj_SetPlayer (the world's own player again)
