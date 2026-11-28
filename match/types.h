@@ -53,7 +53,16 @@ extern Map* g_map;                             // 0x62c120
 extern Collection* g_stations;                 // 0x6cec20
 extern Game* g_game;                           // 0x6cec74
 
-class City {
+// An object placed on the map (no fields of its own here: the derived classes
+// give the layout from offset 0).
+class MapObject {
+public:
+    float CellX();                             // 0x455800 Obj_CellX
+    float CellY();                             // 0x455810 Obj_CellY
+    void PlatformOffset(int alongX, float* outX, float* outY, int* dir);
+};
+
+class City : public MapObject {
 public:
     char pad0[0x23e];
     int ghost23e;
@@ -63,8 +72,6 @@ public:
     float demand30e;
     void SizeClass(int* a, int* b);
     float ServiceValue(unsigned company);
-    float CellX();                             // 0x455800 Obj_CellX
-    float CellY();                             // 0x455810 Obj_CellY
     int RegionHasKey(unsigned short key);      // 0x41f6e0 Obj_RegionHasKey
 };
 

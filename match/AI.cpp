@@ -65,3 +65,39 @@ float City::ServiceValue(unsigned company) {
     if (rival) v = (int)(v * 1.6);
     return (float)v;
 }
+
+// 0x401300 MapObject::PlatformOffset
+// (Obj_PlatformOffset) Station platform offset for the object's diagonal parity.
+// Score 0.767: the original stores the constants 0 / 4 / 0.0f through a register
+// (xor eax, eax; mov [edx], eax), this source as immediates; not found yet.
+void MapObject::PlatformOffset(int alongX, float* outX, float* outY, int* dir) {
+    int x = (int)(CellX() * 4.0f);
+    int m = (x - (int)(CellY() * -4.0f)) & 3;
+    float a = 1.4375f;
+    float b = 1.4375f;
+    if (m != 0) {
+        if (m == 1) {
+            b = -1.4375f;
+        } else if (m == 2) {
+            a = -1.4375f;
+            b = -1.4375f;
+        } else {
+            a = -1.4375f;
+        }
+    }
+    if (alongX) {
+        if (b < 0.0f) {
+            *dir = 0;
+            *outX = a;
+            *outY = 0.0f;
+            return;
+        }
+        *dir = 4;
+        *outX = a;
+        *outY = 0.0f;
+        return;
+    }
+    *dir = a < 0.0f ? 6 : 2;
+    *outX = 0.0f;
+    *outY = b;
+}
