@@ -22,7 +22,7 @@
 00406050 AI_PlanExpansion 1
 00406bf0 Collection_RecordAt2 1
 00406c10 AI_Tick 70
-00406d00 Player_AiTradeStocks 0
+00406d00 Player_AiTradeStocks 1
 004073a0 Player_AiTurn 48
 00407780 Obj_AllocEntries 65
 004077e0 Obj_FreeEntries5bd 11
@@ -446,8 +446,8 @@
 00425a90 Company_GoBankrupt 1
 00425b90 Company_OwnerFlag1e1 65
 00425bc0 Company_YearEnd 69
-00426150 Company_PlayerDebt 9
-004261b0 Company_FreeShares 16
+00426150 Company_PlayerDebt 10
+004261b0 Company_FreeShares 17
 00426200 Company_HumanHoldings 26
 00426260 Company_MaxDividend 33
 004264c0 Company_TrainCount 29
@@ -482,7 +482,7 @@
 00428a10 Company_DropChairman 2
 00428a30 Company_InstallChairman 1
 00428ad0 Company_AnnualReview 69
-00429910 Company_SpareShares 9
+00429910 Company_SpareShares 10
 00429950 Companies_Construct 76
 00429980 Companies_Destruct 70
 00429990 Table_NthIdField3f 2
@@ -1487,7 +1487,7 @@
 004763b0 Player_HoldingsCollateral 70
 00476460 Player_SellShares 8
 00476560 Company_UpdateCreditRate 70
-00476780 Player_NetWorth 8
+00476780 Player_NetWorth 9
 004767a0 Player_Wealth 1
 00476810 Player_RecordWealth 70
 004768c0 Player_OwnsAllOf 6
@@ -1501,7 +1501,7 @@
 00476c40 Player_CanSellShares 1
 00476d10 Player_CheckCanFound 18
 00476e50 Player_TradeBlock 9
-00476ff0 Player_CanBuyShares 11
+00476ff0 Player_CanBuyShares 12
 00477110 Player_BuyShares 8
 004771e0 Player_MarginCheck 70
 00477740 Players_Construct 76
