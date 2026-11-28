@@ -798,3 +798,74 @@ void Table::ColorProfit() {
         ((BuildingVirtuals2*)e)->SetHighlight(HeatColor(s));
     }
 }
+
+// 0x40d270 BuildingObj::DropSharedDemand
+// (Building_DropSharedDemand) When its region holds key k, the demand records of its chain
+// (+0x272) whose source shares a region key are deleted.
+void BuildingObj::DropSharedDemand(unsigned short k) {
+    if (!((Region*)RegionAt())->HasKey(k)) return;
+    Collection* demand = (Collection*)g_loads;
+    for (unsigned id = chain272; id;) {
+        unsigned char* rec = (unsigned char*)demand->Get(id);
+        unsigned next = *(unsigned*)(rec + 4);
+        if (SharesRegionKey(*(unsigned short*)(rec + 0xe))) ((VCollection*)demand)->DeleteRecord(id);
+        id = next;
+    }
+}
+
+// 0x40e450 BuildingObj::RestoreSiteB
+// (Obj_RestoreSite) Its site recreated from the saved records by its type's name and shape.
+void BuildingObj::RestoreSiteB() {
+    char name[0x100];
+    strcpy(name, (const char*)g_62b2fc->Get(ref3cc) + 4);
+    unsigned id = ((Table*)g_62b2fc)->FindByName4(name);
+    SetGlobal5ee030(shape252);
+    unsigned char* s = ((Table*)g_62b2fc)->RestoreSite(id, this, 0);
+    site24e = s;
+    shape252 = *(int*)(s + 0x732);
+    *(BuildingObj**)(s + 0x73a) = this;
+}
+
+// 0x412560 IndustryType::VehicleAvailable
+// (Vehicle_Available) A vehicle entry is available: its cargos exist, the year is in its
+// span, it fits the flag; and (unless all cargos count) all its inputs exist.
+unsigned IndustryType::VehicleAvailable(int recv, int flag) {
+    unsigned char* rec = (unsigned char*)recv;
+    const int* avail = (const int*)((unsigned char*)g_cargoTypes + 0x16e);
+    int ok = 0;
+    bool pass = true;
+    if (*(int*)rec == 0 && avail[*(int*)(rec + 0x1c)] == 0) pass = false;
+    if (pass) {
+        int year = g_world->year;
+        if (year < *(short*)(rec + 0x20) || year > *(short*)(rec + 0x22))
+            pass = false;
+        else if (*(int*)(rec + 0x24) && flag == 0)
+            pass = false;
+        else if (*(int*)(rec + 0x28) && flag != 0)
+            pass = false;
+        else
+            ok = 1;
+    }
+    if (g_world->allCargo4afb == 0 && ok) {
+        int n = *(int*)(rec + 0x2c);
+        unsigned char* e = rec + 0x44;
+        for (int i = 0; i < n; i++, e += 0x1c)
+            if (avail[*(int*)e] == 0) ok = 0;
+    }
+    return ok;
+}
+
+// 0x412c10 Table::RefreshAvailable
+// (Types_RefreshAvailable) Each type's +0x7ac: plain kind-2 types by the world's list, all
+// others available; then the cargo types.
+void Table::RefreshAvailable() {
+    if (!g_world) return;
+    for (int i = 0; i < Count(); i++) {
+        IndustryType* r = (IndustryType*)At(i);
+        if (!r->ba && !r->bb && r->kind32 == 2)
+            r->enabled7ac = g_world->LookupNamed1((const char*)r + 4);
+        else
+            r->enabled7ac = 1;
+    }
+    if (g_cargoTypes) g_cargoTypes->MarkAvailable();
+}

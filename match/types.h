@@ -134,7 +134,9 @@ public:
     char pad4ac7[0x4ae7 - 0x4ac7];
     int highlight4ae7;
     int noCityGrowth4aeb;
-    char pad4aef[0x4b07 - 0x4aef];
+    char pad4aef[0x4afb - 0x4aef];
+    int allCargo4afb;
+    char pad4aff[0x4b07 - 0x4aff];
     int territoryLocks4b07;
     char pad4b0b[0x4c74 - 0x4b0b];
     int electric4c74;
@@ -168,6 +170,7 @@ public:
     void RollStats();                          // 0x433ea0 World_RollStats
     void UpdateEraFactor();                    // 0x434130 World_UpdateEraFactor
     void UpdateSpeedScale();                   // 0x436af0 World_UpdateSpeedScale
+    int LookupNamed1(const char* name);        // 0x434ea0 World_LookupNamed1
     int IsMultiplayer();                       // 0x434050
     void PauseTools();                         // 0x4423a0 Game_PauseTools
     void RestoreOptions();                     // 0x4423d0 Options_Restore
@@ -195,6 +198,7 @@ class CargoTypes {
 public:
     void UpdateAverages(int);                  // 0x41ea50 CargoTypes_UpdateAverages
     void Recount();                            // 0x41e970 CargoTypes_Recount
+    void MarkAvailable();                      // 0x41eac0 CargoTypes_MarkAvailable
 };
 class CarTypes {
 public:
@@ -485,6 +489,7 @@ public:
     char pad0[0xeb];
     int keyCountEb;
     unsigned char* keysEf;                     // 6 bytes each: u16 site, int value
+    int HasKey(unsigned short k);              // 0x42b2d0 Obj_HasKey
     int HasValue(int v);                       // 0x42c820 Chain_HasValue
 };
 
@@ -706,7 +711,8 @@ public:
     char pad24a[0x24e - 0x24a];
     unsigned char* site24e;
     int shape252;
-    char pad256[0x276 - 0x256];
+    char pad256[0x272 - 0x256];
+    unsigned chain272;
     unsigned owner276;
     char pad27a[0x2a2 - 0x27a];
     unsigned short v2a2;
@@ -907,6 +913,7 @@ public:
     void ColorProfit();
     void ColorBooms(int value);
     void PickName(char* dst, int value);
+    void RefreshAvailable();
     unsigned FindByName2B(const char* name, int);
     void RestoreQueued();
     unsigned Add(BuildingObj* type, float x, float y, unsigned angle, int a7, unsigned char place);
