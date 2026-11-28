@@ -25,8 +25,13 @@ public:
     unsigned RegionTypeAt(float x, float y);   // 0x44e270 Map_RegionTypeAt
 };
 
+// The application / game options object (0x6cec74).
 class Game {
 public:
+    char pad0[0x29f];
+    int noAi29f;
+    char pad2a3[0x2a7 - 0x2a3];
+    int noAiIndustry2a7;
     int EffectiveVersion();                    // 0x482e00 Game_EffectiveVersion
 };
 
@@ -49,11 +54,38 @@ class World {
 public:
     char pad0[0xd];
     unsigned short year;                      // +0xd
-    char padf[0x4abf - 0xf];
+    unsigned char month;                      // +0xf
+    char pad10[0x15 - 0x10];
+    int minutes15;                            // the date in minutes
+    char pad19[0x4aa3 - 0x19];
+    int rule4aa3;
+    int rule4aa7;
+    char pad4aab[0x4ab3 - 0x4aab];
+    int rule4ab3;
+    char pad4ab7[0x4abf - 0x4ab7];
     int noIndustry4abf;
-    char pad4ac3[0x4b07 - 0x4ac3];
+    int rule4ac3;
+    char pad4ac7[0x4b07 - 0x4ac7];
     int territoryLocks4b07;
+    char pad4b0b[0x4c74 - 0x4b0b];
+    int electric4c74;
 };
+
+class EngineType {
+public:
+    char pad0[0x10];
+    int kind10;                                // 2: electric
+};
+
+// The track network (the track piece collection 0x6cfca8).
+class TrackNet {
+public:
+    void AiDoubleTrack(unsigned company);      // 0x4059e0 TrackNet_AiDoubleTrack
+};
+
+int __fastcall AI_PickEngineType(unsigned company);   // 0x4078a0
+int __fastcall SimRand(int lo, int hi);                // 0x518be0
+extern Collection* g_engineTypes;              // 0x6ada84
 
 // A building's state record (its vtable slot 0x20).
 class BuildingState {
@@ -105,24 +137,51 @@ public:
 class Company2 {
 public:
     unsigned id;
-    char name4[0x5b - 4];
+    char name4[0x3b - 4];
+    int owner3b;
+    int computer3f;
+    char pad43[0x5b - 0x43];
     int bonds5b;
     char pad5f[0x67 - 0x5f];
     float rate67;                              // +0x67, 12-byte entries
-    char pad6b[0xd35 - 0x6b];
+    char pad6b[0xd17 - 0x6b];
+    unsigned char electricD17;
+    unsigned char flagD18;
+    char padd19[0xd1d - 0xd19];
+    int waitD1d;
+    char padd21[0xd25 - 0xd21];
+    int reviewD25;
+    int buyD29;
+    char padd2d[0xd35 - 0xd2d];
     int homeD35;                               // home station node
-    char padd39[0x7664 - 0xd39];
+    char padd39;
+    int flagD3a;
+    int flagD3e;
+    char padd42[0xd56 - 0xd42];
+    unsigned char flagD56;
+    char padd57[0x7664 - 0xd57];
     int track7664;
     int track7668;
     int track766c;
     int CountCargoSites(int activeOnly);       // 0x426590 Company_CountCargoSites
     int HomeStation();
+    void UpdateStationLinks();                 // 0x409720 Company_UpdateStationLinks
+    void ReplanTrains();
     double Stat(int id, int year);             // 0x42a5d0 Company_Stat
     Player* Owner();                           // 0x426ef0 Company_Owner
     int ArgMax67();                            // 0x42a0e0 Obj_ArgMax67
     void TakeBuilding(unsigned building, float price);   // 0x4269b0 Company_TakeBuilding
     void AiBuyIndustry();
+    int OwnerFlag1e1();                        // 0x425b90 Company_OwnerFlag1e1
+    int PlanExpansion();                       // 0x406050 AI_PlanExpansion
+    void ReviewTrains(int built);              // 0x409950 AI_ReviewTrains
+    void YearFinance();                        // 0x401c50 Company_YearFinance
+    void BuildStationLinks();                  // 0x4093d0 Company_BuildStationLinks
+    void RateStations();                       // 0x407bd0 Company_RateStations
+    void AiTurn();
 };
+
+extern char g_personality3f[];                 // 0x5f2d3f (0x27-byte rows)
 
 class Log {
 public:
@@ -149,7 +208,21 @@ public:
     unsigned short owner22e;
 };
 
+class Train {
+public:
+    char pad0[4];
+    int orders4;
+    char pad8[0x51 - 8];
+    int owner51;
+    char pad55[0xe8 - 0x55];
+    int stateE8;
+    void SetRunning(int mode);                 // 0x4abd70 Train_SetRunning
+    void RemoveOrder(int i);                   // 0x4b3000 TrainOrders_Remove
+    void AiNextOrder();                        // 0x409770 AiTrain_NextOrder
+};
+
 extern Collection* g_tracks;                   // 0x6cfca8
+extern Collection* g_trains;                   // 0x6cfcbc
 extern char g_personality[];                   // 0x5f2d43 (0x27-byte rows)
 extern Collection* g_buildings;                // 0x62b26c
 extern Cities* g_cities;                       // 0x62bae0

@@ -172,6 +172,77 @@ int Company2::HomeStation() {
     return homeD35;
 }
 
+// 0x401940 Company2::ReplanTrains
+// (AiCompany_ReplanTrains) Re-plans the AI company's trains, from the last.
+void Company2::ReplanTrains() {
+    flagD3e = 0;
+    flagD3a = 0;
+    UpdateStationLinks();
+    for (int i = g_trains->Count() - 1; i >= 0; i--) {
+        Train* t = (Train*)g_trains->At(i);
+        if (t->owner51 != (int)id) continue;
+        t->SetRunning(2);
+        if (t->stateE8 == 0xa || t->stateE8 == 0x13)
+            while (t->orders4) t->RemoveOrder(0);
+        if (!t->orders4) t->AiNextOrder();
+    }
+}
+
+// 0x4019e0 Company2::AiTurn
+// (AI_CompanyTurn) An AI company's turn: build, review its trains, double track,
+// buy industry, its year's finance, then its stations.
+void Company2::AiTurn() {
+    if (!computer3f) return;
+    int gone = OwnerFlag1e1();
+    if (gone) return;
+    flagD18 = (unsigned char)gone;
+    electricD17 = (unsigned char)gone;
+    flagD56 = (unsigned char)gone;
+    int engine = AI_PickEngineType(id);
+    if (engine > 0 && ((EngineType*)g_engineTypes->Get(engine))->kind10 == 2) electricD17 = 1;
+    int electric = g_world->electric4c74;
+    g_world->electric4c74 = electricD17;
+    int built = 0;
+    if (!g_game->noAi29f && !g_world->rule4ab3 && !g_world->rule4aa3 && !g_world->rule4aa7 &&
+        waitD1d < g_world->minutes15) {
+        int wait = SimRand(0xb4, 0x168) * 0x5a0;
+        Player* owner = Owner();
+        int delay;
+        if (owner)
+            delay = (int)((double)(300 - *(int*)(g_personality3f + owner->trait291 * 0x27)) / 200.0 * (double)wait);
+        else
+            delay = wait * 2;
+        waitD1d = g_world->minutes15 + delay;
+        if (CountCargoSites(1) < 1) {
+            AI_PlanFirstRoute(0, owner3b, id);
+            if (CountCargoSites(1) < 1) goto stations;
+            reviewD25 = 0;
+        } else if (PlanExpansion()) {
+            built = 1;
+            reviewD25 = 0;
+        } else {
+            waitD1d += 0x1fa40;
+        }
+    }
+    if (!reviewD25 || reviewD25 + 0x9d80 <= g_world->minutes15) {
+        reviewD25 = g_world->minutes15;
+        ReviewTrains(built);
+    }
+    if (g_world->month == 0xb) ((TrackNet*)g_tracks)->AiDoubleTrack(id);
+    if (!g_game->noAiIndustry2a7 && !g_world->rule4ac3 && g_world->month >= 0xb &&
+        (!buyD29 || buyD29 + 0x3b100 < g_world->minutes15)) {
+        AiBuyIndustry();
+        buyD29 = g_world->minutes15;
+    }
+    YearFinance();
+stations:
+    if (g_world->month == 1)
+        BuildStationLinks();
+    else
+        RateStations();
+    g_world->electric4c74 = electric;
+}
+
 // 0x401300 MapObject::PlatformOffset
 // (Obj_PlatformOffset) Station platform offset for the object's diagonal parity.
 // Score 0.767: the original stores the constants 0 / 4 / 0.0f through a register
