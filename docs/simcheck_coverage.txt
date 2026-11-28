@@ -1207,7 +1207,7 @@
 00468ca0 Obj_Map9050Insert 4
 00468cb0 Obj_Map9050Query 16
 00468ce0 Obj_NameContains 12
-00468d00 Obj_EditNameList 0
+00468d00 Obj_EditNameList 1
 00469030 Lobby_Mode7Cb 0
 00469190 Set6cd974_469190 1
 004691a0 Lobby_NameCb 0
@@ -2707,7 +2707,7 @@
 00507980 IsSpecialCommand 9
 005079c0 InfoWindow_ClearHighlights 13
 00507a50 InfoWindow_ClearHighlights 11
-00507a60 Panel_SetDragging 1
+00507a60 Panel_SetDragging 2
 00507a90 Placement_DrawCompassCb 14
 00507b50 InfoWindow_Destruct 13
 00507b90 BuildingDialog_ShowTabs 13
@@ -3516,7 +3516,7 @@
 0053d110 Pack_AcquireNamed 79
 0053d130 NameTable_AddPath 2
 0053d1d0 Heap_SiftUp 16
-0053d240 Heap_SiftDown 11
+0053d240 Heap_SiftDown 12
 0053d2e0 Heap_TopKey 25
 0053d300 Heap_DecrementKey 1
 0053d320 List_Push 73

@@ -23,7 +23,22 @@ public:
 class Map {
 public:
     unsigned RegionTypeAt(float x, float y);   // 0x44e270 Map_RegionTypeAt
+    double HeightAtTile(float x, float y);     // 0x448bd0 Terrain_HeightAtTile
 };
+
+float __stdcall Distance2D(float x1, float y1, float x2, float y2);    // 0x51db80
+extern "C" double __cdecl atan(double);                                 // 0x5a1270 (the CRT's)
+#pragma function(atan)
+float __stdcall Map_SlopeAngle(float ax, float ay, float bx, float by);
+
+// An object with a station type (+0x173 in 0x62b268).
+class StationTyped {
+public:
+    char pad0[0x173];
+    unsigned type173;
+    void* Station173();
+};
+extern Collection* g_62b268;                   // 0x62b268
 
 // The application / game options object (0x6cec74).
 class Game {

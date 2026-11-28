@@ -243,6 +243,20 @@ stations:
     g_world->electric4c74 = electric;
 }
 
+// 0x402c00 Map_SlopeAngle
+// (Map_SlopeAngle) Slope angle between two tile points (0.01 apart when they coincide).
+float __stdcall Map_SlopeAngle(float ax, float ay, float bx, float by) {
+    float ha = (float)g_map->HeightAtTile(ax, ay);
+    float hb = (float)g_map->HeightAtTile(bx, by);
+    float d = Distance2D(ax, ay, bx, by) * 92.0f;
+    if (d == 0.0f) d = 0.01f;
+    return (float)atan((ha - hb) / d);
+}
+
+// 0x402c90 StationTyped::Station173
+// (Obj_Station173) Its record in 0x62b268.
+void* StationTyped::Station173() { return g_62b268->Get(type173); }
+
 // 0x401300 MapObject::PlatformOffset
 // (Obj_PlatformOffset) Station platform offset for the object's diagonal parity.
 // Score 0.767: the original stores the constants 0 / 4 / 0.0f through a register
