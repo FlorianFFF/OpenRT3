@@ -271,3 +271,43 @@ void Vehicles::MaybeSpawn(float chance) {
                Num_Format(ys, 1, (double)(int)v->CellY(), 10, 1, 0, 0), 0, 0, 0, 0, 0);
     g_messageLog->Add(msg, 7, v->obj23a, 0);
 }
+
+// 0x40acb0 Vehicles::LoadTypes
+// (Airplanes_LoadTypes) Up to 32 airplane types from data\Other\AirplaneTypes.txt (';' lines
+// are comments): name, 3 ints, 11 floats; +0x8c = the earliest year of those in service.
+void Vehicles::LoadTypes() {
+    char path[0x12c];
+    FormatText(path, (const char*)0x5c89ec, 0, 0, 0, 0, 0, 0, 0, 0);
+    _iobuf* f = fopen(path, (const char*)0x5c89e8);
+    if (!f) {
+        char text[0x12c];
+        FormatText(text, GetString(0xac), path, 0, 0, 0, 0, 0, 0, 0);
+        Fatal(text);
+    }
+    next8c = 9999;
+    count88 = 0;
+    while (!(*((unsigned char*)f + 0xc) & 0x10)) {
+        char line[0x400];
+        fscanf(f, (const char*)0x5c89e4, line);
+        if (line[0] != ';') {
+            PlaneRec r;
+            char* d = r.name;
+            for (const char* s = line; (*d++ = *s++) != 0;) {
+            }
+            fscanf(f, (const char*)0x5c89b8, &r.i[0], &r.i[1], &r.i[2], &r.f[0], &r.f[1], &r.f[2], &r.f[7], &r.f[5],
+                   &r.f[6], &r.f[3], &r.f[8], &r.f[9], &r.f[10], &r.f[11]);
+            if ((double)r.f[3] < 0.1) *(unsigned*)&r.f[3] = 0x3dcccccd;
+            r.f[4] = (float)(1.0 / r.f[3]);
+            ((PlaneRec*)types90)[count88] = r;
+            int n = count88;
+            char* e = (char*)this + count88 * 0x5c;
+            if (next8c > *(int*)(e + 0xb4) && !*(int*)(e + 0xb0)) next8c = *(int*)(e + 0xb4);
+            count88 = ++n;
+            if (n >= 0x20) break;
+        } else if (fgetc(f) != '\n') {
+            while (!(*((unsigned char*)f + 0xc) & 0x10) && fgetc(f) != '\n') {
+            }
+        }
+    }
+    fclose(f);
+}

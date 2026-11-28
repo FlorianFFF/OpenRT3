@@ -307,6 +307,18 @@ public:
 extern "C" void* __cdecl malloc(unsigned size);   // 0x5a125d (the CRT's)
 extern "C" void __cdecl free(void* p);            // 0x5a1145
 extern "C" void* __cdecl memset(void* d, int c, unsigned n);
+struct _iobuf;
+extern "C" _iobuf* __cdecl fopen(const char* name, const char* mode);   // 0x5a1887
+extern "C" int __cdecl fscanf(_iobuf* f, const char* fmt, ...);       // 0x5a17e1
+extern "C" int __cdecl fgetc(_iobuf* f);                               // 0x5a1791
+extern "C" int __cdecl fclose(_iobuf* f);                              // 0x5a1740
+void __fastcall Fatal(const char* text);                                 // 0x51e980
+// An airplane type as read (0x5c bytes).
+struct PlaneRec {
+    char name[0x20];
+    int i[3];
+    float f[12];
+};
 
 class EngineType {
 public:
