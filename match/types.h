@@ -766,6 +766,9 @@ public:
     void RestoreSiteB();
     void Produce(int);                         // 0x4101e0 Industry_Produce
     void RollStats();
+    float ProfitScore();                       // 0x40fcc0 Building_ProfitScore
+    int SharesRegionKey(unsigned bid);
+    double RecipeNetValue(unsigned char* rec);
     void Reground();                           // 0x40ee10 Obj_Reground
     void Setup(int id, BuildingObj* type, float x, float y, unsigned angle, unsigned char place, int a7);   // 0x40f6d0 Building_Setup
     void SetColor(int r, int g, int b);        // (vtable 0x58)
@@ -840,6 +843,12 @@ public:
 extern char g_staticRecords[];                 // 0x5ef3e0, 28 x 0xb0
 extern "C" int __cdecl _strnicmp(const char* a, const char* b, unsigned n);   // 0x5a5f26
 int __fastcall ToUpper(int c);                 // 0x51d660
+unsigned __stdcall HeatColor(float t);          // 0x51dfc0
+int __stdcall Bracket5(int value);             // 0x421490
+class CityCell {
+public:
+    int CargoQuota(int i);                     // 0x42c960 City_CargoQuota
+};
 void __fastcall SetGlobal5ee030(int v);        // 0x414470
 int GetQueueCount62ba64();                     // 0x414480
 void* __cdecl GameNew(unsigned size);          // 0x53b070
@@ -895,6 +904,9 @@ public:
     void ProduceQuarter();
     int CountClass3();
     int CountClass4();
+    void ColorProfit();
+    void ColorBooms(int value);
+    void PickName(char* dst, int value);
     unsigned FindByName2B(const char* name, int);
     void RestoreQueued();
     unsigned Add(BuildingObj* type, float x, float y, unsigned angle, int a7, unsigned char place);

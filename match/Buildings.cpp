@@ -719,3 +719,82 @@ int Table::CountClass3() { return CountOfClass(this, 3); }
 // 0x413aa0 Table::CountClass4
 // (Records_CountClass4)
 int Table::CountClass4() { return CountOfClass(this, 4); }
+
+// 0x40faa0 BuildingObj::RecipeNetValue
+// (Recipe_NetValue) A recipe's value at its region: the output's quota less the inputs'.
+double BuildingObj::RecipeNetValue(unsigned char* rec) {
+    int cellX = (int)(CellX() / 4.0f);
+    int cellY = (int)(CellY() / 4.0f);
+    GridMap* m = (GridMap*)g_map;
+    CityCell* city = (CityCell*)(m->regions2129 + (m->width2145 * cellY + cellX) * 0x1d7);
+    float out = (float)((double)(float)city->CargoQuota(*(int*)(rec + 0x1c)) * *(float*)(rec + 4));
+    float in = 0.0f;
+    for (int k = 0; k < *(int*)(rec + 0x2c); k++) {
+        float q = (float)city->CargoQuota(*(int*)(rec + 0x44 + k * 0x1c));
+        in = (float)((double)q * *(float*)(rec + 0x48 + k * 0x1c) + in);
+    }
+    return ((double)out - in) / *(float*)(rec + 4);
+}
+
+// 0x40fbe0 BuildingObj::SharesRegionKey
+// (Obj_SharesRegionKey) Its region and building bid's region share a site key.
+int BuildingObj::SharesRegionKey(unsigned bid) {
+    int cx = (int)(CellX() / 4.0f);
+    int cy = (int)(CellY() / 4.0f);
+    GridMap* map = (GridMap*)g_map;
+    Region* cell = (Region*)(map->regions2129 + (map->width2145 * cy + cx) * 0x1d7);
+    if (cell->keyCountEb <= 0) return 0;
+    Region* r = (Region*)((BuildingObj*)g_buildings->Get(bid))->RegionAt();
+    for (int i = 0; i < cell->keyCountEb; i++) {
+        unsigned short k = *(unsigned short*)(cell->keysEf + i * 6);
+        for (int j = 0; j < r->keyCountEb; j++)
+            if (k == *(unsigned short*)(r->keysEf + j * 6)) return 1;
+    }
+    return 0;
+}
+
+// 0x412ca0 Table::PickName
+// (Types_PickName) A random commercial type name weighted for the value's bracket.
+void Table::PickName(char* dst, int value) {
+    int b = Bracket5(value);
+    int r = SimRand(0, *(int*)((char*)this + 0x8c + b * 4) - 1);
+    for (int pass = 0; pass < 5; pass++) {
+        for (int i = 0; i < Count(); i++) {
+            unsigned char* rec = (unsigned char*)At(i);
+            if (rec[0x32] != 3) continue;
+            r -= *(int*)(rec + 0x8d + b * 4);
+            if (r < 0) {
+                const char* s = (const char*)rec + 4;
+                while ((*dst++ = *s++) != 0) {
+                }
+                return;
+            }
+        }
+    }
+    const unsigned char* def = (const unsigned char*)"Commercial";
+    for (int k = 0; k < 11; k++) dst[k] = def[k];
+}
+
+// 0x413660 Table::ColorBooms
+// (Cities_ColorBooms) Cities with a boom: hot for the given value, cold for the others.
+void Table::ColorBooms(int value) {
+    for (int i = 0; i < Count(); i++) {
+        BuildingObj* e = (BuildingObj*)At(i);
+        int v = e->owner276;
+        if (!v) continue;
+        unsigned col = HeatColor((float)(v == value ? 1 : 0));
+        ((BuildingVirtuals2*)e)->SetColor(col >> 16, col >> 8, col);
+    }
+}
+
+// 0x4136e0 Table::ColorProfit
+// (Buildings_ColorProfit) Each idle building of a producing industry by its profit score.
+void Table::ColorProfit() {
+    for (int i = 0; i < Count(); i++) {
+        BuildingObj* e = (BuildingObj*)At(i);
+        if (e->V()->IsActive()) continue;
+        if (!*(int*)(e->V()->State() + 0x3f)) continue;
+        float s = e->ProfitScore();
+        ((BuildingVirtuals2*)e)->SetHighlight(HeatColor(s));
+    }
+}
