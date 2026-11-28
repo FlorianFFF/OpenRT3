@@ -503,7 +503,7 @@
 0042a780 Cmd_ToggleEngine114206 1
 0042a7c0 Cmd_ToggleEngine114206Save 1
 0042a810 Cmd_SetRenderer22b57 0
-0042a850 PathToBaseName 0
+0042a850 PathToBaseName 1
 0042a8e0 BaseNameNoSuffix 2
 0042a970 OpenFileDialog 0
 0042aa30 Debug_DropModel 0
@@ -1722,7 +1722,7 @@
 004882e0 Territories_AddTestSet 6
 004883b0 CountWords 1
 004883f0 Text_ExportLine 1
-00488540 Text_NextNumberedString 0
+00488540 Text_NextNumberedString 1
 004886c0 Obj_SetName46b 1
 004886e0 ScenarioText_Export 1
 004895c0 Obj_Rename 1
@@ -2074,7 +2074,7 @@
 004ac460 Train_RunningCost 66
 004ac6d0 Train_LoadConsist 67
 004acaf0 Train_AutoAddCars 67
-004acb90 Train_PromptName 0
+004acb90 Train_PromptName 1
 004acda0 Train_Teardown 7
 004acf30 Train_UpdateSound 67
 004acf90 Train_SetState3 49
@@ -2496,11 +2496,11 @@
 004ea710 Obj_Set78 79
 004ea720 Global6d10b0Set 2
 004ea730 TitleScreen_Destruct 79
-004ea780 MapSizeDialog_Show 6
+004ea780 MapSizeDialog_Show 7
 004ea8c0 MapSizeDialog_ReadSliders 6
-004ea940 MapSizePanel_Build 6
+004ea940 MapSizePanel_Build 7
 004eb0b0 MapSize_Prompt 6
-004eb120 Money_PromptTransfer 0
+004eb120 Money_PromptTransfer 1
 004eb220 Value_IsSet 2
 004eb230 Obj_CopyTo6d10d8 5
 004eb250 Company_PriceShares 0
@@ -2556,10 +2556,10 @@
 004efe80 MpDialog_Construct 26
 004f03f0 MpDialog_HandleEvent 27
 004f13e0 MpDialog_Refresh 0
-004f1490 Picker_ChooseCb 0
-004f14d0 LocoDetail_Draw 1
-004f1f90 LocoWindow_Build 0
-004f29c0 CompanyReport_Show 0
+004f1490 Picker_ChooseCb 1
+004f14d0 LocoDetail_Draw 2
+004f1f90 LocoWindow_Build 1
+004f29c0 CompanyReport_Show 1
 004f2ad0 Newspaper_DrawCb 1
 004f2c20 Building_AddScrollbars 1
 004f2d80 BuildingInfo_Show 1
@@ -2718,7 +2718,7 @@
 005084a0 Building_RoundedValue 24
 00508550 BuildingDialog_ShowPrice 13
 005086c0 Placement_RotateSteps 0
-00508700 Obj_Train2a8 0
+00508700 Obj_Train2a8 1
 00508730 BuildingDialog_Select 13
 00508860 BuildingDialog_SelectCb 0
 00508880 BuildingDialog_SetPage 13
@@ -3854,7 +3854,7 @@
 005521a0 Slider_StepB 79
 005521e0 Glyph_SnapToPixels 79
 00552560 Glyph_Queue 79
-00552900 Glyph_QueueRotated 18
+00552900 Glyph_QueueRotated 19
 00552e20 Jpeg_Load 27
 00552f30 PackSrc_Read 26
 00552fa0 PackDst_Write 26
@@ -4012,7 +4012,7 @@
 0055a170 Slider_Layout 80
 0055a560 ListBox_Init 79
 0055a640 Scrollbar_SetPos 79
-0055a660 Dropdown_Select 31
+0055a660 Dropdown_Select 32
 0055a720 Slider_Draw 80
 0055a990 ListBox_Load 79
 0055ab30 ListBox_DeletingDestructor 80
@@ -4132,7 +4132,7 @@
 00563950 Toggle_HandleEvent 80
 00563c00 Button_Load 79
 00563d20 Button_Delete 80
-00563d70 Button_Construct 29
+00563d70 Button_Construct 30
 00563dd0 Obj_CallSlot1 27
 00563de0 Return0_563de0 1
 00563df0 Thread_Stop 2

@@ -12,7 +12,7 @@ Runs: `After_00_3000`, `ai_owned_lol_3000`, `auto_mature_1ac4471689`, `auto_matu
 
 | | Functions | Code bytes |
 |---|---|---|
-| Ran in simcheck | 4086 / 4276 (95.6%) | 1324911 / 1388259 (95.4%) |
+| Ran in simcheck | 4094 / 4276 (95.7%) | 1329154 / 1388259 (95.7%) |
 | Ran or difftest | 4276 / 4276 (100.0%) | 1388259 / 1388259 (100.0%) |
 
 ## Per source file
@@ -28,7 +28,7 @@ Runs: `After_00_3000`, `ai_owned_lol_3000`, `auto_mature_1ac4471689`, `auto_matu
 | game/SaveGame.cpp | 5/6 | 6/6 | 0 |
 | game/Cargo.cpp | 44/46 | 46/46 | 0 |
 | game/Cities.cpp | 51/51 | 51/51 | 0 |
-| game/Company.cpp | 103/109 | 109/109 | 0 |
+| game/Company.cpp | 104/109 | 109/109 | 0 |
 | game/Records.cpp | 54/54 | 54/54 | 0 |
 | game/Events.cpp | 9/10 | 10/10 | 0 |
 | game/World.cpp | 94/96 | 96/96 | 0 |
@@ -45,11 +45,11 @@ Runs: `After_00_3000`, `ai_owned_lol_3000`, `auto_mature_1ac4471689`, `auto_matu
 | game/Minimap.cpp | 25/27 | 27/27 | 0 |
 | game/Stations.cpp | 84/84 | 84/84 | 0 |
 | game/StationTypes.cpp | 28/28 | 28/28 | 0 |
-| game/ScenarioText.cpp | 17/18 | 18/18 | 0 |
+| game/ScenarioText.cpp | 18/18 | 18/18 | 0 |
 | game/Track.cpp | 138/140 | 140/140 | 0 |
 | game/TrackNet.cpp | 86/91 | 91/91 | 0 |
 | engine/Misc.cpp | 63/64 | 64/64 | 0 |
-| game/Train.cpp | 129/130 | 130/130 | 0 |
+| game/Train.cpp | 130/130 | 130/130 | 0 |
 | game/Trains.cpp | 43/44 | 44/44 | 0 |
 | game/CompanyWindow.cpp | 41/42 | 42/42 | 0 |
 | game/CompanyList.cpp | 37/37 | 37/37 | 0 |
@@ -57,12 +57,12 @@ Runs: `After_00_3000`, `ai_owned_lol_3000`, `auto_mature_1ac4471689`, `auto_matu
 | game/RulesDialog.cpp | 77/79 | 79/79 | 0 |
 | game/GameWindows.cpp | 55/59 | 59/59 | 0 |
 | game/Reports.cpp | 21/22 | 22/22 | 0 |
-| game/MultiplayerDialog.cpp | 53/69 | 69/69 | 0 |
-| game/Newspaper.cpp | 31/37 | 37/37 | 0 |
+| game/MultiplayerDialog.cpp | 56/69 | 69/69 | 0 |
+| game/Newspaper.cpp | 32/37 | 37/37 | 0 |
 | game/MapEditor.cpp | 13/16 | 16/16 | 0 |
 | game/OptionsDialog.cpp | 47/51 | 51/51 | 0 |
 | game/SetupScreen.cpp | 8/8 | 8/8 | 0 |
-| game/StationWindow.cpp | 52/55 | 55/55 | 0 |
+| game/StationWindow.cpp | 53/55 | 55/55 | 0 |
 | game/StockWindow.cpp | 12/13 | 13/13 | 0 |
 | game/TrackTool.cpp | 42/42 | 42/42 | 0 |
 | game/TrainWindow.cpp | 45/50 | 50/50 | 0 |
@@ -96,10 +96,10 @@ two-player check, the leaf test or a difftest.
 
 ## Not run in a game yet
 
-190 functions ran only in difftests (against the original there), not yet in a
+182 functions ran only in difftests (against the original there), not yet in a
 game check (`docs/simcheck_coverage.txt` lists them with 0 runs):
 
 - 43: network flows two-player checks do not set up yet (internet lobby, map transfer, votes, resync)
-- 68: windows, dialogs and their callbacks in states no script reaches yet
+- 66: windows, dialogs and their callbacks in states no script reaches yet
 - 19: files, devices, textures, sound and the registry
-- 60: game logic in situations the saves do not contain
+- 54: game logic in situations the saves do not contain

@@ -93,3 +93,14 @@
 102 call 521990 f i                                  # Net_SocketErrorText
 103 call 4ecc50 f i n0                               # Lobby_CountFreeEntries (no lobby: 0)
 104 call 522990 f i n0 n0 b0 b1                     # Net_SendQueueTotals (no players)
+# A path's base name (scratch 0)
+105 call 42a850 f v b0 sDir\Name.gmcX                 # PathToBaseName
+# Numbered strings read from a text (here a game string without any: none found)
+106 call 5193f0 f i x123                              # (GetString: the text)
+106 call 488540 f i wr b0 b1                          # Text_NextNumberedString
+# An object without a building (+0x7c -1)
+107 call 508700 f i y00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffffff   # Obj_Train2a8
+# Prompts (the harness answers them with Enter: nothing changes)
+110 call 4acb90 f i o6cfcbc.0                         # Train_PromptName (its name kept)
+115 call 4eb120 f v b0 b1                             # Money_PromptTransfer (0 and 0)
+120 call 4f29c0 f v i62be10.0 n0 n0                   # CompanyReport_Show
