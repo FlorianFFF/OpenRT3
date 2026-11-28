@@ -86,7 +86,37 @@ public:
     int electric4c74;
     void SetTime(int minutes);                 // 0x409e80 World_SetTime
     void RefreshTime();
+    void ApplyWeather();                       // 0x4354a0 Weather_ApplyIntensity
+    void AdvanceMinutes(int minutes);
 };
+
+class Trains : public Collection {
+public:
+    void Advance(float minutes);               // 0x4b24a0 Trains_Advance
+};
+
+// The ground and air vehicles (0x62b244).
+class Vehicles {
+public:
+    void MaybeSpawn(float minutes);            // 0x40b0b0 Vehicles_MaybeSpawn
+    void MaybeSpawnFlight(float minutes, int); // 0x40b2d0 Vehicles_MaybeSpawnFlight
+    void DriveAll(float minutes);              // 0x40b060 Vehicles_DriveAll (QUIRK: takes the bits)
+};
+extern Vehicles* g_vehicles;                   // 0x62b244
+void Attach_TickAll();                         // 0x45ade0
+
+// 32 entries of 0x1a bytes (pointers at +0x5bd), each with a buffer at +6.
+class Entries5bd {
+public:
+    char pad0[0x5bd];
+    unsigned char** entries5bd;
+    void Alloc();
+    void Free();
+};
+
+extern "C" void* __cdecl malloc(unsigned size);   // 0x5a125d (the CRT's)
+extern "C" void __cdecl free(void* p);            // 0x5a1145
+extern "C" void* __cdecl memset(void* d, int c, unsigned n);
 
 class EngineType {
 public:

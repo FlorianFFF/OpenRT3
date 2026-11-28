@@ -285,6 +285,28 @@ void* CarTyped::CarType() { return carType72 ? g_carTypes->Get(carType72) : 0; }
 // (Net_SendToHost) A message to the host, reliable (flags 5).
 void Session::SendToHost(unsigned type, int size, const void* data) { Send(host8f48, type, size, data, 5, 0); }
 
+// 0x407780 Entries5bd::Alloc
+// (Obj_AllocEntries) Allocates 32 zeroed 0x1a-byte entries, pointers at +0x5bd.
+void Entries5bd::Alloc() {
+    entries5bd = (unsigned char**)malloc(0x80);
+    for (int i = 0; i < 32; i++) {
+        entries5bd[i] = (unsigned char*)malloc(0x1a);
+        memset(entries5bd[i], 0, 0x1a);
+    }
+}
+
+// 0x4077e0 Entries5bd::Free
+// (Obj_FreeEntries5bd) Frees the 32 entries (and each one's buffer +6), then the array.
+void Entries5bd::Free() {
+    for (int i = 0; i < 32; i++) {
+        void* buf = *(void**)(entries5bd[i] + 6);
+        if (buf) free(buf);
+        free(entries5bd[i]);
+    }
+    free(entries5bd);
+    entries5bd = 0;
+}
+
 // 0x409720 Company2::UpdateStationLinks
 // (Company_UpdateStationLinks) Rebuilds the station links every 0x7ff80 minutes and
 // rates the stations every 0x31380.
@@ -292,10 +314,6 @@ void Company2::UpdateStationLinks() {
     if (!flagD3e || g_world->minutes15 - flagD3e > 0x7ff80) BuildStationLinks();
     if (!flagD3a || g_world->minutes15 - flagD3a > 0x31380) RateStations();
 }
-
-// 0x40a150 World::RefreshTime
-// (World_RefreshTime) Re-applies the world clock.
-void World::RefreshTime() { SetTime(minutes15); }
 
 // 0x401300 MapObject::PlatformOffset
 // (Obj_PlatformOffset) Station platform offset for the object's diagonal parity.
