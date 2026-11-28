@@ -83,6 +83,9 @@ public:
     int ConnectedToHome(unsigned company);     // 0x4801a0 Station_ConnectedToHome
     int Active();                              // 0x47fd50 Obj_BuildingStateActive
     void Notify(int on);                       // 0x47dda0
+    void AddKeyUnique(unsigned key, int value);   // 0x47f010 Obj_AddKeyUnique
+    char pad0[0x5bc];
+    unsigned char flag5bc;
     void UpdateRoutes();                       // 0x47df70 Station_UpdateRoutes
 };
 
@@ -128,7 +131,8 @@ public:
     char pad4ab7[0x4abf - 0x4ab7];
     int noIndustry4abf;
     int rule4ac3;
-    char pad4ac7[0x4aeb - 0x4ac7];
+    char pad4ac7[0x4ae7 - 0x4ac7];
+    int highlight4ae7;
     int noCityGrowth4aeb;
     char pad4aef[0x4b07 - 0x4aef];
     int territoryLocks4b07;
@@ -408,6 +412,8 @@ public:
 extern "C" void* __cdecl malloc(unsigned size);   // 0x5a125d (the CRT's)
 extern "C" void __cdecl free(void* p);            // 0x5a1145
 extern "C" void* __cdecl memset(void* d, int c, unsigned n);
+extern "C" void* __cdecl memcpy(void* d, const void* s, unsigned n);
+extern "C" unsigned __cdecl strlen(const char* s);
 struct _iobuf;
 extern "C" _iobuf* __cdecl fopen(const char* name, const char* mode);   // 0x5a1887
 extern "C" int __cdecl fscanf(_iobuf* f, const char* fmt, ...);       // 0x5a17e1
@@ -474,6 +480,9 @@ public:
 
 class Region {
 public:
+    char pad0[0xeb];
+    int keyCountEb;
+    unsigned char* keysEf;                     // 6 bytes each: u16 site, int value
     int HasValue(int v);                       // 0x42c820 Chain_HasValue
 };
 
@@ -692,7 +701,10 @@ public:
     unsigned type173;
     char pad177[0x246 - 0x177];
     void* attached246;
-    char pad24a[0x276 - 0x24a];
+    char pad24a[0x24e - 0x24a];
+    unsigned char* site24e;
+    int shape252;
+    char pad256[0x276 - 0x256];
     unsigned owner276;
     char pad27a[0x2a2 - 0x27a];
     unsigned short v2a2;
@@ -705,7 +717,8 @@ public:
     float a310[10];
     float a338[10];
     float a360[10];
-    char pad388[0x3cc - 0x388];
+    char pad388[0x3ae - 0x388];
+    char name3ae[0x3cc - 0x3ae];
     unsigned ref3cc;
     unsigned ref3d0;
     unsigned char flag3d4;
@@ -732,6 +745,19 @@ public:
     int GetCell(unsigned short* x, unsigned short* y);
     void TouchRegionSites();                   // 0x40cd10 Obj_TouchRegionSites
     unsigned char* RegionAt();
+    Region* GetRegion();                       // 0x455f60 Obj_Region
+    void TouchRegionSitesB();
+    void RegisterWithSites();
+    int LoadRenamed(int stream);
+    void ResolveType3ae();                     // 0x40cd70 Obj_ResolveType3ae
+    int Load(int stream);                      // 0x45c150 Building_Load
+    void SelectTrackTool();
+    void Select();                             // 0x45b400 ModelObj_Select
+    void RefreshHighlight();
+    void RestoreSiteB();
+    void Reground();                           // 0x40ee10 Obj_Reground
+    void Setup(int id, BuildingObj* type, float x, float y, unsigned angle, unsigned char place, int a7);   // 0x40f6d0 Building_Setup
+    void SetColor(int r, int g, int b);        // (vtable 0x58)
     unsigned TypeQuery(int a);
     BuildingVirtuals* V() { return (BuildingVirtuals*)this; }
     void Nop();
@@ -785,8 +811,41 @@ public:
     virtual void v1d(); virtual void v1e(); virtual void v1f();
     virtual unsigned char* State();            // slot 0x20 (0x80)
 };
+class BuildingVirtuals2 {
+public:
+    virtual void v00(); virtual void v01(); virtual void v02(); virtual void v03();
+    virtual void v04(); virtual void v05(); virtual void v06(); virtual void v07();
+    virtual void v08(); virtual void v09(); virtual void v0a(); virtual void v0b();
+    virtual void v0c(); virtual void v0d(); virtual void v0e(); virtual void v0f();
+    virtual void v10(); virtual void v11(); virtual void v12(); virtual void v13();
+    virtual void v14();
+    virtual void SetHighlight(int);            // slot 0x15 (0x54)
+    virtual void SetColor(int r, int g, int b); // slot 0x16 (0x58)
+};
+class StaticRecords {
+public:
+    void* Find(unsigned char* obj);
+};
+extern char g_staticRecords[];                 // 0x5ef3e0, 28 x 0xb0
+extern "C" int __cdecl _strnicmp(const char* a, const char* b, unsigned n);   // 0x5a5f26
+int __fastcall ToUpper(int c);                 // 0x51d660
+void __fastcall SetGlobal5ee030(int v);        // 0x414470
+int GetQueueCount62ba64();                     // 0x414480
+void* __cdecl GameNew(unsigned size);          // 0x53b070
+void __cdecl GameDelete(void* p);              // 0x53b080
+class App {
+public:
+    void LoadingPump(int, int);                // 0x4834e0 Loading_Pump
+};
+struct PrefixValue { const char* prefix; int value; };
+extern PrefixValue g_prefixes[15];             // 0x5edca8
 extern Collection* g_62b2fc;                   // building types
 extern float g_5c8900;
+class View {
+public:
+    void SetToolMode(unsigned mode, int requested);   // 0x4ddbd0 View_SetToolMode
+};
+extern View* g_gameWindow;                     // 0x6d0818
 class GridMap {
 public:
     char pad0[0x2129];
@@ -820,6 +879,12 @@ public:
     void TouchRegionSites();
     int SumCapacity(int v);
     int CountActive();
+    int CountKind4Idle();
+    unsigned FindByName2B(const char* name, int);
+    void RestoreQueued();
+    unsigned Add(BuildingObj* type, float x, float y, unsigned angle, int a7, unsigned char place);
+    unsigned FindByName4(const char* name);     // 0x416e20 Collection_FindByName4
+    unsigned char* RestoreSite(unsigned id, BuildingObj* o, int);   // 0x418a60 Sites_Restore
 };
 extern char vtbl_5c93cc[], vtbl_5c9414[], vtbl_5c8c50[];
 // An industry (building) type record (0x62b268).
@@ -841,14 +906,22 @@ public:
     unsigned char kind32;
     int count33;                               // vehicle entries (0xbc bytes)
     StrBuf entries37;
-    char pad3b[0xe4 - 0x3b];
+    char pad3b[0xbc - 0x3b];
+    int priorityBc;
+    char padc0[0xe4 - 0xc0];
     int e4;
-    char pade8[0x798 - 0xe8];
+    char pade8[0x78c - 0xe8];
+    int noneUndefined78c;
+    int someUnused790;
+    char pad794[0x798 - 0x794];
     int entry798;
     StrBuf buf79c;
     StrBuf buf7a0;
     char pad7a4[0x7ac - 0x7a4];
     int enabled7ac;
+    void UpdateEntryFlags();
+    void SetPriority2();
+    int StaticEntry(char* name, int* a, int* b);
     int TypeValue(int* out);
     int AllUnusedSomeUndefined();
     int CountAvailableVehicles(int flag);

@@ -470,7 +470,166 @@ int Table::CountActive() {
 int BuildingObj::GetCell(unsigned short* x, unsigned short* y) {
     unsigned char* r = (unsigned char*)g_62b268->Get(type173);
     if (r[0x32] != 1) return 0;
-    *x = cellXcb;
     *y = cellYcd;
+    *x = cellXcb;
     return 1;
+}
+
+
+// 0x40cd10 BuildingObj::TouchRegionSitesB
+// (Obj_TouchRegionSites) With option +0x1c3, looks up every site of its region's key list.
+void BuildingObj::TouchRegionSitesB() {
+    if (!g_game->regionSites1c3 || flag3d4 != 1) return;
+    Region* r = GetRegion();
+    for (int i = 0; i < r->keyCountEb; i++) g_stations->Get(*(unsigned short*)(r->keysEf + i * 6));
+}
+
+// 0x40ce60 BuildingObj::LoadRenamed
+// (Building_LoadRenamed) Loads it, its old type name "Radio Station" renamed first.
+int BuildingObj::LoadRenamed(int stream) {
+    char* name = name3ae;
+    if (!_stricmp(name, "Radio Station")) memcpy(name, "RadioStation", 13);
+    ResolveType3ae();
+    return Load(stream);
+}
+
+// 0x40d120 BuildingObj::SelectTrackTool
+// (ModelObj_SelectTrackTool) The track tool for it (mode 5 by +0x2a8 when active, else
+// mode 10 by +0x2a4), then it is selected.
+void BuildingObj::SelectTrackTool() {
+    if (V()->IsActive()) {
+        g_gameWindow->SetToolMode(5, v2a8);
+        Select();
+        return;
+    }
+    g_gameWindow->SetToolMode(10, id2a4);
+    Select();
+}
+
+// 0x40db30 BuildingObj::RegisterWithSites
+// (Building_RegisterWithSites) Registers it (+0x2a4) with the value of every site in its
+// region's key list.
+void BuildingObj::RegisterWithSites() {
+    Region* r = GetRegion();
+    for (int i = 0; i < r->keyCountEb; i++) {
+        unsigned char* e = r->keysEf + i * 6;
+        Station* site = (Station*)g_stations->Get(*(unsigned short*)e);
+        e = r->keysEf + i * 6;
+        site->AddKeyUnique(id2a4, *(int*)(e + 2));
+    }
+}
+
+// 0x411ce0 IndustryType::UpdateEntryFlags
+// (Obj_UpdateEntryFlags) For kind 2: +0x790 = some entry unused, +0x78c = every entry
+// has a type, or none is unused.
+void IndustryType::UpdateEntryFlags() {
+    noneUndefined78c = 0;
+    someUnused790 = 0;
+    if (kind32 != 2) return;
+    noneUndefined78c = 1;
+    unsigned char* e = (unsigned char*)entries37.p;
+    for (int i = 0; i < count33; i++, e += 0xbc) {
+        if (*(int*)e == 0) someUnused790 = 1;
+        if (*(int*)(e + 0x2c) == 0) noneUndefined78c = 0;
+    }
+    if (someUnused790 == 0) noneUndefined78c = 1;
+}
+
+// 0x411da0 IndustryType::StaticEntry
+// (Obj_StaticEntry) Its static type table entry: the name copied, two values out.
+int IndustryType::StaticEntry(char* name, int* a, int* b) {
+    int i = entry798;
+    const int* rec = (const int*)g_typeEntries + i * 9;
+    if (rec[1] == 0) return 0;
+    if (i == -1) return 0;
+    const char* s = (const char*)rec[0];
+    while ((*name++ = *s++) != 0) {
+    }
+    *a = rec[2];
+    *b = rec[3];
+    return 1;
+}
+
+
+// 0x40d2d0 BuildingObj::RefreshHighlight
+// (Obj_RefreshHighlight) Unhighlighted, then (world option +0x4ae7) when active with an
+// active, flagged (+0x5bc) station it is coloured (0x5f, 0x5f, 0xff).
+void BuildingObj::RefreshHighlight() {
+    ((BuildingVirtuals2*)this)->SetHighlight(0);
+    if (!g_world->highlight4ae7) return;
+    if (!V()->IsActive()) return;
+    if (!((Station*)(v2a8 ? g_stations->Get(v2a8) : 0))->Active()) return;
+    if (!((Station*)(v2a8 ? g_stations->Get(v2a8) : 0))->flag5bc) return;
+    ((BuildingVirtuals2*)this)->SetColor(0x5f, 0x5f, 0xff);
+}
+
+// 0x412af0 Table::FindByName2B
+// (Table_FindByName2) The id of the record named `name` (+4), first letters compared
+// uppercased first; 0 if none.
+unsigned Table::FindByName2B(const char* name, int) {
+    for (int i = 0; i < Count(); i++) {
+        const char* r = (const char*)At(i) + 4;
+        if ((char)ToUpper(name[0]) != (char)ToUpper(r[0])) continue;
+        if (_stricmp(r, name) == 0) return IdAt(i, 0);
+    }
+    return 0;
+}
+
+// 0x4128e0 IndustryType::SetPriority2
+// (Obj_SetPriority) Sort priority +0xbc: 3 if +0x78c, 4 for kind 2, else 99999, overridden
+// by the name-prefix table.
+void IndustryType::SetPriority2() {
+    priorityBc = 0x1869f;
+    if (noneUndefined78c)
+        priorityBc = 3;
+    else if (kind32 == 2)
+        priorityBc = 4;
+    for (PrefixValue* e = g_prefixes; e < g_prefixes + 15; e++)
+        if (_strnicmp((const char*)this + 4, e->prefix, strlen(e->prefix)) == 0) priorityBc = e->value;
+}
+
+// 0x4133b0 Table::RestoreQueued
+// (Buildings_RestoreQueued) The sites of the queued buildings, then every building regrounded.
+void Table::RestoreQueued() {
+    for (int n = GetQueueCount62ba64(); n > 0; n--) {
+        ((BuildingObj*)Get(PopQueue62ba70()))->RestoreSiteB();
+        ((App*)g_game)->LoadingPump(0, 0);
+    }
+    for (int i = 0; i < g_buildings->Count(); i++) ((BuildingObj*)g_buildings->At(i))->Reground();
+}
+
+// 0x4134d0 Table::Add
+// (Buildings_Add) A new building copied from a template, set up as type t at (x, y).
+unsigned Table::Add(BuildingObj* type, float x, float y, unsigned angle, int a7, unsigned char place) {
+    ModelObj* tmp = (ModelObj*)GameNew(0x3e1);
+    if (tmp) tmp = tmp->Construct();
+    unsigned id = ((Vehicles*)this)->Allocate(tmp, 0x3e1, 0, 0);
+    ((BuildingObj*)Get(id))->Setup(id, type, x, y, angle, place, a7);
+    if (tmp) {
+        tmp->Destruct();
+        GameDelete(tmp);
+    }
+    return id;
+}
+
+// 0x413b40 Table::CountKind4Idle
+// (Table_CountKind4Idle) Records with flag +0x3d4 == 1, state kind 4 and state byte +0xb9 == 0.
+int Table::CountKind4Idle() {
+    int n = 0;
+    for (int i = 0; i < Count(); i++) {
+        if (((BuildingObj*)At(i))->Flag3d4() != 1) continue;
+        if (!((BuildingObj*)At(i))->StateKindIs4()) continue;
+        if (((BuildingObj*)At(i))->StateB9() == 0) n++;
+    }
+    return n;
+}
+
+// 0x413eb0 StaticRecords::Find
+// (FindStaticRecord) The static record (28 x 0xb0 bytes) whose name (+0x10) is obj +0x123.
+void* StaticRecords::Find(unsigned char* obj) {
+    for (int k = 0; k < 28; k++) {
+        const char* name = *(const char**)(g_staticRecords + 0x10 + k * 0xb0);
+        if (name && _stricmp(name, (const char*)obj + 0x123) == 0) return g_staticRecords + k * 0xb0;
+    }
+    return 0;
 }

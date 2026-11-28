@@ -64,12 +64,19 @@ def build(src, show):
     if r.returncode:
         print(r.stdout + r.stderr)
         return []
+    return score_object(src, obj, show)
+
+
+def score_object(src, obj, show=False, only=None):
+    """Scores the marked functions of src in its compiled object (only: one address)."""
     syms = symbols(obj)
     scores = []
     for m in MARK.finditer(src.read_text(encoding="utf-8")):
         name = m.group(2)
         sym = syms.get(name)
         for a in m.group(1).split():
+            if only is not None and int(a, 16) != only:
+                continue
             if not sym:
                 print(f"{int(a, 16):06x} {name}: not in {obj.name}")
                 scores.append(0.0)
