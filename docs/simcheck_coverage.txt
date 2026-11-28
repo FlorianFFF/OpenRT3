@@ -113,7 +113,7 @@
 0040d270 Building_DropSharedDemand 19
 0040d2d0 Obj_RefreshHighlight 25
 0040d350 Obj_StateB9 1
-0040d360 Obj_StateKindIs4 15
+0040d360 Obj_StateKindIs4 16
 0040d380 Building_ChargeUpkeep 1
 0040d4c0 Model_FrameTimeWithAttached 57
 0040d540 Building_Price 1
@@ -465,7 +465,7 @@
 00426b10 Company_Logo 65
 00426be0 Company_EntryOpen 1
 00426c20 Company_CountTrack 21
-00426d60 Company_Dissolve 23
+00426d60 Company_Dissolve 24
 00426ef0 Company_Owner 31
 00426f20 Company_AutoName 1
 00427260 Company_HeadquartersSite 24
@@ -477,7 +477,7 @@
 004275c0 Company_IssueBond 11
 004276d0 Company_MonthEnd 69
 00427c70 Company_SetChairman 20
-00427e20 Company_Absorb 0
+00427e20 Company_Absorb 1
 00428420 Company_Init 19
 00428a10 Company_DropChairman 2
 00428a30 Company_InstallChairman 1
@@ -493,7 +493,7 @@
 00429b90 Companies_Save 76
 00429c10 Companies_BuildStationLinks 70
 00429c70 Company_DerivedStat 69
-0042a040 Company_AddStat 38
+0042a040 Company_AddStat 39
 0042a080 Company_PostStat 65
 0042a0e0 Obj_ArgMax67 3
 0042a130 Company_YearEstimate 65
@@ -552,8 +552,8 @@
 0042d670 Record42d5a0_SetName 3
 0042d690 List1a_Free 7
 0042d6c0 Obj_FreeFourLists 7
-0042d700 Load_CargoFlags 31
-0042d740 Obj_ListFlags 1
+0042d700 Load_CargoFlags 32
+0042d740 Obj_ListFlags 2
 0042d820 Text_ConvertTags 71
 0042da90 Record_EncodeTags 71
 0042db20 EventRules_Load 70
@@ -586,7 +586,7 @@
 00430560 RuleText_Expand 6
 00430b50 Events_AddTimed 1
 00430d70 EventRules_Save 71
-00431120 Scenario_CheckSetup 0
+00431120 Scenario_CheckSetup 1
 004315c0 Obj_FreeAllLists2 3
 004315d0 Effects_Apply 1
 004317c0 Event_ShowText 28
@@ -609,7 +609,7 @@
 004336d0 World_Construct 76
 00433730 Nop433730 3
 00433740 Obj_Rounded29 49
-00433790 Obj_Set21 19
+00433790 Obj_Set21 20
 004337a0 Obj_Get21 70
 004337b0 Obj_Get25 69
 004337c0 World_AddNamedEntry 70
@@ -664,10 +664,10 @@
 00435b50 World_YearEvents 70
 00436040 Nop436040 11
 00436050 Nop436050 63
-00436060 Nop436060 6
+00436060 Nop436060 7
 00436070 View_RefreshCompanyLists 19
-004360d0 View_RefreshForCompany 24
-00436170 View_RefreshCompanyAssets 1
+004360d0 View_RefreshForCompany 25
+00436170 View_RefreshCompanyAssets 2
 004361d0 World_RefreshColors 20
 00436350 Scenario_End 10
 00436590 Effects_Multiplier 76
@@ -1130,7 +1130,7 @@
 004611e0 NamedObj4611e0_Construct 70
 00461210 NamedObj4611e0_Destructor 70
 00461220 Thunk461220 4
-00461230 Marker_Init 0
+00461230 Marker_Init 1
 00461310 Thunk461310 71
 00461320 Thunk461320 71
 00461330 Obj_SelectWithMessage 0
@@ -1143,7 +1143,7 @@
 00461560 Collection5ce044_Destruct 4
 00461580 NamedObjs4611e0_Load 70
 00461650 Collection_SaveWithRecords5209b 76
-004616d0 Markers_Add 0
+004616d0 Markers_Add 1
 00461740 SceneObjects_Remove 4
 00461770 Objs_DropAllInRect 76
 00461830 Names_ApplyRegionVariants 70
@@ -1179,7 +1179,7 @@
 00468140 Collection5ce130_Destruct 4
 00468160 Loads_Age 70
 004681f0 Table_ReleaseKeyAny 63
-00468260 Table_ReleaseKey8 6
+00468260 Table_ReleaseKey8 7
 004682c0 Lots_UpdateLinked 22
 00468300 Lots_RebuildDemand 70
 004683f0 Obj_Free108 3
@@ -1415,9 +1415,9 @@
 00473a60 RegisterSyncChecks 24
 00473b40 Net_SendPendingRecords 11
 00473bf0 Buildings_ApplyQueuedMoves 23
-00473cc0 ReturnThis473cc0 1
-00473cd0 Nop473cd0 1
-00473ce0 News_Init 1
+00473cc0 ReturnThis473cc0 2
+00473cd0 Nop473cd0 2
+00473ce0 News_Init 2
 00473d70 Collection5ce418_Construct 76
 00473da0 Collection5ce418_Destruct 70
 00473dc0 Table_Newest14 1
@@ -1425,7 +1425,7 @@
 00473e70 Table_Oldest14 76
 00473ee0 Table_FindField14Prev 1
 00473f30 Table_FindField14Next 1
-00473f80 News_Add 1
+00473f80 News_Add 2
 00474030 Effect_PlaceScenery 0
 00474110 NamedObj474110_Construct 0
 00474130 SceneryEffect_Init 0
@@ -1461,7 +1461,7 @@
 00475030 Obj_ApplyStored3 65
 004750a0 Obj_SumEntrySizes 2
 004750e0 Obj_SumEntries6c 9
-00475100 Effect_Free 19
+00475100 Effect_Free 20
 00475240 Obj_SetElementFlag1d8 48
 004752b0 Obj_EntryClear1d8 48
 004752d0 EffectGroup_BrokenDownCrash 1
@@ -1669,7 +1669,7 @@
 00483a10 App_HandleEvent 77
 00483dd0 App_DispatchEvent 76
 00483ea0 App_PumpInput 76
-00483f20 App_DispatchEvent5 6
+00483f20 App_DispatchEvent5 7
 00483f70 App_Frame 77
 004840e0 App_Run 76
 00484440 Game_WinMain 77
@@ -1805,7 +1805,7 @@
 0048e220 Track_EndBackLink 45
 0048e2c0 Track_SetHighlight 15
 0048e310 Track_SetBlocked 64
-0048e340 Track_SetOwner 1
+0048e340 Track_SetOwner 2
 0048e3c0 Node_SameComponent 48
 0048e3f0 Tile_UpdateBlocked 1
 0048e540 Track_DropAndSettle 65
@@ -2075,7 +2075,7 @@
 004ac6d0 Train_LoadConsist 64
 004acaf0 Train_AutoAddCars 64
 004acb90 Train_PromptName 0
-004acda0 Train_Teardown 6
+004acda0 Train_Teardown 7
 004acf30 Train_UpdateSound 64
 004acf90 Train_SetState3 48
 004ad020 Train_SetState5 46
@@ -2103,7 +2103,7 @@
 004b2370 Collection_ReleaseAll2 71
 004b23b0 Collection5d00c8_Destruct 70
 004b23d0 Trains_Create 14
-004b2430 Trains_Remove 6
+004b2430 Trains_Remove 7
 004b24a0 Trains_Advance 70
 004b2580 Trains_ResolveClash 48
 004b2700 Trains_Load 70
@@ -2565,12 +2565,12 @@
 004f2d80 BuildingInfo_Show 1
 004f2e80 Global6d12bcSet 76
 004f2e90 SetGlobal6d12cc 2
-004f2ea0 Newspaper_Fill 1
-004f3750 Newspaper_DrawRules 1
-004f3880 Newspaper_DrawRulesCb 1
-004f38a0 Newspaper_Construct 1
-004f38f0 Newspaper_HandleEvent 1
-004f3a10 Newspaper_Show 1
+004f2ea0 Newspaper_Fill 2
+004f3750 Newspaper_DrawRules 2
+004f3880 Newspaper_DrawRulesCb 2
+004f38a0 Newspaper_Construct 2
+004f38f0 Newspaper_HandleEvent 2
+004f3a10 Newspaper_Show 2
 004f3b30 TrackWindow_Destruct 5
 004f3b90 Picker_Hover90ec 0
 004f3c60 Picker_HoverCb90ec 0
@@ -2906,7 +2906,7 @@
 0051ca00 Date_Format 76
 0051cf80 Language_Load 76
 0051d390 MinutesFromParts 76
-0051d3c0 DateToMinutes 25
+0051d3c0 DateToMinutes 26
 0051d3f0 MakeDate 76
 0051d460 DateFromMinutes 76
 0051d550 DateAddMinutes 70
@@ -3173,7 +3173,7 @@
 0052d950 Camera_AddListener 70
 0052d9a0 SceneObj_AddAttachment 70
 0052da00 Obj_AttachChannel 70
-0052da70 SceneObj_Register 6
+0052da70 SceneObj_Register 7
 0052daa0 Model_SetFrame 76
 0052daf0 Nop52daf0 71
 0052db00 Nop52db00 54
@@ -3363,7 +3363,7 @@
 00533e30 Terrain_Cell1681 76
 00533e50 Terrain_Cell1685 59
 00533e70 Terrain_RefreshPointGrids 76
-00533f20 Terrain_SetCellByte 42
+00533f20 Terrain_SetCellByte 41
 00533f80 Terrain_CellByte 71
 00533fe0 Terrain_SetFlag 72
 00534040 Terrain_GetFlag 71
@@ -3930,7 +3930,7 @@
 00556f00 PtrList_Next 76
 00556f20 PtrList_RemoveCurrent 76
 00556f90 PtrList_TailValue 76
-00556fa0 PtrList_CurrentValue 35
+00556fa0 PtrList_CurrentValue 36
 00556fb0 PtrList_AddBlock 76
 00557010 PtrList_FreePool 76
 005570b0 PtrList_Clear 76
@@ -4003,7 +4003,7 @@
 00559520 Widget_SetPicture 24
 005595d0 Panel_Draw 77
 00559c40 IconButton_HandleEvent 77
-00559f50 Widget_SetClip 15
+00559f50 Widget_SetClip 16
 00559f90 Scrollbar_Load 76
 0055a040 Scrollbar_Construct 76
 0055a080 Thunk55a080 77
@@ -4028,7 +4028,7 @@
 0055b8e0 Widget_TextLines 62
 0055b900 EditBox_Load 76
 0055ba20 EditBox_Delete 77
-0055ba70 EditBox_Construct 32
+0055ba70 EditBox_Construct 33
 0055bae0 EditBox_ScrollStates 76
 0055bc30 EditBox_Draw 77
 0055bd80 EditBox_InsertCursor 4
@@ -4139,7 +4139,7 @@
 00563e30 Thread_Start 24
 00563e90 Thread_Destruct 24
 00563ed0 Channels_PlayAll 1
-00563f10 Widget_RemoveListNode 12
+00563f10 Widget_RemoveListNode 13
 00563f20 Sound_RefreshArea 76
 00564150 KeyTable_Init 76
 00564170 Nop564170 3
@@ -4258,7 +4258,7 @@
 0056b490 BlockGrid_Load 70
 0056b510 BlockGrid_Save 71
 0056b580 Grid_AddPoint 71
-0056b700 BlockGrid_SetByte 42
+0056b700 BlockGrid_SetByte 41
 0056b770 Grid_RefreshPoints 70
 0056b8f0 StreamA_Get 23
 0056b940 StreamA_Put 23

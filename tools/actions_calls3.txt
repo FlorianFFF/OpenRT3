@@ -39,3 +39,10 @@
 # Engine and world
 65 call 520790 f i g6d4024                            # Obj_Sub2543 (engine: its texture memory field)
 65 call 434890 f v g6cec78 n0 p6cec78.25             # Obj_SetPlayer (the world's own player again)
+# Events: the rules dialog's setup check (text into scratch 4)
+66 call 431120 f i o62be18.0 n0 b4                    # Scenario_CheckSetup
+66 call 431120 f i o62be18.1 n0 b4
+# Markers (0x6ada80): a labelled marker at cell (10.5, 12.5)
+67 call 4616d0 f i g6ada80 n0 f10.5 f12.5 sTest n1    # Markers_Add
+# A merger: company 0 takes over company 3
+70 call 427e20 f v o62be10.0 n0 i62be10.3 n100       # Company_Absorb
