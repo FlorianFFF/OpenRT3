@@ -255,7 +255,7 @@ float __stdcall Map_SlopeAngle(float ax, float ay, float bx, float by) {
 
 // 0x402c90 StationTyped::Station173
 // (Obj_Station173) Its record in 0x62b268.
-void* StationTyped::Station173() { return g_62b268->Get(type173); }
+void* StationTyped::Station173() { unsigned t = type173; return g_62b268->Get(t); }
 
 // 0x404640 Company2::ConnectCityToPiece
 // (AI_ConnectCityToPiece) Links city `city` to piece `piece` from a new station of

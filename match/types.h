@@ -77,6 +77,8 @@ public:
     Building* GetBuilding();                   // 0x47de00 Obj_Building
     unsigned BuildingValue();                  // 0x47efe0 Obj_BuildingValue
     int ConnectedToHome(unsigned company);     // 0x4801a0 Station_ConnectedToHome
+    int Active();                              // 0x47fd50 Obj_BuildingStateActive
+    void Notify(int on);                       // 0x47dda0
     void UpdateRoutes();                       // 0x47df70 Station_UpdateRoutes
 };
 
@@ -135,7 +137,9 @@ public:
     int planes4c9e;
     char pad4ca2[0x66ae - 0x4ca2];
     int mpRunning66ae;                        // a running multiplayer game
-    char pad66b2[0x46c38 - 0x66b2];
+    char pad66b2[0x66ba - 0x66b2];
+    int v66ba;
+    char pad66be[0x46c38 - 0x66be];
     int sandbox46c38;
     void SetTime(int minutes);                 // 0x409e80 World_SetTime
     void RefreshTime();
@@ -658,6 +662,126 @@ public:
     float Rating();
 };
 
+// A string buffer member (0x53afd0 frees it).
+class StrBuf {
+public:
+    char* p;
+    void Free();                               // 0x53afd0 String_Free
+};
+class BuildingVirtuals;
+// A building object as its vtable functions see it (src/game/Buildings.cpp).
+class BuildingState;
+class BuildingObj {
+public:
+    char pad0[0x14];
+    unsigned char* frames14;                   // animations (24 bytes each), frames +0xc
+    char pad18[0x21 - 0x18];
+    int frame21;
+    char pad25[0x3a - 0x25];
+    int anim3a;
+    char pad3e[0x42 - 0x3e];
+    unsigned char flag42;
+    char pad43[0x173 - 0x43];
+    unsigned type173;
+    char pad177[0x246 - 0x177];
+    void* attached246;
+    char pad24a[0x276 - 0x24a];
+    unsigned owner276;
+    char pad27a[0x2a2 - 0x27a];
+    unsigned short v2a2;
+    unsigned short id2a4;
+    char pad2a6[0x2a8 - 0x2a6];
+    int v2a8;
+    char pad2ac[0x2c0 - 0x2ac];
+    float a2c0[10];
+    float a2e8[10];
+    float a310[10];
+    float a338[10];
+    float a360[10];
+    char pad388[0x3cc - 0x388];
+    unsigned ref3cc;
+    unsigned ref3d0;
+    unsigned char flag3d4;
+    char pad3d5[0x79c - 0x3d5];
+    StrBuf buf79c;
+    StrBuf buf7a0;
+    void* Ref3cc();
+    void* Station3d0();
+    void* Ref2a8();
+    void* OwnerCompany();
+    int StateB9();
+    int StateKindIs4();
+    void RefreshUpgrade();
+    void DropModel();
+    void Upgrade();                            // 0x45c310
+    void DropAttached();                       // 0x45c3c0
+    int CheckActive();
+    void NotifySiteOn();
+    void NotifySiteOff();
+    int NotActiveSite();
+    BuildingVirtuals* V() { return (BuildingVirtuals*)this; }
+    void Nop();
+    char Flag3d4();
+    float Float2c0(int i);
+    float Float2e8(int i);
+    float Float310(int i);
+    float Float338(int i);
+    float Float360(int i);
+    double Remaining(int i);
+    void Set2a2(unsigned short v);
+    int SetWorld66ba(int v);
+    float Const5c8900();
+    int Slot68RoundedA();
+    int Slot68RoundedB();
+    unsigned char GridByte();
+    void* AnimFrame();
+    void SetByte42Off();
+    void SetByte42On();
+    int Byte42();
+    int Return0A();
+    int Return1A();
+    int Return0B();
+    int Return0C();
+    int Return0D();
+    int Return1B();
+    int TypeKindIs1();
+    int TypeByteBa();
+    int TypeKind1Class3();
+    int Has2a8();
+    int BuildingState8c();
+    float CellX();                             // 0x455800 Obj_CellX
+    float CellY();                             // 0x455810 Obj_CellY
+    Station* GetStation();                     // 0x47de00 Obj_Building
+    unsigned char* Type() { unsigned t = type173; return (unsigned char*)g_62b268->Get(t); }
+};
+// Its virtual functions that the stubs call.
+class BuildingVirtuals {
+public:
+    virtual void v00(); virtual void v01(); virtual void v02(); virtual void v03();
+    virtual void v04(); virtual void v05(); virtual void v06(); virtual void v07();
+    virtual void v08(); virtual void v09(); virtual void v0a(); virtual void v0b();
+    virtual void v0c(); virtual void v0d(); virtual void v0e(); virtual void v0f();
+    virtual void v10(); virtual void v11(); virtual void v12(); virtual void v13();
+    virtual void v14();
+    virtual int Slot54(int v);                 // slot 0x15
+    virtual void v16(); virtual void v17(); virtual void v18(); virtual void v19();
+    virtual float Slot68();                    // slot 0x1a
+    virtual void v1b();
+    virtual int IsActive();                    // slot 0x1c (0x70)
+    virtual void v1d(); virtual void v1e(); virtual void v1f();
+    virtual unsigned char* State();            // slot 0x20 (0x80)
+};
+extern Collection* g_62b2fc;                   // building types
+extern float g_5c8900;
+class GridMap {
+public:
+    char pad0[0x2129];
+    unsigned char* regions2129;                // 0x1d7-byte cells
+    char pad212d[0x2145 - 0x212d];
+    int width2145;
+    unsigned char* RegionAt(int x, int y);
+    unsigned char GridByte(float x, float y);  // 0x44ad60 Map_GridByte
+};
 #pragma pack(pop)
 
 #endif

@@ -57,8 +57,7 @@ stand-in (`this` in ECX, arguments on the stack, callee pops), so matched object
 replace the rewrite's functions one by one, their calls to other members bound to the
 rewrite's functions by the linker.
 
-Progress: 43 functions, 32 at score 1.0 (identical apart from relocated operands). `match/AI.cpp`:
-0x401000, 0x401070, 0x4010b0, 0x4010d0 / 0x406bf0 / 0x409e60, 0x4010f0, 0x4013f0, 0x401940,
-0x402c00, 0x404c60, 0x407780, 0x4077e0, 0x407850, 0x407870, 0x409720 at 1.0; 0x4014b0 at 0.910,
-0x401860 at 0.862, 0x4019e0 at 0.851, 0x404640 at 0.794, 0x401300 at 0.767 and 0x402c90 at 0.600
-(one register). `match/Vehicles.cpp`: 0x40a150, 0x40a160, 0x40a590, 0x40a910, 0x40a9c0, 0x40aae0, 0x40af00, 0x40aeb0, 0x40afa0, 0x40b0b0, 0x40b5d0, 0x40b6a0, 0x40b720, 0x40b760, 0x40b7d0, 0x40b830 at 1.0; 0x40b060 at 0.973, 0x40acb0 at 0.941, 0x40b2d0 at 0.940, 0x40b010 at 0.700 and 0x40ab50 at 0.619.
+Shapes that recur: an id read from a record into a local before it is passed (`unsigned t = p->x; table->Get(t)`) keeps it in the register the original uses; float locals and float constants (`20.0f`) where the original computes in float, a function returning float where its result is added as a float; `a ? 2 : 1` rather than `(a) + 1`; `abs()` and `div()`; a plain zeroing loop where the original has `rep stosd` after the counter; each branch calling the function rather than setting a flag for one call after.
+
+Progress: 85 functions, 76 at score 1.0 (identical apart from relocated operands), in `match/AI.cpp`,
+`match/Vehicles.cpp` and `match/Buildings.cpp`; `python tools/matchbuild.py` lists each one's score.
