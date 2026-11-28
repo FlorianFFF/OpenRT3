@@ -9,6 +9,7 @@
 #include <windows.h>
 #include <initializer_list>
 #include "hook/hook.h"
+#include "core/d3dx8.h"
 #include "core/globals.h"
 #include "game/collection.h"
 #include "core/crt.h"
@@ -516,7 +517,7 @@ RT3_NOINLINE uint8_t* __fastcall Scene_Construct(uint8_t* s) {
     memset(s + 0x22b73, 0, 0x18);
     for (int32_t k = 0; k < 4; ++k) F<uint32_t>(s, 0x22b8f + k * 4) = 1;
     memset(s + 0x22b9f, 0, 0x18);
-    ((int32_t(__stdcall*)(uint32_t, void*))0x570fbd)(0, s + 0x5d);
+    (RT3_D3DX(D3DXCreateMatrixStack, 0x570fbd))(0, (void**)(s + 0x5d));
     for (int32_t k = 0; k < 6; ++k) {
         PtrList* l = (PtrList*)crt::operator_new(0x18);
         F<PtrList*>(s, 0x79 + k * 4) = l ? PtrList_Construct(l, 0, 1, 100) : nullptr;

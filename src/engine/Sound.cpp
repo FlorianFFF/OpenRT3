@@ -10,6 +10,7 @@
 #include <windows.h>
 #include <initializer_list>
 #include "hook/hook.h"
+#include "core/d3dx8.h"
 #include "core/globals.h"
 #include "game/collection.h"
 #include "core/ptrlist.h"
@@ -266,7 +267,7 @@ int32_t __fastcall Mesh_RayHit(uint8_t* o, int, const float* dir, const float* o
     if (o[0x20] & 4) {
         o[0x20] &= 0xfb;
         float det = 0.0f;
-        ((void*(__stdcall*)(void*, float*, const void*))0x56d8d9)(o + 0x8e, &det, o + 0xce);
+        (RT3_D3DX(D3DXMatrixInverse, 0x56d8d9))(o + 0x8e, &det, o + 0xce);
     }
     const float* m = (const float*)(o + 0x8e);
     float dx = (float)((double)z * m[8] + (double)x * m[0] + (double)y * m[4]);

@@ -9,6 +9,7 @@
 #include <initializer_list>
 #include <intrin.h>
 #include "hook/hook.h"
+#include "core/d3dx8.h"
 #include "core/globals.h"
 #include "core/ptrlist.h"
 #include "core/containers.h"
@@ -760,7 +761,7 @@ void __fastcall Font_Create(uint8_t* t) {
         imp::DeleteDC(dc);
     }
     uint8_t* g = g_engine;
-    ((int32_t(__stdcall*)(void*, void*, uint8_t*))0x5711b5)(F<void*>(g, 8), F<void*>(t, 4), t);
+    (RT3_D3DX(D3DXCreateFont, 0x5711b5))(F<void*>(g, 8), F<void*>(t, 4), (void**)t);
 }
 RT3_REPLACE(0x5512f0, Font_Create);
 

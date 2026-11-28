@@ -8,6 +8,7 @@
 #include <windows.h>
 #include <initializer_list>
 #include "hook/hook.h"
+#include "core/d3dx8.h"
 #include "core/globals.h"
 #include "game/collection.h"
 #include "hook/keepregs.h"
@@ -851,7 +852,7 @@ void __fastcall IndustryTypes_MarkAvailable(Collection* t) {
 // arguments in place, as the original does.
 float* __fastcall Camera_WorldCross(uint8_t* cam, int, float* out, float vx, float vy, float vz, float wx, float wy, float wz, float* len) {
     float inv[16], det, t[3];
-    ((void*(__stdcall*)(void*, float*, const void*))0x56d8d9)(inv, &det, cam + 0x18e);
+    (RT3_D3DX(D3DXMatrixInverse, 0x56d8d9))(inv, &det, cam + 0x18e);
     float* r = Vec3_Transform(&vx, 0, t, inv);
     memcpy(&vx, r, 12);
     Vec3_CrossInPlace(&vx, 0, &wx);

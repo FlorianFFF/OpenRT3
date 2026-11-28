@@ -9,6 +9,7 @@
 #include <stdio.h>
 #include <windows.h>
 #include "hook/hook.h"
+#include "core/d3dx8.h"
 #include "core/globals.h"
 #include "core/stream.h"
 #include "core/ptrlist.h"
@@ -1093,8 +1094,8 @@ RT3_NOINLINE void __fastcall SceneObj_ApplyQuat(uint8_t* o) {
     if (!(o[0x20] & 0x80)) return;
     o[0x20] |= 2;
     float rot[16], res[16];
-    ((void*(__stdcall*)(float*, const void*))0x56e092)(rot, o + 0x1ce);
-    ((void*(__stdcall*)(float*, const float*, const void*))0x56d3cd)(res, rot, o + 0x18e);
+    (RT3_D3DX(D3DXMatrixRotationQuaternion, 0x56e092))(rot, o + 0x1ce);
+    (RT3_D3DX(D3DXMatrixMultiply, 0x56d3cd))(res, rot, o + 0x18e);
     for (int k = 0; k < 16; ++k) F<float>(o, 0x18e + k * 4) = res[k];
 }
 RT3_REPLACE(0x52e990, SceneObj_ApplyQuat);
@@ -1106,10 +1107,10 @@ RT3_NOINLINE void __fastcall SceneObj_RotateAxis(uint8_t* o, int, float ax, floa
     o[0x20] |= 0x82;
     double s = Fsin(h);
     float q[4] = { (float)((double)ax * s), (float)((double)ay * s), (float)((double)az * s), (float)Fcos(h) };
-    auto normalize = (void*(__stdcall*)(void*, const void*))0x56e979;
+    auto normalize = RT3_D3DX(D3DXQuaternionNormalize, 0x56e979);
     normalize(q, q);
     float r[4];
-    ((void*(__stdcall*)(void*, const void*, const void*))0x56e8d0)(r, q, o + 0x1ce);
+    (RT3_D3DX(D3DXQuaternionMultiply, 0x56e8d0))(r, q, o + 0x1ce);
     for (int k = 0; k < 4; ++k) F<float>(o, 0x1ce + k * 4) = r[k];
     normalize(o + 0x1ce, o + 0x1ce);
 }
@@ -1371,9 +1372,9 @@ void __fastcall SceneObj_UpdateMatrix(uint8_t* o) {
     F<uint32_t>(o, 0x18a) = 0x3f800000;
     F<uint32_t>(o, 0x182) = F<uint32_t>(o, 0x1e6);
     float rot[16], res[16];
-    auto mul = (void*(__stdcall*)(float*, const void*, const float*))0x56d3cd;
+    auto mul = RT3_D3DX(D3DXMatrixMultiply, 0x56d3cd);
     if (!(o[0x20] & 0x80)) {
-        ((void*(__stdcall*)(float*, float, float, float))0x56e1a8)(rot, F<float>(o, 0x4f), F<float>(o, 0x4b),
+        (RT3_D3DX(D3DXMatrixRotationYawPitchRoll, 0x56e1a8))(rot, F<float>(o, 0x4f), F<float>(o, 0x4b),
                                                                    F<float>(o, 0x53));
         mul(res, rot, m);
     } else {
@@ -1484,7 +1485,7 @@ int32_t __fastcall Mesh_EmitPickTriangles(uint8_t* o, int, uint8_t* out, int32_t
         if (o[0x20] & 4) {
             o[0x20] &= ~4;
             float det = 0.0f;
-            ((void*(__stdcall*)(void*, float*, const void*))0x56d8d9)(o + 0x8e, &det, o + 0xce);
+            (RT3_D3DX(D3DXMatrixInverse, 0x56d8d9))(o + 0x8e, &det, o + 0xce);
             (void)det;
         }
         auto m = [&](int r, int c) { return (double)F<float>(o, 0x8e + r * 16 + c * 4); };
@@ -1536,10 +1537,10 @@ void __fastcall Mesh_FaceCamera(uint8_t* o, int, uint8_t* cam, int32_t key, int3
     float m[16] = { 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1 };
     float r[16];
     Camera_Angles(cam, 0, &yaw, &pitch, nullptr);
-    auto mul = (void*(__stdcall*)(float*, const float*, const float*))0x56d3cd;
-    ((void*(__stdcall*)(float*, float))0x56dda8)(r, (float)(-(double)pitch * *(const double*)rt3::Rdata(0x5c8628)));
+    auto mul = RT3_D3DX(D3DXMatrixMultiply, 0x56d3cd);
+    (RT3_D3DX(D3DXMatrixRotationX, 0x56dda8))(r, (float)(-(double)pitch * *(const double*)rt3::Rdata(0x5c8628)));
     mul(m, m, r);
-    ((void*(__stdcall*)(float*, float))0x56de44)(r, yaw);
+    (RT3_D3DX(D3DXMatrixRotationY, 0x56de44))(r, yaw);
     mul(m, m, r);
     const float* src = F<const float*>(sub, 0);
     float* dst = F<float*>(sub, 0x35);
@@ -1645,7 +1646,7 @@ RT3_REPLACE(0x52fdc0, Obj_MoveBy);
 // about its own axis (scaled by 0x5c9b08) by its angle times f (D3DX).
 RT3_NOINLINE void __fastcall SceneObj_ScaleRotation(uint8_t* o, int, float f) {
     float angle, axis[3];
-    ((void*(__stdcall*)(const void*, float*, float*))0x56e556)(o + 0x1ce, axis, &angle);
+    (RT3_D3DX(D3DXQuaternionToAxisAngle, 0x56e556))(o + 0x1ce, axis, &angle);
     const float k = *(const float*)rt3::Rdata(0x5c9b08);
     float ax = (float)((double)axis[0] * k);
     axis[0] = ax;

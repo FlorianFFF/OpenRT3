@@ -20,8 +20,22 @@ if not exist out\objt mkdir out\objt
 rem The game's read-only data, copied from RT3.exe for src\core\rdata.cpp (not in the repository).
 python tools\gen_rdata.py || exit /b 1
 set CFLAGS=/nologo /O2 /MT /W3 /EHsc /std:c++17 /Zi /Isrc /Iout\gen /D_CRT_SECURE_NO_WARNINGS /MP /arch:IA32 /fp:precise
+rem D3DX 8 (src\core\d3dx8.h): rt3re.dll calls the copy in the game image. With
+rem RT3_LINK_D3DX=1 it links an SDK's d3dx8.lib instead (RT3_DX81SDK, else next to this
+rem repository). The DirectX 8.1 SDK (October 2001) is not the exe's build: its SSE math
+rem differs (simcheck draws different vertices), so this stays off until a byte-identical
+rem d3dx8.lib (probably 8.1b) is found. The test DLL always uses the image's copy.
+if not defined RT3_DX81SDK set RT3_DX81SDK=%~dp0..\reversing_notes\tools\dx81sdk-main
+set D3DX_DEF=
+set D3DX_LIB=
+if "%RT3_LINK_D3DX%"=="1" if exist "%RT3_DX81SDK%\lib\d3dx8.lib" (
+    set D3DX_DEF=/DRT3_D3DX8_LINKED
+    rem (d3dx8.lib names VC6's iostream library libci.lib, which it does not use; its
+    rem _snprintf / sscanf are the old CRT's, its CPU detection reads the registry)
+    set D3DX_LIB="%RT3_DX81SDK%\lib\d3dx8.lib" /NODEFAULTLIB:libci.lib legacy_stdio_definitions.lib advapi32.lib
+)
 set LIB_SRC=src\developer_menu.cpp src\hook\*.cpp src\core\*.cpp src\engine\*.cpp src\game\*.cpp src\assets\*.cpp
-cl %CFLAGS% /LD src\dllmain.cpp src\harness.cpp src\drawtrace.cpp %LIB_SRC% /Foout\obj\ /Fdout\rt3re.pdb /Fe:out\rt3re.dll /link /MAP:out\rt3re.map user32.lib gdi32.lib ole32.lib version.lib || exit /b 1
+cl %CFLAGS% %D3DX_DEF% /LD src\dllmain.cpp src\harness.cpp src\drawtrace.cpp %LIB_SRC% /Foout\obj\ /Fdout\rt3re.pdb /Fe:out\rt3re.dll /link /MAP:out\rt3re.map user32.lib gdi32.lib ole32.lib version.lib %D3DX_LIB% || exit /b 1
 cl %CFLAGS% /LD tests\*.cpp %LIB_SRC% /Foout\objt\ /Fdout\rt3re_test.pdb /Fe:out\rt3re_test.dll /link /MAP:out\rt3re_test.map user32.lib version.lib || exit /b 1
 cl %CFLAGS% src\launcher\launcher.cpp /Foout\obj\ /Fe:out\rt3re.exe || exit /b 1
 rem Standalone: loads RT3.exe's image at 0x400000 itself (see openrt3.cpp).

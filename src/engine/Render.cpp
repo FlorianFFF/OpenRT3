@@ -8,6 +8,7 @@
 #include <windows.h>
 #include <initializer_list>
 #include "hook/hook.h"
+#include "core/d3dx8.h"
 #include "core/globals.h"
 #include "core/ptrlist.h"
 #include "core/crt.h"
@@ -233,13 +234,13 @@ void __fastcall Renderer_SetTimeOfDay(uint8_t* r, int, int32_t secs, int32_t nig
 
 // D3DX8 statics in the exe.
 static inline void MatMul(void* out, const void* a, const void* b) {
-    ((void*(__stdcall*)(void*, const void*, const void*))0x56d3cd)(out, a, b);
+    (RT3_D3DX(D3DXMatrixMultiply, 0x56d3cd))(out, a, b);
 }
 
-static inline void MatTranspose(void* out, const void* m) { ((void*(__stdcall*)(void*, const void*))0x56d616)(out, m); }
+static inline void MatTranspose(void* out, const void* m) { (RT3_D3DX(D3DXMatrixTranspose, 0x56d616))(out, m); }
 
 static inline void MatInverse(void* out, float* det, const void* m) {
-    ((void*(__stdcall*)(void*, float*, const void*))0x56d8d9)(out, det, m);
+    (RT3_D3DX(D3DXMatrixInverse, 0x56d8d9))(out, det, m);
 }
 
 // Device +0x25df (IDirect3DDevice8): SetTransform (vtbl +0x94), Clear (+0x90).
@@ -332,7 +333,7 @@ inline uint8_t* Eng() { return g_engine; }
 inline void* D3DCreate(uint32_t sdk) { return ((void*(__stdcall*)(uint32_t))0x56c850)(sdk); }
 // D3DXAssembleShaderFromFile (statically linked D3DX).
 inline int32_t AssembleShader(const char* file, void** buf) {
-    return ((int32_t(__stdcall*)(const char*, uint32_t, void*, void**, void*))0x57104e)(file, 0, nullptr, buf, nullptr);
+    return (RT3_D3DX(D3DXAssembleShaderFromFileA, 0x57104e))(file, 0, nullptr, buf, nullptr);
 }
 // Appends string `id` (formatted with the current text and up to two more
 // strings) to the device report +0x3c.
@@ -510,7 +511,7 @@ static inline int32_t Clamp255(int32_t v) { return v < 0 ? 0 : v > 0xff ? 0xff :
 static inline double Fl_201(uint32_t a) { return *(const float*)rt3::Rdata(a); }
 
 static inline void LookAt(void* out, const float* eye, const float* at, const float* up) {
-    ((void*(__stdcall*)(void*, const float*, const float*, const float*))0x56e2d2)(out, eye, at, up);
+    (RT3_D3DX(D3DXMatrixLookAtLH, 0x56e2d2))(out, eye, at, up);
 }
 
 static inline double Fl_206(uint32_t a) { return *(const float*)rt3::Rdata(a); }
@@ -569,7 +570,7 @@ RT3_NOINLINE void __fastcall Render_SetProjection(uint8_t* r, int, int32_t w, in
     float bottom = (float)((b - a) * s);
     float right = (float)(((double)F<float>(r, 0x25ef) + k) * s);
     float left = (float)(((double)F<float>(r, 0x25ef) - k) * s);
-    ((void*(__stdcall*)(void*, float, float, float, float, float, float))0x56e41a)(r + 0x352f, left, right, bottom,
+    (RT3_D3DX(D3DXMatrixPerspectiveOffCenterLH, 0x56e41a))(r + 0x352f, left, right, bottom,
                                                                                    top, 8.0f, 65535.0f);
     F<float>(r, 0x36f9) = (float)((double)inv * F<float>(F<uint8_t*>(r, 0x83c), 0x49));
     SetTransform(r, 3, r + 0x352f);
@@ -723,7 +724,7 @@ RT3_REPLACE(0x544860, Render_TransformWorld);
 // 0xff when behind the eye (w < 1) or past the far plane.
 int32_t __fastcall Render_ProjectPoint(uint8_t* r, int, float x, float y, float z, float* sx, float* sy) {
     float m1[16], m[16];
-    auto mul = (void*(__stdcall*)(float*, const void*, const void*))0x56d3cd;
+    auto mul = RT3_D3DX(D3DXMatrixMultiply, 0x56d3cd);
     mul(m1, r + 0x34ef, r + 0x35ef);
     mul(m, m1, r + 0x352f);
     double w = (double)m[3] * x + (double)m[7] * y + (double)m[11] * z + m[15];
@@ -1924,7 +1925,7 @@ RT3_REPLACE(0x5480a0, PointLineDistance);
 // 0x548120. Identity world (D3DX translation 0) and the projection for the stored size.
 void __fastcall Render_ResetWorld(uint8_t* r) {
     uint8_t* m = r + 0x34ef;
-    ((void*(__stdcall*)(void*, float, float, float))0x56dd2a)(m, 0.0f, 0.0f, 0.0f);
+    (RT3_D3DX(D3DXMatrixTranslation, 0x56dd2a))(m, 0.0f, 0.0f, 0.0f);
     F<uint32_t>(r, 0x352b) = 0x3f800000;
     F<uint32_t>(r, 0x3517) = 0x3f800000;
     F<uint32_t>(r, 0x3503) = 0x3f800000;
@@ -2036,7 +2037,7 @@ void __fastcall Renderer_SetupViews(uint8_t* r, int, uint8_t* cam, uint8_t refle
     uint8_t* lvl = r + F<int32_t>(r, 0x36f3) * 0x33;
     float sx = (float)((double)px - F<float>(lvl, 0x867));
     float sz2 = (float)((double)pz - F<float>(lvl, 0x86f) * D(0x5c8758));
-    ((void*(__stdcall*)(void*, float, float, float, float))0x56e4bb)(r + 0x356f, size, size, -65535.0f, 65535.0f);
+    (RT3_D3DX(D3DXMatrixOrthoLH, 0x56e4bb))(r + 0x356f, size, size, -65535.0f, 65535.0f);
     F<float>(r, 0x3701) = px;
     F<float>(r, 0x3705) = py;
     F<float>(r, 0x3709) = pz;
@@ -2570,7 +2571,7 @@ RT3_NOINLINE int32_t __fastcall Render_InitDevice(uint8_t* r, int, uint8_t fullS
     }
     uint32_t gamma = F<uint32_t>(F<uint8_t*>(r, 0x83c), 0x2f);
     if (gamma != 0x3f800000) Render_SetGamma(r, 0, *(float*)&gamma);
-    ((void(__stdcall*)(uint32_t, void*))0x570fbd)(0, r + 0x33ab);
+    (RT3_D3DX(D3DXCreateMatrixStack, 0x570fbd))(0, (void**)(r + 0x33ab));
     Sound_BuildCapsReport(r);
     Render_BlankFrames(r);
     r[0x254d] = 0;

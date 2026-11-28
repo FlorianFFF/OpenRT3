@@ -9,6 +9,7 @@
 #include <windows.h>
 #include <initializer_list>
 #include "hook/hook.h"
+#include "core/d3dx8.h"
 #include "core/globals.h"
 #include "game/collection.h"
 #include "core/crt.h"
@@ -1367,10 +1368,10 @@ RT3_REPLACE(0x565f40, Particle_Advance);
 RT3_NOINLINE void __stdcall Points_RotateAxis(float angle, float* pts) {
     float m[16] = {};
     m[0] = m[5] = m[10] = m[15] = 1.0f;
-    ((void*(__stdcall*)(float*, const void*, float))0x56df7d)(m, (const void*)0xd97b98, angle);
+    (RT3_D3DX(D3DXMatrixRotationAxis, 0x56df7d))(m, (const void*)0xd97b98, angle);
     for (int k = 0; k < 4; ++k) {
         float in[3] = { pts[k * 3], pts[k * 3 + 1], pts[k * 3 + 2] }, out[4];
-        ((void*(__stdcall*)(float*, const float*, const float*))0x56cd3c)(out, in, m);
+        (RT3_D3DX(D3DXVec3TransformCoord, 0x56cd3c))(out, in, m);
         pts[k * 3] = out[0];
         pts[k * 3 + 1] = out[1];
         pts[k * 3 + 2] = out[2];
@@ -1437,10 +1438,10 @@ void __fastcall Particles_FrameSetup(uint8_t* cam) {
     float m[16] = { 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1 };
     float r[16];
     Obj_GetXY10(cam, 0, (uint32_t*)&yaw, (uint32_t*)&pitch);
-    auto mul = (void*(__stdcall*)(float*, const float*, const float*))0x56d3cd;
-    ((void*(__stdcall*)(float*, float))0x56dda8)(r, -pitch);
+    auto mul = RT3_D3DX(D3DXMatrixMultiply, 0x56d3cd);
+    (RT3_D3DX(D3DXMatrixRotationX, 0x56dda8))(r, -pitch);
     mul(m, m, r);
-    ((void*(__stdcall*)(float*, float))0x56de44)(r, yaw);
+    (RT3_D3DX(D3DXMatrixRotationY, 0x56de44))(r, yaw);
     mul(m, m, r);
     const double z = Fl_191(0x5c8598), k = Fl_191(0x5c9b08);
     double a = m[8] * z;

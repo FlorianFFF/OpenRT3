@@ -9,6 +9,7 @@
 #include <windows.h>
 #include <initializer_list>
 #include "hook/hook.h"
+#include "core/d3dx8.h"
 #include "core/globals.h"
 #include "game/collection.h"
 #include "core/crt.h"
@@ -1110,7 +1111,7 @@ RT3_NOINLINE void __stdcall Texture_DecompressDxt3(uint8_t* rec) {
     if (F<void*>(rec, 0x2a) || !F<void*>(rec, 0x2e)) return;
     int32_t w = F<int32_t>(rec, 8), h = F<int32_t>(rec, 0xc);
     void* dev = F<void*>(g_engine, 8);
-    auto create = (int32_t(__stdcall*)(void*, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, void**))0x570691;
+    auto create = RT3_D3DX(D3DXCreateTexture, 0x570691);
     void* texA = nullptr;
     void* texB = nullptr;
     create(dev, w, h, 1, 0, 0x33545844, 3, &texA);
@@ -1121,9 +1122,9 @@ RT3_NOINLINE void __stdcall Texture_DecompressDxt3(uint8_t* rec) {
     level(texA, &surfA);
     level(texB, &surfB);
     int32_t rect[4] = { 0, 0, w, h };
-    ((int32_t(__stdcall*)(void*, void*, void*, const void*, uint32_t, uint32_t, void*, const void*, uint32_t, uint32_t))0x57025d)(
+    (RT3_D3DX(D3DXLoadSurfaceFromMemory, 0x57025d))(
         surfA, nullptr, nullptr, F<void*>(rec, 0x2e), 0x33545844, (uint32_t)((w >> 2) << 4), nullptr, rect, 0xffffffff, 0);
-    ((int32_t(__stdcall*)(void*, void*, void*, void*, void*, void*, uint32_t, uint32_t))0x5706f7)(
+    (RT3_D3DX(D3DXLoadSurfaceFromSurface, 0x5706f7))(
         surfB, nullptr, nullptr, surfA, nullptr, nullptr, 0xffffffff, 0);
     Release_139(surfA);
     Release_139(texA);
