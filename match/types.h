@@ -148,11 +148,19 @@ public:
     void Clear();                              // 0x518600 Collection_Clear
     void DestructBase();                       // 0x518bd0 Collection_Destruct
     void SaveWithRecords(int stream, int recordSize);
+    int LoadWithRecords(int stream, int recordSize);
+    Vehicles* Construct();
+    void BaseConstruct();                      // 0x517ce0 Collection_SetVtbl
+    void Init(int, int, int, int, int, int, int);   // 0x518570 Collection_Init
+    void LoadTypes();                          // 0x40acb0 Airplanes_LoadTypes
+    int LoadBase(int stream, int recordSize);  // 0x518680 Collection_Load
     void Save(int stream, int recordSize);     // 0x517d90 Collection_Save
     void DriveAllV(float dt);
     unsigned Allocate(void* rec, int size, int, int);   // 0x518900 Collection_Allocate
     void Release(unsigned id);                 // 0x518a30 Collection_Release
-    char pad0[0x90];
+    char pad0[0x88];
+    int count88;
+    int next8c;
     char types90[1];                           // 0x5c-byte type records
     void MaybeSpawn(float minutes);            // 0x40b0b0 Vehicles_MaybeSpawn
     void MaybeSpawnFlight(float minutes, int); // 0x40b2d0 Vehicles_MaybeSpawnFlight
@@ -253,6 +261,16 @@ public:
     virtual void Save(int stream);             // slot 0x11
 };
 void __fastcall StreamMarker(int stream, int marker);   // 0x531340
+int __fastcall StreamExpect(int stream, int marker, int, int);   // 0x531360
+// A record that loads itself (virtual slot 0x10).
+class LoadedRecord {
+public:
+    virtual void v00(); virtual void v01(); virtual void v02(); virtual void v03();
+    virtual void v04(); virtual void v05(); virtual void v06(); virtual void v07();
+    virtual void v08(); virtual void v09(); virtual void v0a(); virtual void v0b();
+    virtual void v0c(); virtual void v0d(); virtual void v0e(); virtual void v0f();
+    virtual int Load(int stream);              // slot 0x10
+};
 extern char vtbl_5c8a0c[];                     // the vehicle table's vtable
 extern Loads* g_loads;                         // 0x6ada90
 class Camera {

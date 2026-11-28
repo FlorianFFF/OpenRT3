@@ -208,3 +208,33 @@ void Ambient::Start() {
     g_sound->state[5] = 1;
     g_62b248 = 1;
 }
+
+// 0x40b5d0 Vehicles::LoadWithRecords
+// (NamedObjs456900_Load) The table between markers 0x2af9 / 0x2afa, then every record
+// (given a fresh record's vtable) loading itself, then marker 0x2afb.
+int Vehicles::LoadWithRecords(int stream, int recordSize) {
+    int n = StreamExpect(stream, 0x2af9, 0, 0);
+    n += LoadBase(stream, recordSize);
+    n += StreamExpect(stream, 0x2afa, 0, 0);
+    for (int i = 0; i < Count(); i++) {
+        LoadedRecord* r = (LoadedRecord*)At(i);
+        VehicleTemplate tmp;
+        *(void**)r = *(void**)&tmp;
+        n += r->Load(stream);
+    }
+    return StreamExpect(stream, 0x2afb, 0, 0) + n;
+}
+
+// 0x40aeb0 Vehicles::Construct
+// (Airplanes_Construct) The airplane type table: a collection (vtable 0x5c8a0c), its types
+// cleared, then loaded.
+Vehicles* Vehicles::Construct() {
+    BaseConstruct();
+    *(void**)this = vtbl_5c8a0c;
+    Init(0, 0, 5, 10, 0, 0, 0);
+    for (int k = 0; k < 0x2e0; k++) ((int*)types90)[k] = 0;
+    next8c = 9999;
+    count88 = 0;
+    LoadTypes();
+    return this;
+}
