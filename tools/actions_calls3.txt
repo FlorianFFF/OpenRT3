@@ -1,0 +1,26 @@
+# More calls of functions no play-through reaches through their exe address
+# (see tools/actions_calls.txt): simcheck mature.gmc 300 --do=@tools/actions_calls3.txt.
+# 0x62bae0 cities, 0x62be10 companies, 0x6ceb9c players, 0x62be18 events,
+# and *(0x62c120 +0x2129) the map cells.
+#
+# Collections
+50 call 4010b0 f i g62bae0 n0 n0 n0   # Collection_GetAt
+50 call 4010b0 f i g62bae0 n0 n2 n0
+50 call 4010d0 f i g62bae0 n0 n1      # Collection_RecordAt
+50 call 406bf0 f i g62bae0 n0 n3      # Collection_RecordAt2
+51 call 518b20 f v g62bae0 n0 i62bae0.0 i62bae0.1 n0   # Collection_SwapOrder (list 0: no change)
+52 call 455370 f i g62be18            # Table_Newest
+# Cities, companies, players
+53 call 42c7d0 f i p62c120.2129 n0 n1  # Chain_Contains (map cell 0: *(map +0x2129))
+53 call 42c7d0 f i p62c120.2129 n0 n4
+54 call 426be0 f i o62be10.0 n0 n0     # Company_EntryOpen
+54 call 426be0 f i o62be10.0 n0 n3
+55 call 476c40 f i o6ceb9c.0 n0 i62be10.0 n0 n0 n0   # Player_CanSellShares
+55 call 476c40 f i o6ceb9c.0 n0 i62be10.1 n1 n1000 n0
+# Events
+56 call 42df30 f i o62be18.0          # Record_AnyKind1
+56 call 42df70 f i o62be18.0          # Record_AnyKind2
+56 call 42dfb0 f i o62be18.0          # Record_AnyKind4
+56 call 42e2b0 f i o62be18.0          # Obj_AnyKind4to7
+# Dev menu: AI players' cash (booked, compared in the save)
+58 call 464260 f v n5000              # Players_AdjustAiCash
