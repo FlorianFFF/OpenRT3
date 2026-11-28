@@ -128,3 +128,5 @@
 190 shot
 # The game window's selected station / company field
 195 call 4c16e0 f i                                   # Screen90
+# The first scenery effect deleted again (its teardown, then the slot)
+196 call 474510 f v g6cea50 n0 i6cea50.0               # EffectObjs_Delete

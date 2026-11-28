@@ -1436,7 +1436,7 @@
 00474300 Nop474300 1
 00474310 EffectObj_Tooltip 1
 004743d0 NamedObj474110_Destructor 1
-00474400 EffectObj_Teardown 0
+00474400 EffectObj_Teardown 1
 00474430 Obj_Visible474430 1
 00474450 Collection5ce4a8_Construct 82
 00474480 Collection5ce4a8_Destruct 4
