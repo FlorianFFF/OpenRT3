@@ -148,6 +148,7 @@ DIFFTEST(text_ToUpper) {
 register layout. The full test setup is described in **[docs/testing.md](docs/testing.md)**:
 difftests, the generic leaf test, `simcheck.py` (saves, scenarios, the editor, scripted calls,
 drawing), `mpcheck.py` (host and client), coverage, `callcheck.py`, and the mod-free test mirror.
+Differences and problems found but not fixed yet are listed in **[docs/known_bugs.md](docs/known_bugs.md)**.
 
 ## 🗂 Layout
 
@@ -161,7 +162,7 @@ src/launcher/   rt3re.exe and OpenRT3.exe
 tests/          differential tests
 tools/          progress, simcheck, mpcheck, coverage, test mirror, format tools, vc.bat
 decomp/         full Ghidra decompile, one .c per function (regenerable, not committed)
-docs/           progress, coverage, testing, fun findings
+docs/           progress, coverage, testing, known bugs, fun findings
 ```
 
 Only `Misc.cpp` and `MouseCursor.cpp` are known original file names, because the exe still

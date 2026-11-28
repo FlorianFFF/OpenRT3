@@ -1,0 +1,42 @@
+# Known bugs
+
+Everything known to be wrong or unexplained, to be fixed later. Three kinds:
+the rewrite behaving differently from the original (these break "identical first"),
+problems in the checks themselves, and bugs of the original game that the rewrite
+keeps on purpose (marked `QUIRK` in the source; listed here only when they crash or
+block a check).
+
+When one is fixed, move it to "Fixed" with the commit.
+
+## The rewrite differs from the original
+
+| What | Seen in | Status |
+|---|---|---|
+| Loading a developer map back (`World_LoadMap` of a `.smp` the world exported) gives different terrain point heights (about 4700 save writes, the point blocks of `BlockGrid_Save`). Switching off any one of `Grid_AddPoint`, `Grid_SlotPos` or `Terrain_HeightAt` matches; keeping the height on the x87 stack in `StorePoint` (patch tried) matches here but breaks seven ordinary long runs, so the precision difference is more likely in what `Terrain_HeightAt` leaves on the x87 stack. | `simcheck mature.gmc 300` with `tools/actions_calls3.txt` plus `110 call 446d40 f v g6cec78 n0 scalls3.smp` | open |
+| After that load, one more point block (save write #726) differs now and then: one run matches, the next does not. | as above | open |
+
+## Problems in the checks
+
+| What | Seen in | Status |
+|---|---|---|
+| The difftest `ui_LedgerInit` failed once and then passed four times in a row. | `build.bat test` | open: cause unknown |
+| `actions_tour.txt` differed once in one save write (#362404), and `actions_company.txt` once in the drawing of frame 1; both matched in the next four runs. | `simcheck mature.gmc 600 / 400` | open: flaky, cause unknown |
+| The two-player save transfer: the client hangs when the transfer starts, so `NetMsg_BeginTransfer` / `TransferChunk` / `EndTransfer` / `SaveGame` never run in a two-player check. | `tools/mpcheck.py` with the host starting from a save it sends | open |
+| The internet lobby (GameSpy) cannot run: its master server is gone. About 15 `Lobby_` / `Peer_` / `GameList_` functions need a small fake master server on localhost. | coverage, "network flows" group | open |
+| `EffectGroup_Rocket` / `EffectGroup_Fireworks` take their flags in EAX, which the harness's `call` cannot set. | coverage | open: needs a harness option |
+| `MapEditor_FillPaint` / `Map_FloodFill`: the map editor window's fill shape (+0x8c = 1) is not reached by the editor scripts. | coverage | open: find the button that sets it |
+| The train list filter callbacks (`TrainList_FilterCb`, `TrainList_AgeFilterCb`) fault when called with the train list open: they belong to another dialog (children 0x2759 / 0x275a). Same fault in the original. | `tools/actions_windows.txt` (calls removed) | open: find their dialog |
+
+## Bugs of the original game
+
+| What | Effect | Status |
+|---|---|---|
+| A proxy fight request (multiplayer message 0x4a): the host can get an answer for a request it already settled and then reads through a null record (`Peer_CollectAnswer4b`). | the original host crashes | kept as in the original; left out of the two-player scripts |
+
+## Fixed
+
+| What | Fix |
+|---|---|
+| `Terrain_Rec` (0x534f40) returned without the original's EDX (the record base), which callers in the exe go on using. | naked, as the original |
+| `Render_FogEnabled` (0x532370) zero-extended its byte; the original sets only AL. | naked, as the original |
+| `Train_AutoName` (0x426f20) was named for trains; it names a company (calling it on a train wrecks the train's orders). | renamed `Company_AutoName` |

@@ -84,3 +84,5 @@
 # RLE packing without stream callbacks (-3: the entry check)
 94 call 56c3e0 f i n0 n0                             # Rle_Pack
 94 call 56c630 f i n0 n0                             # Rle_Unpack
+# The developer map format (.smp, in the test mirror): the world exported (loading it back differs: docs/known_bugs.md)
+100 call 446240 f v g6cec78 n0 scalls3.smp              # World_ExportMap

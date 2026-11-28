@@ -27,7 +27,11 @@ import tempfile
 from pathlib import Path
 
 GAME = Path(__file__).resolve().parents[2] / "Railroad Tycoon 3 Full Game"
-MIRROR = Path(tempfile.gettempdir()) / "rt3_stock"
+# RT3_MIRROR: another mirror folder (tools/simsuite.py runs checks in parallel, one
+# mirror each); it must be a folder of its own in %TEMP%, never the game folder.
+MIRROR = Path(os.environ.get("RT3_MIRROR") or Path(tempfile.gettempdir()) / "rt3_stock")
+if MIRROR.resolve() == GAME.resolve() or Path(tempfile.gettempdir()).resolve() not in MIRROR.resolve().parents:
+    raise RuntimeError(f"RT3_MIRROR={MIRROR}: the test mirror must be a folder in {tempfile.gettempdir()}")
 # Mods, and the files a run writes (created fresh in the mirror).
 SKIP = {"dinput8.dll", "dinput8.dll.bak", "rt3re.ini", "rt3re.log", "difftest.log", "stall.txt",
         "difftest.coverage", "difftest_leaves.log", "difftest_leaves.coverage", "leaves_current.txt"}

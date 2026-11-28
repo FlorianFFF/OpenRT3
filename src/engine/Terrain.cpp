@@ -508,7 +508,14 @@ RT3_REPLACE(0x532310, Render_SetFog);
 void __fastcall Render_DisableFog(uint8_t* r) { r[0x15b4] = 0; }
 RT3_REPLACE(0x532360, Render_DisableFog);
 
-uint8_t __fastcall Render_FogEnabled(uint8_t* r) { return r[0x15b4]; }
+// Only AL is set: the original's callers read the whole of EAX, the upper bytes
+// being what they held before the call.
+__declspec(naked) uint8_t __fastcall Render_FogEnabled(uint8_t*) {
+    __asm {
+        mov al, byte ptr [ecx + 0x15b4]
+        ret
+    }
+}
 RT3_REPLACE(0x532370, Render_FogEnabled);
 
 void __fastcall Render_GetFog(uint8_t* r, int, uint32_t* a, uint32_t* b, uint32_t* c, uint32_t* d, uint32_t* e,
@@ -1605,7 +1612,19 @@ RT3_NOINLINE int32_t __fastcall Terrain_KindIs3Or5(uint8_t* r, int, int32_t x, i
 }
 RT3_REPLACE(0x534f00, Terrain_KindIs3Or5);
 
-RT3_NOINLINE uint8_t* __fastcall Terrain_Rec(uint8_t* r, int, int32_t x, int32_t y) { return Rec(r, x, y); }
+// 0x534f40. Terrain record of cell (x, y) (3 bytes each, rows +0x15dd, base +0x165d).
+// Returns with EDX = the base, which the original's callers go on using.
+__declspec(naked) uint8_t* __fastcall Terrain_Rec(uint8_t*, int, int32_t, int32_t) {
+    __asm {
+        mov eax, dword ptr [ecx + 0x15dd]
+        imul eax, dword ptr [esp + 8]
+        add eax, dword ptr [esp + 4]
+        mov edx, dword ptr [ecx + 0x165d]
+        lea eax, [eax + eax * 2]
+        add eax, edx
+        ret 8
+    }
+}
 RT3_REPLACE(0x534f40, Terrain_Rec);
 
 // 0x534f60. Constructs the terrain renderer (vtable 0x5dd25c).

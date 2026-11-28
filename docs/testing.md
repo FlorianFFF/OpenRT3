@@ -116,6 +116,12 @@ the rewrite calls (a `strcmp` where the original calls `stricmp` shows up there)
 `RT3RE_TRACE=<addr>,...` logs every call of those exe functions with their arguments, for
 tracking down a difference.
 
+`tools/simsuite.py [--jobs=N] [--file=<list>] [--coverage-dir=<dir>]` runs a whole set of
+simcheck checks in parallel (one game is one CPU core): worker k plays in a mirror of its own,
+`%TEMP%\rt3_stock_<k>` (`RT3_MIRROR`), with its own run lock, while the suite holds the shared
+lock so no build replaces the DLL meanwhile. Without `--file` it runs the standard set (every
+save, scenario, editor and scripted-call check).
+
 Tests and simcheck run in `%TEMP%\rt3_stock`, a mirror of the game folder without mods
 (`tools/stockgame.py`), so they always compare against the unmodified game. The game's data
 is shared read-only; what the game writes (settings, logs, saves) stays in the mirror, and
