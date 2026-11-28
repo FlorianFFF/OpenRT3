@@ -153,6 +153,25 @@ void Company2::AiBuyIndustry() {
     g_messageLog->Add(text, 0x11, id, b->id2a4);
 }
 
+// 0x401860 Company2::HomeStation
+// (Company_HomeStation) The home station node (+0xd35), kept while it is an own
+// station piece, else re-found among the track pieces.
+int Company2::HomeStation() {
+    TrackPiece* t;
+    if (!g_tracks->IsValid(homeD35) || (t = (TrackPiece*)g_tracks->Get(homeD35))->owner22e != id || t->kind216 != 2)
+        homeD35 = -1;
+    if (homeD35 == -1 && track766c + track7668 + track7664 > 0) {
+        for (int i = 0; i < g_tracks->Count(); i++) {
+            TrackPiece* n = (TrackPiece*)g_tracks->At(i);
+            if (n->owner22e == id && n->kind216 == 2) {
+                homeD35 = n->node202;
+                break;
+            }
+        }
+    }
+    return homeD35;
+}
+
 // 0x401300 MapObject::PlatformOffset
 // (Obj_PlatformOffset) Station platform offset for the object's diagonal parity.
 // Score 0.767: the original stores the constants 0 / 4 / 0.0f through a register

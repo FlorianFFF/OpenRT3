@@ -109,7 +109,14 @@ public:
     int bonds5b;
     char pad5f[0x67 - 0x5f];
     float rate67;                              // +0x67, 12-byte entries
+    char pad6b[0xd35 - 0x6b];
+    int homeD35;                               // home station node
+    char padd39[0x7664 - 0xd39];
+    int track7664;
+    int track7668;
+    int track766c;
     int CountCargoSites(int activeOnly);       // 0x426590 Company_CountCargoSites
+    int HomeStation();
     double Stat(int id, int year);             // 0x42a5d0 Company_Stat
     Player* Owner();                           // 0x426ef0 Company_Owner
     int ArgMax67();                            // 0x42a0e0 Obj_ArgMax67
@@ -132,6 +139,17 @@ char* __fastcall FormatText(char* dst, const char* fmt, const char* a1, const ch
                             const char* a4, const char* a5, const char* a6, const char* a7, const char* a8);  // 0x518de0
 const char* __fastcall LocalizeName(const char* name, int);               // 0x51c920
 
+class TrackPiece {
+public:
+    char pad0[0x202];
+    int node202;
+    char pad206[0x216 - 0x206];
+    unsigned char kind216;
+    char pad217[0x22e - 0x217];
+    unsigned short owner22e;
+};
+
+extern Collection* g_tracks;                   // 0x6cfca8
 extern char g_personality[];                   // 0x5f2d43 (0x27-byte rows)
 extern Collection* g_buildings;                // 0x62b26c
 extern Cities* g_cities;                       // 0x62bae0

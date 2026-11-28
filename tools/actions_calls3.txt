@@ -86,3 +86,10 @@
 94 call 56c630 f i n0 n0                             # Rle_Unpack
 # The developer map format (.smp, in the test mirror): the world exported (loading it back differs: docs/known_bugs.md)
 100 call 446240 f v g6cec78 n0 scalls3.smp              # World_ExportMap
+# Network helpers that also answer without a session
+101 call 521750 f i n0                               # Net_ErrorText (codes 0, a DirectPlay error, unknown)
+101 call 521750 f i x88770118
+101 call 521750 f i n12345
+102 call 521990 f i                                  # Net_SocketErrorText
+103 call 4ecc50 f i n0                               # Lobby_CountFreeEntries (no lobby: 0)
+104 call 522990 f i n0 n0 b0 b1                     # Net_SendQueueTotals (no players)
