@@ -355,3 +355,60 @@ unsigned Vehicles::MaybeSpawnFlight(float chance, int force) {
     g_messageLog->Add(msg, 7, lead->obj23a, 0);
     return lead->obj23a;
 }
+
+// 0x40a590 World::EndOfMonth
+// (World_EndOfMonth) The month's end: the economy tick (February, August), companies,
+// players and trains, cargo averages, station routes, trigger 3, city booms, the year's
+// events (March), the year end (December) or a clock step, new car types (June), the
+// companies' and players' month, trigger 2, margin calls, the cities' monthly update, the
+// autosave by the option +0xf4, then the AIs, track wear and the overview.
+void World::EndOfMonth() {
+    int m = month;
+    if (month == 2 || month == 8) EconomyTick(-1);
+    for (int i = 0; i < ((Companies*)g_players)->CountActive(); i++) ((Companies*)g_players)->NthActive(i)->MonthNop();
+    for (int i = 0; i < ((Players*)g_6ceb9c)->CountActive(); i++) ((Players*)g_6ceb9c)->NthActive(i)->MonthNop();
+    for (int i = 0; i < g_trains->Count(); i++) ((Train*)g_trains->At(i))->SmoothSpeed();
+    g_cargoTypes->UpdateAverages(0);
+    ((Stations*)g_stations)->CountTargets();
+    for (int i = 0; i < g_stations->Count(); i++) ((Station*)g_stations->At(i))->UpdateRoutes();
+    g_events->Fire(3, 0, 0);
+    if (month != 3 && month != 0xc && month != 2 && month != 8) g_cities->RandomBoom();
+    if (month == 3) YearEvents();
+    if (month == 0xc)
+        YearEnd();
+    else
+        SetTime(minutes15 + 1);
+    if (month == 6) ((CarTypes*)g_carTypes)->AnnounceNew();
+    for (int i = 0; i < ((Companies*)g_players)->CountActive(); i++) ((Companies*)g_players)->NthActive(i)->MonthEnd();
+    for (int i = 0; i < ((Players*)g_6ceb9c)->CountActive(); i++) ((Players*)g_6ceb9c)->NthActive(i)->UpdateCreditRate();
+    g_events->Fire(2, 0, 0);
+    g_world->MarginCalls();
+    if (!g_game->editor90 && !g_world->noCityGrowth4aeb && (!g_newGame[0x82] || !g_game->autoCompanies24b)) {
+        if (!IsMultiplayer()) {
+            g_cities->UpdateAll(1.0f / 12.0f, 0);
+        } else if (g_6d40dc) {
+            PushSeed();
+            g_cities->UpdateAll(1.0f / 12.0f, 0);
+            Net_SendPendingRecords();
+            PopSeed();
+        }
+    }
+    if (!IsMultiplayer() && !sandbox46c38) {
+        int every = g_game->autosaveF4;
+        if (every) {
+            if (every < 3) {
+                if ((m == 6 || m == 0xc || (every == 1 && (m == 3 || m == 9))) && !IsMultiplayer()) Save(0, 2, 0);
+            } else if (m == 0xc) {
+                if (every == 3)
+                    Save(0, 2, 0);
+                else if (every == 4 && div(year, 2).rem == 0)
+                    Save(0, 2, 0);
+                else if (g_game->autosaveF4 == 5 && div(year, 5).rem == 0)
+                    Save(0, 2, 0);
+            }
+        }
+    }
+    AiTick();
+    ((TrackNet*)g_tracks)->DecayWear();
+    g_map->Redraw(0);
+}

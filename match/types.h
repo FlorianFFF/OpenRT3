@@ -26,6 +26,7 @@ public:
     double HeightAtTile(float x, float y);     // 0x448bd0 Terrain_HeightAtTile
     void AgeCorners();                         // 0x44c670 Terrain_AgeCorners
     void QuarterEconomy();                     // 0x450030 Map_MonthlyEconomy
+    void Redraw(void*);                        // 0x450520 Overview_Redraw
 };
 
 float __stdcall Distance2D(float x1, float y1, float x2, float y2);    // 0x51db80
@@ -47,7 +48,13 @@ extern Collection* g_62b268;                   // 0x62b268
 // The application / game options object (0x6cec74).
 class Game {
 public:
-    char pad0[0x29f];
+    char pad0[0x90];
+    int editor90;
+    char pad94[0xf4 - 0x94];
+    int autosaveF4;                            // 1 quarterly .. 5 every 5th year
+    char padf8[0x24b - 0xf8];
+    int autoCompanies24b;
+    char pad24f[0x29f - 0x24f];
     int noAi29f;
     char pad2a3[0x2a7 - 0x2a3];
     int noAiIndustry2a7;
@@ -67,6 +74,7 @@ public:
     Building* GetBuilding();                   // 0x47de00 Obj_Building
     unsigned BuildingValue();                  // 0x47efe0 Obj_BuildingValue
     int ConnectedToHome(unsigned company);     // 0x4801a0 Station_ConnectedToHome
+    void UpdateRoutes();                       // 0x47df70 Station_UpdateRoutes
 };
 
 // A game date (8 bytes, passed by value).
@@ -101,7 +109,9 @@ public:
     char pad4ab7[0x4abf - 0x4ab7];
     int noIndustry4abf;
     int rule4ac3;
-    char pad4ac7[0x4b07 - 0x4ac7];
+    char pad4ac7[0x4aeb - 0x4ac7];
+    int noCityGrowth4aeb;
+    char pad4aef[0x4b07 - 0x4aef];
     int territoryLocks4b07;
     char pad4b0b[0x4c74 - 0x4b0b];
     int electric4c74;
@@ -121,12 +131,52 @@ public:
     void EndOfWeek();
     void EndOfDay();
     void Advance(int minutes, int nested);
+    void EconomyTick(int);                     // 0x434aa0 World_EconomyTick
+    void YearEvents();                         // 0x435b50 World_YearEvents
+    void YearEnd();                            // 0x40a160 World_YearEnd
+    void MarginCalls();                        // 0x433850 World_ProcessMarginCalls
+    void Save(const char*, int flags, void*);  // 0x445de0 World_Save
+    void AiTick();                             // 0x406c10 AI_Tick
     int IsMultiplayer();                       // 0x434050
     void PauseTools();                         // 0x4423a0 Game_PauseTools
     void RestoreOptions();                     // 0x4423d0 Options_Restore
     void SetFollow(int on, void* o);           // 0x4349f0 World_SetFollow
 };
 
+class Company2;
+class Player;
+// Companies / players by index (0x62be10 / 0x6ceb9c).
+class Companies : public Collection {
+public:
+    int CountActive();                         // 0x429a50 Table_CountField3f
+    Company2* NthActive(int i);                // 0x429a90 Table_NthField3f
+};
+class Players : public Collection {
+public:
+    int CountActive();                         // 0x477820 Table_CountField4
+    Player* NthActive(int i);                  // 0x477860 Table_NthField4
+};
+class Stations : public Collection {
+public:
+    void CountTargets();                       // 0x481910 Stations_CountTargets
+};
+class CargoTypes {
+public:
+    void UpdateAverages(int);                  // 0x41ea50 CargoTypes_UpdateAverages
+};
+class CarTypes {
+public:
+    void AnnounceNew();                        // 0x41e010 CarTypes_AnnounceNew
+};
+extern CargoTypes* g_cargoTypes;               // 0x62ba8c
+extern unsigned char* g_newGame;               // 0x6cec7c
+extern int g_6d40dc;
+extern Collection* g_6ceb9c;                   // the players
+void PushSeed();                               // 0x518c80
+void PopSeed();                                // 0x518ca0
+void Net_SendPendingRecords();                 // 0x473b40
+struct div_t { int quot; int rem; };
+extern "C" div_t __cdecl div(int a, int b);  // 0x5a16da
 class CarRecord {
 public:
     void ApplyPriceFactor();                   // 0x41bee0 Car_ApplyPriceFactor
@@ -338,6 +388,7 @@ public:
 class TrackNet {
 public:
     void AiDoubleTrack(unsigned company);      // 0x4059e0 TrackNet_AiDoubleTrack
+    void DecayWear();                          // 0x493190 Table_DecayWear
     int BuildRoute(int cityA, int pieceA, int typeA, int cityB, int pieceB, int typeB, int estimate,
                    float* outCost, int company); // 0x402cb0 AI_BuildRoute
 };
@@ -414,6 +465,8 @@ class Player {
 public:
     char pad0[0x291];
     signed char trait291;
+    void MonthNop();                           // 0x476080 Nop476080
+    void UpdateCreditRate();                   // 0x476560 Company_UpdateCreditRate
 };
 
 class Company2 {
@@ -461,6 +514,8 @@ public:
     void BuildStationLinks();                  // 0x4093d0 Company_BuildStationLinks
     void RateStations();                       // 0x407bd0 Company_RateStations
     void AiTurn();
+    void MonthNop();                           // 0x423fc0 Obj_Nop423fc0
+    void MonthEnd();                           // 0x4276d0 Company_MonthEnd
     int ConnectCityToPiece(int city, int piece, int estimate, float* outCost);
 };
 
@@ -473,6 +528,8 @@ public:
 
 class Cities : public Collection {
 public:
+    void RandomBoom();                         // 0x422100 Cities_RandomBoom
+    void UpdateAll(float part, int);           // 0x421c20 Cities_UpdateAll
     const char* NearestName(float x, float y); // 0x4220b0 Table_NearestName
 };
 
@@ -503,6 +560,7 @@ public:
     void RemoveOrder(int i);                   // 0x4b3000 TrainOrders_Remove
     void AiNextOrder();                        // 0x409770 AiTrain_NextOrder
     void YearlyUpkeep();                       // 0x4aead0 Train_YearlyUpkeep
+    void SmoothSpeed();                        // 0x4a8ec0 Train_SmoothSpeed
 };
 
 extern Collection* g_tracks;                   // 0x6cfca8
