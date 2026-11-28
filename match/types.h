@@ -144,6 +144,11 @@ public:
     void Remove(unsigned id);
     void* Add(int type);
     void* AddNamed(const char* name);
+    void Destruct();
+    void Clear();                              // 0x518600 Collection_Clear
+    void DestructBase();                       // 0x518bd0 Collection_Destruct
+    void SaveWithRecords(int stream, int recordSize);
+    void Save(int stream, int recordSize);     // 0x517d90 Collection_Save
     void DriveAllV(float dt);
     unsigned Allocate(void* rec, int size, int, int);   // 0x518900 Collection_Allocate
     void Release(unsigned id);                 // 0x518a30 Collection_Release
@@ -199,6 +204,10 @@ public:
     void* LookupSample(unsigned key, int);     // 0x531ef0 Sound_LookupSample
     void Stop(unsigned key, int);              // 0x5317b0 Sound_Stop
     unsigned Play3D(const char* name, float, float, float, float, int, int, int prio, float);   // 0x531e50 Sound_Play3D
+    int ListenerIdle();                        // 0x531dc0 Sound_ListenerIdle
+    void ListenerDir(float, float, float, float, float, float);   // 0x531730 Sound_ListenerDir
+    void ListenerPos(float, float, float);     // 0x531710 Sound_ListenerPos
+    int* state;                                // +0
 };
 extern SoundSys* g_sound;                      // 0x6d402c
 // The eight ambient sound slots (0x5ed238, 0x20 bytes each).
@@ -213,7 +222,38 @@ struct AmbientSlot {
 extern AmbientSlot g_ambient[8];               // 0x5ed238
 extern int g_62b248;
 void Ambient_StopSlots();
-void __stdcall AmbientSound_Ensure(int i);
+// The ambient sound player (its members use no fields).
+class Ambient {
+public:
+    void Ensure(int i);
+    void Start();
+};
+// The 16 one-shot sounds (0x5ed088, 0x1b bytes: the longest delay, the next delay).
+struct OneShot {
+    int maxDelay;
+    int delay;
+    char pad8[0x1b - 8];
+};
+extern OneShot g_oneShots[16];                 // 0x5ed088
+int __fastcall Rand(int lo, int hi);           // 0x518d70
+// The engine (0x6d4024).
+class Engine {
+public:
+    unsigned char* Renderer();                 // 0x51f070 Engine_Renderer
+};
+extern Engine* g_engine;
+// A record that saves itself (virtual slot 0x11).
+class SavedRecord {
+public:
+    virtual void v00(); virtual void v01(); virtual void v02(); virtual void v03();
+    virtual void v04(); virtual void v05(); virtual void v06(); virtual void v07();
+    virtual void v08(); virtual void v09(); virtual void v0a(); virtual void v0b();
+    virtual void v0c(); virtual void v0d(); virtual void v0e(); virtual void v0f();
+    virtual void v10();
+    virtual void Save(int stream);             // slot 0x11
+};
+void __fastcall StreamMarker(int stream, int marker);   // 0x531340
+extern char vtbl_5c8a0c[];                     // the vehicle table's vtable
 extern Loads* g_loads;                         // 0x6ada90
 class Camera {
 public:

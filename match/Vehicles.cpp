@@ -83,9 +83,9 @@ void Vehicles::DriveAllV(float dt) {
     }
 }
 
-// 0x40b760 AmbientSound_Ensure
+// 0x40b760 Ambient::Ensure
 // (AmbientSound_Ensure) Keeps ambient sound i alive: re-finds its sample, else starts it again.
-void __stdcall AmbientSound_Ensure(int i) {
+void Ambient::Ensure(int i) {
     if (g_ambient[i].key) {
         g_ambient[i].sample14 = g_sound->LookupSample(g_ambient[i].key, 1);
         if (g_ambient[i].sample14) {
@@ -170,4 +170,41 @@ void World::Advance(int minutes, int nested) {
     }
     if (left > 0) AdvanceMinutes(left);
     --g_62b240;
+}
+
+// 0x40b6a0 Vehicles::SaveWithRecords
+// (Collection_SaveWithRecords2af9) The table between markers 0x2af9 / 0x2afa, then every
+// record saving itself, then marker 0x2afb.
+void Vehicles::SaveWithRecords(int stream, int recordSize) {
+    StreamMarker(stream, 0x2af9);
+    Save(stream, recordSize);
+    StreamMarker(stream, 0x2afa);
+    for (int i = 0; i < Count(); i++) ((SavedRecord*)At(i))->Save(stream);
+    StreamMarker(stream, 0x2afb);
+}
+
+// 0x40b720 Vehicles::Destruct
+// (Vehicles_Destruct) Removes every vehicle, clears and destructs the table.
+void Vehicles::Destruct() {
+    *(void**)this = vtbl_5c8a0c;
+    while (Count()) Remove(IdAt(0, 0));
+    Clear();
+    DestructBase();
+}
+
+// 0x40b830 Ambient::Start
+// (Ambient_Start) Unless the listener is idle: the eight looping sounds started (the
+// cache off meanwhile), random start delays for the 16 one-shots, a default listener and
+// the renderer flag +0x3698 = 0x30; sets 0x62b248.
+void Ambient::Start() {
+    if (g_sound->ListenerIdle()) return;
+    g_sound->state[5] = 0;
+    for (int i = 0; i < 8; i++) Ensure(i);
+    for (int k = 0; k < 16; k++)
+        g_oneShots[k].delay = (int)((double)Rand(0, 1000) * (double)g_oneShots[k].maxDelay * 0.5 / 1000.0);
+    g_sound->ListenerDir(0.0f, 0.0f, 1.0f, 0.0f, 1.0f, 0.0f);
+    g_sound->ListenerPos(0.0f, 0.0f, 0.0f);
+    *(int*)(g_engine->Renderer() + 0x3698) = 0x30;
+    g_sound->state[5] = 1;
+    g_62b248 = 1;
 }
