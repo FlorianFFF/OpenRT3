@@ -8,11 +8,11 @@ function ran during the difftests (`build.bat test` with
 RT3RE_COVERAGE set), inside a test that compared it, or a caller,
 with the rewrite. Neither = only checked by reading.
 
-Runs: `After_00_3000`, `ai_owned_lol_3000`, `auto_mature_1ac4471689`, `auto_mature_324782730c`, `auto_mature_33066f8075`, `auto_mature_573e805649`, `auto_mature_5cb825c12a`, `auto_mature_788a9692bf`, `auto_mature_7cd9f8942c`, `auto_mature_89c50269a5`, `auto_mature_8ae9162d2b`, `auto_mature_8d636e423e`, `auto_mature_940e85cdbb`, `auto_mature_9f9a15b9d8`, `auto_mature_bd7d4ff39a`, `auto_mature_chunk_000`, `auto_mature_chunk_001`, `auto_mature_chunk_002`, `auto_mature_chunk_003`, `auto_mature_chunk_004`, `auto_mature_chunk_005`, `auto_mature_chunk_006`, `auto_mature_chunk_008`, `auto_mature_f861bd805a`, `britain_3000`, `calls3`, `editor`, `editor_events`, `editor_paint`, `editor_terrain`, `explore1`, `mature_2000`, `mature_actions`, `mature_calls`, `mature_calls2`, `mature_commands`, `mature_company`, `mature_dialogs`, `mature_events`, `mature_ledger`, `mature_options`, `mature_orders`, `mature_quit`, `mature_sound`, `mature_tour`, `mature_trains`, `mature_windows`, `menus`, `menus2`, `messingbeforeai_3000`, `mp_client`, `mp_client_chat`, `mp_client_explore`, `mp_client_fin`, `mp_client_fin2`, `mp_client_load`, `mp_client_msgs`, `mp_client_msgs2`, `mp_client_msgs3`, `mp_client_play`, `mp_client_quit`, `mp_client_vote`, `mp_host`, `mp_host_chat`, `mp_host_explore`, `mp_host_fin`, `mp_host_fin2`, `mp_host_load`, `mp_host_msgs`, `mp_host_msgs2`, `mp_host_msgs3`, `mp_host_play`, `mp_host_quit`, `mp_host_vote`, `scenario2_3000`, `track1`, `try_mouse`
+Runs: `After_00_3000`, `ai_owned_lol_3000`, `auto_mature_1ac4471689`, `auto_mature_324782730c`, `auto_mature_33066f8075`, `auto_mature_573e805649`, `auto_mature_5cb825c12a`, `auto_mature_788a9692bf`, `auto_mature_7cd9f8942c`, `auto_mature_89c50269a5`, `auto_mature_8ae9162d2b`, `auto_mature_8d636e423e`, `auto_mature_940e85cdbb`, `auto_mature_9f9a15b9d8`, `auto_mature_bd7d4ff39a`, `auto_mature_chunk_000`, `auto_mature_chunk_001`, `auto_mature_chunk_002`, `auto_mature_chunk_003`, `auto_mature_chunk_004`, `auto_mature_chunk_005`, `auto_mature_chunk_006`, `auto_mature_chunk_008`, `auto_mature_f861bd805a`, `britain_3000`, `calls2`, `calls3`, `editor`, `editor_events`, `editor_paint`, `editor_terrain`, `explore1`, `mature_2000`, `mature_actions`, `mature_calls`, `mature_calls2`, `mature_commands`, `mature_company`, `mature_dialogs`, `mature_events`, `mature_ledger`, `mature_options`, `mature_orders`, `mature_quit`, `mature_sound`, `mature_tour`, `mature_trains`, `mature_windows`, `menus`, `menus2`, `messingbeforeai_3000`, `mp_client`, `mp_client_chat`, `mp_client_explore`, `mp_client_fin`, `mp_client_fin2`, `mp_client_load`, `mp_client_msgs`, `mp_client_msgs2`, `mp_client_msgs3`, `mp_client_play`, `mp_client_quit`, `mp_client_vote`, `mp_host`, `mp_host_chat`, `mp_host_explore`, `mp_host_fin`, `mp_host_fin2`, `mp_host_load`, `mp_host_msgs`, `mp_host_msgs2`, `mp_host_msgs3`, `mp_host_play`, `mp_host_quit`, `mp_host_vote`, `scenario2_3000`, `track1`, `try_mouse`
 
 | | Functions | Code bytes |
 |---|---|---|
-| Ran in simcheck | 4047 / 4276 (94.6%) | 1318189 / 1388259 (95.0%) |
+| Ran in simcheck | 4052 / 4276 (94.8%) | 1318726 / 1388259 (95.0%) |
 | Ran or difftest | 4276 / 4276 (100.0%) | 1388259 / 1388259 (100.0%) |
 
 ## Per source file
@@ -37,7 +37,7 @@ Runs: `After_00_3000`, `ai_owned_lol_3000`, `auto_mature_1ac4471689`, `auto_matu
 | game/Map.cpp | 118/120 | 120/120 | 0 |
 | game/SceneObjects.cpp | 138/143 | 143/143 | 0 |
 | game/App.cpp | 58/58 | 58/58 | 0 |
-| game/Hotkeys.cpp | 52/56 | 56/56 | 0 |
+| game/Hotkeys.cpp | 53/56 | 56/56 | 0 |
 | game/DevMenu.cpp | 18/18 | 18/18 | 0 |
 | game/Network.cpp | 209/252 | 252/252 | 0 |
 | game/Effects.cpp | 37/51 | 51/51 | 0 |
@@ -46,7 +46,7 @@ Runs: `After_00_3000`, `ai_owned_lol_3000`, `auto_mature_1ac4471689`, `auto_matu
 | game/Stations.cpp | 84/84 | 84/84 | 0 |
 | game/StationTypes.cpp | 28/28 | 28/28 | 0 |
 | game/ScenarioText.cpp | 17/18 | 18/18 | 0 |
-| game/Track.cpp | 137/140 | 140/140 | 0 |
+| game/Track.cpp | 138/140 | 140/140 | 0 |
 | game/TrackNet.cpp | 86/91 | 91/91 | 0 |
 | engine/Misc.cpp | 63/64 | 64/64 | 0 |
 | game/Train.cpp | 129/130 | 130/130 | 0 |
@@ -60,9 +60,9 @@ Runs: `After_00_3000`, `ai_owned_lol_3000`, `auto_mature_1ac4471689`, `auto_matu
 | game/MultiplayerDialog.cpp | 52/69 | 69/69 | 0 |
 | game/Newspaper.cpp | 31/37 | 37/37 | 0 |
 | game/MapEditor.cpp | 13/16 | 16/16 | 0 |
-| game/OptionsDialog.cpp | 46/51 | 51/51 | 0 |
+| game/OptionsDialog.cpp | 47/51 | 51/51 | 0 |
 | game/SetupScreen.cpp | 8/8 | 8/8 | 0 |
-| game/StationWindow.cpp | 49/55 | 55/55 | 0 |
+| game/StationWindow.cpp | 50/55 | 55/55 | 0 |
 | game/StockWindow.cpp | 11/13 | 13/13 | 0 |
 | game/TrackTool.cpp | 42/42 | 42/42 | 0 |
 | game/TrainWindow.cpp | 45/50 | 50/50 | 0 |
@@ -74,7 +74,7 @@ Runs: `After_00_3000`, `ai_owned_lol_3000`, `auto_mature_1ac4471689`, `auto_matu
 | engine/SceneNode.cpp | 90/90 | 90/90 | 0 |
 | engine/Sound.cpp | 51/56 | 56/56 | 0 |
 | engine/Terrain.cpp | 142/145 | 145/145 | 0 |
-| engine/EngineContainers.cpp | 119/123 | 123/123 | 0 |
+| engine/EngineContainers.cpp | 120/123 | 123/123 | 0 |
 | engine/MouseCursor.cpp | 35/37 | 37/37 | 0 |
 | engine/Texture.cpp | 63/66 | 66/66 | 0 |
 | engine/Render.cpp | 134/138 | 138/138 | 0 |
@@ -96,10 +96,10 @@ two-player check, the leaf test or a difftest.
 
 ## Not run in a game yet
 
-229 functions ran only in difftests (against the original there), not yet in a
+224 functions ran only in difftests (against the original there), not yet in a
 game check (`docs/simcheck_coverage.txt` lists them with 0 runs):
 
 - 50: network flows two-player checks do not set up yet (internet lobby, map transfer, votes, resync)
 - 81: windows, dialogs and their callbacks in states no script reaches yet
-- 25: files, devices, textures, sound and the registry
-- 73: game logic in situations the saves do not contain
+- 24: files, devices, textures, sound and the registry
+- 69: game logic in situations the saves do not contain

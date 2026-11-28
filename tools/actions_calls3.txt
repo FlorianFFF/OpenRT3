@@ -52,3 +52,9 @@
 # AI: stock trading of two players
 74 call 406d00 f v o6ceb9c.1                         # Player_AiTradeStocks
 74 call 406d00 f v o6ceb9c.2
+# Messages (the harness answers them with Enter)
+76 call 5043f0 f v                                    # Station_ShowOwnerMessage (main view's station)
+78 call 461330 f v o6ada80.0                          # Obj_SelectWithMessage (the marker added above)
+# Track: a piece's attached model dropped
+80 call 48ed30 f i o6cfca8.5                          # Track_DropModel
+80 call 48ed30 f i o6cfca8.40

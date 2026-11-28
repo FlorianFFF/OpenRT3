@@ -81,3 +81,5 @@
 # from the C runtime's static table, the same every run). (A name the pack lacks
 # brings up the game's fatal error box.)
 128 call 53be10 f i g6d4020 n0 hengine.cfg n1       # NameTable_OpenFile (text)
+# The options dialog's sound restart (ambient sounds, renderer channels)
+290 call 4fe160 f v                                   # Game_RestartSounds
