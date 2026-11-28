@@ -21,3 +21,47 @@ void World::AdvanceMinutes(int minutes) {
     ApplyWeather();
 }
 
+
+// 0x40a910 World::EndOfWeek
+// (World_EndOfWeek) Industries produce, trigger 5 fires, the month ends on day 28 (else
+// the clock steps on), loads age, every train pays its upkeep and trigger 4 fires.
+void World::EndOfWeek() {
+    DebugValidate();
+    ((Buildings*)g_buildings)->ProduceQuarter();
+    g_events->Fire(5, 0, 0);
+    if (day11 == 0x1c)
+        EndOfMonth();
+    else
+        SetTime(minutes15 + 1);
+    g_loads->Age();
+    for (int i = 0; i < g_trains->Count(); i++) ((Train*)g_trains->At(i))->YearlyUpkeep();
+    g_events->Fire(4, 0, 0);
+    DebugValidate();
+}
+
+// 0x40af00 Vehicles::Remove
+// (Vehicles_Remove) One fewer of its kind counted (not below 0), unfollowed, torn down
+// and released.
+void Vehicles::Remove(unsigned id) {
+    Vehicle* v = (Vehicle*)Get(id);
+    if (v->plane261)
+        g_world->planes4c9e--;
+    else
+        g_world->cars4c9a--;
+    g_world->planes4c9e = g_world->planes4c9e < 0 ? 0 : g_world->planes4c9e;
+    g_world->cars4c9a = g_world->cars4c9a < 0 ? 0 : g_world->cars4c9a;
+    if (v == g_camera->follow60) g_world->SetFollow(0, 0);
+    v->Teardown();
+    Release(id);
+}
+
+// 0x40afa0 Vehicles::Add
+// (Vehicles_Add) A vehicle of type `type` (0x5c-byte records at +0x90), entering at a
+// random map edge.
+void* Vehicles::Add(int type) {
+    VehicleTemplate tmp;
+    unsigned id = Allocate(&tmp, 0x396, 0, 0);
+    Vehicle* v = (Vehicle*)Get(id);
+    v->Init(id, types90 + type * 0x5c, 1, 0.0f, 0.0f, 0.0f, 0.0f);
+    return v;
+}

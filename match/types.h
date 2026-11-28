@@ -70,7 +70,9 @@ public:
     char pad0[0xd];
     unsigned short year;                      // +0xd
     unsigned char month;                      // +0xf
-    char pad10[0x15 - 0x10];
+    char pad10;
+    unsigned char day11;                      // +0x11
+    char pad12[0x15 - 0x12];
     int minutes15;                            // the date in minutes
     char pad19[0x4aa3 - 0x19];
     int rule4aa3;
@@ -84,10 +86,17 @@ public:
     int territoryLocks4b07;
     char pad4b0b[0x4c74 - 0x4b0b];
     int electric4c74;
+    char pad4c78[0x4c9a - 0x4c78];
+    int cars4c9a;                             // vehicles counted by kind
+    int planes4c9e;
     void SetTime(int minutes);                 // 0x409e80 World_SetTime
     void RefreshTime();
     void ApplyWeather();                       // 0x4354a0 Weather_ApplyIntensity
     void AdvanceMinutes(int minutes);
+    void DebugValidate();                      // 0x433b80 RunDebugValidation
+    void EndOfMonth();                         // 0x40a590 World_EndOfMonth
+    void EndOfWeek();
+    void SetFollow(int on, void* o);           // 0x4349f0 World_SetFollow
 };
 
 class Trains : public Collection {
@@ -96,14 +105,56 @@ public:
 };
 
 // The ground and air vehicles (0x62b244).
-class Vehicles {
+class Vehicles : public Collection {
 public:
+    void Remove(unsigned id);
+    void* Add(int type);
+    unsigned Allocate(void* rec, int size, int, int);   // 0x518900 Collection_Allocate
+    void Release(unsigned id);                 // 0x518a30 Collection_Release
+    char pad0[0x90];
+    char types90[1];                           // 0x5c-byte type records
     void MaybeSpawn(float minutes);            // 0x40b0b0 Vehicles_MaybeSpawn
     void MaybeSpawnFlight(float minutes, int); // 0x40b2d0 Vehicles_MaybeSpawnFlight
     void DriveAll(float minutes);              // 0x40b060 Vehicles_DriveAll (QUIRK: takes the bits)
 };
 extern Vehicles* g_vehicles;                   // 0x62b244
 void Attach_TickAll();                         // 0x45ade0
+
+// A vehicle (0x396 bytes).
+class Vehicle {
+public:
+    char pad0[0x261];
+    unsigned char plane261;
+    void Teardown();                           // 0x4584e0 CameraObj_Teardown
+    void Init(unsigned id, const void* type, int, float, float, float, float);   // 0x458310 Vehicle_Init
+};
+// The vehicle record a new one is built from (NamedObj456900).
+class VehicleTemplate {
+public:
+    char data[0x398];
+    VehicleTemplate();                         // 0x456900
+    ~VehicleTemplate();                        // 0x456170
+};
+class Buildings : public Collection {
+public:
+    void ProduceQuarter();                     // 0x413580 Industries_ProduceQuarter
+};
+class Events : public Collection {
+public:
+    void Fire(int trigger, void* a, int b);    // 0x432f40 Events_Fire
+};
+class Loads {
+public:
+    void Age();                                // 0x468160 Loads_Age
+};
+extern Events* g_events;                       // 0x62be18
+extern Loads* g_loads;                         // 0x6ada90
+class Camera {
+public:
+    char pad0[0x60];
+    void* follow60;
+};
+extern Camera* g_camera;                       // 0x62be68
 
 // 32 entries of 0x1a bytes (pointers at +0x5bd), each with a buffer at +6.
 class Entries5bd {
@@ -289,6 +340,7 @@ public:
     void SetRunning(int mode);                 // 0x4abd70 Train_SetRunning
     void RemoveOrder(int i);                   // 0x4b3000 TrainOrders_Remove
     void AiNextOrder();                        // 0x409770 AiTrain_NextOrder
+    void YearlyUpkeep();                       // 0x4aead0 Train_YearlyUpkeep
 };
 
 extern Collection* g_tracks;                   // 0x6cfca8
