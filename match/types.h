@@ -30,7 +30,9 @@ public:
 
 float __stdcall Distance2D(float x1, float y1, float x2, float y2);    // 0x51db80
 extern "C" double __cdecl atan(double);                                 // 0x5a1270 (the CRT's)
-#pragma function(atan)
+extern "C" double __cdecl sin(double);                                  // 0x5a13e4
+extern "C" double __cdecl cos(double);                                  // 0x5a1494
+#pragma function(atan, sin, cos)
 float __stdcall Map_SlopeAngle(float ax, float ay, float bx, float by);
 
 // An object with a station type (+0x173 in 0x62b268).
@@ -156,6 +158,7 @@ public:
     void Init(int, int, int, int, int, int, int);   // 0x518570 Collection_Init
     void LoadTypes();                          // 0x40acb0 Airplanes_LoadTypes
     void MaybeSpawn(float chance);
+    unsigned MaybeSpawnFlight(float chance, int force);
     int LoadBase(int stream, int recordSize);  // 0x518680 Collection_Load
     void Save(int stream, int recordSize);     // 0x517d90 Collection_Save
     void DriveAllV(float dt);
@@ -165,7 +168,6 @@ public:
     int count88;
     int next8c;
     char types90[1];                           // 0x5c-byte type records
-    void MaybeSpawnFlight(float minutes, int); // 0x40b2d0 Vehicles_MaybeSpawnFlight
     void DriveAll(float minutes);              // 0x40b060 Vehicles_DriveAll (QUIRK: takes the bits)
 };
 extern Vehicles* g_vehicles;                   // 0x62b244
@@ -187,6 +189,12 @@ public:
     int obj23a;
     char pad23e[0x261 - 0x23e];
     unsigned char plane261;
+    char pad262[0x2a1 - 0x262];
+    float heading2a1;
+    float Angle2();                            // 0x455730 SceneObj_Angle2
+    void GetPos(float* x, float* y, float* z); // 0x52e720 SceneObj_GetPos
+    void MoveTo(float x, float y, float z);    // 0x530720 Obj_MoveTo
+    void SetAngles(float a, float b, float c); // 0x52e8b0 SceneObj_SetAngles
     void Teardown();                           // 0x4584e0 CameraObj_Teardown
     char DriveUpdate(float dt);                // 0x4588e0 Vehicle_DriveUpdate
     float CellX();                             // 0x455800 Obj_CellX

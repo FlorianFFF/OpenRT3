@@ -311,3 +311,47 @@ void Vehicles::LoadTypes() {
     }
     fclose(f);
 }
+
+// 0x40b2d0 Vehicles::MaybeSpawnFlight
+// (Vehicles_MaybeSpawnFlight) Maybe a flight of geese: a leader and 2..5 more in a V behind
+// it, logged at the leader's cell. Returns the leader's id, or 0.
+unsigned Vehicles::MaybeSpawnFlight(float chance, int force) {
+    World* w = g_world;
+    if (w->sandbox46c38) return 0;
+    if (!force) {
+        if (w->planes4c9e > 0x60) return 0;
+        float r = (float)Rand(0, 0x2f400);
+        if (r > chance) return 0;
+    }
+    Vehicle* lead = (Vehicle*)AddNamed("goose");
+    g_world->planes4c9e++;
+    float heading = lead->Angle2();
+    float x, y, z;
+    lead->GetPos(&x, &y, &z);
+    float ha = heading - 0.39269909f;
+    float hb = heading + 0.39269909f;
+    float c[2], s[2];
+    c[0] = (float)(sin(ha) * 50.0);
+    c[1] = (float)(sin(hb) * 50.0);
+    s[0] = (float)(cos(ha) * 50.0);
+    s[1] = (float)(cos(hb) * 50.0);
+    int n = Rand(3, 6) - 1;
+    for (int k = 0; k < n; k++) {
+        int side = k & 1;
+        float row = (float)((k >> 1) + 1);
+        float j1 = (float)Rand(-30, 30);
+        float dx = j1 / 5.0f + row * c[side];
+        float j2 = (float)Rand(-30, 30);
+        float dz = j2 / 5.0f + row * s[side];
+        Vehicle* v = (Vehicle*)AddNamed("goose");
+        v->MoveTo(dx + x, y - row, dz + z);
+        v->heading2a1 = heading;
+        v->SetAngles(0.0f, heading, 0.0f);
+        g_world->planes4c9e++;
+    }
+    char ys[0x20], xs[0x20], msg[0x12c];
+    FormatText(msg, GetString(0xab), Num_Format(xs, 1, (double)(int)lead->CellX(), 10, 1, 0, 0),
+               Num_Format(ys, 1, (double)(int)lead->CellY(), 10, 1, 0, 0), 0, 0, 0, 0, 0, 0);
+    g_messageLog->Add(msg, 7, lead->obj23a, 0);
+    return lead->obj23a;
+}
