@@ -59,5 +59,5 @@ rewrite's functions by the linker.
 
 Shapes that recur: an id read from a record into a local before it is passed (`unsigned t = p->x; table->Get(t)`) keeps it in the register the original uses; float locals and float constants (`20.0f`) where the original computes in float, a function returning float where its result is added as a float; `a ? 2 : 1` rather than `(a) + 1`; `abs()` and `div()`; a plain zeroing loop where the original has `rep stosd` after the counter; each branch calling the function rather than setting a flag for one call after.
 
-Progress: 85 functions, 76 at score 1.0 (identical apart from relocated operands), in `match/AI.cpp`,
+Progress: 118 functions, 99 at score 1.0 (identical apart from relocated operands), in `match/AI.cpp`,
 `match/Vehicles.cpp` and `match/Buildings.cpp`; `python tools/matchbuild.py` lists each one's score.

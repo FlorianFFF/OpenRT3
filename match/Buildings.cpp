@@ -203,3 +203,274 @@ int BuildingObj::NotActiveSite() {
     int a = V()->IsActive() && ((Station*)(v2a8 ? g_stations->Get(v2a8) : 0))->Active() ? 1 : 0;
     return !a;
 }
+
+// 0x40c950 ModelObj::Construct
+// (ModelObj40c950_Construct)
+ModelObj* ModelObj::Construct() {
+    BaseConstruct();
+    *(void**)this = vtbl_5c8c50;
+    return this;
+}
+
+// 0x40c970 ModelObj::Destruct
+// (ModelObj40c950_Destructor)
+void ModelObj::Destruct() {
+    *(void**)this = vtbl_5c8c50;
+    BaseDestruct();
+}
+
+// 0x40c980 ModelObj::Save
+// (Thunk40c980)
+void ModelObj::Save(int stream) { SaveNamedPair(stream); }
+
+// 0x40fb70 BuildingObj::TypeQuery
+// (Obj_TypeQuery) Its state record's 0x412560 with (attached != 0).
+unsigned BuildingObj::TypeQuery(int a) { return ((IndustryType*)V()->State())->VehicleAvailable(a, attached246 != 0); }
+
+// 0x411d90 Nop411d90
+// (Obj_Nop411d90)
+void Nop411d90() {}
+
+// 0x412960 IndustryType::OutputTotal
+// (Industry_OutputTotal) Its total output of cargo (base + share) for p.
+double IndustryType::OutputTotal(int cargo, int p) {
+    float base, share, in, inShare;
+    CargoStats(cargo, p, &base, &share, &in, &inShare);
+    return base + share;
+}
+
+// 0x4129a0 IndustryType::InputShare
+// (Industry_InputShare) Its input of cargo per output share for p.
+float IndustryType::InputShare(int cargo, int p) {
+    float base, share, in, inShare;
+    CargoStats(cargo, p, &base, &share, &in, &inShare);
+    return inShare;
+}
+
+// 0x412a90 Table::Destruct93cc
+// (Collection5c93cc_Destruct)
+void Table::Destruct93cc() {
+    *(void**)this = vtbl_5c93cc;
+    Clear();
+    DestructBase();
+}
+
+// 0x412ab0 Table::SetPriorities
+// (Table_SetPriorities)
+void Table::SetPriorities() {
+    for (int i = 0; i < Count(); i++) ((IndustryType*)At(i))->SetPriority();
+}
+
+// 0x412b70 Table::GetByName
+// (Table_GetByName) The record named `name`, or null.
+void* Table::GetByName(const char* name) {
+    unsigned id = FindByName2(name, 0);
+    return id ? Get(id) : 0;
+}
+
+// 0x412bd0 Table::BuildCargoLists
+// (Industries_BuildCargoLists)
+void Table::BuildCargoLists() {
+    for (int i = 0; i < Count(); i++) ((IndustryType*)At(i))->BuildCargoLists();
+}
+
+// 0x4131f0 Table::ConstructBuildingTypes
+// (BuildingTypes_Construct)
+Table* Table::ConstructBuildingTypes() {
+    BaseConstruct();
+    *(void**)this = vtbl_5c93cc;
+    Init(1, 0x7c8, 10, 5, 1, 0, 0);
+    LoadAll();
+    return this;
+}
+
+// 0x413230 Table::Construct9414
+// (Collection5c9414_Construct)
+Table* Table::Construct9414() {
+    BaseConstruct();
+    *(void**)this = vtbl_5c9414;
+    Init(0, 0, 10, 20, 0, 0, 0);
+    return this;
+}
+
+// 0x413260 Table::Destruct9414
+// (Collection5c9414_Destruct)
+void Table::Destruct9414() {
+    *(void**)this = vtbl_5c9414;
+    Clear();
+    DestructBase();
+}
+
+// 0x413550 Table::Remove
+// (Buildings_Remove) The record torn down, then its slot released.
+void Table::Remove(unsigned id) {
+    ((IndustryType*)Get(id))->Teardown();
+    Release(id);
+}
+
+// 0x413620 Table::RefreshAll
+// (Table_RefreshAll)
+void Table::RefreshAll() {
+    for (int i = 0; i < Count(); i++) ((IndustryType*)At(i))->RefreshHighlight();
+}
+
+// 0x413dd0 BuildingObj::TypeAvailable
+// (Obj_TypeAvailable) Its industry type is available.
+int BuildingObj::TypeAvailable() { return ((IndustryType*)Type())->Available(); }
+
+// 0x413f30 FreeBuffer62b2f8
+// (FreeBuffer62b2f8)
+void FreeBuffer62b2f8() {
+    if (g_62b2f8) {
+        free(g_62b2f8);
+        g_62b2f8 = 0;
+    }
+}
+
+// 0x413f50 PopQueue62ba70
+// (PopQueue62ba70) The next queued value, or -1.
+int PopQueue62ba70() {
+    int v = -1;
+    if (g_62ba6c && g_62ba64 > 0) {
+        v = *g_62ba70++;
+        g_62ba64--;
+    }
+    return v;
+}
+
+// 0x40fa50 BuildingObj::RegionAt
+// (Obj_RegionAt) The region record (4 x 4 cells) at its position.
+unsigned char* BuildingObj::RegionAt() {
+    int col = (int)(CellX() / 4.0f);
+    int row = (int)(CellY() / 4.0f);
+    GridMap* m = (GridMap*)g_map;
+    return m->regions2129 + (m->width2145 * row + col) * 0x1d7;
+}
+
+// 0x40fba0 BuildingObj::CargoOutput
+// (Building_CargoOutput) Its type's industry output of cargo times its count (+0x3cc +0x141).
+double BuildingObj::CargoOutput(int cargo) {
+    float n = (float)*(int*)((unsigned char*)Ref3cc() + 0x141);
+    return ((IndustryType*)V()->State())->OutputTotal(cargo, attached246 != 0) * n;
+}
+
+// 0x411cb0 IndustryType::FreeBuffers
+// (Obj_FreeBuffers) Its three buffers.
+void IndustryType::FreeBuffers() {
+    buf79c.Free();
+    buf7a0.Free();
+    entries37.Free();
+}
+
+// 0x411d50 IndustryType::AllUnusedSomeUndefined
+// (Obj_AllUnusedSomeUndefined) No vehicle entry in use, and one without a type (+0x2c).
+int IndustryType::AllUnusedSomeUndefined() {
+    int found = 0;
+    unsigned char* e = (unsigned char*)entries37.p;
+    for (int i = 0; i < count33; i++, e += 0xbc) {
+        if (*(int*)e != 0) return 0;
+        if (*(int*)(e + 0x2c) == 0) found = 1;
+    }
+    return found ? 1 : 0;
+}
+
+// 0x411e10 IndustryType::TypeValue
+// (Obj_TypeValue) Its type table entry's value, when it has a count.
+int IndustryType::TypeValue(int* out) {
+    int i = entry798;
+    if (i != -1 && g_typeEntries[i].count10 > 0) {
+        *out = g_typeEntries[i].value1c;
+        return 1;
+    }
+    return 0;
+}
+
+// 0x412510 IndustryType::Available
+// (Obj_Available) Enabled, and (all available, or its year reached).
+int IndustryType::Available() {
+    if (enabled7ac) {
+        if (g_game->allAvailable17c) return 1;
+        if (g_world->sandbox46c38) {
+            if (g_world->startYear5 >= year26) return 1;
+        } else if (g_world->year >= year26) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+// 0x4125f0 IndustryType::CountAvailableVehicles
+// (Obj_CountAvailableVehicles) Unused, defined and available vehicle entries.
+int IndustryType::CountAvailableVehicles(int flag) {
+    int n = 0;
+    int count = count33;
+    if (count <= 0) return 0;
+    unsigned char* e = (unsigned char*)entries37.p;
+    for (int i = count; i != 0; i--, e += 0xbc)
+        if (*(int*)e == 0 && *(int*)(e + 0x2c) != 0 && VehicleAvailable((int)e, flag)) n++;
+    return n;
+}
+
+// 0x412880 IndustryType::FindRecord62b2fc
+// (Obj_FindRecord62b2fc) The building type whose +0x173 is its +0xe4, or 0.
+unsigned IndustryType::FindRecord62b2fc() {
+    for (int i = 0; i < g_62b2fc->Count(); i++)
+        if (((BuildingObj*)g_62b2fc->At(i))->type173 == (unsigned)e4) return g_62b2fc->IdAt(i, 0);
+    return 0;
+}
+
+// 0x413860 Table::TouchRegionSites
+// (Table_TouchRegionSites) With option +0x1c3, every record's region sites.
+void Table::TouchRegionSites() {
+    if (!g_game->regionSites1c3) return;
+    for (int i = 0; i < Count(); i++) ((BuildingObj*)At(i))->TouchRegionSites();
+}
+
+// 0x4138b0 Table::DropSharedDemand
+// (Buildings_DropSharedDemand)
+void Table::DropSharedDemand(unsigned short k) {
+    for (int i = 0; i < Count(); i++) ((BuildingObj*)At(i))->DropSharedDemand(k);
+}
+
+// 0x4138f0 Table::CountField3d0
+// (Table_CountField3d0) Records with +0x3d0 == v.
+int Table::CountField3d0(int v) {
+    int n = 0;
+    for (int i = 0; i < Count(); i++)
+        if ((int)((BuildingObj*)At(i))->ref3d0 == v) n++;
+    return n;
+}
+
+// 0x413940 Table::SumCapacity
+// (Table_SumCapacity) Their types' counts (at least 1 each) with +0x3d0 == v.
+int Table::SumCapacity(int v) {
+    int sum = 0;
+    for (int i = 0; i < Count(); i++) {
+        BuildingObj* r = (BuildingObj*)At(i);
+        if ((int)r->ref3d0 != v) continue;
+        int c = *(int*)((unsigned char*)r->Ref3cc() + 0x141);
+        sum += c < 1 ? 1 : c;
+    }
+    return sum;
+}
+
+// 0x4139a0 Table::CountActive
+// (Table_CountActive) Records with flag +0x3d4 == 1 that are active.
+int Table::CountActive() {
+    int n = 0;
+    for (int i = 0; i < Count(); i++) {
+        if (((BuildingObj*)At(i))->Flag3d4() != 1) continue;
+        if (((BuildingObj*)At(i))->CheckActive()) n++;
+    }
+    return n;
+}
+
+// 0x413d80 BuildingObj::GetCell
+// (Obj_GetCell) Its cell (+0xcb / +0xcd) when its type has kind 1.
+int BuildingObj::GetCell(unsigned short* x, unsigned short* y) {
+    unsigned char* r = (unsigned char*)g_62b268->Get(type173);
+    if (r[0x32] != 1) return 0;
+    *x = cellXcb;
+    *y = cellYcd;
+    return 1;
+}

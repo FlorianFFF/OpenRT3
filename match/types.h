@@ -54,7 +54,11 @@ public:
     char pad94[0xf4 - 0x94];
     int autosaveF4;                            // 1 quarterly .. 5 every 5th year
     int noYearReviewF8;
-    char padfc[0x24b - 0xfc];
+    char padfc[0x17c - 0xfc];
+    int allAvailable17c;
+    char pad180[0x1c3 - 0x180];
+    int regionSites1c3;
+    char pad1c7[0x24b - 0x1c7];
     int autoCompanies24b;
     char pad24f[0x29f - 0x24f];
     int noAi29f;
@@ -681,7 +685,10 @@ public:
     int anim3a;
     char pad3e[0x42 - 0x3e];
     unsigned char flag42;
-    char pad43[0x173 - 0x43];
+    char pad43[0xcb - 0x43];
+    unsigned short cellXcb;
+    unsigned short cellYcd;
+    char padcf[0x173 - 0xcf];
     unsigned type173;
     char pad177[0x246 - 0x177];
     void* attached246;
@@ -719,6 +726,13 @@ public:
     void NotifySiteOn();
     void NotifySiteOff();
     int NotActiveSite();
+    int TypeAvailable();
+    double CargoOutput(int cargo);
+    void DropSharedDemand(unsigned short k);   // 0x40d270 Building_DropSharedDemand
+    int GetCell(unsigned short* x, unsigned short* y);
+    void TouchRegionSites();                   // 0x40cd10 Obj_TouchRegionSites
+    unsigned char* RegionAt();
+    unsigned TypeQuery(int a);
     BuildingVirtuals* V() { return (BuildingVirtuals*)this; }
     void Nop();
     char Flag3d4();
@@ -782,6 +796,90 @@ public:
     unsigned char* RegionAt(int x, int y);
     unsigned char GridByte(float x, float y);  // 0x44ad60 Map_GridByte
 };
+// A record table with the generic per-record loops (src/game/Buildings.cpp).
+class Table : public Collection {
+public:
+    void BaseConstruct();                      // 0x517ce0 Collection_SetVtbl
+    void Init(int, int, int, int, int, int, int);   // 0x518570 Collection_Init
+    void Clear();                              // 0x518600 Collection_Clear
+    void DestructBase();                       // 0x518bd0 Collection_Destruct
+    void Release(unsigned id);                 // 0x518a30 Collection_Release
+    unsigned FindByName2(const char* name, int);    // 0x412af0 Table_FindByName2
+    void LoadAll();                            // 0x412fb0 BuildingTypes_LoadAll
+    void Destruct93cc();
+    void Destruct9414();
+    Table* Construct9414();
+    Table* ConstructBuildingTypes();
+    void Remove(unsigned id);
+    void* GetByName(const char* name);
+    void SetPriorities();
+    void BuildCargoLists();
+    void RefreshAll();
+    void DropSharedDemand(unsigned short k);
+    int CountField3d0(int v);
+    void TouchRegionSites();
+    int SumCapacity(int v);
+    int CountActive();
+};
+extern char vtbl_5c93cc[], vtbl_5c9414[], vtbl_5c8c50[];
+// An industry (building) type record (0x62b268).
+struct TypeEntry {                             // 36 bytes at 0x5ed33c
+    const char* name;
+    char pad4[0x10 - 4];
+    int count10;
+    int a14;
+    int b18;
+    int value1c;
+    char pad20[4];
+};
+extern TypeEntry g_typeEntries[];
+class IndustryType {
+public:
+    char pad0[0x26];
+    unsigned short year26;
+    char pad28[0x32 - 0x28];
+    unsigned char kind32;
+    int count33;                               // vehicle entries (0xbc bytes)
+    StrBuf entries37;
+    char pad3b[0xe4 - 0x3b];
+    int e4;
+    char pade8[0x798 - 0xe8];
+    int entry798;
+    StrBuf buf79c;
+    StrBuf buf7a0;
+    char pad7a4[0x7ac - 0x7a4];
+    int enabled7ac;
+    int TypeValue(int* out);
+    int AllUnusedSomeUndefined();
+    int CountAvailableVehicles(int flag);
+    unsigned FindRecord62b2fc();
+    void FreeBuffers();
+    int Available();                           // 0x412510 Obj_Available
+    void CargoStats(int cargo, int p, float* base, float* share, float* in, float* inShare);   // 0x412650 Industry_CargoStats
+    float InputShare(int cargo, int p);
+    double OutputTotal(int cargo, int p);
+    void SetPriority();                        // 0x4128e0 Obj_SetPriority
+    void BuildCargoLists();                    // 0x411ee0 Industry_BuildCargoLists
+    void RefreshHighlight();                   // 0x40d2d0 Obj_RefreshHighlight
+    void Teardown();                           // 0x40e080 Building_Teardown
+    unsigned VehicleAvailable(int a, int flag);   // 0x412560 Vehicle_Available
+};
+// The model object base (0x45b680 its constructor).
+class ModelObj {
+public:
+    void BaseConstruct();                      // 0x45b680 ModelObj_Construct
+    void BaseDestruct();                       // 0x45b040 ModelObj_Destructor
+    void SaveNamedPair(int stream);            // 0x45b560 Obj_SaveNamedPair
+    ModelObj* Construct();
+    void Destruct();
+    void Save(int stream);
+};
+extern void* g_62b2f8;
+extern int g_62ba6c, g_62ba64;
+extern int* g_62ba70;
+void FreeBuffer62b2f8();
+int PopQueue62ba70();
+void Nop411d90();
 #pragma pack(pop)
 
 #endif
