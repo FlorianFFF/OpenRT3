@@ -40,10 +40,10 @@ Matched functions are written in `match/` in that compiler's C++ (C++98: no lamb
 `constexpr`, `auto`), as real classes with `__thiscall` members (`match/types.h` holds the
 layouts). Each function has a marker comment with its exe address(es) and qualified name
 (`// 0x4010b0 Collection::GetAt`). `python tools/matchbuild.py [--diff]` compiles every file
-with the original compiler (`/O2 /Op`, as the exe; `/Gy` so each function is scored alone)
+with the original compiler (`/O2 /Op /Ob1`, as the exe; `/Gy` so each function is scored alone)
 and scores each marked function against the exe.
 
-The original options are `/O2 /Op`: without `/Op` (float consistency) the compiler keeps
+The original options are `/O2 /Op /Ob1`. Without `/Ob1` the compiler also inlines functions of the same file not marked inline (AI_ConnectCities, 0x404c60, calls City::SizeClass). Without `/Op` (float consistency) the compiler keeps
 float temporaries in registers and turns `/ 30.0` into a multiplication, while the exe
 stores each float result to memory and divides (City::ServiceValue, 0x4010f0). What
 decides the code is the source's shape, e.g. the order of two stores in each branch of an
@@ -57,7 +57,7 @@ stand-in (`this` in ECX, arguments on the stack, callee pops), so matched object
 replace the rewrite's functions one by one, their calls to other members bound to the
 rewrite's functions by the linker.
 
-Progress: `match/AI.cpp`, 21 functions: 14 at score 1.0 (0x401000, 0x401070, 0x4010b0,
+Progress: `match/AI.cpp`, 21 functions: 15 at score 1.0 (0x401000, 0x401070, 0x4010b0,
 0x4010d0 / 0x406bf0 / 0x409e60, 0x4010f0, 0x4013f0, 0x401940, 0x402c00, 0x407850, 0x407870, 0x409720,
-0x40a150; identical apart from relocated operands),
-0x4014b0 at 0.910, 0x401860 at 0.862, 0x4019e0 at 0.851, 0x401300 at 0.767 and 0x402c90 at 0.600 (one register), 0x404640 at 0.794 and 0x404c60 at 0.381.
+0x404c60, 0x40a150; identical apart from relocated operands),
+0x4014b0 at 0.910, 0x401860 at 0.862, 0x4019e0 at 0.851, 0x401300 at 0.767 and 0x402c90 at 0.600 (one register) and 0x404640 at 0.794.

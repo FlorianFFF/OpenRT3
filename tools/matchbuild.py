@@ -10,7 +10,7 @@ address(es) and its qualified name:
     // 0x4010b0 Collection::GetAt
     // 0x4010d0 0x406bf0 Collection::RecordAt     (an exe duplicate: one source, both scored)
 
-The tool compiles each file with that compiler (/O2 /Op, as the original;
+The tool compiles each file with that compiler (/O2 /Op /Ob1, as the original;
 out/match/<file>.obj), finds each marked function's symbol in the object
 (by its demangled name) and compares it with the exe's bytes
 (tools/matchdiff.py compare: relocated operands as symbols). The compiler is
@@ -28,9 +28,10 @@ from matchdiff import compare
 ROOT = Path(__file__).resolve().parents[1]
 VC7 = Path(os.environ.get("RT3_VC7", ROOT.parent / "reversing_notes" / "tools" / "msvc700-master"))
 # /Op: the original stores each float result to memory and divides by constants
-# (City::ServiceValue at 0x4010f0 shows both). /Gy: each function in a section of
+# (City::ServiceValue at 0x4010f0 shows both). /Ob1: only functions marked inline (or defined in their class)
+# are inlined; AI_ConnectCities (0x404c60) calls City::SizeClass of the same file. /Gy: each function in a section of
 # its own, so its relocations and size are its own. RT3_MATCH_FLAGS overrides, to try others.
-FLAGS = os.environ.get("RT3_MATCH_FLAGS", "/nologo /c /O2 /Op /Gy")
+FLAGS = os.environ.get("RT3_MATCH_FLAGS", "/nologo /c /O2 /Op /Ob1 /Gy")
 MARK = re.compile(r"^//\s*((?:0x[0-9a-fA-F]+\s+)+)([\w:~]+)\s*$", re.M)
 
 
