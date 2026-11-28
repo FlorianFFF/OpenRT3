@@ -113,3 +113,13 @@
 128 call 41f7b0 f v
 129 call 5164d0 f i n0                               # Dialog_HandleEvent (no dialog: 1)
 130 call 4dfda0 f v g6d0818                           # View_ResetEditorTool
+# A train stop's cargo editor (IndustryEditor_Run: the modal window 0x5d05e0) on train 0's first stop:
+# actions run inside its loop, apply-to-all (0x7d0d) is ticked and OK (0x7d01) closes it.
+140 modal 1
+141 autoenter 0
+142 call 4b2b60 f i o6cfcbc.0 n0 n0                  # Array33_At: the stop
+142 call 4bc0f0 f v o6cfcbc.0 r n0                   # IndustryEditor_Run
+145 clickid 32013
+147 clickid 32001
+160 autoenter 1
+161 modal 0

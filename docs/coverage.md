@@ -12,7 +12,7 @@ Runs: `After_00_3000`, `ai_owned_lol_3000`, `auto_mature_1ac4471689`, `auto_matu
 
 | | Functions | Code bytes |
 |---|---|---|
-| Ran in simcheck | 4099 / 4276 (95.9%) | 1329469 / 1388259 (95.8%) |
+| Ran in simcheck | 4106 / 4276 (96.0%) | 1336483 / 1388259 (96.3%) |
 | Ran or difftest | 4276 / 4276 (100.0%) | 1388259 / 1388259 (100.0%) |
 
 ## Per source file
@@ -24,7 +24,7 @@ Runs: `After_00_3000`, `ai_owned_lol_3000`, `auto_mature_1ac4471689`, `auto_matu
 | game/Buildings.cpp | 132/132 | 132/132 | 0 |
 | game/Sites.cpp | 64/65 | 65/65 | 0 |
 | game/Cars.cpp | 55/58 | 58/58 | 0 |
-| game/IndustryWindow.cpp | 47/58 | 58/58 | 0 |
+| game/IndustryWindow.cpp | 54/58 | 58/58 | 0 |
 | game/SaveGame.cpp | 5/6 | 6/6 | 0 |
 | game/Cargo.cpp | 45/46 | 46/46 | 0 |
 | game/Cities.cpp | 51/51 | 51/51 | 0 |
@@ -96,10 +96,10 @@ two-player check, the leaf test or a difftest.
 
 ## Not run in a game yet
 
-177 functions ran only in difftests (against the original there), not yet in a
+170 functions ran only in difftests (against the original there), not yet in a
 game check (`docs/simcheck_coverage.txt` lists them with 0 runs):
 
 - 43: network flows two-player checks do not set up yet (internet lobby, map transfer, votes, resync)
-- 63: windows, dialogs and their callbacks in states no script reaches yet
+- 58: windows, dialogs and their callbacks in states no script reaches yet
 - 19: files, devices, textures, sound and the registry
-- 52: game logic in situations the saves do not contain
+- 50: game logic in situations the saves do not contain
