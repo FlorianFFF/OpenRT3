@@ -18,6 +18,8 @@
 160 call 500620 f v n10           # Options_ShowPageCb: page 10
 164 call 500620 f v n11           # Options_ShowPageCb: page 11
 168 call 500620 f v n12           # Options_ShowPageCb: page 12
+170 call 4fe6f0 f v g6d1350        # Window_SelectOption755f (the options window's list 0x755f)
+172 call 4fe730 f v g6d1350        # Window_SelectOption7569
 176 shot
 185 key 1b                           Escape closes it
 195 autoenter 1

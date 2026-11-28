@@ -126,3 +126,5 @@
 # The merger dialog (its company picker, overview and logos drawn; Enter answers it)
 180 call 4ec640 f v                                   # Merger_OfferDialog
 190 shot
+# The game window's selected station / company field
+195 call 4c16e0 f i                                   # Screen90

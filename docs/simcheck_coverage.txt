@@ -2212,7 +2212,7 @@
 004c0160 CompanyStock_DrawChart 1
 004c1610 Dialog_ClearChildren94e8 2
 004c16b0 Obj_GetEntry5f 1
-004c16e0 Screen90 0
+004c16e0 Screen90 1
 004c16f0 SelectedCompany 7
 004c1730 CompanyView_DrawIncomeTable 7
 004c1ab0 CompanyView_DrawCardCb 7
@@ -2649,8 +2649,8 @@
 004fe400 Options_SetDetail2Cb 1
 004fe450 SettingsWindow_Destruct 3
 004fe4c0 OptionsDialog_FillResolutions 3
-004fe6f0 Window_SelectOption755f 0
-004fe730 Window_SelectOption7569 0
+004fe6f0 Window_SelectOption755f 1
+004fe730 Window_SelectOption7569 1
 004fe770 OptionsDialog_ShowVideo 3
 004fe960 OptionsDialog_ShowDisplay 1
 004feb20 OptionsDialog_FillList755f 1
