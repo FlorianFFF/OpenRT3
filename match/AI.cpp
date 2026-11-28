@@ -88,6 +88,71 @@ int AI_TestFirstRoute() {
     return ok;
 }
 
+// 0x4014b0 Company2::AiBuyIndustry
+// (Company_AiBuyIndustry) The AI may buy the best industry above its threshold.
+void Company2::AiBuyIndustry() {
+    if (CountCargoSites(1) < 2) return;
+    if (g_world->noIndustry4abf) return;
+    if (Stat(0xd, 0x2329) < 300000.0) return;
+    float limit = 0.09f;
+    Player* chair = Owner();
+    if (chair) {
+        int trait = *(int*)(g_personality + chair->trait291 * 0x27);
+        float f = (float)((double)(200 - trait) / 100.0 + 2.0);
+        f = (float)(f / 3.0);
+        limit = f * 0.09f;
+    }
+    if (bonds5b > 0) {
+        int k = ArgMax67();
+        double q = (&rate67)[k * 3] + 0.01;
+        limit = (float)(limit > q ? (double)limit : q);
+    }
+    float best = limit;
+    float bestPrice = 0;
+    unsigned bestId = 0;
+    for (int i = 0; i < g_buildings->Count(); i++) {
+        Building* b = (Building*)g_buildings->At(i);
+        if (b->owner276) continue;
+        if (!b->State()->buyable3f) continue;
+        if (b->StateKindIs4()) continue;
+        float price = b->Price(id);
+        if ((double)price > Stat(0xd, 0x2329)) continue;
+        int age = g_world->year - b->built3d5;
+        if (age < 3) continue;
+        float sum = 0.0f;
+        float weights = 0.0f;
+        int w = 5;
+        for (int j = 0; j < (age > 5 ? 5 : age); j++, w--) {
+            float wf = (float)w;
+            weights = wf + weights;
+            sum = (float)(b->Remaining(j) * wf + sum);
+        }
+        float denom = 1.0f > weights ? 1.0f : weights;
+        float avg = sum / denom;
+        if (avg < 5000.0f) continue;
+        float div = price > 1.0f ? price : 1.0f;
+        float score = avg / div;
+        int served = b->GetRegion()->HasValue(id);
+        if (served)
+            score = (float)(score * 1.1);
+        else
+            score = (float)(score * 0.85);
+        if (score > best) {
+            best = score;
+            bestId = b->id2a4;
+            bestPrice = price;
+        }
+    }
+    if (!bestId) return;
+    TakeBuilding(bestId, bestPrice);
+    Building* b = (Building*)g_buildings->Get(bestId);
+    const char* name = LocalizeName((const char*)b->State() + 0x4f, 0);
+    const char* city = g_cities->NearestName(b->CellX(), b->CellY());
+    char text[0x200];
+    FormatText(text, GetString(0xb40), name4, name, city, 0, 0, 0, 0, 0);
+    g_messageLog->Add(text, 0x11, id, b->id2a4);
+}
+
 // 0x401300 MapObject::PlatformOffset
 // (Obj_PlatformOffset) Station platform offset for the object's diagonal parity.
 // Score 0.767: the original stores the constants 0 / 4 / 0.0f through a register

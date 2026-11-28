@@ -36,10 +36,7 @@ public:
     int OwnerFlag1e1();                        // 0x425b90 Company_OwnerFlag1e1
 };
 
-class Building {
-public:
-    char Flag3d4();                            // 0x40c990 Obj_Flag3d4
-};
+class Building;
 
 class Station {
 public:
@@ -50,9 +47,95 @@ public:
 
 class World {
 public:
-    char pad0[0x4b07];
+    char pad0[0xd];
+    unsigned short year;                      // +0xd
+    char padf[0x4abf - 0xf];
+    int noIndustry4abf;
+    char pad4ac3[0x4b07 - 0x4ac3];
     int territoryLocks4b07;
 };
+
+// A building's state record (its vtable slot 0x20).
+class BuildingState {
+public:
+    char pad0[0x3f];
+    int buyable3f;
+    char pad43[0x4f - 0x43];
+    char name4f[1];
+};
+
+class Region {
+public:
+    int HasValue(int v);                       // 0x42c820 Chain_HasValue
+};
+
+// A building (vtable: slot 0x20 is its state record).
+class Building {
+public:
+    virtual void v00(); virtual void v01(); virtual void v02(); virtual void v03();
+    virtual void v04(); virtual void v05(); virtual void v06(); virtual void v07();
+    virtual void v08(); virtual void v09(); virtual void v0a(); virtual void v0b();
+    virtual void v0c(); virtual void v0d(); virtual void v0e(); virtual void v0f();
+    virtual void v10(); virtual void v11(); virtual void v12(); virtual void v13();
+    virtual void v14(); virtual void v15(); virtual void v16(); virtual void v17();
+    virtual void v18(); virtual void v19(); virtual void v1a(); virtual void v1b();
+    virtual void v1c(); virtual void v1d(); virtual void v1e(); virtual void v1f();
+    virtual BuildingState* State();            // slot 0x20
+    char pad4[0x276 - 4];
+    int owner276;
+    char pad27a[0x2a4 - 0x27a];
+    unsigned id2a4;
+    char pad2a8[0x3d5 - 0x2a8];
+    int built3d5;
+    char Flag3d4();                            // 0x40c990 Obj_Flag3d4
+    int StateKindIs4();                        // 0x40d360 Obj_StateKindIs4
+    float Price(unsigned company);             // 0x40d540 Building_Price
+    double Remaining(int year);                // 0x40cac0 Obj_Remaining
+    Region* GetRegion();                       // 0x455f60 Obj_Region
+    float CellX();                             // 0x455800 Obj_CellX
+    float CellY();                             // 0x455810 Obj_CellY
+};
+
+class Player {
+public:
+    char pad0[0x291];
+    signed char trait291;
+};
+
+class Company2 {
+public:
+    unsigned id;
+    char name4[0x5b - 4];
+    int bonds5b;
+    char pad5f[0x67 - 0x5f];
+    float rate67;                              // +0x67, 12-byte entries
+    int CountCargoSites(int activeOnly);       // 0x426590 Company_CountCargoSites
+    double Stat(int id, int year);             // 0x42a5d0 Company_Stat
+    Player* Owner();                           // 0x426ef0 Company_Owner
+    int ArgMax67();                            // 0x42a0e0 Obj_ArgMax67
+    void TakeBuilding(unsigned building, float price);   // 0x4269b0 Company_TakeBuilding
+    void AiBuyIndustry();
+};
+
+class Log {
+public:
+    unsigned Add(const char* text, int kind, int company, int building);   // 0x4554e0 Log_Add
+};
+
+class Cities {
+public:
+    const char* NearestName(float x, float y); // 0x4220b0 Table_NearestName
+};
+
+const char* __fastcall GetString(unsigned id);                            // 0x5193f0
+char* __fastcall FormatText(char* dst, const char* fmt, const char* a1, const char* a2, const char* a3,
+                            const char* a4, const char* a5, const char* a6, const char* a7, const char* a8);  // 0x518de0
+const char* __fastcall LocalizeName(const char* name, int);               // 0x51c920
+
+extern char g_personality[];                   // 0x5f2d43 (0x27-byte rows)
+extern Collection* g_buildings;                // 0x62b26c
+extern Cities* g_cities;                       // 0x62bae0
+extern Log* g_messageLog;                      // 0x6acd34
 
 class Territory {
 public:
