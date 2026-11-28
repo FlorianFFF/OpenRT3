@@ -84,6 +84,8 @@ public:
     int territoryLocks4b07;
     char pad4b0b[0x4c74 - 0x4b0b];
     int electric4c74;
+    void SetTime(int minutes);                 // 0x409e80 World_SetTime
+    void RefreshTime();
 };
 
 class EngineType {
@@ -96,7 +98,29 @@ public:
 class TrackNet {
 public:
     void AiDoubleTrack(unsigned company);      // 0x4059e0 TrackNet_AiDoubleTrack
+    int BuildRoute(int cityA, int pieceA, int typeA, int cityB, int pieceB, int typeB, int estimate,
+                   float* outCost, int company); // 0x402cb0 AI_BuildRoute
 };
+
+// A record with a car type (+0x72 in 0x62ba88).
+class CarTyped {
+public:
+    char pad0[0x72];
+    unsigned carType72;
+    void* CarType();
+};
+extern Collection* g_carTypes;                 // 0x62ba88
+
+// The network session (0x6cd8d8).
+class Session {
+public:
+    char pad0[0x8f48];
+    char host8f48[1];                          // the host's name
+    void Send(const char* to, unsigned type, int size, const void* data, int flags, int x);   // 0x469d30 Net_Send
+    void SendToHost(unsigned type, int size, const void* data);
+};
+
+int __fastcall AI_ConnectCities(int cityA, int cityB, int estimate, float* outCost, int company);
 
 int __fastcall AI_PickEngineType(unsigned company);   // 0x4078a0
 int __fastcall SimRand(int lo, int hi);                // 0x518be0
@@ -194,6 +218,7 @@ public:
     void BuildStationLinks();                  // 0x4093d0 Company_BuildStationLinks
     void RateStations();                       // 0x407bd0 Company_RateStations
     void AiTurn();
+    int ConnectCityToPiece(int city, int piece, int estimate, float* outCost);
 };
 
 extern char g_personality3f[];                 // 0x5f2d3f (0x27-byte rows)
@@ -203,7 +228,7 @@ public:
     unsigned Add(const char* text, int kind, int company, int building);   // 0x4554e0 Log_Add
 };
 
-class Cities {
+class Cities : public Collection {
 public:
     const char* NearestName(float x, float y); // 0x4220b0 Table_NearestName
 };

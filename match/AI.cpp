@@ -34,7 +34,7 @@ float Record296::Rating() {
 // (Collection_GetAt) The record at position pos of list `list`.
 void* Collection::GetAt(unsigned pos, int list) { return Get(IdAt(pos, list)); }
 
-// 0x4010d0 0x406bf0 Collection::RecordAt
+// 0x4010d0 0x406bf0 0x409e60 Collection::RecordAt
 // (Collection_RecordAt / Collection_RecordAt2) The record at position pos of list 0.
 void* Collection::RecordAt(unsigned pos) { return Get(IdAt(pos, 0)); }
 
@@ -256,6 +256,46 @@ float __stdcall Map_SlopeAngle(float ax, float ay, float bx, float by) {
 // 0x402c90 StationTyped::Station173
 // (Obj_Station173) Its record in 0x62b268.
 void* StationTyped::Station173() { return g_62b268->Get(type173); }
+
+// 0x404640 Company2::ConnectCityToPiece
+// (AI_ConnectCityToPiece) Links city `city` to piece `piece` from a new station of
+// the city's size class.
+int Company2::ConnectCityToPiece(int city, int piece, int estimate, float* outCost) {
+    int size, same;
+    ((City*)g_cities->Get(city))->SizeClass(&size, &same);
+    return ((TrackNet*)g_tracks)->BuildRoute(city, -1, size, 0, piece, -1, estimate, outCost, id);
+}
+
+// 0x404c60 AI_ConnectCities
+// (AI_ConnectCities) Links cities a and b, each from a new station of its size class.
+int __fastcall AI_ConnectCities(int cityA, int cityB, int estimate, float* outCost, int company) {
+    City* c[2];
+    c[0] = (City*)g_cities->Get(cityA);
+    c[1] = (City*)g_cities->Get(cityB);
+    int size[2], same[2];
+    for (int k = 0; k < 2; k++) c[k]->SizeClass(&same[k], &size[k]);
+    return ((TrackNet*)g_tracks)->BuildRoute(cityA, -1, size[0], cityB, -1, size[1], estimate, outCost, company);
+}
+
+// 0x407850 CarTyped::CarType
+// (Obj_Cargo72) Its car type record, if any.
+void* CarTyped::CarType() { return carType72 ? g_carTypes->Get(carType72) : 0; }
+
+// 0x407870 Session::SendToHost
+// (Net_SendToHost) A message to the host, reliable (flags 5).
+void Session::SendToHost(unsigned type, int size, const void* data) { Send(host8f48, type, size, data, 5, 0); }
+
+// 0x409720 Company2::UpdateStationLinks
+// (Company_UpdateStationLinks) Rebuilds the station links every 0x7ff80 minutes and
+// rates the stations every 0x31380.
+void Company2::UpdateStationLinks() {
+    if (!flagD3e || g_world->minutes15 - flagD3e > 0x7ff80) BuildStationLinks();
+    if (!flagD3a || g_world->minutes15 - flagD3a > 0x31380) RateStations();
+}
+
+// 0x40a150 World::RefreshTime
+// (World_RefreshTime) Re-applies the world clock.
+void World::RefreshTime() { SetTime(minutes15); }
 
 // 0x401300 MapObject::PlatformOffset
 // (Obj_PlatformOffset) Station platform offset for the object's diagonal parity.
