@@ -46,3 +46,6 @@
 67 call 4616d0 f i g6ada80 n0 f10.5 f12.5 sTest n1    # Markers_Add
 # A merger: company 0 takes over company 3
 70 call 427e20 f v o62be10.0 n0 i62be10.3 n100       # Company_Absorb
+# Developer menu commands (menu handle 0 from scratch 5: its check marks are no-ops)
+72 call 464410 f v b5 n0 xe166                       # DevMenu_Command: back to the real weather
+73 call 464410 f v b5 n0 x9f1a                       # DevMenu_Command: an economy tick

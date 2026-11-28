@@ -1165,7 +1165,7 @@
 004641d0 Trains_AddAndShow 1
 00464260 Players_AdjustAiCash 1
 00464310 Companies_AdjustCash 1
-00464410 DevMenu_Command 0
+00464410 DevMenu_Command 1
 004675a0 Load_Age 70
 004676a0 Station_LoadShare 64
 00467a10 Route_ChargeRandomBuilding 47
@@ -1636,7 +1636,7 @@
 004825d0 SceneClock_MinutesSinceDawn 1
 00482690 Sky_NightFactor 1
 00482840 Option1df 1
-00482850 Options_SetWeatherOverride 1
+00482850 Options_SetWeatherOverride 2
 00482880 Game_SetFixedTime 1
 004828b0 Cmd_CycleCursor 1
 00482920 Engine_StepSetting 2
@@ -3304,7 +3304,7 @@
 00532a30 Render_Get1554 76
 00532a40 Render_AnimFrameA 76
 00532a90 Render_Get1578 71
-00532aa0 Render_AnimFrameB 1
+00532aa0 Render_AnimFrameB 2
 00532ad0 TextureSlots_Add 76
 00532b30 Render_ReleaseTextureSlots 4
 00532c80 Render_AllocGrid 76
@@ -3363,7 +3363,7 @@
 00533e30 Terrain_Cell1681 76
 00533e50 Terrain_Cell1685 59
 00533e70 Terrain_RefreshPointGrids 76
-00533f20 Terrain_SetCellByte 41
+00533f20 Terrain_SetCellByte 42
 00533f80 Terrain_CellByte 71
 00533fe0 Terrain_SetFlag 72
 00534040 Terrain_GetFlag 71
@@ -3703,8 +3703,8 @@
 00545a40 Render_LockVb264f 53
 00545a70 Render_LockVb2653 53
 00545aa0 Render_UnlockVb2653 53
-00545ac0 Render_LockVb264b 1
-00545af0 Render_UnlockVb264b 1
+00545ac0 Render_LockVb264b 2
+00545af0 Render_UnlockVb264b 2
 00545b10 Render_LockVb2647 76
 00545b50 Render_AppendVb2647 76
 00545b90 Render_UnlockVb2647 76
@@ -3783,14 +3783,14 @@
 0054bb10 Render_BindVb263f 76
 0054bb70 Render_BindVb2647 76
 0054bbd0 Render_BindPair264f 53
-0054bbf0 Render_BindPair2647 1
+0054bbf0 Render_BindPair2647 2
 0054bc10 Render_Construct 76
 0054be60 Render_SaveAndShutdown 5
 0054bea0 Renderer_SetTimeOfDay 76
 0054c420 Render_Benchmark 76
 0054c880 Fx_UpdateIntensity 76
 0054c8f0 Fx_Intensity 76
-0054c900 Fireworks_Update 8
+0054c900 Fireworks_Update 9
 0054d810 Rain_Update 76
 0054e3a0 Game_WndProc 77
 0054e5d0 PumpMessages 77
@@ -4258,7 +4258,7 @@
 0056b490 BlockGrid_Load 70
 0056b510 BlockGrid_Save 71
 0056b580 Grid_AddPoint 71
-0056b700 BlockGrid_SetByte 41
+0056b700 BlockGrid_SetByte 42
 0056b770 Grid_RefreshPoints 70
 0056b8f0 StreamA_Get 23
 0056b940 StreamA_Put 23
