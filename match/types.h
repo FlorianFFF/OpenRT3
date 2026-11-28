@@ -381,6 +381,7 @@ public:
     virtual void Save(int stream);             // slot 0x11
 };
 void __fastcall StreamMarker(int stream, int marker);   // 0x531340
+void __fastcall Save_LogProgress(int stream, const char* what);   // 0x442660
 int __fastcall StreamExpect(int stream, int marker, int, int);   // 0x531360
 // A record that loads itself (virtual slot 0x10).
 class LoadedRecord {
@@ -414,6 +415,7 @@ extern "C" void __cdecl free(void* p);            // 0x5a1145
 extern "C" void* __cdecl memset(void* d, int c, unsigned n);
 extern "C" void* __cdecl memcpy(void* d, const void* s, unsigned n);
 extern "C" unsigned __cdecl strlen(const char* s);
+extern "C" char* __cdecl strcpy(char* d, const char* s);
 struct _iobuf;
 extern "C" _iobuf* __cdecl fopen(const char* name, const char* mode);   // 0x5a1887
 extern "C" int __cdecl fscanf(_iobuf* f, const char* fmt, ...);       // 0x5a17e1
@@ -711,7 +713,11 @@ public:
     unsigned short id2a4;
     char pad2a6[0x2a8 - 0x2a6];
     int v2a8;
-    char pad2ac[0x2c0 - 0x2ac];
+    float sum2ac;
+    float sum2b0;
+    float sum2b4;
+    float sum2b8;
+    float sum2bc;
     float a2c0[10];
     float a2e8[10];
     float a310[10];
@@ -722,7 +728,10 @@ public:
     unsigned ref3cc;
     unsigned ref3d0;
     unsigned char flag3d4;
-    char pad3d5[0x79c - 0x3d5];
+    int rand3d5;
+    int rand3d9;
+    int rand3dd;
+    char pad3e1[0x79c - 0x3e1];
     StrBuf buf79c;
     StrBuf buf7a0;
     void* Ref3cc();
@@ -755,6 +764,8 @@ public:
     void Select();                             // 0x45b400 ModelObj_Select
     void RefreshHighlight();
     void RestoreSiteB();
+    void Produce(int);                         // 0x4101e0 Industry_Produce
+    void RollStats();
     void Reground();                           // 0x40ee10 Obj_Reground
     void Setup(int id, BuildingObj* type, float x, float y, unsigned angle, unsigned char place, int a7);   // 0x40f6d0 Building_Setup
     void SetColor(int r, int g, int b);        // (vtable 0x58)
@@ -880,6 +891,10 @@ public:
     int SumCapacity(int v);
     int CountActive();
     int CountKind4Idle();
+    void SaveB(int stream, int recordSize);
+    void ProduceQuarter();
+    int CountClass3();
+    int CountClass4();
     unsigned FindByName2B(const char* name, int);
     void RestoreQueued();
     unsigned Add(BuildingObj* type, float x, float y, unsigned angle, int a7, unsigned char place);
@@ -906,7 +921,12 @@ public:
     unsigned char kind32;
     int count33;                               // vehicle entries (0xbc bytes)
     StrBuf entries37;
-    char pad3b[0xbc - 0x3b];
+    char pad3b[0xa1 - 0x3b];
+    float inA1[3];
+    float outAd[3];
+    unsigned char b9;
+    unsigned char ba;
+    unsigned char bb;
     int priorityBc;
     char padc0[0xe4 - 0xc0];
     int e4;
@@ -916,9 +936,12 @@ public:
     char pad794[0x798 - 0x794];
     int entry798;
     StrBuf buf79c;
-    StrBuf buf7a0;
-    char pad7a4[0x7ac - 0x7a4];
+    StrBuf buf7a0;                             // (its cargos, u16 each)
+    char pad7a4[4];
+    int cargoCount7a8;
     int enabled7ac;
+    int TypeRecord(char* name, int* a, int* b, int* count);
+    int HandlesCargo(int cargo);
     void UpdateEntryFlags();
     void SetPriority2();
     int StaticEntry(char* name, int* a, int* b);

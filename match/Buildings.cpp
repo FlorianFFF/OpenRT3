@@ -633,3 +633,89 @@ void* StaticRecords::Find(unsigned char* obj) {
     }
     return 0;
 }
+
+// 0x40c9a0 BuildingObj::RollStats
+// (Building_RollStats) The year's stats added to the totals, the histories shifted.
+static inline void AddInto(float* sum, float* cur) { *sum = (float)((double)*sum + *cur); }
+void BuildingObj::RollStats() {
+    AddInto(&sum2ac, a2c0);
+    sum2b0 = (float)((double)a2e8[0] + sum2b0);
+    AddInto(&sum2b4, a310);
+    AddInto(&sum2b8, a338);
+    AddInto(&sum2bc, a360);
+    for (int k = 9; k >= 1; k--)
+        for (int a = 0; a < 5; a++) *(int*)(a2c0 + a * 10 + k) = *(int*)(a2c0 + a * 10 + k - 1);
+    for (int a = 0; a < 5; a++) *(int*)(a2c0 + a * 10) = 0;
+}
+
+// 0x411e50 IndustryType::TypeRecord
+// (Obj_TypeRecord) Its type table entry with a count: name, two values and the count.
+int IndustryType::TypeRecord(char* name, int* a, int* b, int* count) {
+    int i = entry798;
+    if (i == -1 || g_typeEntries[i].count10 <= 0) return 0;
+    strcpy(name, g_typeEntries[i].name);
+    *a = g_typeEntries[entry798].a14;
+    *b = g_typeEntries[entry798].b18;
+    *count = g_typeEntries[entry798].count10;
+    return 1;
+}
+
+// 0x4129d0 IndustryType::HandlesCargo
+// (Industry_HandlesCargo) One of its cargos, an output above 0.001, or a production rate.
+int IndustryType::HandlesCargo(int cargo) {
+    for (int i = 0; i < cargoCount7a8; i++)
+        if (((unsigned short*)buf7a0.p)[i] == cargo) return 1;
+    float base, share, in, inShare;
+    CargoStats(cargo, 0, &base, &share, &in, &inShare);
+    if ((double)base + share > 0.001) return 1;
+    int idx = *(int*)((unsigned char*)g_cargoTypes + 0x9a + cargo * 4);
+    if (idx == -1) return 0;
+    if (outAd[idx] > 0.0f) return 1;
+    return inA1[idx] > 0.0f ? 1 : 0;
+}
+
+// 0x413440 Table::SaveB
+// (Buildings_Save) Markers 0x36b1 / 0x36b2 / 0x36b3 around the table and every record.
+void Table::SaveB(int stream, int recordSize) {
+    StreamMarker(stream, 0x36b1);
+    ((Vehicles*)this)->Save(stream, recordSize);
+    Save_LogProgress(stream, (const char*)0x5c9438);
+    StreamMarker(stream, 0x36b2);
+    for (int i = 0; i < Count(); i++) ((SavedRecord*)At(i))->Save(stream);
+    Save_LogProgress(stream, (const char*)0x5c9420);
+    StreamMarker(stream, 0x36b3);
+}
+
+// 0x413580 Table::ProduceQuarter
+// (Industries_ProduceQuarter) A quarter of the industries (by the week) produce.
+void Table::ProduceQuarter() {
+    int n = Count();
+    int week = g_world->day11 / 7;
+    for (int i = week % 4; i < n; i += 4) {
+        BuildingObj* b = (BuildingObj*)At(i);
+        if (b->Flag3d4() != 1) continue;
+        b->Produce(0);
+        b->rand3d9 = Rand(0, 9);
+        b->rand3dd = Rand(0, 9);
+    }
+}
+
+static __forceinline int CountOfClass(Table* c, unsigned char cls) {
+    int n = 0;
+    for (int i = 0; i < c->Count(); i++) {
+        if (((BuildingObj*)c->At(i))->Flag3d4() != 1) continue;
+        BuildingObj* r = (BuildingObj*)c->At(i);
+        if (!r->V()->IsActive()) continue;
+        BuildingObj* b = (BuildingObj*)((Station*)((BuildingObj*)c->At(i))->Ref2a8())->GetBuilding();
+        if (b->V()->State()[0x8c] == cls) n++;
+    }
+    return n;
+}
+
+// 0x413a00 Table::CountClass3
+// (Records_CountClass3) Active records whose building's state is of class 3.
+int Table::CountClass3() { return CountOfClass(this, 3); }
+
+// 0x413aa0 Table::CountClass4
+// (Records_CountClass4)
+int Table::CountClass4() { return CountOfClass(this, 4); }
