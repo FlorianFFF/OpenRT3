@@ -20,6 +20,9 @@
 122 click 0.436 0.775
 130 call 4c1ec0 f v n0 n0 f0.48 f0.72 n0 f0.04 n0   # BondList_DrawRow (selected company)
 130 call 4c1ec0 f v n0 n2 f0.48 f0.76 n0 f0.04 n1
+131 call 4c22e0 f v n0 n0 n1 n0 n0 n0 n0              # CompanyView_HoverTerritoryCb (on, then off)
+132 call 4c22e0 f v n0 n0 n0 n0 n0 n0 n0
+133 call 4c1d30 f v n0 n0 n0 n0 n0 n-1 n0             # CompanyView_HoverRowCb (no row)
 140 key 1b
 # Companies, then a double click on the second row (that company's detail).
 150 clickid 2017
@@ -35,6 +38,8 @@
 250 call 504590 s v f0.43 f0.72 f0.55 n0                         # StationDetail_DrawRows
 251 call 504ec0 f v o6cec20.0 n0 f0.43 f0.72 f0.55 n1050253722  # StationDetail_DrawSummary (h 0.2)
 251 call 504ec0 f v o6cec20.3 n0 f0.43 f0.72 f0.55 n1050253722
+252 call 504ba0 f v n0 n0 n0 n0 n0 n0 n0              # StationWindow_CargoHover (left)
+253 call 504ae0 f v g6d16d8 n0 n0                    # StationWindow_PickCargo (none)
 260 key 1b
 # Trains: the list's rows (their car pictures), then a double click.
 270 clickid 2019
