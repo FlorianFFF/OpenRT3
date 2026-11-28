@@ -40,18 +40,22 @@ Matched functions are written in `match/` in that compiler's C++ (C++98: no lamb
 `constexpr`, `auto`), as real classes with `__thiscall` members (`match/types.h` holds the
 layouts). Each function has a marker comment with its exe address(es) and qualified name
 (`// 0x4010b0 Collection::GetAt`). `python tools/matchbuild.py [--diff]` compiles every file
-with the original compiler (`/O2`, as the exe; `/Gy` so each function is scored alone) and
-scores each marked function against the exe.
+with the original compiler (`/O2 /Op`, as the exe; `/Gy` so each function is scored alone)
+and scores each marked function against the exe.
 
-The original options are plain `/O2`: the first functions match with nothing else. What
+The original options are `/O2 /Op`: without `/Op` (float consistency) the compiler keeps
+float temporaries in registers and turns `/ 30.0` into a multiplication, while the exe
+stores each float result to memory and divides (City::ServiceValue, 0x4010f0). What
 decides the code is the source's shape, e.g. the order of two stores in each branch of an
-`if` chain picks the registers; the rewrite's version (`src/`) gives the behaviour, the diff
-shows the shape.
+`if` chain picks the registers, a named local holds a value in a register across a call,
+and a small inline member (`Collection::At`, Get(IdAt(pos, 0))) gives the `this` copy an
+inlined call has; the rewrite's version (`src/`) gives the behaviour, the diff shows the
+shape.
 
 A `__thiscall` member is call-compatible with the rewrite's `__fastcall(this, int edx, ...)`
 stand-in (`this` in ECX, arguments on the stack, callee pops), so matched objects can later
 replace the rewrite's functions one by one, their calls to other members bound to the
 rewrite's functions by the linker.
 
-Progress: `match/AI.cpp`, 5 functions (0x401000, 0x401070, 0x4010b0, 0x4010d0 / 0x406bf0),
-all at score 1.0 (identical apart from relocated operands).
+Progress: `match/AI.cpp`, 6 functions (0x401000, 0x401070, 0x4010b0, 0x4010d0 / 0x406bf0,
+0x4010f0), all at score 1.0 (identical apart from relocated operands).

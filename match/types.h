@@ -10,17 +10,62 @@
 // The game's id-indexed record collections (src/engine/CollectionCore.cpp).
 class Collection {
 public:
-    void* Get(unsigned id);                    // 0x517da0 Collection_Get
+    void* Get(unsigned id);                    // 0x518140 Collection_Get
     unsigned IdAt(unsigned pos, int list);     // 0x518380 Collection_IdAt
+    int Count();                               // 0x517cf0 Collection_Count
+    int IsValid(unsigned id);                  // 0x517d40 Collection_IsValid
     void* GetAt(unsigned pos, int list);
     void* RecordAt(unsigned pos);
+    // The record at position pos of list 0, inline (as the original's callers have it).
+    void* At(unsigned pos) { return Get(IdAt(pos, 0)); }
 };
+
+class Map {
+public:
+    unsigned RegionTypeAt(float x, float y);   // 0x44e270 Map_RegionTypeAt
+};
+
+class Game {
+public:
+    int EffectiveVersion();                    // 0x482e00 Game_EffectiveVersion
+};
+
+class Company {
+public:
+    int EntryFlag(unsigned region);            // 0x424010 Company_EntryFlag
+    int OwnerFlag1e1();                        // 0x425b90 Company_OwnerFlag1e1
+};
+
+class Building {
+public:
+    char Flag3d4();                            // 0x40c990 Obj_Flag3d4
+};
+
+class Station {
+public:
+    Building* GetBuilding();                   // 0x47de00 Obj_Building
+    unsigned BuildingValue();                  // 0x47efe0 Obj_BuildingValue
+    int ConnectedToHome(unsigned company);     // 0x4801a0 Station_ConnectedToHome
+};
+
+extern Collection* g_players;                  // 0x62be10
+extern Map* g_map;                             // 0x62c120
+extern Collection* g_stations;                 // 0x6cec20
+extern Game* g_game;                           // 0x6cec74
 
 class City {
 public:
-    char pad0[0x30e];
+    char pad0[0x23e];
+    int ghost23e;
+    char pad242[0x306 - 0x242];
+    float demand306;
+    float demand30a;
     float demand30e;
     void SizeClass(int* a, int* b);
+    float ServiceValue(unsigned company);
+    float CellX();                             // 0x455800 Obj_CellX
+    float CellY();                             // 0x455810 Obj_CellY
+    int RegionHasKey(unsigned short key);      // 0x41f6e0 Obj_RegionHasKey
 };
 
 // A record rated by its +0x296 (Obj_Rating296).
