@@ -130,3 +130,12 @@
 195 call 4c16e0 f i                                   # Screen90
 # The first scenery effect deleted again (its teardown, then the slot)
 196 call 474510 f v g6cea50 n0 i6cea50.0               # EffectObjs_Delete
+# Track pieces' models put back to their idle look (TrackNet_IdleModels on eight pieces of 0x6cfca8)
+200 call 4a34e0 f v g6cfca8 n0 o6cfca8.0                # TrackNet_IdleModels
+202 call 4a34e0 f v g6cfca8 n0 o6cfca8.5
+204 call 4a34e0 f v g6cfca8 n0 o6cfca8.20
+206 call 4a34e0 f v g6cfca8 n0 o6cfca8.40
+208 call 4a34e0 f v g6cfca8 n0 o6cfca8.80
+210 call 4a34e0 f v g6cfca8 n0 o6cfca8.120
+212 call 4a34e0 f v g6cfca8 n0 o6cfca8.200
+214 call 4a34e0 f v g6cfca8 n0 o6cfca8.300

@@ -1943,7 +1943,7 @@
 004a2640 Route_ProbeLine 1
 004a2aa0 Track_LevelEnds 24
 004a2c70 Track_Propagate 1
-004a34e0 TrackNet_IdleModels 0
+004a34e0 TrackNet_IdleModels 1
 004a3810 TrackNet_ShapePiece 24
 004a3ca0 Obj_Stash98 3
 004a3cd0 Obj_Unstash98 3
