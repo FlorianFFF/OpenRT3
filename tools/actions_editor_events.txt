@@ -7,7 +7,7 @@
 # condition 20144 (its dialog's Enter is OK), the condition row selected and
 # Edit Condition 20147, Clear Condition 20146; the Effects tab 20482 with Add
 # Effect 20180, the row selected, Edit Effect 20516 and Remove Effect 20437;
-# then Rename event 20105 (a typed name), Copy event 20104 and Delete event
+# then Rename event 20105 (a typed name), Copy event 20104, Move up / down 20101 / 20102 and Delete event
 # 20106 (its question takes Enter); Exit.
 30 clickid 3009   Extras
 60 clickid 3103   Editor
@@ -51,6 +51,8 @@
 790 type ab
 800 key 0d
 820 clickid 20104   Copy event
+830 clickid 20101   Move event up
+840 clickid 20102   Move event down
 850 clickid 20106   Delete event
 870 key 0d
 900 move 0.913 0.973

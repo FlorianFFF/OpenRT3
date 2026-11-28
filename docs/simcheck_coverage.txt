@@ -2402,8 +2402,8 @@
 004dab60 RulesDialog_SwitchPage 2
 004daf40 RulesDialog_Reset 2
 004db120 RulesDialog_Refresh 2
-004db520 RulesDialog_MoveRuleUp 0
-004db5e0 RulesDialog_MoveRuleDown 0
+004db520 RulesDialog_MoveRuleUp 1
+004db5e0 RulesDialog_MoveRuleDown 1
 004db6a0 RulesDialog_SelectCb 1
 004db6f0 RulesDialog_Init 2
 004db8b0 EventEditor_NewEvent 1
@@ -2877,7 +2877,7 @@
 00518900 Collection_Allocate 82
 00518a30 Collection_Release 82
 00518ab0 Collection_SetKey1 1
-00518b20 Collection_SwapOrder 1
+00518b20 Collection_SwapOrder 2
 00518b90 Collection_Construct 81
 00518bd0 Collection_Destruct 81
 00518be0 SimRand 81
