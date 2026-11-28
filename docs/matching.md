@@ -57,5 +57,6 @@ stand-in (`this` in ECX, arguments on the stack, callee pops), so matched object
 replace the rewrite's functions one by one, their calls to other members bound to the
 rewrite's functions by the linker.
 
-Progress: `match/AI.cpp`, 7 functions: 6 at score 1.0 (0x401000, 0x401070, 0x4010b0,
-0x4010d0 / 0x406bf0, 0x4010f0; identical apart from relocated operands) and 0x401300 at 0.767.
+Progress: `match/AI.cpp`, 8 functions: 7 at score 1.0 (0x401000, 0x401070, 0x4010b0,
+0x4010d0 / 0x406bf0, 0x4010f0, 0x4013f0; identical apart from relocated operands) and
+0x401300 at 0.767.

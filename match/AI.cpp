@@ -66,6 +66,28 @@ float City::ServiceValue(unsigned company) {
     return (float)v;
 }
 
+// 0x4013f0 AI_TestFirstRoute
+// (AI_TestFirstRoute) Whether a first AI route could be planned at all, with the
+// territories' closed flags lifted for the test run.
+int AI_TestFirstRoute() {
+    int closed[25];
+    if (g_world->territoryLocks4b07) {
+        for (int i = 0; i < 24; i++) {
+            if (g_territories->IsValid(i)) {
+                closed[i] = ((Territory*)g_territories->Get(i))->closed2d;
+                ((Territory*)g_territories->Get(i))->closed2d = 0;
+            }
+        }
+    }
+    int ok = AI_PlanFirstRoute(1, 0, 0);
+    if (g_world->territoryLocks4b07) {
+        for (int i = 0; i < 24; i++) {
+            if (g_territories->IsValid(i)) ((Territory*)g_territories->Get(i))->closed2d = closed[i];
+        }
+    }
+    return ok;
+}
+
 // 0x401300 MapObject::PlatformOffset
 // (Obj_PlatformOffset) Station platform offset for the object's diagonal parity.
 // Score 0.767: the original stores the constants 0 / 4 / 0.0f through a register

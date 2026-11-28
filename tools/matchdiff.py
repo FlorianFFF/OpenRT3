@@ -5,8 +5,8 @@
 
 Compiles the source file (or takes an .obj), finds the function in the object's
 COFF symbol table (the name registered with RT3_REPLACE for <addr>, or --sym),
-and compares its machine code with the original's bytes in the exe (size from
-decomp/index.tsv), instruction by instruction with capstone:
+and compares its machine code with the original's bytes in the exe (extent from
+decomp/index.tsv's function starts), instruction by instruction with capstone:
 - operands the linker fills in (relocations in the .obj; absolute addresses
   of the image in the original) compare as symbols, not values;
 - branch targets compare as offsets from the function start.
@@ -14,9 +14,9 @@ Prints a score (matching instructions / instructions of the longer side, 1.0
 = byte matching apart from relocated operands) and with --diff the differing
 instructions side by side.
 
-The original was built with Visual C++ .NET 2002 (cl 13.00.9466). Until that
-compiler is installed, --cl defaults to the Visual Studio 2019 cl (from
-vcvars32), so scores are only a rough guide; --cl=<path to cl.exe> switches.
+The original was built with Visual C++ .NET 2002 (cl 13.00.9466). --cl defaults
+to the Visual Studio 2019 cl (from vcvars32), so its scores of src/ are only a
+rough guide; tools/matchbuild.py scores match/ with the original compiler.
 """
 import difflib
 import os
@@ -106,10 +106,20 @@ class Coff:
 
 
 def index_sizes():
+    """Function start -> its extent in the exe: up to the next function, without the
+    trailing padding. (index.tsv's size is Ghidra's byte count of the body, which
+    leaves out alignment padding inside the function, e.g. before a loop.)"""
     sizes = {}
     for line in (ROOT / "decomp" / "index.tsv").read_text().splitlines():
         a, _, s, *_ = line.split("\t")
         sizes[int(a, 16)] = int(s)
+    starts = sorted(sizes)
+    pe = PE()
+    for a, nxt in zip(starts, starts[1:] + [None]):
+        if nxt is None or nxt - a < sizes[a] or nxt - a > sizes[a] + 0x100:
+            continue  # (no next function, or a gap with other things in it: keep the count)
+        code = pe.read(a, nxt - a).rstrip(b"\x90\xcc")
+        sizes[a] = max(sizes[a], len(code))
     return sizes
 
 

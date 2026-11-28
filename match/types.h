@@ -48,6 +48,23 @@ public:
     int ConnectedToHome(unsigned company);     // 0x4801a0 Station_ConnectedToHome
 };
 
+class World {
+public:
+    char pad0[0x4b07];
+    int territoryLocks4b07;
+};
+
+class Territory {
+public:
+    char pad0[0x2d];
+    int closed2d;
+};
+
+int __fastcall AI_PlanFirstRoute(int test, int rival, int company);   // 0x404ce0
+int AI_TestFirstRoute();
+
+extern World* g_world;                         // 0x6cec78
+extern Collection* g_territories;              // 0x6cfc9c
 extern Collection* g_players;                  // 0x62be10
 extern Map* g_map;                             // 0x62c120
 extern Collection* g_stations;                 // 0x6cec20
