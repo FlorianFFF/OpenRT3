@@ -104,3 +104,7 @@
 110 call 4acb90 f i o6cfcbc.0                         # Train_PromptName (its name kept)
 115 call 4eb120 f v b0 b1                             # Money_PromptTransfer (0 and 0)
 120 call 4f29c0 f v i62be10.0 n0 n0                   # CompanyReport_Show
+# The map resized to its own size (no change)
+125 call 4494c0 f v g62c120 n0 p62c120.15d9 p62c120.15d5   # Map_Resize
+# A developer command: the renderer's +0x22b57 set (single player)
+126 call 42a810 f i                                  # Cmd_SetRenderer22b57

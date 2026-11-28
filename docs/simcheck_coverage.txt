@@ -502,7 +502,7 @@
 0042a5d0 Company_Stat 72
 0042a780 Cmd_ToggleEngine114206 1
 0042a7c0 Cmd_ToggleEngine114206Save 1
-0042a810 Cmd_SetRenderer22b57 0
+0042a810 Cmd_SetRenderer22b57 1
 0042a850 PathToBaseName 1
 0042a8e0 BaseNameNoSuffix 2
 0042a970 OpenFileDialog 0
@@ -868,7 +868,7 @@
 00449110 Grid_Roughness 79
 00449200 Map_Create 6
 00449270 Map_UnloadWorld 73
-004494c0 Map_Resize 0
+004494c0 Map_Resize 1
 00449500 Map_RuntimeDestructor 4
 00449520 Map_Save 79
 004497a0 Map_SetFineBit 74
