@@ -58,3 +58,14 @@
 # Track: a piece's attached model dropped
 80 call 48ed30 f i o6cfca8.5                          # Track_DropModel
 80 call 48ed30 f i o6cfca8.40
+# More collection lookups
+82 call 432e60 f i g62bae0 n0 n1 n0                   # Collection_RecordAtList
+# Tooltip callbacks: show a string / clear
+83 call 4566a0 f v                                    # Tooltip_Show1af
+84 call 4566f0 f i                                    # Tooltip_Clear4566f0
+85 call 461380 f v                                    # Tooltip_Show1b2
+86 call 41ab10 f i                                    # Tooltip_Clear41ab10
+87 call 4742e0 f i                                    # Tooltip_Show123
+88 call 41f7b0 f v                                    # Tooltip_ClearAndCloseOverview
+# The stock window's clearing (window closed: only the reset)
+89 call 50a6a0 f v                                    # Dialog_Clear3b60IfOpen

@@ -266,7 +266,7 @@
 0041aa50 BtyTable_Construct 77
 0041aae0 PartModel41aae0_Construct 65
 0041ab00 PartModel41aae0_Destructor 65
-0041ab10 Tooltip_Clear41ab10 0
+0041ab10 Tooltip_Clear41ab10 1
 0041ab30 Obj_Toggle35a 65
 0041ab50 Return26_41ab50 3
 0041ab60 Return22_41ab60 57
@@ -355,7 +355,7 @@
 0041f700 Return0_41f700 55
 0041f710 Return1_41f710 1
 0041f720 Obj_ShowCargoTooltip 0
-0041f7b0 Tooltip_ClearAndCloseOverview 0
+0041f7b0 Tooltip_ClearAndCloseOverview 1
 0041f7e0 Obj_PushBuilding 71
 0041f810 Obj_FirstBuilding 2
 0041f850 Chain_Unlink 64
@@ -595,7 +595,7 @@
 004323a0 Event_Check 71
 00432de0 Collection5c9cec_Construct 77
 00432e20 Collection_ReleaseAll 72
-00432e60 Collection_RecordAtList 0
+00432e60 Collection_RecordAtList 1
 00432e80 Collection5c9cec_Destruct 4
 00432ea0 Table_AddNamedRecord 3
 00432f40 Events_Fire 71
@@ -1008,8 +1008,8 @@
 004565b0 Vehicle_BlinkLights 61
 00456630 ModelObj_Save 28
 00456680 Obj_FollowThis 1
-004566a0 Tooltip_Show1af 0
-004566f0 Tooltip_Clear4566f0 0
+004566a0 Tooltip_Show1af 1
+004566f0 Tooltip_Clear4566f0 1
 00456710 Vec3_Transform 66
 00456780 Vec3_Normalize 77
 00456820 Vec3_CrossInPlace 2
@@ -1134,7 +1134,7 @@
 00461310 Thunk461310 72
 00461320 Thunk461320 72
 00461330 Obj_SelectWithMessage 1
-00461380 Tooltip_Show1b2 0
+00461380 Tooltip_Show1b2 1
 004613c0 Nop4613c0 1
 004613d0 Scenery_Tooltip 72
 004614d0 Obj_FogEnd2 29
@@ -1432,7 +1432,7 @@
 00474200 EffectObj_PlaceAt 0
 00474260 EffectObj_Load 0
 004742d0 Thunk4742d0 0
-004742e0 Tooltip_Show123 0
+004742e0 Tooltip_Show123 1
 00474300 Nop474300 1
 00474310 EffectObj_Tooltip 0
 004743d0 NamedObj474110_Destructor 0
@@ -2731,7 +2731,7 @@
 0050a5e0 Dialog_Clear3b60 0
 0050a660 SetGlobal6d19f4 1
 0050a670 CompanyList_ClearRows 9
-0050a6a0 Dialog_Clear3b60IfOpen 0
+0050a6a0 Dialog_Clear3b60IfOpen 1
 0050a6d0 CompanyList_Select 3
 0050a730 PlayerFinance_Draw 3
 0050ae50 StockList_DrawRow 3
@@ -4123,7 +4123,7 @@
 00563120 TimerWidget_Load 77
 005631e0 TimerWidget_Delete 76
 00563210 TimerWidget_Construct 56
-00563250 Reset_625a94 17
+00563250 Reset_625a94 18
 00563290 TextLink_Draw 48
 005634a0 TextLink_DrawPlain 4
 005634e0 Button_Init 77
