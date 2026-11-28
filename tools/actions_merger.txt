@@ -1,0 +1,7 @@
+# The merger dialog (simcheck scenario2.gmc 100 --do=@tools/actions_merger.txt): opened by
+# call, it builds its company picker (CompanyPicker_Build: the list, the share price slider,
+# their callbacks) and draws the company overview and logos until the harness's Enter answers
+# it. In mature.gmc it only shows "not within a year of your last offer"; in After_00.gmc the
+# player has no company (the original reads through a null record there).
+50 call 4ec640 f v                                   # Merger_OfferDialog
+60 shot

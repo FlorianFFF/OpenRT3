@@ -123,3 +123,6 @@
 147 clickid 32001
 160 autoenter 1
 161 modal 0
+# The merger dialog (its company picker, overview and logos drawn; Enter answers it)
+180 call 4ec640 f v                                   # Merger_OfferDialog
+190 shot
