@@ -35,6 +35,7 @@ When one is fixed, move it to "Fixed" with the commit.
 
 | What | Effect | Status |
 |---|---|---|
+| A train order request (multiplayer message 0x41, as the train window sends it) whose stop names station 0: `NetMsg_InsertOrder` inserts it on every PC and the game then reads through a null station record (address 4). The game's own window never sends station 0, but a faulty or hostile client could crash every PC this way. | the original host crashes (seen in `tools/mpcheck.py` with the original on both PCs) | kept as in the original; the two-player script uses station 1 |
 | A proxy fight request (multiplayer message 0x4a): the host can get an answer for a request it already settled and then reads through a null record (`Peer_CollectAnswer4b`). | the original host crashes | kept as in the original; left out of the two-player scripts |
 
 ## Fixed

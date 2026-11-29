@@ -56,6 +56,10 @@
 2668 call 469d30 f v g6cd8d8 n0 n0 x31 n16 wi6ceb9c.1+i62be10.1+i62b26c.0+f1000 n1 n0   # invest in a building (BuildingPacket_Invest)
 2672 call 469d30 f v g6cd8d8 n0 n0 x2f n16 wi6ceb9c.1+i62be10.1+n0+n0 n1 n0   # buy into territory 0 for nothing (CompanyCmd_BuyTerritory)
 # Requests for no company or no train (id 0 is never valid), relayed by the host:
+# An order for the host's train (as the train window asks the host, 0x41: player, train, a 0x33-byte stop;
+# Net_Relay41 -> NetMsg_InsertOrder on both PCs): a stop at station 1 (the host's first; ids are deterministic here,
+# station 1 at stop +0x29 is word 12 = 0x100). (Station 0 crashes the original as well: a null record.)
+2676 call 407870 f v g6cd8d8 n0 x41 x3b wg6d40e4+i6cfcbc.0+n0+n0+n0+n0+n0+n0+n0+n0+x04000000+x00000384+x00000100+x10000000+x003e3958
 2680 call 407870 f v g6cd8d8 n0 x27 n8 wi6ceb9c.1+i62be10.1   # the client's company (position 1) declares bankruptcy (Net_Relay28, CompanyCmd_Bankrupt)
 2684 call 469d30 f v g6cd8d8 n0 n0 x39 n12 wi6ceb9c.1+n0+n0 n1 n0   # new engines for no trains (Net_Relay3a, NetMsg_ReplaceEngines)
 2692 call 469d30 f v g6cd8d8 n0 n0 x7b n8 wi6ceb9c.1+n0 n1 n0   # dissolve no company (Net_Relay7c, NetMsg_DissolveCompany)
