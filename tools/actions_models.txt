@@ -15,3 +15,10 @@
 80 call 491140 f i o6cfca8.0 n0 i6cfca8.1   # Track_ConnectAndResolve
 82 call 4a1820 f i g6cfca8 n0 o6cfca8.0 n0   # TrackNet_LayOverpassRun (one step on piece 0)
 100 call 523e40 f v p6d4024.18 n0 n0 n0   # Scene_SetViewOffset (0, 0) -> Render_SetViewOffset
+110 call 4046a0 f i o62be10.0 n0 i62bae0.0 n1 b0 n0 n0   # AI_ConnectCity: company 0 to city 0, estimate only
+112 call 4046a0 f i o62be10.1 n0 i62bae0.3 n1 b0 n0 n0
+120 call 4955b0 f b g6cfca8 n0 n4   # Obj_Mode1Or4 (the track network, mode 4)
+121 call 4955b0 f b g6cfca8 n0 n1
+130 call 45f8a0 f i n0 n0   # Models_Move
+140 call 534380 f i p6d4024.18 n0 n3 n4 n1 n0 b0 b1 n0 n0   # Grid_SlotPos (cell (3, 4), slot 1; no value)
+150 call 4a1550 f i g6cfca8 n0 o6cfca8.0 n0 n0   # TrackNet_LayOverpass (piece 0)
