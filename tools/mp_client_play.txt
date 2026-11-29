@@ -60,10 +60,18 @@
 # Net_Relay41 -> NetMsg_InsertOrder on both PCs): a stop at station 1 (the host's first; ids are deterministic here,
 # station 1 at stop +0x29 is word 12 = 0x100). (Station 0 crashes the original as well: a null record.)
 2676 call 407870 f v g6cd8d8 n0 x41 x3b wg6d40e4+i6cfcbc.0+n0+n0+n0+n0+n0+n0+n0+n0+x04000000+x00000384+x00000100+x10000000+x003e3958
+# Train requests to the host (forwarded stamped to everyone, then applied to train d[1] with d[2]): stop and
+# run (0x3b -> 0x3c NetMsg_TrainRunning), current order 0 (0x3d -> 0x3e), remove order 0 (0x3f -> 0x40).
+2677 call 407870 f v g6cd8d8 n0 x3b n12 wg6d40e4+i6cfcbc.0+n0
+2677 call 407870 f v g6cd8d8 n0 x3b n12 wg6d40e4+i6cfcbc.0+n1
+2678 call 407870 f v g6cd8d8 n0 x3d n12 wg6d40e4+i6cfcbc.0+n0
+2679 call 407870 f v g6cd8d8 n0 x3f n12 wg6d40e4+i6cfcbc.0+n0
 2680 call 407870 f v g6cd8d8 n0 x27 n8 wi6ceb9c.1+i62be10.1   # the client's company (position 1) declares bankruptcy (Net_Relay28, CompanyCmd_Bankrupt)
 2684 call 469d30 f v g6cd8d8 n0 n0 x39 n12 wi6ceb9c.1+n0+n0 n1 n0   # new engines for no trains (Net_Relay3a, NetMsg_ReplaceEngines)
 2692 call 469d30 f v g6cd8d8 n0 n0 x7b n8 wi6ceb9c.1+n0 n1 n0   # dissolve no company (Net_Relay7c, NetMsg_DissolveCompany)
 # Messages the host answers or keeps to itself:
+# The train is sold (0x37 -> Net_Relay38 -> 0x38 NetMsg_SellTrainPacket / NetMsg_SellTrain: player, train).
+2694 call 407870 f v g6cd8d8 n0 x37 n8 wg6d40e4+i6cfcbc.0
 2696 call 469d30 f v g6cd8d8 n0 n0 x59 n2 sx n1 n0   # is there a scenario 'x'? answered with message 0x5a (NetMsg_CheckScenario, NetMsg_DownloadReply)
 2698 call 469d30 f v g6cd8d8 n0 n0 x50 n0 n0 n1 n0   # NetMsg_Copy9058
 2700 call 469d30 f v g6cd8d8 n0 n0 x6e n4 wn0 n1 n0   # Msg_MarkSeen (no checksum)
