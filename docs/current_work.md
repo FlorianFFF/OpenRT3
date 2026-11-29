@@ -222,3 +222,18 @@ Still open from the review:
   accepts;
 - the multiplayer handlers sent with id 0 return at once and need real ids;
 - four source files show as modified only by line endings.
+
+## Resync and the save transfer (what the code says)
+
+- **The mid-game resync request** (a client's 0x4f): the host answers 0x6f and
+  every PC pauses at "Out of Sync" (`NetMsg_PauseForSync`, flag 0x6cd91c). No
+  code in the original resumes the world after it. Only a session reset or close
+  clears the flag. So a game stays paused there in the original as well, and the
+  rewrite does the same. Recovering means the host saves and starts again from
+  that save with "transfer saved game to all players".
+- **The save transfer** (`Net_OfferResync`, 0x46d640) runs only from the lobby's
+  Start button when that option (0x6ce9c8) is ticked. It sends the save in
+  0x7f... messages. This is the flow docs/known_bugs.md lists as hanging the
+  client. Next step: script the host's lobby to pick a saved game with the
+  transfer ticked, and see whether the original on both PCs hangs too.
+
