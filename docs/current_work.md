@@ -257,4 +257,20 @@ Still open from the review:
     passes) or at its `hosting` test, and no message shows in the screenshots.
   - Next: log which branch returns (or poke the state it tests), then pick
     `mpsave` and tick the transfer.
+- **The transfer reached (2026-11-29):**
+  - tools/mp_host_load.txt now sets what the Load picker leaves: the file name
+    at 0x6ce630, load 0x6ce9bc, transfer 0x6ce9c8. Clicks in the picker did not
+    take.
+  - The client runs from a full mirror of its own
+    (`--client-mirror=%TEMP%\rt3_stock_1`), so the incoming file does not
+    overwrite the host's. That copy of the game needs a firewall allow rule.
+  - With the original on both PCs: the host offers the save (`Net_OfferResync`
+    ran), but the client never gets `NetMsg_BeginTransfer`. Both games stop
+    advancing shortly after Start (harness "STALLED"), and the run times out
+    after 30 min.
+  - The lobby panel still advertises the map (only the picker's state is set),
+    so this may not be exactly the real flow.
+  - Open: is this the original's real hang, or the harness's fake clock not
+    advancing in a wait loop? A manual test of two plain games (no harness)
+    settles it.
 

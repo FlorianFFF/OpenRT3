@@ -15,14 +15,15 @@
 890 move 0.5041 0.4500
 900 click 0.5041 0.4500  OK (host name dialog)
 950 autoenter 0
-958 move 0.333 0.285
-960 click 0.333 0.285    Load (the lobby button: the file picker of .gmt saves)
-975 click 0.333 0.285    (again, in case the lobby was not ready)
-1000 move 0.42 0.38
-1002 click 0.42 0.38     the first save in the list (3632): mpsave, from tools/mp_client_play.txt
-1020 clickid 3627        Done
-1100 move 0.411 0.281
-1102 click 0.411 0.281   Transfer save game to all players
+# The load as the Load button's picker leaves it (MpDialog 0xe72 handler): the file to load (0x6ce630) is
+# mpsave.gmt (from tools/mp_client_play.txt), a file is to be loaded (0x6ce9bc), and "Transfer save game to
+# all players" is on (0x6ce9c8: Start then offers the file, Net_OfferResync). (Clicks in the picker did not
+# take: it runs a modal loop the screenshots do not show.)
+1000 poke 6ce630 6173706d
+1001 poke 6ce634 672e6576
+1002 poke 6ce638 0000746d
+1003 poke 6ce9bc 1
+1004 poke 6ce9c8 1
 1150 autoenter 1
 1200 waitplayers 2
 1300 modal 1

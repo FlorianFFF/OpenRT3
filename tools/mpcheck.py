@@ -44,6 +44,11 @@ GAME = stockgame.MIRROR
 def game_of(role):
     """The folder a role runs in: --client-nomaps puts the client in the mirror
     without scenarios (tools/stockgame.py), so the host sends it the map."""
+    # --client-mirror=<folder>: the client in another full mirror (e.g. a simsuite worker's
+    # %TEMP%\rt3_stock_1), so a file the host sends does not land in the folder it reads from.
+    own = next((Path(a[16:]) for a in sys.argv if a.startswith("--client-mirror=")), None)
+    if role == "client" and own:
+        return own
     return stockgame.MIRROR_NOMAPS if role == "client" and "--client-nomaps" in sys.argv else GAME
 
 
