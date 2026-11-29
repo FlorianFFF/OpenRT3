@@ -1,0 +1,4 @@
+# A developer map exported from the running game and loaded back (World_ExportMap
+# 0x446240, World_LoadMap 0x446d40): the terrain, its point heights and the trees.
+100 call 446240 f v g6cec78 n0 slbmin.smp
+110 call 446d40 f v g6cec78 n0 slbmin.smp
