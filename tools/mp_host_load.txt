@@ -15,7 +15,8 @@
 890 move 0.5041 0.4500
 900 click 0.5041 0.4500  OK (host name dialog)
 950 autoenter 0
-960 clickid 3698         Load
+958 move 0.333 0.285
+960 click 0.333 0.285    Load (the lobby button)
 1000 move 0.5 0.323
 1002 click 0.5 0.323     Game1
 1020 move 0.42 0.648

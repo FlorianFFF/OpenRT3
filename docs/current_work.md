@@ -236,4 +236,11 @@ Still open from the review:
   0x7f... messages. This is the flow docs/known_bugs.md lists as hanging the
   client. Next step: script the host's lobby to pick a saved game with the
   transfer ticked, and see whether the original on both PCs hangs too.
+- **Scripting it (tools/mp_host_load.txt):** the lobby's Load button did not
+  open with `clickid 3698`. It opens with a click at its position. The Load
+  panel's list of saved games is empty, though: the function that fills it
+  (`MpScenarioList_Fill`) has never run in any check. So the earlier
+  `mp_host_load` runs never loaded a save, and the transfer was never reached.
+  Next: find which files and folder that list reads (the mirror has Game1.gmt),
+  then pick a save and tick the transfer.
 
