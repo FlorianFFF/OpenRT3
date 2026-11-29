@@ -1,0 +1,17 @@
+# Model functions no other check reaches: frame times and attachment flags of
+# buildings and trains, the car window and tooltip, track links and an overpass step, an industry-building event, the view offset (called on real objects of the loaded game).
+30 call 4560c0 f f o62b26c.0   # Model_FrameTime (a building)
+31 call 4560c0 f f o62b26c.3
+32 call 4560c0 f f o6cfcbc.0   # (a train)
+40 call 5305f0 f v o62b26c.0 n0 n1   # SceneObj_SetAttachmentsFlag
+41 call 5305f0 f v o62b26c.0 n0 n0
+42 call 5305f0 f v o6cfcbc.0 n0 n1
+43 call 5305f0 f v o6cfcbc.0 n0 n0
+50 call 45c840 f v o6cfcbc.0 n0 n1   # Model_SetAttachmentsFlag (a train: its cars at +0x316)
+51 call 45c840 f v o6cfcbc.0 n0 n0
+60 call 430270 s v yf80100000000000000000000000000000002640064000a0000000000   # Event_BuildIndustries: 2 of industry type 1 within 10 cells of (100, 100)
+70 call 41c6b0 f v o62ba84.0   # Car_ShowStatusTooltip
+72 call 41ad30 f v o62ba84.0   # Car_OpenTrain (the train window, the camera follows)
+80 call 491140 f i o6cfca8.0 n0 i6cfca8.1   # Track_ConnectAndResolve
+82 call 4a1820 f i g6cfca8 n0 o6cfca8.0 n0   # TrackNet_LayOverpassRun (one step on piece 0)
+100 call 523e40 f v p6d4024.18 n0 n0 n0   # Scene_SetViewOffset (0, 0) -> Render_SetViewOffset
