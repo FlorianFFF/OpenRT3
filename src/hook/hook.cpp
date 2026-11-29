@@ -137,9 +137,13 @@ void Unredirect(void* impl) {
 // Not when another, switched-on entry shares the rewrite, nor when the rewrite
 // might be shorter than the 5-byte JMP: a return or other jump (or padding)
 // in its first five bytes leaves it alone (direct calls then still reach it).
+// "default=0" under [replace] switches every entry off that is not named
+// (the original runs of the checks: no rewrite stays on because a list missed it).
+static int DefaultOn(const char* iniPath) { return GetPrivateProfileIntA("replace", "default", 1, iniPath); }
+
 static bool SafeToRedirect(Entry* off, const char* iniPath) {
     for (Entry* e = g_head; e; e = e->next)
-        if (e != off && e->impl == off->impl && GetPrivateProfileIntA("replace", e->name, 1, iniPath)) return false;
+        if (e != off && e->impl == off->impl && GetPrivateProfileIntA("replace", e->name, DefaultOn(iniPath), iniPath)) return false;
     const uint8_t* p = reinterpret_cast<const uint8_t*>(off->impl);
     // A JMP rel32 first: an incremental-link thunk (what &fn gives, and what
     // every call goes through) or a rewrite that is one tail jump. Either way
@@ -154,8 +158,8 @@ int InstallAll(const char* iniPath) {
     bool coverage = GetEnvironmentVariableA("RT3RE_COVERAGE", nullptr, 0) != 0;
     int n = 0;
     for (Entry* e = g_head; e; e = e->next) {
-        // Default on; "name=0" under [replace] keeps the original.
-        if (!GetPrivateProfileIntA("replace", e->name, 1, iniPath)) {
+        // Default on (or "default" under [replace]); "name=0" keeps the original.
+        if (!GetPrivateProfileIntA("replace", e->name, DefaultOn(iniPath), iniPath)) {
             if (coverage) AddProbe(e);
             // Rewritten code calls the rewrite directly: send those calls to the
             // original too, so "off" means off (bisecting with simcheck). The

@@ -164,7 +164,7 @@ void* BuildingObj::Ref2a8() { return v2a8 ? g_stations->Get(v2a8) : 0; }
 
 // 0x40d210 BuildingObj::OwnerCompany
 // (Obj_OwnerCompany) Its owning company (+0x276), if any.
-void* BuildingObj::OwnerCompany() { return owner276 ? g_players->Get(owner276) : 0; }
+void* BuildingObj::OwnerCompany() { return owner276 ? g_companies->Get(owner276) : 0; }
 
 // 0x40d230 BuildingObj::CheckActive
 // (Obj_CheckActive) Active, with an active station.
@@ -900,7 +900,7 @@ void BuildingObj::ChargeUpkeep() {
     Company2* comp = 0;
     float cost = 0.0f;
     if (owner276) {
-        comp = (Company2*)g_players->Get(owner276);
+        comp = (Company2*)g_companies->Get(owner276);
         if (comp) player = comp->owner3b;
     }
     switch (cls) {
@@ -941,7 +941,7 @@ float BuildingObj::Price(unsigned company) {
     float base = (float)*(unsigned*)(V()->State() + 0x22);
     if (attached246) base = (float)*(int*)(V()->State() + 0x43) + base;
     unsigned player = 0;
-    if (company) player = ((Company2*)g_players->Get(company))->owner3b;
+    if (company) player = ((Company2*)g_companies->Get(company))->owner3b;
     int years = g_world->year - rand3d5 + 1;
     float weighted = 0.0f, weights = 0.0f;
     int span = 0, n = 0;

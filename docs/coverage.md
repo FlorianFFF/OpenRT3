@@ -8,39 +8,40 @@ function ran during the difftests (`build.bat test` with
 RT3RE_COVERAGE set), inside a test that compared it, or a caller,
 with the rewrite. Neither = only checked by reading.
 
-Runs: `After_00_3000`, `ai_owned_lol_3000`, `auto_mature_1ac4471689`, `auto_mature_324782730c`, `auto_mature_33066f8075`, `auto_mature_573e805649`, `auto_mature_5cb825c12a`, `auto_mature_788a9692bf`, `auto_mature_7cd9f8942c`, `auto_mature_89c50269a5`, `auto_mature_8ae9162d2b`, `auto_mature_8d636e423e`, `auto_mature_940e85cdbb`, `auto_mature_9f9a15b9d8`, `auto_mature_b138b9b30e`, `auto_mature_bd7d4ff39a`, `auto_mature_chunk_000`, `auto_mature_chunk_001`, `auto_mature_chunk_002`, `auto_mature_chunk_003`, `auto_mature_chunk_004`, `auto_mature_chunk_005`, `auto_mature_chunk_006`, `auto_mature_chunk_008`, `auto_mature_d9ac95dc9e`, `auto_mature_f861bd805a`, `britain_3000`, `calls2`, `calls3`, `editor`, `editor_events`, `editor_paint`, `editor_terrain`, `explore1`, `loadback`, `mature_2000`, `mature_actions`, `mature_calls`, `mature_calls2`, `mature_commands`, `mature_company`, `mature_dialogs`, `mature_events`, `mature_ledger`, `mature_options`, `mature_orders`, `mature_quit`, `mature_sound`, `mature_tour`, `mature_trains`, `mature_windows`, `menus`, `menus2`, `messingbeforeai_3000`, `models`, `mp_client`, `mp_client_chat`, `mp_client_explore`, `mp_client_fin`, `mp_client_fin2`, `mp_client_load`, `mp_client_msgs`, `mp_client_msgs2`, `mp_client_msgs3`, `mp_client_play`, `mp_client_play2`, `mp_client_quit`, `mp_client_vote`, `mp_client_xfer`, `mp_host`, `mp_host_chat`, `mp_host_explore`, `mp_host_fin`, `mp_host_fin2`, `mp_host_load`, `mp_host_msgs`, `mp_host_msgs2`, `mp_host_msgs3`, `mp_host_play`, `mp_host_play2`, `mp_host_quit`, `mp_host_sync`, `mp_host_vote`, `scenario2_3000`, `scenario2_merger`, `track1`, `try_mouse`, `viewmodes`
+Runs: `After_00_3000`, `After_00_gmc_3000`, `ai_owned_lol_3000`, `ai_owned_lol_gmc_3000`, `auto_mature_1ac4471689`, `auto_mature_324782730c`, `auto_mature_33066f8075`, `auto_mature_573e805649`, `auto_mature_5cb825c12a`, `auto_mature_788a9692bf`, `auto_mature_7cd9f8942c`, `auto_mature_89c50269a5`, `auto_mature_8ae9162d2b`, `auto_mature_8d636e423e`, `auto_mature_940e85cdbb`, `auto_mature_9f9a15b9d8`, `auto_mature_b138b9b30e`, `auto_mature_bd7d4ff39a`, `auto_mature_chunk_000`, `auto_mature_chunk_001`, `auto_mature_chunk_002`, `auto_mature_chunk_003`, `auto_mature_chunk_004`, `auto_mature_chunk_005`, `auto_mature_chunk_006`, `auto_mature_chunk_008`, `auto_mature_d9ac95dc9e`, `auto_mature_f861bd805a`, `britain_3000`, `calls2`, `calls3`, `editor`, `editor_events`, `editor_gmp_1000_menu_do_tools_actions_editor_events_txt`, `editor_gmp_1000_menu_do_tools_actions_editor_terrain_txt`, `editor_gmp_1200_menu_do_tools_actions_editor_paint_txt`, `editor_gmp_2000_menu_do_tools_actions_editor_txt`, `editor_gmp_200_menu_do_tools_actions_menus_txt`, `editor_paint`, `editor_terrain`, `explore1`, `loadback`, `maps_Britain_gmp_3000_do_tools_actions_scenario_txt`, `mature_2000`, `mature_actions`, `mature_calls`, `mature_calls2`, `mature_commands`, `mature_company`, `mature_dialogs`, `mature_events`, `mature_gmc_170_do_tools_actions_models_txt`, `mature_gmc_2000`, `mature_gmc_300_do_tools_actions_calls2_txt_sound`, `mature_gmc_300_do_tools_actions_calls3_txt`, `mature_gmc_320_do_tools_actions_viewmodes_txt`, `mature_gmc_400_do_tools_actions_company_txt`, `mature_gmc_600_do_tools_actions_calls_txt`, `mature_gmc_600_do_tools_actions_commands_txt`, `mature_gmc_600_do_tools_actions_ledger_txt`, `mature_gmc_600_do_tools_actions_tour_txt`, `mature_gmc_600_do_tools_actions_txt`, `mature_gmc_600_do_tools_actions_windows_txt`, `mature_gmc_600_sound`, `mature_ledger`, `mature_options`, `mature_orders`, `mature_quit`, `mature_sound`, `mature_tour`, `mature_trains`, `mature_windows`, `menus`, `menus2`, `messingbeforeai_3000`, `messingbeforeai_gmc_3000`, `models`, `mp_client`, `mp_client_chat`, `mp_client_explore`, `mp_client_fin`, `mp_client_fin2`, `mp_client_load`, `mp_client_msgs`, `mp_client_msgs2`, `mp_client_msgs3`, `mp_client_play`, `mp_client_play2`, `mp_client_quit`, `mp_client_vote`, `mp_client_xfer`, `mp_host`, `mp_host_chat`, `mp_host_explore`, `mp_host_fin`, `mp_host_fin2`, `mp_host_load`, `mp_host_msgs`, `mp_host_msgs2`, `mp_host_msgs3`, `mp_host_play`, `mp_host_play2`, `mp_host_quit`, `mp_host_sync`, `mp_host_vote`, `scenario2_3000`, `scenario2_gmc_100_do_tools_actions_merger_txt`, `scenario2_gmc_3000`, `scenario2_merger`, `track1`, `try_mouse`, `viewmodes`
 
 | | Functions | Code bytes |
 |---|---|---|
-| Ran in simcheck | 4145 / 4276 (96.9%) | 1352877 / 1388259 (97.5%) |
-| Ran or difftest | 4276 / 4276 (100.0%) | 1388259 / 1388259 (100.0%) |
+| Ran in simcheck | 4194 / 4392 (95.5%) | 1355959 / 1395118 (97.2%) |
+| Ran or difftest | 4391 / 4392 (100.0%) | 1394963 / 1395118 (100.0%) |
 
 ## Per source file
 
 | File | Ran | Ran or difftest | Unchecked bytes |
 |---|---|---|---|
+| game/Callbacks.cpp | 12/13 | 12/13 | 155 |
 | game/AI.cpp | 44/44 | 44/44 | 0 |
 | game/Vehicles.cpp | 22/22 | 22/22 | 0 |
-| game/Buildings.cpp | 132/132 | 132/132 | 0 |
+| game/Buildings.cpp | 133/133 | 133/133 | 0 |
 | game/Sites.cpp | 64/65 | 65/65 | 0 |
-| game/Cars.cpp | 57/58 | 58/58 | 0 |
+| game/Cars.cpp | 58/59 | 59/59 | 0 |
 | game/IndustryWindow.cpp | 54/58 | 58/58 | 0 |
 | game/SaveGame.cpp | 6/6 | 6/6 | 0 |
 | game/Cargo.cpp | 45/46 | 46/46 | 0 |
-| game/Cities.cpp | 51/51 | 51/51 | 0 |
-| game/Company.cpp | 105/109 | 109/109 | 0 |
+| game/Cities.cpp | 52/52 | 52/52 | 0 |
+| game/Company.cpp | 105/112 | 112/112 | 0 |
 | game/Records.cpp | 54/54 | 54/54 | 0 |
 | game/Events.cpp | 10/10 | 10/10 | 0 |
-| game/World.cpp | 94/96 | 96/96 | 0 |
+| game/World.cpp | 95/97 | 97/97 | 0 |
 | game/Camera.cpp | 81/81 | 81/81 | 0 |
-| game/Commands.cpp | 62/64 | 64/64 | 0 |
+| game/Commands.cpp | 85/105 | 105/105 | 0 |
 | game/Map.cpp | 119/120 | 120/120 | 0 |
 | game/SceneObjects.cpp | 142/143 | 143/143 | 0 |
 | game/App.cpp | 58/58 | 58/58 | 0 |
 | game/Hotkeys.cpp | 55/56 | 56/56 | 0 |
 | game/DevMenu.cpp | 18/18 | 18/18 | 0 |
-| game/Network.cpp | 215/252 | 252/252 | 0 |
-| game/Effects.cpp | 48/51 | 51/51 | 0 |
+| game/Network.cpp | 216/283 | 283/283 | 0 |
+| game/Effects.cpp | 49/52 | 52/52 | 0 |
 | game/Players.cpp | 43/43 | 43/43 | 0 |
 | game/Minimap.cpp | 25/27 | 27/27 | 0 |
 | game/Stations.cpp | 84/84 | 84/84 | 0 |
@@ -51,20 +52,20 @@ Runs: `After_00_3000`, `ai_owned_lol_3000`, `auto_mature_1ac4471689`, `auto_matu
 | engine/Misc.cpp | 63/64 | 64/64 | 0 |
 | game/Train.cpp | 130/130 | 130/130 | 0 |
 | game/Trains.cpp | 44/44 | 44/44 | 0 |
-| game/CompanyWindow.cpp | 42/42 | 42/42 | 0 |
-| game/CompanyList.cpp | 37/37 | 37/37 | 0 |
-| game/EditorDialogs.cpp | 50/52 | 52/52 | 0 |
+| game/CompanyWindow.cpp | 42/44 | 44/44 | 0 |
+| game/CompanyList.cpp | 39/39 | 39/39 | 0 |
+| game/EditorDialogs.cpp | 53/55 | 55/55 | 0 |
 | game/RulesDialog.cpp | 79/79 | 79/79 | 0 |
 | game/GameWindows.cpp | 56/59 | 59/59 | 0 |
 | game/Reports.cpp | 21/22 | 22/22 | 0 |
 | game/MultiplayerDialog.cpp | 63/69 | 69/69 | 0 |
-| game/Newspaper.cpp | 33/37 | 37/37 | 0 |
+| game/Newspaper.cpp | 35/41 | 41/41 | 0 |
 | game/MapEditor.cpp | 13/16 | 16/16 | 0 |
-| game/OptionsDialog.cpp | 50/51 | 51/51 | 0 |
-| game/SetupScreen.cpp | 8/8 | 8/8 | 0 |
+| game/OptionsDialog.cpp | 51/59 | 59/59 | 0 |
+| game/SetupScreen.cpp | 8/10 | 10/10 | 0 |
 | game/StationWindow.cpp | 53/55 | 55/55 | 0 |
-| game/StockWindow.cpp | 12/13 | 13/13 | 0 |
-| game/TrackTool.cpp | 42/42 | 42/42 | 0 |
+| game/StockWindow.cpp | 12/14 | 14/14 | 0 |
+| game/TrackTool.cpp | 42/43 | 43/43 | 0 |
 | game/TrainWindow.cpp | 45/50 | 50/50 | 0 |
 | game/Tutorial.cpp | 23/28 | 28/28 | 0 |
 | engine/CollectionCore.cpp | 33/34 | 34/34 | 0 |
@@ -91,15 +92,19 @@ Runs: `After_00_3000`, `ai_owned_lol_3000`, `auto_mature_1ac4471689`, `auto_matu
 
 ## Unchecked functions
 
-None: every rewritten function ran against the original in a simcheck run, a
-two-player check, the leaf test or a difftest.
+1 rewritten functions (155 bytes) never ran in a check. The reason each
+cannot be run against the original is in `docs/unchecked_reasons.txt`.
+
+| Address | Function | File | Bytes | Reason |
+|---|---|---|---|---|
+| 441e20 | Save_PackProgressCb | game/Callbacks.cpp | 155 | runs only while a save is LZSS-packed (0x442900); the checks save uncompressed so that saves can be compared byte for byte |
 
 ## Not run in a game yet
 
-131 functions ran only in difftests (against the original there), not yet in a
+197 functions ran only in difftests (against the original there), not yet in a
 game check (`docs/simcheck_coverage.txt` lists them with 0 runs):
 
-- 37: network flows two-player checks do not set up yet (internet lobby, map transfer, votes, resync)
-- 41: windows, dialogs and their callbacks in states no script reaches yet
-- 19: files, devices, textures, sound and the registry
-- 34: game logic in situations the saves do not contain
+- 67: network flows two-player checks do not set up yet (internet lobby, map transfer, votes, resync)
+- 53: windows, dialogs and their callbacks in states no script reaches yet
+- 28: files, devices, textures, sound and the registry
+- 49: game logic in situations the saves do not contain

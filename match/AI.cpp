@@ -46,7 +46,7 @@ float City::ServiceValue(unsigned company) {
     int v = (int)((demand30e * 0.12 + s) / 30.0 * 400000.0);
     if (company) {
         unsigned region = g_map->RegionTypeAt(CellX(), CellY());
-        Company* c = (Company*)g_players->Get(company);
+        Company* c = (Company*)g_companies->Get(company);
         if (!c->EntryFlag(region)) return 0.0f;
     }
     int rival = 0;
@@ -58,7 +58,7 @@ float City::ServiceValue(unsigned company) {
         if (company && st->ConnectedToHome(company)) return 0.0f;
         n++;
         if (g_game->EffectiveVersion() >= 0x67 && company && company != st->BuildingValue() &&
-            g_players->IsValid(st->BuildingValue()) && !((Company*)g_players->Get(st->BuildingValue()))->OwnerFlag1e1())
+            g_companies->IsValid(st->BuildingValue()) && !((Company*)g_companies->Get(st->BuildingValue()))->OwnerFlag1e1())
             rival = 1;
     }
     if (n) v = (int)(1.5 / (n + 1.5) * v);

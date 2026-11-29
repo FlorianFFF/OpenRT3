@@ -8,6 +8,16 @@ REPLACEMENT_RE = re.compile(
     re.MULTILINE,
 )
 
+# Every registration, also those through a local macro (RT3_NETFWD(0x..., name),
+# RT3_LEDGER(0x440700, 1), ...: 103 functions). Group 2 is not always the
+# function's name there, so tools that need names use REPLACEMENT_RE; tools that
+# count functions by address use this.
+REGISTRATION_RE = re.compile(r"^[ \t]*RT3_[A-Z0-9_]+\(\s*0x([0-9a-fA-F]+)\s*,\s*(\w+)", re.MULTILINE)
+# Until 2026-11-29 the original runs of simcheck / mpcheck switched off only the
+# RT3_REPLACE names, so the macro-registered functions ran as the rewrite there:
+# coverage files written before this time do not count for them.
+MACRO_COVERAGE_SINCE = 1795959400  # 2026-11-29, when the fix went in
+
 # These implementations remain callable at their exe addresses. They are valid
 # dependencies for new rewrites, but must never count as installed replacements.
 ORIGINAL_ONLY = frozenset({

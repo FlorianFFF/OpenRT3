@@ -67,19 +67,20 @@ def mutations(func):
         if m and m.group(1).strip() and not re.fullmatch(r"\w+", m.group(1).strip()) and SIMPLE.match(line or " ;"):
             new = indent + f"unsigned t_ = {m.group(1)};\n" + line[: m.start(1)] + "t_" + line[m.end(1):]
             out.append("\n".join(lines[:n] + [new] + lines[n + 1:]))
+        # Only changes that keep what the code does: no type changes (int / unsigned,
+        # float / double change comparisons, truncation and precision), and the
+        # ++ / -- forms only where the statement is nothing but the increment
+        # (inside an expression x++ and ++x give different values).
         for a, b in ((r"if \(!(\w[\w>\-.\[\]]*)\)", r"if (\1 == 0)"), (r"if \((\w[\w>\-.\[\]]*)\)", r"if (\1 != 0)"),
-                     (r"\bint (\w+) =", r"unsigned \1 ="), (r"\bunsigned (\w+) =", r"int \1 ="),
-                     (r"\+\+(\w+)", r"\1++"), (r"(\w+)\+\+", r"++\1"),
-                     (r"--(\w+)", r"\1--"), (r"(\w+)--", r"--\1"),
-                     (r"(\w+) \+= 1\b", r"++\1"), (r"(\w+) -= 1\b", r"--\1"),
-                     (r"\bfloat (\w+) =", r"double \1 ="), (r"\bdouble (\w+) =", r"float \1 ="),
+                     (r"^(\s*)\+\+(\w+);\s*$", r"\1\2++;"), (r"^(\s*)(\w+)\+\+;\s*$", r"\1++\2;"),
+                     (r"^(\s*)--(\w+);\s*$", r"\1\2--;"), (r"^(\s*)(\w+)--;\s*$", r"\1--\2;"),
+                     (r"^(\s*)(\w+) \+= 1;\s*$", r"\1++\2;"), (r"^(\s*)(\w+) -= 1;\s*$", r"\1--\2;"),
                      (r"\b(\w+(?:->\w+)?) == (\w+(?:->\w+)?)\b", r"\2 == \1"),
                      (r"\b(\w+(?:->\w+)?) != (\w+(?:->\w+)?)\b", r"\2 != \1"),
                      (r"\b(\w+(?:->\w+)?) < (\w+(?:->\w+)?)\b", r"\2 > \1"),
                      (r"\b(\w+(?:->\w+)?) > (\w+(?:->\w+)?)\b", r"\2 < \1"),
                      (r"\b(\w+(?:->\w+)?) <= (\w+(?:->\w+)?)\b", r"\2 >= \1"),
                      (r"\b(\w+(?:->\w+)?) >= (\w+(?:->\w+)?)\b", r"\2 <= \1"),
-                     (r"\bunsigned char (\w+) =", r"int \1 ="), (r"\bshort (\w+) =", r"int \1 ="),
                      (r"(\w[\w>\-.\[\]]*) \? ([^:;]+) : ([^;]+);", r"!\1 ? \3 : \2;")):
             new = re.sub(a, b, line, count=1)
             if new != line:

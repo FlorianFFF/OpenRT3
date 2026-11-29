@@ -53,7 +53,7 @@ editor.gmp 1200 --menu --do=@tools/actions_editor_paint.txt
 editor.gmp 1000 --menu --do=@tools/actions_editor_terrain.txt
 editor.gmp 200 --menu --do=@tools/actions_menus.txt
 """
-VERDICT = re.compile(r"MATCH|DIFFER|FAILED|exception")
+VERDICT = re.compile(r"MATCH|DIFFER|FAILED|TOO NOISY|exception")
 
 
 def checks():

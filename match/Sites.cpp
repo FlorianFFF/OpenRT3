@@ -135,8 +135,11 @@ void SiteTool::PointsBounds(const unsigned* p, int* out) {
 void __stdcall Map_SetHeightsInRect(const unsigned* values, const int* r) {
     int k = 0;
     for (int y = r[2]; y <= r[3]; y++)
-        for (int x = r[0]; x <= r[1]; x++)
-            if (values[++k] != 0x497423f0) g_fineMap->SetCellHeight(x, y, values[k - 1], 0);
+        for (int x = r[0]; x <= r[1]; x++) {
+            unsigned v = values[k];
+            if (v != 0x497423f0) g_fineMap->SetCellHeight(x, y, v, 0);
+            k++;
+        }
     g_fineMap->CellsChanged(r[0], r[2], r[1], r[3]);
 }
 

@@ -99,10 +99,24 @@ class Coff:
         while code and code[-1] in (0x90, 0xCC) and len(code) > 1:
             code = code[:-1]
         rel = set()
-        for va, _, _ in relocs:
+        self.relsyms = {}  # offset of the relocated operand -> its symbol's name
+        for va, symidx, _ in relocs:
             if value <= va < end:
                 rel.update(range(va - value, va - value + 4))
+                self.relsyms[va - value] = self.sym_name(symidx)
         return name, code, rel
+
+    def sym_name(self, index):
+        """The name of symbol table entry `index` (counting auxiliary records)."""
+        d = self.d
+        _, _, _, symptr, nsym, _, _ = struct.unpack_from("<HHIIIHH", d, 0)
+        o = symptr + index * 18
+        raw_name = d[o:o + 8]
+        if raw_name[:4] == b"\0\0\0\0":
+            off = struct.unpack_from("<I", raw_name, 4)[0]
+            strtab = symptr + nsym * 18
+            return d[strtab + off:d.index(b"\0", strtab + off)].decode("latin-1")
+        return raw_name.rstrip(b"\0").decode("latin-1")
 
 
 def index_sizes():
@@ -151,20 +165,89 @@ def normalize(code, base, reloc=None, image=False):
     return out
 
 
+def known_addresses():
+    """Qualified name -> exe address, from match/types.h ("decl name(...);  // 0x518140 ..."
+    inside "class X", and "extern T* g_x;  // 0x62be10") and the match/*.cpp markers."""
+    out = {}
+    cls = None
+    for line in (ROOT / "match" / "types.h").read_text(encoding="utf-8", errors="replace").splitlines():
+        m = re.match(r"\s*(?:class|struct)\s+(\w+)", line)
+        if m and not line.rstrip().endswith(";"):
+            cls = m.group(1)
+        if line.startswith("};"):
+            cls = None
+        m = re.search(r"\b(\w+)\s*\([^;]*\)\s*;\s*//\s*0x([0-9a-fA-F]{6})", line)
+        if m:
+            out[(cls + "::" if cls and not line.lstrip().startswith(("extern", "void __", "int __")) else "") + m.group(1)] = int(m.group(2), 16)
+        m = re.search(r"\bextern\b[^;]*?\b(\w+)(?:\[\d*\])?\s*;\s*//\s*0x([0-9a-fA-F]{6})", line)
+        if m:
+            out[m.group(1)] = int(m.group(2), 16)
+    for f in (ROOT / "match").glob("*.cpp"):
+        for m in re.finditer(r"^//\s*((?:0x[0-9a-fA-F]+\s+)+)([\w:~]+)\s*$", f.read_text(encoding="utf-8", errors="replace"), re.M):
+            out.setdefault(m.group(2), int(m.group(1).split()[0], 16))
+    return out
+
+
+def demangle(sym):
+    """'?Get@Collection@@QAEPAXI@Z' -> 'Collection::Get', '?g_x@@3PAVC@@A' -> 'g_x',
+    '_g_x' / '_Name@8' -> the plain name."""
+    m = re.match(r"\?(\w+)@(\w+)@@[A-Z]", sym)
+    if m and not sym.startswith("?" + m.group(1) + "@@"):
+        return f"{m.group(2)}::{m.group(1)}"
+    m = re.match(r"\?(\w+)@@", sym)
+    if m:
+        return m.group(1)
+    return re.sub(r"@\d+$", "", sym.lstrip("_@"))
+
+
+def identity_ok(sym, orig_ins, known, pe):
+    """Whether our relocated operand `sym` names what the original instruction uses:
+    a constant's bytes, or a function / global of known address. None when unknown."""
+    addrs = [int(x, 16) for x in re.findall(r"0x([0-9a-f]{6,8})", orig_ins) if 0x400000 <= int(x, 16) < 0xe00000]
+    if not addrs:
+        return None
+    m = re.match(r"__real@([0-9a-f]+)$", sym)
+    if m:
+        bits = bytes.fromhex(m.group(1))[::-1]
+        return any(pe.read(a, len(bits)) == bits for a in addrs)
+    a = known.get(demangle(sym))
+    if a is None:
+        return None
+    if sym.startswith("?") and re.match(r"\?\w+@@3", sym):  # data: an element or the end of an array too
+        return any(a <= x <= a + 0x1000 for x in addrs)
+    return a in addrs
+
+
 def compare(addr, obj, sym, show):
     sizes = index_sizes()
     if addr not in sizes:
         sys.exit(f"{addr:#x} is not a function start in decomp/index.tsv")
     orig = PE().read(addr, sizes[addr])
-    name, code, rel = Coff(obj).function(sym)
+    coff = Coff(obj)
+    name, code, rel = coff.function(sym)
     a = normalize(orig, addr, image=True)
     b = normalize(code, 0, reloc=rel)
     sm = difflib.SequenceMatcher(a=[t for _, _, t in a], b=[t for _, _, t in b], autojunk=False)
     same = sum(bl.size for bl in sm.get_matching_blocks())
+    # The placeholders hide which symbol an operand names: check constants (by their
+    # bytes) and known functions / globals (by address) in the matching instructions.
+    known, pe, wrong = known_addresses(), PE(), []
+    md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32)
+    for bl in sm.get_matching_blocks():
+        for k in range(bl.size):
+            oa, ob = a[bl.a + k], b[bl.b + k]
+            for off, s in coff.relsyms.items():
+                if ob[0] <= off < ob[0] + len(ob[1]) // 2:
+                    ins = next(md.disasm(orig[oa[0]:oa[0] + 16], addr + oa[0]))
+                    if identity_ok(s, f"{ins.mnemonic} {ins.op_str}", known, pe) is False:
+                        wrong.append(f"{ins.address:06x} {ins.mnemonic} {ins.op_str}  vs ours {s}")
+    same -= len(wrong)
     score = same / max(len(a), len(b), 1)
     exact = orig == code
     print(f"{addr:06x} {sym}: score {score:.3f} ({same}/{max(len(a), len(b))} instructions; original {len(orig)} bytes, "
           f"ours {len(code)}){' BYTE MATCH' if exact else ''}")
+    for w in wrong:
+        print(f"  WRONG SYMBOL: {w}")
     if show:
         for tag, i1, i2, j1, j2 in sm.get_opcodes():
             if tag == "equal":

@@ -4,5 +4,4 @@
 # A function listed here that a run or test reaches later is reported in
 # docs/coverage.md, so its line can go.
 #
-# (None at the moment: every rewritten function runs in a simcheck run, a
-# two-player check, the leaf test or a difftest.)
+441e20 Save_PackProgressCb: runs only while a save is LZSS-packed (0x442900); the checks save uncompressed so that saves can be compared byte for byte

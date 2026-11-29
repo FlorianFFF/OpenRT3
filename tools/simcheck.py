@@ -31,7 +31,7 @@ from pathlib import Path
 
 import stockgame
 from pe import find_exe
-from replacements import REPLACEMENT_RE
+from replacements import REGISTRATION_RE, REPLACEMENT_RE
 from runlock import shared_run
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -157,9 +157,26 @@ if ACTIONS.startswith("@"):
 
 
 def names():
-    out = []
+    """Every registered function's name: the RT3_REPLACE ones from the source, and
+    the ones registered through a local macro (RT3_LEDGER(0x440700, 1) registers
+    Cmd_Ledger1) from the newest coverage file, which the DLL writes with the
+    names it registered."""
+    out, macro = [], set()
     for p in sorted((ROOT / "src").rglob("*.cpp")):
-        out += [m.group(2) for m in REPLACEMENT_RE.finditer(p.read_text(encoding="utf-8"))]
+        text = p.read_text(encoding="utf-8")
+        out += [m.group(2) for m in REPLACEMENT_RE.finditer(text)]
+        macro |= {int(m.group(1), 16) for m in REGISTRATION_RE.finditer(text)} - \
+                 {int(m.group(1), 16) for m in REPLACEMENT_RE.finditer(text)}
+    runs = sorted((ROOT / "out" / "coverage_runs").glob("*.txt"), key=lambda f: f.stat().st_mtime)
+    for f in reversed(runs):
+        found = {}
+        for line in f.read_text().splitlines():
+            parts = line.split()
+            if len(parts) == 3 and int(parts[0], 16) in macro:
+                found[int(parts[0], 16)] = parts[1]
+        if len(found) == len(macro):
+            out += [found[a] for a in sorted(found)]
+            break
     return out
 
 
@@ -169,7 +186,7 @@ def run(tag, enabled, save, days, timeout=None):
     ini = GAME / "rt3re.ini"
     off = {n for a in sys.argv if a.startswith("--off=") for n in a[6:].split(",")}  # bisecting: keep these original
     off |= {n for a in sys.argv if a.startswith("--offfile=") for n in Path(a[10:]).read_text().split(",") if n}  # long lists
-    ini.write_text("[replace]\n" + "".join(f"{n}={1 if enabled and n not in off else 0}\n" for n in names()))
+    ini.write_text("[replace]\n" + ("" if enabled else "default=0\n") + "".join(f"{n}={1 if enabled and n not in off else 0}\n" for n in names()))
     ext = Path(save).suffix
     out = f"simcheck_{tag}{ext}"
     target = SAVES / out
@@ -284,6 +301,12 @@ def main():
     noise = {i for i in range(len(a)) if a[i] != b[i]}
     real = [i for i in range(len(a)) if a[i] != c[i] and i not in noise]
     print(f"{len(a)} save writes, {len(noise)} vary between original runs (heap pointers)")
+    # Normally about 2% of the writes (heap pointers) differ between the two
+    # original runs. Far more means an unsettled run, and that much "noise"
+    # could hide a real difference: fail rather than pass on it.
+    if len(noise) > 0.05 * len(a):
+        print(f"TOO NOISY: {len(noise)} of {len(a)} save writes differ between the original runs")
+        return 1
     if real:
         print(f"REWRITE DIFFERS in {len(real)} writes; first: write #{real[0]}")
         return 1
@@ -297,6 +320,9 @@ def main():
         noisy = {f for f in frames if da[f] != db[f]}
         bad = [f for f in frames if da[f] != dc[f] and f not in noisy]
         print(f"{len(frames)} frames drawn, {len(noisy)} vary between original runs")
+        if len(noisy) > max(5, 0.05 * len(frames)):
+            print(f"TOO NOISY: {len(noisy)} of {len(frames)} frames differ between the original runs")
+            return 1
         if bad:
             kinds = [k for k in range(6) if da[bad[0]][2 + k] != dc[bad[0]][2 + k]]
             print(f"DRAWING DIFFERS in {len(bad)} frames; first: frame {bad[0]} (kinds {kinds}, see src/drawtrace.cpp)")

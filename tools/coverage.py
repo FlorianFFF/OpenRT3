@@ -11,7 +11,7 @@ import re
 import sys
 from pathlib import Path
 
-from replacements import REPLACEMENT_RE
+from replacements import MACRO_COVERAGE_SINCE, REGISTRATION_RE, REPLACEMENT_RE
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -29,17 +29,21 @@ def main():
         a, _, s, *_ = line.split("\t")
         size[int(a, 16)] = int(s)
     where, name = {}, {}
+    plain = set()
     for p in sorted((ROOT / "src").rglob("*.cpp")):
-        for m in REPLACEMENT_RE.finditer(p.read_text(encoding="utf-8")):
+        text = p.read_text(encoding="utf-8")
+        plain |= {int(m.group(1), 16) for m in REPLACEMENT_RE.finditer(text)}
+        for m in REGISTRATION_RE.finditer(text):
             a = int(m.group(1), 16)
             where.setdefault(a, p.relative_to(ROOT / "src").as_posix())
             name.setdefault(a, m.group(2))
     runs = {a: 0 for a in where}
     for f in files:
+        fresh = f.stat().st_mtime >= MACRO_COVERAGE_SINCE  # (see replacements.MACRO_COVERAGE_SINCE)
         for line in f.read_text().splitlines():
             a, _, n = line.split()
             a = int(a, 16)
-            if a in runs and int(n) > 0:
+            if a in runs and int(n) > 0 and (a in plain or fresh):
                 runs[a] += 1
     tested = set()
     # Every function in the leaf test's table is called and compared there

@@ -54,7 +54,7 @@ def launch(role, side, script, frames, timeout):
     # --off=Name,...: keep these original on the rewrite side (bisecting a difference)
     off = {n for a in sys.argv if a.startswith("--off=") for n in a[6:].split(",")}
     off |= {n for a in sys.argv if a.startswith("--offfile=") for n in Path(a[10:]).read_text().split(",") if n}
-    ini.write_text("[replace]\n" + "".join(f"{n}={1 if on and n not in off else 0}\n" for n in names()))
+    ini.write_text("[replace]\n" + ("" if on else "default=0\n") + "".join(f"{n}={1 if on and n not in off else 0}\n" for n in names()))
     acts = GAME / f"mp_{role}_actions.txt"
     acts.write_text(parse_actions(Path(script).read_text()))
     out = f"mp_{role}.gmc"
@@ -119,11 +119,11 @@ def main():
     # Scripted calls ("call" lines in both scripts, src/harness.cpp CallFunction)
     # that must return the same on both PCs: with the original on one side and
     # the rewrite on the other, this compares the two.
-    # Net_Send (0x469d30) calls are the scripts' messages to the other PC (chat,
-    # requests): each side sends its own, and their effect shows in the sync
-    # checks, so they are not compared.
+    # Net_Send (0x469d30) / Net_SendToHost (0x407870) calls are the scripts'
+    # messages to the other PC (chat, requests): each side sends its own, and
+    # their effect shows in the sync checks, so they are not compared.
     calls = {r: [l for l in (game_of(r) / f"mp_{r}.log").read_text(errors="replace").splitlines()
-                 if l.startswith("R ") and not l.startswith("R 469d30")]
+                 if l.startswith("R ") and not l.startswith(("R 469d30", "R 407870"))]
              if (game_of(r) / f"mp_{r}.log").exists() else [] for r in ("host", "client")}
     if calls["host"] or calls["client"]:
         same = calls["host"] == calls["client"]
@@ -141,6 +141,44 @@ def main():
         return 1
     if bad:
         print("DESYNC: the client's state differs from the host's")
+        return 1
+    # A game that stops (the "Out of Sync" pause the game shows while it waits
+    # for a resync, or a stalled lockstep) has few checks and none of them fail.
+    # So: both PCs must save, after at least 3 weekly checks; and a PC whose
+    # world stopped more than 300 frames before its end (the world checksum of
+    # the harness's "F" lines) is stalled unless the other PC saved by then
+    # (within a week of its date): the first to finish its frames stops the
+    # other's world, as lockstep waits, while a client that leaves first lets
+    # the host play on alone.
+    import datetime
+    stalled, dates, frozen = [], {}, {}
+    for r in ("host", "client"):
+        if not (game_of(r) / "Saved Games" / f"mp_{r}.gmc").exists():
+            stalled.append(f"{r}: no save")
+            continue
+        last_change, prev, end_frame = 0, None, 0
+        for l in (game_of(r) / f"mp_{r}.log").read_text(errors="replace").splitlines():
+            f = l.split()
+            if l.startswith("F ") and len(f) > 7:
+                end_frame = int(f[1])
+                if f[7] != prev:
+                    last_change, prev = int(f[1]), f[7]
+            if " frames done, date " in l:
+                y, m, d = (int(x) for x in l.split(" date ")[1].split(",")[0].split("-"))
+                dates[r] = datetime.date(y, m, d)
+        if end_frame - last_change > 300:
+            frozen[r] = (last_change, end_frame)
+    for r, (stop, end_frame) in frozen.items():
+        other = "client" if r == "host" else "host"
+        if r in dates and other in dates and (dates[other] - dates[r]).days > 7:
+            stalled.append(f"{r}: the world stopped at frame {stop} of {end_frame} ({dates[r]}) "
+                           f"while the {other} played on to {dates[other]}")
+    if len(checks) < 3:
+        stalled.append(f"only {len(checks)} weekly checks")
+    if stalled:
+        for s in stalled:
+            print("  " + s)
+        print("STALLED: a game stopped (Out of Sync / waiting for the other PC)")
         return 1
     print("IN SYNC: every weekly check matched")
     return 0

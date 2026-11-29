@@ -365,7 +365,7 @@ unsigned Vehicles::MaybeSpawnFlight(float chance, int force) {
 void World::EndOfMonth() {
     int m = month;
     if (month == 2 || month == 8) EconomyTick(-1);
-    for (int i = 0; i < ((Companies*)g_players)->CountActive(); i++) ((Companies*)g_players)->NthActive(i)->MonthNop();
+    for (int i = 0; i < ((Companies*)g_companies)->CountActive(); i++) ((Companies*)g_companies)->NthActive(i)->MonthNop();
     for (int i = 0; i < ((Players*)g_6ceb9c)->CountActive(); i++) ((Players*)g_6ceb9c)->NthActive(i)->MonthNop();
     for (int i = 0; i < g_trains->Count(); i++) ((Train*)g_trains->At(i))->SmoothSpeed();
     g_cargoTypes->UpdateAverages(0);
@@ -379,7 +379,7 @@ void World::EndOfMonth() {
     else
         SetTime(minutes15 + 1);
     if (month == 6) ((CarTypes*)g_carTypes)->AnnounceNew();
-    for (int i = 0; i < ((Companies*)g_players)->CountActive(); i++) ((Companies*)g_players)->NthActive(i)->MonthEnd();
+    for (int i = 0; i < ((Companies*)g_companies)->CountActive(); i++) ((Companies*)g_companies)->NthActive(i)->MonthEnd();
     for (int i = 0; i < ((Players*)g_6ceb9c)->CountActive(); i++) ((Players*)g_6ceb9c)->NthActive(i)->UpdateCreditRate();
     g_events->Fire(2, 0, 0);
     g_world->MarginCalls();
@@ -420,7 +420,7 @@ void World::EndOfMonth() {
 // decades, every table's year rollover, trigger 0, cargo counts, demand and the map cells.
 void World::YearEnd() {
     YearNop();
-    for (int i = 0; i < ((Companies*)g_players)->CountActive(); i++) ((Companies*)g_players)->NthActive(i)->AnnualReview();
+    for (int i = 0; i < ((Companies*)g_companies)->CountActive(); i++) ((Companies*)g_companies)->NthActive(i)->AnnualReview();
     for (int i = 0; i < ((Players*)g_6ceb9c)->CountActive(); i++) ((Players*)g_6ceb9c)->NthActive(i)->YearNop();
     for (int i = 0; i < g_trains->Count(); i++) ((Train*)g_trains->At(i))->YearNop();
     for (int i = 0; i < g_buildings->Count(); i++) ((YearRecord*)g_buildings->At(i))->BuildingYearNop();
@@ -443,7 +443,7 @@ void World::YearEnd() {
     else if (decades >= 0x46)
         rate = (float)(rate * 0.75);
     growthBde = (float)((rate + 1.0) * growthBde);
-    for (int i = 0; i < ((Companies*)g_players)->CountActive(); i++) ((Companies*)g_players)->NthActive(i)->YearEnd();
+    for (int i = 0; i < ((Companies*)g_companies)->CountActive(); i++) ((Companies*)g_companies)->NthActive(i)->YearEnd();
     for (int i = 0; i < ((Players*)g_6ceb9c)->CountActive(); i++) ((Players*)g_6ceb9c)->NthActive(i)->RecordWealth();
     for (int i = 0; i < g_trains->Count(); i++) ((Train*)g_trains->At(i))->RollStats();
     for (int i = 0; i < g_buildings->Count(); i++) ((YearRecord*)g_buildings->At(i))->BuildingRollStats();

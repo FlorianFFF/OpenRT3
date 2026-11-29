@@ -6,7 +6,7 @@
 
 **A decompilation of Railroad Tycoon 3, rebuilt function by function in C++. It runs on your original game data.**
 
-![Game code rewritten](https://img.shields.io/badge/game%20code-4390%2F4390%20functions-2ea44f)
+![Game code rewritten](https://img.shields.io/badge/game%20code-4403%2F4416%20functions-2ea44f)
 ![Differential tests](https://img.shields.io/badge/difftests-857%20passing-2ea44f)
 ![Target](https://img.shields.io/badge/target-RT3.exe%201.06-blue)
 ![Platform](https://img.shields.io/badge/platform-Windows%20x86-lightgrey)

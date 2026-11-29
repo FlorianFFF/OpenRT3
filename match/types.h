@@ -662,7 +662,7 @@ int AI_TestFirstRoute();
 
 extern World* g_world;                         // 0x6cec78
 extern Collection* g_territories;              // 0x6cfc9c
-extern Collection* g_players;                  // 0x62be10
+extern Collection* g_companies;                  // 0x62be10
 extern Map* g_map;                             // 0x62c120
 extern Collection* g_stations;                 // 0x6cec20
 extern Game* g_game;                           // 0x6cec74
