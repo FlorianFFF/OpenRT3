@@ -16,7 +16,9 @@
 # A company rename and a colour change, as the company window asks the host (Reports.cpp SendName479 /
 # SendValue479): the host checks no company has them and sends them to everyone (NetMsg_CompanyNameRequest ->
 # NetMsg_RenameEntry, NetMsg_CompanyColourRequest -> NetMsg_CompanyColour). The client's company is at position 1.
+1799 poke 6d10a0 1   # the busy count the company window raises per request (the answer lowers it)
 1800 call 407870 f v g6cd8d8 n0 x61 x88 wg6d40e4+n1+x2064655a+x6c696152+n0+n0+n0+n0+n0+n0+n0+n0+n0+n0+n0+n0+n0+n0+n0+n0+n0+n0+n0+n0+n0+n0+n0+n0+n0+n0+n0+n0+n0+n0   # rename to 'Zed Rail'
+1809 poke 6d10a0 1
 1810 call 407870 f v g6cd8d8 n0 x63 n12 wg6d40e4+n1+x00123456   # a colour no company has
 2500 shot
 # Calls whose results must be the same on both PCs (compared by mpcheck)
