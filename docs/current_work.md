@@ -243,4 +243,18 @@ Still open from the review:
   `mp_host_load` runs never loaded a save, and the transfer was never reached.
   Next: find which files and folder that list reads (the mirror has Game1.gmt),
   then pick a save and tick the transfer.
+- **Where the lobby flow stands (2026-11-29):**
+  - The lobby's Load button (0xe72) opens a file picker of `.gmt` saves only:
+    `FileDialog_Run(file, 0xc)`, where `Save_IsCompatible` mode 0xc requires
+    ".gmt" in the name.
+  - The mirror's `Game1.gmt` is 40 KB with a 0-byte picture beside it, probably
+    an earlier transfer that stopped partway (the known hang).
+  - tools/mp_client_play.txt now saves its multiplayer save as `mpsave.gmt`
+    (13.6 MB), a valid candidate.
+  - Clicking Load runs the button's handler (`Net_AllHaveVersion` ran), but
+    `FileDialog_Run` never runs. So the handler stops at the version check
+    (`Net_CommonVersion`, cached in 0x6cd96c, falls back to our own 1.05, which
+    passes) or at its `hosting` test, and no message shows in the screenshots.
+  - Next: log which branch returns (or poke the state it tests), then pick
+    `mpsave` and tick the transfer.
 
