@@ -75,6 +75,10 @@
 2696 call 469d30 f v g6cd8d8 n0 n0 x59 n2 sx n1 n0   # is there a scenario 'x'? answered with message 0x5a (NetMsg_CheckScenario, NetMsg_DownloadReply)
 2698 call 469d30 f v g6cd8d8 n0 n0 x50 n0 n0 n1 n0   # NetMsg_Copy9058
 2700 call 469d30 f v g6cd8d8 n0 n0 x6e n4 wn0 n1 n0   # Msg_MarkSeen (no checksum)
+# A building taken and released (player, company, building, price; 0x35 -> Net_Relay36 -> 0x36 NetMsg_BuildingTake,
+# 0x33 -> Net_Relay34 -> 0x34 NetMsg_BuildingRelease): the host's company and the first building, at price 0.
+2702 call 407870 f v g6cd8d8 n0 x35 n16 wg6d40e4+i62be10.0+i62b26c.0+n0
+2704 call 407870 f v g6cd8d8 n0 x33 n16 wg6d40e4+i62be10.0+i62b26c.0+n0
 # A takeover vote: player 2 (the client) with its company 2 bids $16 a share for the host's company 1
 # (bytes: player, company, target, price, vote mask). The host files it and asks everyone
 # (Net_SendFiled48, NetMsg_TakeoverVote), collects the answers (Peer_CollectAnswer47) and sends the
