@@ -273,4 +273,20 @@ Still open from the review:
   - Open: is this the original's real hang, or the harness's fake clock not
     advancing in a wait loop? A manual test of two plain games (no harness)
     settles it.
+- **The transfer works, then the client fails (original on both PCs, 2026-11-30):**
+  - The harness's fake clock no longer stalls the wait loop: in a network
+    session, 4000 clock reads without a frame move it 16 ms. That change is in
+    src/harness.cpp, local only.
+  - The host script also calls `MpScenarioPanel_Update(lobby 0x6d1268,
+    "mpsave.gmt", "mpsave", 1)`, as the Load picker does. With it, the host
+    starts from the save (1900-6-8), and the client receives all of it
+    (`NetMsg_BeginTransfer` / `TransferChunk` / `EndTransfer`).
+  - The client writes the file into its **maps** folder: `NetMsg_BeginTransfer`
+    with flag +0x4c uses `Options_SaveFolder`, and the client's app +0x6c is
+    still 1 (maps) from the lobby.
+  - The client then loads it from **saved games** (+0x6c 0 by then). Program
+    error "File error opening 'saved games\mpsave.gmt'" and the client stops.
+  - That is a bug of the original game, and probably the real cause of the
+    known transfer "hang". For the rewrite: kept as in the original (identical
+    first) unless decided otherwise.
 

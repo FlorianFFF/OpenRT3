@@ -24,6 +24,9 @@
 1002 poke 6ce638 0000746d
 1003 poke 6ce9bc 1
 1004 poke 6ce9c8 1
+# and the lobby shows it and takes its setup (MpScenarioPanel_Update on the lobby dialog 0x6d1268, as the picker
+# does): the setup Start sends to everyone then names the save, so each PC loads it.
+1005 call 4ee950 f v g6d1268 n0 smpsave.gmt smpsave n1
 1150 autoenter 1
 1200 waitplayers 2
 1300 modal 1
