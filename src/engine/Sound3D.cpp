@@ -1663,7 +1663,12 @@ void __fastcall Grid_AddPoint(uint8_t* g, int, uint8_t* t, int32_t x, int32_t z,
     uint8_t flags = cell[0];
     cell[1] = kind;
     if ((uint8_t)(flags & 0x70) >= 0x60) return;
+    // The original keeps the position in the x / z argument slots: a point the
+    // query leaves unwritten (Map_TreeSpot returns 0 for a hidden spot) is taken at
+    // the bits of the integer arguments read as floats (near the block's origin).
     float px, pz;
+    memcpy(&px, &x, 4);
+    memcpy(&pz, &z, 4);
     PointPos(t, x, z, (flags >> 4) & 7, kind, &px, &pz);
     StorePoint(g, t, blk, cell, (cell[0] >> 4) & 7, px, pz);
     ++F<uint16_t>(blk, 0);
@@ -1684,6 +1689,8 @@ RT3_REPLACE(0x56b700, BlockGrid_SetByte);
 
 // 0x56b770. Recomputes the height range of every block and the heights of all
 // their points.
+// (A point the query leaves unwritten, a hidden tree spot, keeps whatever the
+// position slots held: see docs/known_bugs.md.)
 void __fastcall Grid_RefreshPoints(uint8_t* g, int, uint8_t* t) {
     for (int32_t row = 0; row < 4; ++row)
         for (int32_t col = 0; col < 4; ++col) {

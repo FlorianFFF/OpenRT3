@@ -1,12 +1,13 @@
 """Byte matching: brute-forces source variants of functions and keeps the best.
 
-    python tools/matchtry.py match/<file>.cpp [0x<addr> ...] [--alt=<file>] [--apply] [--quiet]
+    python tools/matchtry.py match/<file>.cpp [0x<addr> ...] [--alt=<file>] [--apply] [--pairs]
 
 Without addresses: every marked function of the file scoring below 1.0. For
 each, the variants are every order of each run of simple statements (one-line
 declarations / assignments / calls, no control flow, 2..5 lines in a row: the
 order of first use decides the registers), and with --alt the bodies in <file>
-separated by lines "----". Each variant is compiled with the original compiler
+separated by lines "----". The single text mutations (mutations()) are tried
+too, and with --pairs every pair of them. Each variant is compiled with the original compiler
 in a scratch copy (out/matchtry) and scored; --apply writes the best one into
 the file when it beats the current source. Prints one line per function.
 """
@@ -55,6 +56,16 @@ def mutations(func):
         for a, b in ((r"if \(!(\w[\w>\-.\[\]]*)\)", r"if (\1 == 0)"), (r"if \((\w[\w>\-.\[\]]*)\)", r"if (\1 != 0)"),
                      (r"\bint (\w+) =", r"unsigned \1 ="), (r"\bunsigned (\w+) =", r"int \1 ="),
                      (r"\+\+(\w+)", r"\1++"), (r"(\w+)\+\+", r"++\1"),
+                     (r"--(\w+)", r"\1--"), (r"(\w+)--", r"--\1"),
+                     (r"(\w+) \+= 1\b", r"++\1"), (r"(\w+) -= 1\b", r"--\1"),
+                     (r"\bfloat (\w+) =", r"double \1 ="), (r"\bdouble (\w+) =", r"float \1 ="),
+                     (r"\b(\w+(?:->\w+)?) == (\w+(?:->\w+)?)\b", r"\2 == \1"),
+                     (r"\b(\w+(?:->\w+)?) != (\w+(?:->\w+)?)\b", r"\2 != \1"),
+                     (r"\b(\w+(?:->\w+)?) < (\w+(?:->\w+)?)\b", r"\2 > \1"),
+                     (r"\b(\w+(?:->\w+)?) > (\w+(?:->\w+)?)\b", r"\2 < \1"),
+                     (r"\b(\w+(?:->\w+)?) <= (\w+(?:->\w+)?)\b", r"\2 >= \1"),
+                     (r"\b(\w+(?:->\w+)?) >= (\w+(?:->\w+)?)\b", r"\2 <= \1"),
+                     (r"\bunsigned char (\w+) =", r"int \1 ="), (r"\bshort (\w+) =", r"int \1 ="),
                      (r"(\w[\w>\-.\[\]]*) \? ([^:;]+) : ([^;]+);", r"!\1 ? \3 : \2;")):
             new = re.sub(a, b, line, count=1)
             if new != line:
@@ -62,11 +73,14 @@ def mutations(func):
     return out
 
 
-def variants(func):
+def variants(func, pairs=False):
     base = [func] + mutations(func)
     out = list(base[1:])
     for f in base:
         out += orders(f)
+    if pairs:  # (--pairs) two mutations together: one mutation applied to each single mutation
+        for f in base[1:]:
+            out += [g for g in mutations(f) if g != func and g not in base]
     return out
 
 
@@ -114,7 +128,11 @@ def try_function(path, text, addr, alts):
     tail = text[e:]
     base = score(text, path.name, addr)
     best, best_text = base, text
-    for c in variants(func) + alts:
+    seen = set()
+    for c in variants(func, "--pairs" in sys.argv) + alts:
+        if c in seen:
+            continue
+        seen.add(c)
         t = text[:s] + c + "\n\n" + tail
         sc = score(t, path.name, addr)
         if sc > best:

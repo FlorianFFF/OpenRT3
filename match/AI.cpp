@@ -138,8 +138,8 @@ void Company2::AiBuyIndustry() {
         else
             score = (float)(score * 0.85);
         if (score > best) {
-            best = score;
             bestId = b->id2a4;
+            best = score;
             bestPrice = price;
         }
     }
@@ -337,8 +337,8 @@ void MapObject::PlatformOffset(int alongX, float* outX, float* outY, int* dir) {
     if (alongX) {
         if (b < 0.0f) {
             *dir = 0;
-            *outX = a;
             *outY = 0.0f;
+            *outX = a;
             return;
         }
         *dir = 4;
@@ -350,3 +350,4 @@ void MapObject::PlatformOffset(int alongX, float* outX, float* outY, int* dir) {
     *outX = 0.0f;
     *outY = b;
 }
+
