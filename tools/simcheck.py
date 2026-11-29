@@ -255,7 +255,11 @@ def main():
     def cached(tag):
         t = GAME / f"simcheck_{tag}{Path(save).suffix}.trace"
         stamp = GAME / f"simcheck_{tag}.key"
-        key = f"{save} {frames} {ACTIONS} {'--nocoverage' in sys.argv} {MODE} {'--quit' in sys.argv} {'--menu' in sys.argv} {'--sound' in sys.argv}"
+        # (with the DLL's build: a new harness moves the heap, so a cached run's
+        # pointer writes would no longer be the noise of this one)
+        dll = GAME / "rt3re.dll"
+        build = f"{dll.stat().st_size}:{dll.stat().st_mtime_ns}" if dll.exists() else "-"
+        key = f"{save} {frames} {ACTIONS} {'--nocoverage' in sys.argv} {MODE} {'--quit' in sys.argv} {'--menu' in sys.argv} {'--sound' in sys.argv} {build}"
         if "--fresh" not in sys.argv and t.exists() and stamp.exists() and stamp.read_text() == key:
             return [l.split()[1:] for l in t.read_text().splitlines() if l]
         r = run(tag, False, save, frames)

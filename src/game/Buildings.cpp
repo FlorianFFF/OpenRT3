@@ -1386,7 +1386,8 @@ RT3_NOINLINE void __fastcall Building_MoveTo(uint8_t* o, int, float x, float z, 
         F<float>(o, 0x392) = level;
         F<float>(o, 0x396) = y;
     }
-    if (!(F<float>(o, 0x392) == Fl_205(0x5c8598)) && fabs((double)F<float>(o, 0x396) - level) < D(0x5c8628)) py = F<float>(o, 0x392);
+    // (the new height y against the pinned one: `fsub` of y's slot at 0x40ed86)
+    if (!(F<float>(o, 0x392) == Fl_205(0x5c8598)) && fabs((double)F<float>(o, 0x396) - y) < D(0x5c8628)) py = F<float>(o, 0x392);
     Obj_MoveTo(o, 0, wx, py, wz);
     if (F<uint32_t>(o, 0x2a8) && Collection_Get(g_stations, 0, F<uint32_t>(o, 0x2a8))) {
         uint8_t* st = F<uint32_t>(o, 0x2a8) ? (uint8_t*)Collection_Get(g_stations, 0, F<uint32_t>(o, 0x2a8)) : nullptr;

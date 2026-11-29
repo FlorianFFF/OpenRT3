@@ -34,7 +34,8 @@ float __stdcall Distance2D(float x1, float y1, float x2, float y2);    // 0x51db
 extern "C" double __cdecl atan(double);                                 // 0x5a1270 (the CRT's)
 extern "C" double __cdecl sin(double);                                  // 0x5a13e4
 extern "C" double __cdecl cos(double);                                  // 0x5a1494
-#pragma function(atan, sin, cos)
+extern "C" double __cdecl fabs(double);                                // 0x5a152e
+#pragma function(atan, sin, cos, fabs)
 float __stdcall Map_SlopeAngle(float ax, float ay, float bx, float by);
 
 // An object with a station type (+0x173 in 0x62b268).
@@ -87,6 +88,7 @@ public:
     char pad0[0x5bc];
     unsigned char flag5bc;
     void UpdateRoutes();                       // 0x47df70 Station_UpdateRoutes
+    void Move(float x, float z, int, int);     // 0x480710 Station_Move
 };
 
 // A game date (8 bytes, passed by value).
@@ -175,6 +177,7 @@ public:
     void PauseTools();                         // 0x4423a0 Game_PauseTools
     void RestoreOptions();                     // 0x4423d0 Options_Restore
     void SetFollow(int on, void* o);           // 0x4349f0 World_SetFollow
+    float EffectMul(int effect, unsigned company, unsigned player, unsigned region);   // 0x436590 Effects_Multiplier
 };
 
 class Company2;
@@ -193,6 +196,8 @@ public:
 class Stations : public Collection {
 public:
     void CountTargets();                       // 0x481910 Stations_CountTargets
+    void RemovePairKey(int key);               // 0x4814c0 Table_RemovePairKey
+    void RecordNearby(void* o);                // 0x481480 Collection_RecordNearby
 };
 class CargoTypes {
 public:
@@ -369,9 +374,18 @@ struct OneShot {
 extern OneShot g_oneShots[16];                 // 0x5ed088
 int __fastcall Rand(int lo, int hi);           // 0x518d70
 // The engine (0x6d4024).
+class Terrain3 {
+public:
+    float HeightAt(float x, float z);          // 0x534490 Terrain_HeightAt
+};
 class Engine {
 public:
     unsigned char* Renderer();                 // 0x51f070 Engine_Renderer
+    Terrain3* Get1C();                         // 0x51f090 Engine_Get1C
+};
+class TrackNode {
+public:
+    float Mid();                               // 0x48aab0 Obj_Mid1ed
 };
 extern Engine* g_engine;
 // A record that saves itself (virtual slot 0x11).
@@ -580,6 +594,7 @@ public:
     void AnnualReview();                       // 0x428ad0 Company_AnnualReview
     void YearEnd();                            // 0x425bc0 Company_YearEnd
     int ConnectCityToPiece(int city, int piece, int estimate, float* outCost);
+    void PostStat(int stat, float v, int);     // 0x42a080 Company_PostStat
 };
 
 extern char g_personality3f[];                 // 0x5f2d3f (0x27-byte rows)
@@ -729,7 +744,12 @@ public:
     float a310[10];
     float a338[10];
     float a360[10];
-    char pad388[0x3ae - 0x388];
+    int cell388;
+    int cell38c;
+    char pad390[2];
+    float pin392;                              // a pinned height (0: none)
+    float pinY396;
+    char pad39a[0x3ae - 0x39a];
     char name3ae[0x3cc - 0x3ae];
     unsigned ref3cc;
     unsigned ref3d0;
@@ -765,6 +785,14 @@ public:
     void RegisterWithSites();
     int LoadRenamed(int stream);
     void ResolveType3ae();                     // 0x40cd70 Obj_ResolveType3ae
+    void ChargeUpkeep();                       // 0x40d380 Building_ChargeUpkeep
+    float FrameTimeWithAttached();             // 0x40d4c0 Model_FrameTimeWithAttached
+    float Price(unsigned company);             // 0x40d540 Building_Price
+    void SettleOnNode();                       // 0x40e360 Obj_SettleOnNode
+    void MoveTo(float x, float y, float z);    // 0x530720 Obj_MoveTo
+    void MoveToCell(float x, float z, int lift, float level);   // 0x40eba0 Building_MoveTo
+    // The current animation frame (0x45 bytes), inline as the original has it.
+    unsigned char* CurFrame() { return frames14 ? *(unsigned char**)(frames14 + anim3a * 0x18 + 0xc) + frame21 * 0x45 : 0; }
     int Load(int stream);                      // 0x45c150 Building_Load
     void SelectTrackTool();
     void Select();                             // 0x45b400 ModelObj_Select
@@ -854,8 +882,10 @@ int __stdcall Bracket5(int value);             // 0x421490
 class CityCell {
 public:
     int CargoQuota(int i);                     // 0x42c960 City_CargoQuota
+    void AddBuilding(unsigned short id);       // 0x42c9a0 City_AddBuilding
+    void RemoveBuilding(unsigned short id);    // 0x42c9f0 City_RemoveBuilding
 };
-void __fastcall SetGlobal5ee030(int v);        // 0x414470
+void __stdcall SetGlobal5ee030(int v);         // 0x414470
 int GetQueueCount62ba64();                     // 0x414480
 void* __cdecl GameNew(unsigned size);          // 0x53b070
 void __cdecl GameDelete(void* p);              // 0x53b080
@@ -880,6 +910,8 @@ public:
     int width2145;
     unsigned char* RegionAt(int x, int y);
     unsigned char GridByte(float x, float y);  // 0x44ad60 Map_GridByte
+    unsigned GridByteU(float x, float y);      // 0x44ad60 (callers that pass it on whole)
+    float NearestLandHeight(int x, int y, int radius);   // 0x44ae40 Map_NearestLandHeight
 };
 // A record table with the generic per-record loops (src/game/Buildings.cpp).
 class Table : public Collection {

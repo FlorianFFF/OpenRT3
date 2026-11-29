@@ -513,7 +513,8 @@ void BuildingObj::RegisterWithSites() {
     Region* r = GetRegion();
     for (int i = 0; i < r->keyCountEb; i++) {
         unsigned char* e = r->keysEf + i * 6;
-        Station* site = (Station*)g_stations->Get(*(unsigned short*)e);
+        unsigned t_ = *(unsigned short*)e;
+        Station* site = (Station*)g_stations->Get(t_);
         e = r->keysEf + i * 6;
         site->AddKeyUnique(id2a4, *(int*)(e + 2));
     }
@@ -868,4 +869,191 @@ void Table::RefreshAvailable() {
             r->enabled7ac = 1;
     }
     if (g_cargoTypes) g_cargoTypes->MarkAvailable();
+}
+
+// 0x40cd70 BuildingObj::ResolveType3ae
+// (Obj_ResolveType3ae) Resolves the type name +0x3ae in 0x62b2fc (names at +4): the id to
+// +0x3cc, the type's +0x173 to +0x3d0; fatal (string 0xad) when unknown.
+void BuildingObj::ResolveType3ae() {
+    ref3cc = 0;
+    ref3d0 = 0;
+    for (int i = 0; i < g_62b2fc->Count(); i++) {
+        if (!_stricmp(name3ae, (char*)g_62b2fc->At(i) + 4)) {
+            ref3cc = g_62b2fc->IdAt(i, 0);
+            ref3d0 = ((BuildingObj*)g_62b2fc->At(i))->type173;
+            break;
+        }
+    }
+    if (!ref3cc) {
+        char msg[0x12c];
+        FormatText(msg, GetString(0xad), name3ae, 0, 0, 0, 0, 0, 0, 0);
+        Fatal(msg);
+    }
+}
+
+// 0x40d380 BuildingObj::ChargeUpkeep
+// (Building_ChargeUpkeep) Charges the upkeep of its class (state +0xb9) to the owner
+// company (stat 3) and adds it to this year's costs (+0x310).
+void BuildingObj::ChargeUpkeep() {
+    int cls = (signed char)V()->State()[0xb9];
+    unsigned player = 0;
+    Company2* comp = 0;
+    float cost = 0.0f;
+    if (owner276) {
+        comp = (Company2*)g_players->Get(owner276);
+        if (comp) player = comp->owner3b;
+    }
+    switch (cls) {
+    case 0:
+        cost = g_world->EffectMul(0x68, owner276, player, ((GridMap*)g_map)->GridByteU(CellX(), CellY())) * 600.0f;
+        break;
+    case 1:
+        cost = g_world->EffectMul(0x66, owner276, player, ((GridMap*)g_map)->GridByteU(CellX(), CellY())) * 1800.0f;
+        break;
+    case 2:
+        cost = g_world->EffectMul(0x67, owner276, player, ((GridMap*)g_map)->GridByteU(CellX(), CellY())) * 300.0f;
+        break;
+    }
+    if (comp) comp->PostStat(3, cost, 1);
+    a310[0] += cost;
+}
+
+// 0x40d4c0 BuildingObj::FrameTimeWithAttached
+// (Model_FrameTimeWithAttached, vtable) Its frame time, at least that of its attached
+// model (+0x246).
+float BuildingObj::FrameTimeWithAttached() {
+    float t = 0.0f;
+    unsigned char* f = CurFrame();
+    if (f) t = *(float*)(f + 0x18);
+    BuildingObj* a = (BuildingObj*)attached246;
+    if (a) {
+        unsigned char* g = a->CurFrame();
+        if (g && !(t > *(float*)(g + 0x18))) t = *(float*)(g + 0x18);
+    }
+    return t;
+}
+
+// 0x40d540 BuildingObj::Price
+// (Building_Price) Purchase price for `company`: its type's value (+0x22, plus +0x43 with
+// an attached model) blended over its first 5 years with its average yearly profit, at
+// least 0.7 x the value, rounded to 10K / 50K / 100K steps, times the price effects.
+float BuildingObj::Price(unsigned company) {
+    float base = (float)*(unsigned*)(V()->State() + 0x22);
+    if (attached246) base = (float)*(int*)(V()->State() + 0x43) + base;
+    unsigned player = 0;
+    if (company) player = ((Company2*)g_players->Get(company))->owner3b;
+    int years = g_world->year - rand3d5 + 1;
+    float weighted = 0.0f, weights = 0.0f;
+    int span = 0, n = 0;
+    if (years >= 0) {
+        span = years;
+        n = years > 5 ? 5 : years;
+    }
+    for (int k = 0; k < n; k++) {
+        float profit = a310[k] - a338[k] - a360[k];
+        float w = (float)(6 - k);
+        if (k == 0) {
+            int m = g_world->month - 1;
+            if (m < 1) continue;
+            profit = (float)(12.0 / m * profit);
+            w = (float)(m / 12.0 * w);
+        }
+        weights = w + weights;
+        weighted = w * profit + weighted;
+    }
+    float div = 1.0f > weights ? 1.0f : weights;
+    float avg = weighted / div;
+    avg = (float)(avg / 0.09);
+    double r = span * 0.2;
+    float kf = (float)(1.0 < r ? 1.0 : r);
+    float v = (float)((1.0 - kf) * base + kf * avg);
+    double cap = base * 0.7;
+    if (v < cap) v = (float)cap;
+    int price;
+    if (v < 400000.0f) {
+        price = (int)(v / 10000.0 + 0.5) * 10000;
+        if (price < 10000) price = 10000;
+    } else if (v < 1000000.0f) {
+        price = (int)(v / 50000.0 + 0.5) * 50000;
+        if (price < 50000) price = 50000;
+    } else {
+        price = (int)(v / 100000.0f + 0.5) * 100000;
+        if (price < 100000) price = 100000;
+    }
+    float fp = (float)price;
+    return g_world->EffectMul(0x3c, company, player, ((GridMap*)g_map)->GridByteU(CellX(), CellY())) * fp;
+}
+
+// 0x40e360 BuildingObj::SettleOnNode
+// (Obj_SettleOnNode) A 1 / 3 kind on a live track node (+0x2a8 -> +8): drops it to the
+// node's height less 7, at its own cell position.
+void BuildingObj::SettleOnNode() {
+    BuildingObj* type = (BuildingObj*)g_62b2fc->Get(ref3cc);
+    unsigned char* kind = type->Type();
+    if (kind[0x32] != 1 || kind[0x8c] != 3) return;
+    if (!v2a8 || !g_stations->Get(v2a8)) return;
+    unsigned char* place = v2a8 ? (unsigned char*)g_stations->Get(v2a8) : 0;
+    unsigned node = *(unsigned*)(place + 8);
+    if (node == 0xffffffff || !g_tracks->IsValid(node)) return;
+    float h = ((TrackNode*)g_tracks->Get(node))->Mid();
+    h = h - 7.0f;
+    MoveTo(CellX() * 92.0f, h, CellY() * 92.0f);
+}
+
+// 0x40ee10 BuildingObj::Reground
+// (Obj_Reground) Back on the ground at its own cell position: the terrain, or (kinds
+// with +0xba) the nearest land within 6 cells less 70; whole units in multiplayer.
+void BuildingObj::Reground() {
+    float cx = CellX();
+    float cz = CellY();
+    float z = cz * 92.0f;
+    float x = cx * 92.0f;
+    float y = g_engine->Get1C()->HeightAt(x, z);
+    BuildingObj* type = (BuildingObj*)g_62b2fc->Get(ref3cc);
+    unsigned char* kind = type->Type();
+    if (kind[0xba]) {
+        float h = ((GridMap*)g_map)->NearestLandHeight((int)cx, (int)cz, 6);
+        y = h - 70.0f;
+    }
+    if (g_world->IsMultiplayer()) y = (float)(int)y;
+    MoveTo(x, y, z);
+    SettleOnNode();
+}
+
+// 0x40eba0 BuildingObj::MoveToCell
+// (Building_MoveTo) Moves the building to map position (x, z) in cells: re-files it in
+// the map's cell table (+0x388 / +0x38c) and, for station buildings, in the station
+// index; the height is the terrain's plus `lift`, or the nearest land's less 70 (types
+// whose kind has +0xba), whole units in multiplayer. A nonzero `level` pins the height
+// (+0x392 / +0x396), kept while the new height stays within half a unit.
+void BuildingObj::MoveToCell(float x, float z, int lift, float level) {
+    if (V()->State()[0x32] == 4) ((Stations*)g_stations)->RemovePairKey(*(int*)&id2a4);
+    GridMap* m = (GridMap*)g_map;
+    ((CityCell*)(m->regions2129 + (m->width2145 * cell38c + cell388) * 0x1d7))->RemoveBuilding(id2a4);
+    cell388 = (int)(x / 4.0f);
+    cell38c = (int)(z / 4.0f);
+    m = (GridMap*)g_map;
+    ((CityCell*)(m->regions2129 + (m->width2145 * cell38c + cell388) * 0x1d7))->AddBuilding(id2a4);
+    if (V()->State()[0x32] == 4) ((Stations*)g_stations)->RecordNearby(this);
+    float wz = z * 92.0f;
+    float wx = x * 92.0f;
+    float y = g_engine->Get1C()->HeightAt(wx, wz) + (float)lift;
+    unsigned char* kind = ((BuildingObj*)g_62b2fc->Get(ref3cc))->Type();
+    if (kind[0xba]) {
+        float h = ((GridMap*)g_map)->NearestLandHeight((int)x, (int)z, 6);
+        y = h - 70.0f;
+    }
+    if (g_world->IsMultiplayer()) y = (float)(int)y;
+    float py = y;
+    if (level != 0.0f) {
+        pin392 = level;
+        pinY396 = y;
+    }
+    if (pin392 != 0.0f && fabs(pinY396 - y) < 0.5) py = pin392;
+    MoveTo(wx, py, wz);
+    if (v2a8 && g_stations->Get(v2a8)) {
+        Station* st = v2a8 ? (Station*)g_stations->Get(v2a8) : 0;
+        st->Move(x, z, 0, -1);
+    }
+    SettleOnNode();
 }

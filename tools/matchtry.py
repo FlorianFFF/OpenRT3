@@ -22,7 +22,21 @@ from pathlib import Path
 import matchbuild
 
 ROOT = Path(__file__).resolve().parents[1]
-SIMPLE = re.compile(r"^\s+(?!(?:if|for|while|do|switch|return|else|case|goto)\b)[^{}/]*;\s*$")
+SIMPLE = re.compile(r"^\s+(?!\s)(?!(?:if|for|while|do|switch|return|else|case|goto)\b)[^{}/]*;\s*$")
+ASSIGN = re.compile(r"^\s*(?:[\w:]+[\s*&]+)*\**\(?\**(\w+)[^=;]*?(?<![=!<>+\-*/%&|^])=(?!=)")
+IDENT = re.compile(r"\b\w+\b")
+
+
+def independent(a, b):
+    """Whether two simple statements can swap without changing what the code does:
+    both assign (or declare), neither's target is named in the other, at most one calls."""
+    ma, mb = ASSIGN.match(a), ASSIGN.match(b)
+    if not ma or not mb:
+        return False
+    ta, tb = ma.group(1), mb.group(1)
+    if ta in IDENT.findall(b) or tb in IDENT.findall(a):
+        return False
+    return not ("(" in a[ma.end():] and "(" in b[mb.end():])
 TMP = ROOT / "out" / "matchtry"
 
 
@@ -92,8 +106,11 @@ def orders(func):
         while j < len(lines) and SIMPLE.match(lines[j]):
             j += 1
         if 2 <= j - i <= 5:
-            for perm in itertools.permutations(lines[i:j]):
-                if list(perm) != lines[i:j]:
+            run = lines[i:j]
+            for perm in itertools.permutations(run):
+                # only orders that keep every dependent pair in place
+                if list(perm) != run and all(independent(run[p], run[q]) for p in range(len(run))
+                                             for q in range(p + 1, len(run)) if perm.index(run[p]) > perm.index(run[q])):
                     out.append("\n".join(lines[:i] + list(perm) + lines[j:]))
         i = max(j, i + 1)
     return out

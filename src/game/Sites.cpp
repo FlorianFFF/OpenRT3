@@ -637,15 +637,16 @@ RT3_NOINLINE int32_t __fastcall BuildingType_LoadFootprint(void*, int, uint8_t* 
 }
 RT3_REPLACE(0x414490, BuildingType_LoadFootprint);
 
-// 0x414bd0. (x, y) lies inside the map grid [0, w-1] x [0, h-1].
+// 0x414bd0. (x, y) lies inside the map grid [0, w-1) x [0, h-1) (the upper
+// bounds excluded: the original tests x < w - 1, `test ah, 5` / `jp`).
 RT3_NOINLINE int32_t __fastcall Map_Contains(void* m, int, float x, float y) {
     const float zero = *(const float*)rt3::Rdata(0x5c8598);
-    if (x < zero) return 0;
+    if (!(x >= zero)) return 0;
     float maxX = (float)(F<int32_t>(m, 0x15d9) - 1);
-    if (!(x <= maxX)) return 0;
-    if (y < zero) return 0;
+    if (!(x < maxX)) return 0;
+    if (!(y >= zero)) return 0;
     float maxY = (float)(F<int32_t>(m, 0x15d5) - 1);
-    if (!(y <= maxY)) return 0;
+    if (!(y < maxY)) return 0;
     return 1;
 }
 RT3_REPLACE(0x414bd0, Map_Contains);
