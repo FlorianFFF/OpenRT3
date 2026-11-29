@@ -79,6 +79,9 @@
 # 0x33 -> Net_Relay34 -> 0x34 NetMsg_BuildingRelease): the host's company and the first building, at price 0.
 2702 call 407870 f v g6cd8d8 n0 x35 n16 wg6d40e4+i62be10.0+i62b26c.0+n0
 2704 call 407870 f v g6cd8d8 n0 x33 n16 wg6d40e4+i62be10.0+i62b26c.0+n0
+# A multiplayer save, as the save dialog asks the host (0x7d: player, flags, file name; Net_Relay7e ->
+# 0x7e NetMsg_SaveGame on both PCs): both save "mpsave.gmc".
+2707 call 407870 f v g6cd8d8 n0 x7d x48 wg6d40e4+n0+x6173706d+x672e6576+x0000636d+n0+n0+n0+n0+n0+n0+n0+n0+n0+n0+n0+n0+n0
 # A takeover vote: player 2 (the client) with its company 2 bids $16 a share for the host's company 1
 # (bytes: player, company, target, price, vote mask). The host files it and asks everyone
 # (Net_SendFiled48, NetMsg_TakeoverVote), collects the answers (Peer_CollectAnswer47) and sends the
