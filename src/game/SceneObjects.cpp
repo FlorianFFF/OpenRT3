@@ -1122,11 +1122,15 @@ RT3_REPLACE(0x454320, Terrain_PaintPoints);
 // 0x454d70. Recomputes the 4-bit mask of block (x, y): bit a + 2b set when the
 // 4x4 quarter (a, b) of fine cells (x*4-1+2a.., y*4-1+2b..) has a cell in either
 // bit grid (+0x2139 / +0x213d); stores it with Terrain_SetFlag and flags the renderer.
-// Quirk: the far edge is clamped only when the near edge is already past it.
+// QUIRK: the far edge is clamped only when the near edge is already past it, so at
+// the map's last row it reads the row past the end of both bit grids (whatever
+// follows them in memory): bits 0x0c there vary from run to run.
+void Terrain_MarkPastEnd(uint8_t* t, int32_t x, int32_t y, bool pastEnd);  // src/engine/Terrain.cpp (for the save trace)
 RT3_NOINLINE void __fastcall Map_UpdateBlockMask(uint8_t* m, int, int32_t x, int32_t y) {
     int32_t w = F<int32_t>(m, 0x215d);
     int32_t hMax = F<int32_t>(m, 0x2161) - 1;
     uint8_t mask = 0;
+    bool pastEnd = false;
     for (int32_t a = 0; a < 2; ++a) {
         int32_t sx = x * 4 - 1 + 2 * a;
         for (int32_t b = 0; b < 2; ++b) {
@@ -1139,6 +1143,7 @@ RT3_NOINLINE void __fastcall Map_UpdateBlockMask(uint8_t* m, int, int32_t x, int
                 const uint8_t* g0 = F<uint8_t*>(m, 0x2139);
                 for (int32_t j = y0; j <= y1; ++j) {
                     int32_t idx = w * j + i;
+                    if (j > hMax) pastEnd = true;
                     uint8_t bit = (uint8_t)(1 << (idx & 7));
                     if ((g0[idx >> 3] & bit) || (F<uint8_t*>(m, 0x213d)[idx >> 3] & bit)) {
                         mask |= (uint8_t)(1 << (a + 2 * b));
@@ -1150,6 +1155,7 @@ RT3_NOINLINE void __fastcall Map_UpdateBlockMask(uint8_t* m, int, int32_t x, int
         }
     }
     Terrain_SetFlag(m, 0, x, y, mask);
+    Terrain_MarkPastEnd(m, x, y, pastEnd);
     F<uint8_t>(Engine_Renderer(hook::As<void*>(g_engine)), 0x374a) = 1;
 }
 RT3_REPLACE(0x454d70, Map_UpdateBlockMask);

@@ -29,6 +29,7 @@ typedef HMENU__* HMENU;
 namespace rt3 {
 
 // Rewritten functions called directly.
+const char* __fastcall Game_VersionText();
 void __fastcall Car_SetPiece(uint8_t* car, int, int32_t piece, int32_t pos);
 int32_t __fastcall Car_Advance(uint8_t* c, int, uint32_t dist, int32_t* moved, int32_t* count, int32_t p5);
 int32_t __fastcall Tracks_AddPieceRotated(Collection* c, int, float cx, float cy, float angle, int32_t kind, int32_t owner, int32_t style, int32_t force);
@@ -2625,6 +2626,133 @@ void __fastcall Lobby_RetryNameCb(uint8_t* s, int32_t flag, int32_t a, int32_t) 
     ((void(__fastcall*)(uint8_t*, const char*))0x58d7a0)(s, name);
 }
 RT3_REPLACE(0x46a830, Lobby_RetryNameCb);
+
+// The peer callbacks Lobby_Connect (0x46a900) hands to the GameSpy SDK (Peer.h;
+// fastcall in this build: the peer in ECX, the next argument in EDX). The SDK
+// itself stays a library: qr2 buffer calls 0x58bce0 (text), 0x58cd40 (number) and
+// 0x58bcb0 (a key of a key list).
+static inline void Qr_Add(void* buffer, const char* text) { ((void(__fastcall*)(void*, const char*))0x58bce0)(buffer, text); }
+static inline void Qr_AddInt(void* buffer, int32_t v) { ((void(__fastcall*)(void*, int32_t))0x58cd40)(buffer, v); }
+static inline void Qr_AddKey(void* keys, int32_t key) { ((void(__fastcall*)(void*, int32_t))0x58bcb0)(keys, key); }
+
+// 0x468de0. Disconnected (reason in EDX): no lobby mode (kind 1 sets none).
+void __fastcall PeerCb_Disconnected(void*, const char* reason, void*) { Lobby_SetMode(1, 0, (int32_t)(uintptr_t)reason, 0); }
+RT3_REPLACE(0x468de0, PeerCb_Disconnected);
+
+// 0x468e00. A message in the title room (room 0), while no network game has
+// players: a chat line "nick > text", "nick text" (action, type 1) or
+// "nick* text" (other types).
+void __fastcall PeerCb_RoomMessage(void*, int32_t room, const char* nick, const char* text, int32_t type, void*) {
+    char line[0x200];
+    if (room || !nick || !text || Global6d4100() > 0) return;
+    if (strlen(text) + strlen(nick) >= 0x1f4) return;
+    const char* fmt = type == 0 ? (const char*)0x5ce18c : type == 1 ? (const char*)0x5ce184 : (const char*)0x5ce17c;
+    crt::sprintf(line, fmt, nick, text);
+    Chat_AddLine(line);
+}
+RT3_REPLACE(0x468e00, PeerCb_RoomMessage);
+
+// 0x468ec0. A player joined the title room (string 0xb73).
+void __fastcall PeerCb_PlayerJoined(void*, int32_t room, const char* nick, void*) {
+    char line[0x100];
+    if (room) return;
+    if (Global6d4100() <= 0 && nick && strlen(nick) < 0xdc) {
+        FormatText(line, GetString(0xb73), nick, 0, 0, 0, 0, 0, 0, 0);
+        Chat_AddLine(line);
+    }
+    Lobby_SetMode(2, (int32_t)(uintptr_t)nick, 0, 0);
+}
+RT3_REPLACE(0x468ec0, PeerCb_PlayerJoined);
+
+// 0x468f50. A player left the title room (string 0xe34 with a reason, else 0xb74).
+void __fastcall PeerCb_PlayerLeft(void*, int32_t room, const char* nick, const char* reason, void*) {
+    char line[0x200];
+    if (room) return;
+    if (Global6d4100() <= 0) {
+        const size_t n = reason ? strlen(reason) : 0;
+        if (nick && strlen(nick) + n < 0x1ea) {
+            if ((int32_t)n > 0)
+                FormatText(line, GetString(0xe34), nick, reason, 0, 0, 0, 0, 0, 0);
+            else
+                FormatText(line, GetString(0xb74), nick, 0, 0, 0, 0, 0, 0, 0);
+            Chat_AddLine(line);
+        }
+    }
+    Lobby_SetMode(2, (int32_t)(uintptr_t)nick, (int32_t)(uintptr_t)reason, 0);
+}
+RT3_REPLACE(0x468f50, PeerCb_PlayerLeft);
+
+// 0x469010. A player changed its nick: no lobby mode (kind 4 sets none).
+void __fastcall PeerCb_NickChanged(void*, int32_t, const char* oldNick, const char* newNick, void*) {
+    if (oldNick && newNick) Lobby_SetMode(4, (int32_t)(uintptr_t)oldNick, (int32_t)(uintptr_t)newNick, 0);
+}
+RT3_REPLACE(0x469010, PeerCb_NickChanged);
+
+// 0x469060. Not used.
+void __fastcall PeerCb_Nothing469060(void*, int32_t, int32_t, int32_t, int32_t) {}
+RT3_REPLACE(0x469060, PeerCb_Nothing469060);
+
+// 0x469070. The value of player index's key: the name (key 21), the ping (24:
+// always 100), else "". QUIRK: every player gets this PC's own name.
+void __fastcall PeerCb_PlayerKey(void*, int32_t key, int32_t index, void* buffer, void*) {
+    if (index < Global6d4100()) {
+        if (key == 0x15) {
+            Qr_Add(buffer, (const char*)Engine_FirstListEntry() + 8);
+            return;
+        }
+        if (key == 0x18) {
+            Qr_AddInt(buffer, 100);
+            return;
+        }
+    }
+    Qr_Add(buffer, (const char*)0x5c87a8);
+}
+RT3_REPLACE(0x469070, PeerCb_PlayerKey);
+
+// 0x4690d0. The value of a team key: "" (no teams).
+void __fastcall PeerCb_TeamKey(void*, int32_t, int32_t, void* buffer, void*) { Qr_Add(buffer, (const char*)0x5c87a8); }
+RT3_REPLACE(0x4690d0, PeerCb_TeamKey);
+
+// 0x4690f0. The server's keys (type 0), answered by PeerCb_ServerKey.
+void __fastcall PeerCb_KeyList(void*, int32_t type, void* keys, void*) {
+    if (type) return;
+    static const int32_t kKeys[] = { 3, 1, 8, 10, 11, 19, 4, 5 };
+    for (int32_t k : kKeys) Qr_AddKey(keys, k);
+}
+RT3_REPLACE(0x4690f0, PeerCb_KeyList);
+
+// 0x469160. How many players (type 1); no teams.
+int32_t __fastcall PeerCb_Count(void*, int32_t type, void*) { return type == 1 ? Global6d4100() : 0; }
+RT3_REPLACE(0x469160, PeerCb_Count);
+
+// 0x469180. Not used.
+void __fastcall PeerCb_Nothing469180(void*, int32_t, int32_t, int32_t) {}
+RT3_REPLACE(0x469180, PeerCb_Nothing469180);
+
+// 0x46a6c0. The value of a server key (GameSpy's numbers: 1 host name, 3 version,
+// 4 port, 5 map, 8 players, 10 most players, 11 game mode, 19 password), else "".
+void __fastcall PeerCb_ServerKey(void*, int32_t key, void* buffer, void*) {
+    switch (key) {
+    case 1: Qr_Add(buffer, (const char*)g_session + 0x8e10); return;
+    case 3: Qr_Add(buffer, Game_VersionText()); return;
+    case 4: Qr_AddInt(buffer, 9000); return;
+    case 5: {
+        const uint8_t* g = g_newGame;
+        Qr_Add(buffer, g && g[0x11] ? (const char*)g + 0x44 : (const char*)0x5ce1d4);
+        return;
+    }
+    case 8: Qr_AddInt(buffer, Global6d4100()); return;
+    case 10: {
+        const uint8_t* l = g_lobbyBuffer;
+        Qr_AddInt(buffer, l ? F<int32_t>((void*)l, 0x3b6) : 4);
+        return;
+    }
+    case 11: Qr_Add(buffer, g_6cd90c ? (const char*)0x5ce1b8 : (const char*)0x5ce1c8); return;
+    case 19: Qr_AddInt(buffer, g_6d40dc && g_6cd928 ? 1 : 0); return;
+    default: Qr_Add(buffer, (const char*)0x5c87a8); return;
+    }
+}
+RT3_REPLACE(0x46a6c0, PeerCb_ServerKey);
 
 // 0x46a900. Logs lobby onto GameSpy: creates the peer (0x6cd970) with the lobby
 // callbacks, sets the RT3 title (rooms pinged: title + group, cross-pinged:

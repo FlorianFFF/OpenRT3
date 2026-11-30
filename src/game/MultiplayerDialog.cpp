@@ -2393,13 +2393,11 @@ uint8_t* __fastcall MpDialog_Construct(uint8_t* d) {
     if (g_6cd920)
         crt::strncpy((char*)g_app + 0x1ef, (const char*)0x6ae2c4, 0x3f);
     const char* name = (const char*)g_app + 0x1ef;
+    char computer[0x10];
     if (!*name) {
-        char computer[0x10];
         uint32_t size = 0x10;
         if (!(imp::GetComputerNameA)(computer, &size)) return d;
-        // QUIRK: this exe then takes the fixed name in its header (0x400b94),
-        // not the computer name just read.
-        name = (const char*)0x400b94;
+        name = computer;
     }
     NameDialog_ShowName(d, 0, name);
     return d;

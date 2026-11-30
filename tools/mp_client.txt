@@ -5,6 +5,7 @@
 590 settext 3656 Guest
 600 settext 3655 127.0.0.1
 690 move 0.4938 0.7275
+699 waitlobby
 700 click 0.4938 0.7275  Join
 1500 dump
 3000 dump

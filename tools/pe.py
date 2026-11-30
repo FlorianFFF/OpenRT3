@@ -39,10 +39,42 @@ def find_exe(folder=GAME_DIR):
 
 EXE = find_exe()
 
+# An exe used for online play can have been patched since: other server names
+# (an address longer than its place overwrites the text behind it), a fixed
+# player name instead of the PC's, a shorter timer in the GameSpy SDK. These
+# are RT3.exe 1.06's own bytes at those places (the same in a retail RT3.exe).
+# The tests and tools use them: (virtual address, bytes).
+ORIGINAL = [
+    (0x4F03D4, bytes.fromhex("8424c0000000")),  # MpDialog_Construct: the PC's name
+    (0x58CFB3, bytes.fromhex("1027")),  # GameSpy SDK: 10000 ms
+    (0x5E1B80, b"%s.master.gamespy.com\0\0\0"),
+    (0x5E1E3C, b"127.0.0.1\0\0\0USRIP\0"),
+    (0x5E1FE4, b"%s.ms%d.gamespy.com\0"),
+    (0x5E223C, b"peerchat.gamespy.com\0\0\0\0"),
+]
+
+
+def original_image(data):
+    """The exe's bytes with those patches undone; unchanged when it is not the 1.06 image."""
+    pe = struct.unpack_from("<I", data, 0x3C)[0]
+    nsec = struct.unpack_from("<H", data, pe + 6)[0]
+    optsz = struct.unpack_from("<H", data, pe + 20)[0]
+    base, entry, size = (struct.unpack_from("<I", data, pe + 24 + off)[0] for off in (28, 16, 56))
+    if (base, entry, size) != (0x400000, 0x1A313B, 0x9C8260):
+        return data
+    out = bytearray(data)
+    out[0xB94:0xBA4] = bytes(16)  # (header padding: the fixed name of that patch)
+    for va, orig in ORIGINAL:
+        for i in range(nsec):
+            _vsize, sva, rsize, raw = struct.unpack_from("<IIII", data, pe + 24 + optsz + i * 40 + 8)
+            if sva <= va - base < sva + rsize:
+                out[raw + va - base - sva:raw + va - base - sva + len(orig)] = orig
+    return bytes(out)
+
 
 class PE:
     def __init__(self, path=EXE):
-        self.data = Path(path).read_bytes()
+        self.data = original_image(Path(path).read_bytes())
         pe = struct.unpack_from("<I", self.data, 0x3C)[0]
         nsec = struct.unpack_from("<H", self.data, pe + 6)[0]
         optsz = struct.unpack_from("<H", self.data, pe + 20)[0]

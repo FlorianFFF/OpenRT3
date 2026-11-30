@@ -1,0 +1,22 @@
+# The internet lobby, the host's side (tools/mpcheck.py tools/mp_host_lobby.txt
+# tools/mp_client_lobby.txt 1000 --gamespy): the local stand-in for the
+# GameSpy servers (tools/gsserver.py) runs on this PC. The host waits in the
+# title room while the guest comes in and says hello, then hosts: the guest
+# sees the new game in its list, joins it there, and both play. Both PCs have
+# the same name, so the guest's is taken and the game gives it another one.
+50 move 0.4988 0.4925
+60 click 0.4988 0.4925   Multi Player
+290 move 0.4970 0.3020
+300 click 0.4970 0.3020   Game Lobby
+310 autoenter 2
+3000 call 469d30 f v g6cd8d8 n0 n0 n1 n20 y68656c6c6f2066726f6d2074686520686f737400 n1 n0
+45000 waitlobby
+45001 clickid 3673        Host
+45300 move 0.5041 0.4500
+45310 click 0.5041 0.4500  OK (host name dialog)
+45800 waitjoined 2
+46300 autoenter 1
+46310 modal 1
+46588 move 0.3806 0.8900
+46590 waitlobby
+46591 click 0.3806 0.8900 Start

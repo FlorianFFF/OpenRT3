@@ -13,6 +13,7 @@
 290 move 0.4988 0.3975
 300 click 0.4988 0.3975  LAN
 590 move 0.4938 0.8025
+599 waitlobby
 600 click 0.4938 0.8025  Host
 890 move 0.5041 0.4500
 900 click 0.5041 0.4500  OK (host name dialog)

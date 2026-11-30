@@ -26,7 +26,9 @@ Coverage (which originals ran) is written next to each save
 the original as host and the rewrite as client, the game's own lockstep
 checks compare the two simulations as they run.
 """
+import atexit
 import os
+import shutil
 import subprocess
 import sys
 import time
@@ -74,10 +76,15 @@ def launch(role, side, script, frames, timeout):
     for f in (GAME / "Saved Games" / out, GAME / f"mp_{role}.log"):
         if f.exists():
             f.unlink()
+    # --client-frames=<n>: the client plays only n frames and leaves; the host plays on.
+    if role == "client":
+        frames = next((int(a[16:]) for a in sys.argv if a.startswith("--client-frames=")), frames)
     spec = f"mp=1;frames={frames};out={out};do=@{acts.name}"
     if role == "client":
         spec += ";mpport=9001"  # (both on port 9000 cannot be on one machine; src/harness.cpp SetPort)
-    if "--quit" in sys.argv:  # after saving, close the game normally: the network shutdown runs too
+    # --quit (both) / --client-quit: after saving, close the game normally: the network shutdown runs
+    # too. Otherwise the process just ends, as in a crash.
+    if "--quit" in sys.argv or (role == "client" and "--client-quit" in sys.argv):
         spec += ";quit=1"
     env = dict(os.environ, RT3RE_HARNESS=spec,
                RT3RE_INI=str(ini), RT3RE_LOG=f"mp_{role}.log", RT3RE_COVERAGE="1")
@@ -101,6 +108,17 @@ def main():
     frames = int(args[2]) if len(args) > 2 else 1000
     timeout = next((int(a[10:]) for a in sys.argv if a.startswith("--timeout=")), 600)
     side = lambda r: next((a.split("=")[1] for a in sys.argv if a.startswith(f"--{r}=")), "orig")
+    # --gamespy: the local stand-in for the GameSpy servers runs meanwhile (its log: out/gsserver.log).
+    server = None
+    if "--gamespy" in sys.argv:
+        (ROOT / "out").mkdir(exist_ok=True)
+        server = subprocess.Popen([sys.executable, str(ROOT / "tools" / "gsserver.py"), f"--log={ROOT / 'out' / 'gsserver.log'}"],
+                                  stdout=subprocess.DEVNULL)
+        atexit.register(server.kill)
+        time.sleep(1.5)
+        if server.poll() is not None:
+            print("the local GameSpy server did not start (a port in use?)")
+            return 1
     host = launch("host", side("host"), host_script, frames, timeout)
     # The client joins at startup: only once the host is hosting.
     time.sleep(next((float(a[15:]) for a in sys.argv if a.startswith("--client-delay=")), 5))
@@ -111,6 +129,9 @@ def main():
     # A Windows error box (the harness logs "MESSAGEBOX") or a failure dialog of the game
     # (the harness logs "DIALOG") ends the run at once: no waiting for the timeout.
     failures = ("MESSAGEBOX", "Connection to Server Failed", "unable to join")
+    # --expect=<text>: a box with this text must show (a script that tests a refusal); it is no failure.
+    expect = next((a[9:] for a in sys.argv if a.startswith("--expect=")), None)
+    expected_seen = False
     read_at = {r: 0 for r in ("host", "client")}
     failed = None
     while time.time() - t0 < timeout and not failed:
@@ -126,6 +147,9 @@ def main():
                 new = f.read()
                 read_at[role] += len(new)
             for line in new.decode(errors="replace").splitlines():
+                if expect and line.startswith("harness:") and "GAMEBOX" in line and expect in line:
+                    expected_seen = True
+                    continue
                 if line.startswith("harness:") and any(k in line for k in failures):
                     failed = f"{role}: {line[9:].strip()}"
                     break
@@ -158,9 +182,10 @@ def main():
     # the rewrite on the other, this compares the two.
     # Net_Send (0x469d30) / Net_SendToHost (0x407870) calls are the scripts'
     # messages to the other PC (chat, requests): each side sends its own, and
-    # their effect shows in the sync checks, so they are not compared.
+    # their effect shows in the sync checks, so they are not compared. Nor are
+    # the host's own ban list calls (Net_LocalAddress 0x5216f0, Obj_EditNameList 0x468d00).
     calls = {r: [l for l in (game_of(r) / f"mp_{r}.log").read_text(errors="replace").splitlines()
-                 if l.startswith("R ") and not l.startswith(("R 469d30", "R 407870"))]
+                 if l.startswith("R ") and not l.startswith(("R 469d30", "R 407870", "R 5216f0", "R 468d00"))]
              if (game_of(r) / f"mp_{r}.log").exists() else [] for r in ("host", "client")}
     if calls["host"] or calls["client"]:
         same = calls["host"] == calls["client"]
@@ -224,10 +249,30 @@ def main():
         if "file dialog kind" not in text:
             print("NOT TESTED: the host's file dialog never opened, so no save was loaded")
             return 1
+    if expect:
+        # (read again: the last lines can come after the loop's last look)
+        for r in ("host", "client"):
+            text = (game_of(r) / f"mp_{r}.log").read_text(errors="replace")
+            expected_seen |= any("GAMEBOX" in l and expect in l for l in text.splitlines())
+        if not expected_seen:
+            print(f"NOT TESTED: no box with '{expect}' showed")
+            return 1
+        print(f"expected box seen: '{expect}'")
     print("IN SYNC: every weekly check matched")
     return 0
 
 
 if __name__ == "__main__":
     with shared_run("mpcheck"):
-        sys.exit(main())
+        started = time.time()
+        rc = main()
+        if rc:  # keep both logs of a failed run: the next one overwrites them
+            keep = ROOT / "out" / "mp_failures" / time.strftime("%Y%m%d_%H%M%S", time.localtime(started))
+            keep.mkdir(parents=True, exist_ok=True)
+            (keep / "command.txt").write_text(" ".join(sys.argv[1:]))
+            for role in ("host", "client"):
+                log = game_of(role) / f"mp_{role}.log"
+                if log.exists() and log.stat().st_mtime > started:
+                    shutil.copy(log, keep / log.name)
+            print(f"logs kept: {keep}")
+        sys.exit(rc)

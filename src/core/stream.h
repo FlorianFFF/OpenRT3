@@ -5,6 +5,10 @@
 
 namespace rt3 {
 
+// For the save trace: a tree block's cells (a bit each) masked from past the end
+// of the map (Map_UpdateBlockMask, src/game/SceneObjects.cpp).
+struct PastEndBlock { const void* blk; uint16_t cells; };
+
 typedef int32_t Stream; // handle 0..9
 
 enum StreamMode : int32_t {

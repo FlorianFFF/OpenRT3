@@ -44,6 +44,7 @@ mature.gmc 320 --do=@tools/actions_viewmodes.txt
 mature.gmc 600 --do=@tools/actions_windows.txt
 mature.gmc 600 --do=@tools/actions_ledger.txt
 mature.gmc 600 --do=@tools/actions_commands.txt
+mature.gmc 150 --do=@tools/actions_loadback.txt
 mature.gmc 400 --do=@tools/actions_company.txt
 mature.gmc 600 --do=@tools/actions_tour.txt
 mature.gmc 600 --sound

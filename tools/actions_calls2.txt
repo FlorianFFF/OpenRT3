@@ -81,7 +81,7 @@
 # from the C runtime's static table, the same every run). (A name the pack lacks
 # brings up the game's fatal error box.)
 128 call 53be10 f i g6d4020 n0 hengine.cfg n1       # NameTable_OpenFile (text)
-128 call 530c10 f i r                               # StreamSize (of that stream)
+128 call 530c10 f i n0                              # StreamSize of stream 0 (a stream number, 0..9, not the FILE* above)
 # The options dialog's sound restart (ambient sounds, renderer channels)
 290 call 4fe160 f v                                   # Game_RestartSounds
 # The sound system's active 3D provider info; the renderer's terrain-copy buffer

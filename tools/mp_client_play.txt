@@ -9,6 +9,7 @@
 590 settext 3656 Guest
 600 settext 3655 127.0.0.1
 690 move 0.4938 0.7275
+699 waitlobby
 700 click 0.4938 0.7275  Join
 1000 waitgame
 1100 clickid 2035  company: found one (Enter answers both questions)
@@ -35,26 +36,29 @@
 # Chat from the client
 2610 call 469d30 f v g6cd8d8 n0 n0 n1 n7 shi_all n1 n0
 2612 call 469d30 f v g6cd8d8 n0 n0 n1 n7 s\snore n1 n0
+# Requests go to the host only (407870, Net_SendToHost), as the game sends them: their handlers relay them
+# without asking whether this PC is the host, so one sent to everyone (469d30) is relayed, and applied, once
+# more by the PC that sent it (seen in the original's code; the game does not send them that way).
 # Requests the host relays to every PC (Net_RelayStamped), as the game's own tools send them.
 # They change nothing (same name, same colours, an empty cell): relayed messages apply
 # when they arrive, so a real change could fall on either side of a weekly check.
-2620 call 469d30 f v g6cd8d8 n0 n0 x77 n16 wn0+i62be10.1+f520+f245 n1 n0   # bulldoze an empty cell (NetMsg_Bulldoze; sender 0: as the own request the original resets the bulldozer tool, null here)
-2622 call 469d30 f v g6cd8d8 n0 n0 x5b n4 wi62be10.1 n1 n0   # electrify (NetMsg_Electrify)
-2624 call 469d30 f v g6cd8d8 n0 n0 x5d n16 wg6d40e4+n1+x73657547+x74 n1 n0   # rename the player to its own name 'Guest' (NetMsg_RenamePlayer)
-2626 call 469d30 f v g6cd8d8 n0 n0 x5f n12 wg6d40e4+n1+m6ceb9c.1@15c n1 n0   # its own colour again (NetMsg_PlayerColour)
+2620 call 407870 f v g6cd8d8 n0 x77 n16 wn0+i62be10.1+f520+f245   # bulldoze an empty cell (NetMsg_Bulldoze; sender 0: as the own request the original resets the bulldozer tool, null here)
+2622 call 407870 f v g6cd8d8 n0 x5b n4 wi62be10.1   # electrify (NetMsg_Electrify)
+2624 call 407870 f v g6cd8d8 n0 x5d n16 wg6d40e4+n1+x73657547+x74   # rename the player to its own name 'Guest' (NetMsg_RenamePlayer)
+2626 call 407870 f v g6cd8d8 n0 x5f n12 wg6d40e4+n1+m6ceb9c.1@15c   # its own colour again (NetMsg_PlayerColour)
 2632 call 469d30 f v g6cd8d8 n0 n0 x6 n8 wn0+n0 n1 n0   # engine value request, answered with message 7 (NetMsg_SendEngineValue, NetMsg_TextureTime)
 2634 call 469d30 f v g6cd8d8 n0 n0 x10 n4 wn0 n1 n0   # Net_TouchEntry
 2636 call 469d30 f v g6cd8d8 n0 n0 x57 n8 wn1+m6ceb9c.1@1e1 n1 n0   # player 1's human flag, unchanged (NetMsg_Set1e1)
 # The client's financial actions ({player, company, arguments}, relayed by the host):
-2640 call 469d30 f v g6cd8d8 n0 n0 x1d n8 wi6ceb9c.1+i62be10.0 n1 n0   # buy a block of the host's stock (Packet_BuyStock)
-2644 call 469d30 f v g6cd8d8 n0 n0 x1f n8 wi6ceb9c.1+i62be10.0 n1 n0   # and sell it (Packet_SellStock)
-2648 call 469d30 f v g6cd8d8 n0 n0 x23 n20 wi6ceb9c.1+i62be10.1+n100000+n10+f0.05 n1 n0   # issue a bond (CompanyCmd_IssueBond)
-2652 call 469d30 f v g6cd8d8 n0 n0 x25 n12 wi6ceb9c.1+i62be10.1+n0 n1 n0   # repay it (CompanyCmd_RepayBond)
-2656 call 469d30 f v g6cd8d8 n0 n0 x29 n16 wi6ceb9c.1+i62be10.1+n1000+n10 n1 n0   # issue shares (CompanyCmd_IssueShares)
-2660 call 469d30 f v g6cd8d8 n0 n0 x2b n12 wi6ceb9c.1+i62be10.1+n1000 n1 n0   # buy them back (CompanyCmd_BuyBack)
-2664 call 469d30 f v g6cd8d8 n0 n0 x2d n12 wi6ceb9c.1+i62be10.1+n0 n1 n0   # dividend 0 (CompanyCmd_SetDividend)
-2668 call 469d30 f v g6cd8d8 n0 n0 x31 n16 wi6ceb9c.1+i62be10.1+i62b26c.0+f1000 n1 n0   # invest in a building (BuildingPacket_Invest)
-2672 call 469d30 f v g6cd8d8 n0 n0 x2f n16 wi6ceb9c.1+i62be10.1+n0+n0 n1 n0   # buy into territory 0 for nothing (CompanyCmd_BuyTerritory)
+2640 call 407870 f v g6cd8d8 n0 x1d n8 wi6ceb9c.1+i62be10.0   # buy a block of the host's stock (Packet_BuyStock)
+2644 call 407870 f v g6cd8d8 n0 x1f n8 wi6ceb9c.1+i62be10.0   # and sell it (Packet_SellStock)
+2648 call 407870 f v g6cd8d8 n0 x23 n20 wi6ceb9c.1+i62be10.1+n100000+n10+f0.05   # issue a bond (CompanyCmd_IssueBond)
+2652 call 407870 f v g6cd8d8 n0 x25 n12 wi6ceb9c.1+i62be10.1+n0   # repay it (CompanyCmd_RepayBond)
+2656 call 407870 f v g6cd8d8 n0 x29 n16 wi6ceb9c.1+i62be10.1+n1000+n10   # issue shares (CompanyCmd_IssueShares)
+2660 call 407870 f v g6cd8d8 n0 x2b n12 wi6ceb9c.1+i62be10.1+n1000   # buy them back (CompanyCmd_BuyBack)
+2664 call 407870 f v g6cd8d8 n0 x2d n12 wi6ceb9c.1+i62be10.1+n0   # dividend 0 (CompanyCmd_SetDividend)
+2668 call 407870 f v g6cd8d8 n0 x31 n16 wi6ceb9c.1+i62be10.1+i62b26c.0+f1000   # invest in a building (BuildingPacket_Invest)
+2672 call 407870 f v g6cd8d8 n0 x2f n16 wi6ceb9c.1+i62be10.1+n0+n0   # buy into territory 0 for nothing (CompanyCmd_BuyTerritory)
 # Requests for no company or no train (id 0 is never valid), relayed by the host:
 # An order for the host's train (as the train window asks the host, 0x41: player, train, a 0x33-byte stop;
 # Net_Relay41 -> NetMsg_InsertOrder on both PCs): a stop at station 1 (the host's first; ids are deterministic here,
@@ -65,10 +69,13 @@
 2677 call 407870 f v g6cd8d8 n0 x3b n12 wg6d40e4+i6cfcbc.0+n0
 2677 call 407870 f v g6cd8d8 n0 x3b n12 wg6d40e4+i6cfcbc.0+n1
 2678 call 407870 f v g6cd8d8 n0 x3d n12 wg6d40e4+i6cfcbc.0+n0
+# A changed stop 0 for the host's train, as the consist window sends it (Consist_SendCb): 0x43 to the host,
+# which forwards it stamped as 0x44 (NetMsg_TrainForward44, NetMsg_TrainCommand); the train takes it up later.
+2678 call 407870 f v g6cd8d8 n0 x43 x3f wg6d40e4+i6cfcbc.0+x00000001+n0+n0+n0+n0+n0+n0+n0+n0+x04000000+x00000384+x00000100+x10000000+x003e3958
 2679 call 407870 f v g6cd8d8 n0 x3f n12 wg6d40e4+i6cfcbc.0+n0
 2680 call 407870 f v g6cd8d8 n0 x27 n8 wi6ceb9c.1+i62be10.1   # the client's company (position 1) declares bankruptcy (Net_Relay28, CompanyCmd_Bankrupt)
-2684 call 469d30 f v g6cd8d8 n0 n0 x39 n12 wi6ceb9c.1+n0+n0 n1 n0   # new engines for no trains (Net_Relay3a, NetMsg_ReplaceEngines)
-2692 call 469d30 f v g6cd8d8 n0 n0 x7b n8 wi6ceb9c.1+n0 n1 n0   # dissolve no company (Net_Relay7c, NetMsg_DissolveCompany)
+2684 call 407870 f v g6cd8d8 n0 x39 n12 wi6ceb9c.1+n0+n0   # new engines for no trains (Net_Relay3a, NetMsg_ReplaceEngines)
+2692 call 407870 f v g6cd8d8 n0 x7b n8 wi6ceb9c.1+n0   # dissolve no company (Net_Relay7c, NetMsg_DissolveCompany)
 # Messages the host answers or keeps to itself:
 # The train is sold (0x37 -> Net_Relay38 -> 0x38 NetMsg_SellTrainPacket / NetMsg_SellTrain: player, train).
 2694 call 407870 f v g6cd8d8 n0 x37 n8 wg6d40e4+i6cfcbc.0
@@ -86,12 +93,21 @@
 # (bytes: player, company, target, price, vote mask). The host files it and asks everyone
 # (Net_SendFiled48, NetMsg_TakeoverVote), collects the answers (Peer_CollectAnswer47) and sends the
 # result (NetMsg_MergerVote, Merger_ResolveVote: the host's own shares carry it, nothing changes).
-# (A proxy fight, request 0x4a, is left out: the original's host can get an answer for a request
-# it already settled and then reads through a null record.)
-2710 call 469d30 f v g6cd8d8 n0 n0 x46 n12 y020000000201100000000000 n1 n0
+# A proxy fight (as ProxyFight_Start sends it: peer, company 1, player 2, no votes), to the host only: the host
+# asks everyone (0x4c, NetMsg_MergerRequest), collects the answers (0x4d, Peer_CollectAnswer4b) and sends the
+# result (0x4b, NetMsg_ProxyFight). Sent to everyone with a made-up peer id, it crashed the original host.
+2710 call 407870 f v g6cd8d8 n0 x46 n12 y020000000201100000000000
 # (A resync request, message 0x4f, is left out here: the host pauses for the resync but never offers its save
 # (Net_OfferResync does not run, in the original as well), so both PCs stay paused at "Out of Sync" and
 # the rest of the run goes untested. It needs a check of its own once the save transfer works.)
+2720 call 407870 f v g6cd8d8 n0 x4a n10 wg6d40e4+x00000201+n0
 # Last: the host's company absorbs the client's (Net_Relay7a, NetMsg_AbsorbCompany: a real merger on both PCs).
 # (Company commands go to the host only, as the game sends them: it stamps them and sends them to everyone.)
 2740 call 407870 f v g6cd8d8 n0 x79 n12 wi6ceb9c.1+i62be10.0+i62be10.1
+# Messages no code of the game was found to send (0x1c, 0x66, 0x6a), and the session notice 0x58, sent to
+# everyone, this PC too (flags 1): the cash cheats, 16 bytes of the world's setup with their own values
+# (NetMsg_CopyToWorld), and the release of no slots (NetMsg_ReleaseSlots).
+2770 call 469d30 f v g6cd8d8 n0 n0 x1c n0 n0 n1 n0
+2774 call 469d30 f v g6cd8d8 n0 n0 x6a n0 n0 n1 n0
+2778 call 469d30 f v g6cd8d8 n0 n0 x66 n16 wp6cec78.66be+p6cec78.66c2+p6cec78.66c6+p6cec78.66ca n1 n0
+2782 call 469d30 f v g6cd8d8 n0 n0 x58 n0 n0 n1 n0

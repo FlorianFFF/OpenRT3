@@ -1,0 +1,14 @@
+# The internet lobby, the guest's side (see tools/mp_host_lobby.txt).
+50 move 0.4988 0.4925
+60 click 0.4988 0.4925   Multi Player
+290 move 0.4970 0.3020
+300 click 0.4970 0.3020   Game Lobby
+310 autoenter 2
+3000 call 469d30 f v g6cd8d8 n0 n0 n1 n21 y68656c6c6f2066726f6d2074686520677565737400 n1 n0
+4000 waitservers 1
+4500 move 0.3700 0.3350
+4510 click 0.3700 0.3350  the game in the list
+4700 waitlobby
+4701 clickid 3672        Join
+5400 autoenter 1
+5410 modal 1

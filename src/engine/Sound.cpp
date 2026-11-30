@@ -663,15 +663,23 @@ RT3_REPLACE(0x530c80, StreamOpen);
 FILE* g_writeTrace;
 
 int g_traceMaskPointer;
+extern PastEndBlock g_pastEnd[1024];  // src/engine/Sound3D.cpp
+extern int32_t g_numPastEnd;
 
 RT3_NOINLINE void __fastcall StreamWrite(Stream s, const void* data, uint32_t size, int32_t) {
     if (g_writeTrace) {
         uint32_t skip = (g_traceMaskPointer && size >= 4) ? 4 : 0;
         fprintf(g_writeTrace, "%08x %u %08x", (unsigned)(uintptr_t)_ReturnAddress(), size,
                 Crc32((const uint8_t*)data + skip, size - skip));
-        if (size <= 64)  // small records also in full (to see what differs), a masked pointer as ".."
+        if (size <= 1024)  // records (tree blocks, trains, buildings, ...) also in full (to see what differs), a masked pointer as ".."
             for (uint32_t i = 0; i < size; ++i)
                 fprintf(g_writeTrace, i < skip ? (i ? ".." : " ..") : (i ? "%02x" : " %02x"), ((const uint8_t*)data)[i]);
+        if (size == 0x8a)  // a tree block with cells masked from past the end of the map (Map_UpdateBlockMask)
+            for (int32_t i = 0; i < g_numPastEnd; ++i)
+                if (g_pastEnd[i].blk == data && g_pastEnd[i].cells) {
+                    fprintf(g_writeTrace, " past-end:%04x", g_pastEnd[i].cells);
+                    break;
+                }
         fprintf(g_writeTrace, "\n");
     }
     StreamRecord& r = g_streams[s];

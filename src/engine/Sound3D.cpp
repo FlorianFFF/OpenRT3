@@ -249,9 +249,27 @@ static void StorePoint(uint8_t* g, uint8_t* t, uint8_t* blk, uint8_t* cell, int3
 }
 
 // Terrain vtable slot 1: point k of kind `kind` in cell (x, z) -> (px, pz).
-static inline void PointPos(uint8_t* t, int32_t x, int32_t z, int32_t k, int32_t kind, float* px, float* pz) {
-    ((void(__thiscall*)(void*, int32_t, int32_t, int32_t, int32_t, float*, float*, int32_t, int32_t))(*(void***)t)[1])(
+// Returns 0 without setting them for a hidden tree spot (Map_TreeSpot).
+static inline int32_t PointPos(uint8_t* t, int32_t x, int32_t z, int32_t k, int32_t kind, float* px, float* pz) {
+    return ((int32_t(__thiscall*)(void*, int32_t, int32_t, int32_t, int32_t, float*, float*, int32_t, int32_t))(*(void***)t)[1])(
         t, x, z, k, kind, px, pz, 0, 0);
+}
+
+// The cells (a bit each) whose mask Map_UpdateBlockMask took from past the end of the
+// map's bit grids, per block, for the save trace (StreamWrite): bits 0x0c of their
+// flags vary from run to run, in the original as well (docs/known_bugs.md).
+PastEndBlock g_pastEnd[1024];
+int32_t g_numPastEnd;
+
+static PastEndBlock* FindPastEnd(const void* blk) {
+    for (int32_t k = 0; k < g_numPastEnd; ++k)
+        if (g_pastEnd[k].blk == blk) return &g_pastEnd[k];
+    return nullptr;
+}
+
+// A block is new: not an earlier block's marks at the same address.
+static void ForgetPastEnd(const void* blk) {
+    if (PastEndBlock* e = FindPastEnd(blk)) *e = g_pastEnd[--g_numPastEnd];
 }
 
 // Drops sample entry `e` (handle h): releases its voice, removes it from the table
@@ -1535,6 +1553,16 @@ void __fastcall BlockGrid_Free(uint8_t* g) {
 }
 RT3_REPLACE(0x56afc0, BlockGrid_Free);
 
+// Not in the original: cell (a, b)'s mask came from past the end of the map's grids, or not.
+void BlockGrid_MarkPastEnd(uint8_t* g, int32_t a, int32_t b, bool pastEnd) {
+    const uint8_t* blk = *Slot(g, a, b);
+    if (!blk) return;
+    const uint16_t bit = (uint16_t)(1 << (b % 4 + (a % 4) * 4));
+    PastEndBlock* e = FindPastEnd(blk);
+    if (e) e->cells = (uint16_t)(pastEnd ? e->cells | bit : e->cells & ~bit);
+    else if (pastEnd && g_numPastEnd < 1024) g_pastEnd[g_numPastEnd++] = { blk, bit };
+}
+
 void __fastcall BlockGrid_Set(uint8_t* g, int, int32_t, int32_t a, int32_t b, uint8_t v) {
     if (uint8_t* c = Cell(g, a, b)) *c = (uint8_t)((*c & 0xf0) | (v & 0xf));
 }
@@ -1627,6 +1655,7 @@ void __fastcall BlockGrid_Load(uint8_t* g, int, Stream s) {
             StreamRead(s, &flag, 1, 0, 1);
             if (!flag) continue;
             void* blk = crt::malloc(0x8a);
+            ForgetPastEnd(blk);
             F<void*>(g, (row + k) * 4) = blk;
             StreamRead(s, blk, 0x8a, 0, 1);
         }
@@ -1652,6 +1681,7 @@ void __fastcall Grid_AddPoint(uint8_t* g, int, uint8_t* t, int32_t x, int32_t z,
     uint8_t** slot = &F<uint8_t*>(g, 0x14 + (bz + bx * 4) * 4);
     if (!*slot) {
         uint8_t* blk = (uint8_t*)crt::malloc(0x8a);
+        ForgetPastEnd(blk);
         *slot = blk;
         for (int k = 0; k < 0x8a; ++k) blk[k] = 0;
         Block_HeightRange(g, 0, bx, bz, t);
@@ -1689,9 +1719,11 @@ RT3_REPLACE(0x56b700, BlockGrid_SetByte);
 
 // 0x56b770. Recomputes the height range of every block and the heights of all
 // their points.
-// (A point the query leaves unwritten, a hidden tree spot, keeps whatever the
-// position slots held: see docs/known_bugs.md.)
+// QUIRK: a hidden tree spot sets no position, so it gets the previous point's:
+// the original's two slots (+0x30, +0x2c) are there for the whole call. Until a
+// point sets them they are a stack leftover (docs/known_bugs.md).
 void __fastcall Grid_RefreshPoints(uint8_t* g, int, uint8_t* t) {
+    float px, pz;
     for (int32_t row = 0; row < 4; ++row)
         for (int32_t col = 0; col < 4; ++col) {
             uint8_t* blk = F<uint8_t*>(g, 0x14 + (row * 4 + col) * 4);
@@ -1702,7 +1734,6 @@ void __fastcall Grid_RefreshPoints(uint8_t* g, int, uint8_t* t) {
                 for (int32_t sz = 0; sz < 4; ++sz, cell += 8) {
                     uint8_t n = (cell[0] >> 4) & 7;
                     for (uint8_t k = 0; k < n; n = (cell[0] >> 4) & 7, ++k) {
-                        float px, pz;
                         PointPos(t, sx + row * 4, sz + col * 4, k, cell[1], &px, &pz);
                         StorePoint(g, t, blk, cell, k, px, pz);
                     }

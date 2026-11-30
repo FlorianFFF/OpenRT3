@@ -99,8 +99,17 @@ shares defeat, a scenario check the host answers,
 and a few host messages. `tools/mp_host_load.txt` / `tools/mp_client_load.txt`
 (`--client-delay=20 --client-mirror=<another full mirror>`) load a saved game through the lobby's own
 Load button, with its transfer to the players ticked; the client needs a mirror of its own, or the
-transfer would overwrite the host's file. Their `waitlobby`, `waitjoined` and `filepick` actions need a
-newer test harness than the one in this repository. Relayed messages
+transfer would overwrite the host's file. `tools/mp_host_ban.txt` /
+`tools/mp_client_ban.txt` (`"--expect=your IP has been banned"`: that box must show) ban a guest, see it
+refused, take it off the list and play. The scripts' `waitlobby`, `waitjoined`, `waitservers`, `waitdate`,
+`filepick` and `text` actions and `autoenter 2` need a newer test harness than the one in this repository.
+`tools/mp_host_lobby.txt` / `tools/mp_client_lobby.txt` with `--gamespy` play through the internet lobby: `tools/gsserver.py`
+stands in for GameSpy's servers (game announcements, game list and chat), on 127.0.0.1 only. The guest's name is taken, it
+chats in the title room, finds the new game in its list, joins it there, and both play. The harness sends whatever the game's
+own sockets send to another address to 127.0.0.1 (DirectPlay has its own: the scripts give it 127.0.0.1).
+Requests to the host must go to the host only (`call 407870`, Net_SendToHost): one sent to every PC is relayed
+by the sender as well. `--client-frames=<n>` lets the client leave early (`--client-quit`: by closing the
+game). A failed run keeps both logs in `out/mp_failures/`. Relayed messages
 apply when they arrive, not at a fixed tick, so the scripts only send ones that change nothing a
 weekly check compares (same names and colours, an empty cell, money, invalid ids); the original against
 itself stays in sync with them, and so do both mixed pairings.
@@ -124,6 +133,7 @@ simcheck checks in parallel (one game is one CPU core): worker k plays in a mirr
 lock so no build replaces the DLL meanwhile. Without `--file` it runs the standard set (every
 save, scenario, editor and scripted-call check).
 
+The exe there is a copy with the changes of online play patches undone (`tools/pe.py`, `ORIGINAL`); the real one is not touched.
 Tests and simcheck run in `%TEMP%\rt3_stock`, a mirror of the game folder without mods
 (`tools/stockgame.py`), so they always compare against the unmodified game. The game's data
 is shared read-only; what the game writes (settings, logs, saves) stays in the mirror, and

@@ -5811,7 +5811,9 @@ DIFFTEST(ui_LedgerInit) {
         *(int32_t*)(world + 0x25) = (int32_t)Rnd();
         hook::Global<int32_t>(0xccba14) = (int32_t)(Rnd() % 3);
         int32_t tab = Rnd() % 3 == 0 ? (int32_t)(Rnd() % 16) : 0;
-        int32_t year = Rnd() % 10 == 0 ? (int32_t)(Rnd() % 100) : 1800 + (int32_t)(Rnd() % 250);
+        // Four digits, as in the game (its only caller shows the last year): with fewer,
+        // the original shows stack leftovers behind the number as the last digits.
+        int32_t year = Rnd() % 10 == 0 ? 1000 + (int32_t)(Rnd() % 9000) : 1800 + (int32_t)(Rnd() % 250);
         uint8_t start[0x1000];
         for (auto& b : start) b = (uint8_t)Rnd();
         std::string logs[2];

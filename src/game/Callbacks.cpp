@@ -16,6 +16,7 @@ RT3_NOINLINE void __fastcall Options_AutoDetail(uint8_t* o);
 void __fastcall Menu_Attach(HMENU* m);
 void __fastcall GdiPair_Release(void** p);
 RT3_NOINLINE int32_t __fastcall App_HandleEvent(uint8_t* a, int, uint32_t* ev);
+RT3_NOINLINE int32_t __fastcall App_Frame(uint8_t* a);
 void __fastcall Sound_FlagVoice(uint8_t* s, int, uint32_t key);
 void __fastcall Sound2D_FlagVoice(uint8_t* s, int, uint32_t key);
 RT3_NOINLINE void __fastcall SceneObj_SetTint(uint8_t* o, int, uint32_t r, uint32_t g, uint32_t b, int32_t deep);
@@ -54,6 +55,10 @@ void MenuReleaseCb() {
     if (uint8_t* m = g_6ada8c) GdiPair_Release((void**)m);
 }
 RT3_REPLACE(0x482140, MenuReleaseCb);
+
+// 0x4840d0 (0x6d4004). A frame of the app, for loops that wait (a button's press).
+int32_t AppFrameCb() { return App_Frame(g_app); }
+RT3_REPLACE(0x4840d0, AppFrameCb);
 
 // 0x483dc0 (0x6d4008). Hands event ev to the app.
 int32_t __fastcall AppEventCb(uint32_t* ev) { return App_HandleEvent(g_app, 0, ev); }

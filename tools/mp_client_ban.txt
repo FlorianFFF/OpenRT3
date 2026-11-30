@@ -1,0 +1,24 @@
+# The ban flow, the guest's side (see tools/mp_host_ban.txt). The kicked
+# guest is back on the join screen, with the server address cleared. "autoenter 2"
+# presses OK in the boxes of the lobby, too.
+50 move 0.4988 0.4925
+60 click 0.4988 0.4925   Multi Player
+290 move 0.4988 0.3975
+300 click 0.4988 0.3975  LAN
+590 settext 3656 Guest
+600 settext 3655 127.0.0.1
+690 move 0.4938 0.7275
+699 waitlobby
+700 click 0.4938 0.7275  Join
+905 autoenter 2
+20000 settext 3655 127.0.0.1
+20090 move 0.4938 0.7275
+20099 waitlobby
+20100 click 0.4938 0.7275  Join again: refused, banned
+30000 settext 3655 127.0.0.1
+30090 move 0.4938 0.7275
+30099 waitlobby
+30100 click 0.4938 0.7275  Join after the unban
+30400 autoenter 1
+30500 modal 1
+30600 call 469d30 f v g6cd8d8 n0 n0 x11 n0 n0 n3 n0   # asks the host for the lobby's record (NetMsg_SendLobby answers with 2)

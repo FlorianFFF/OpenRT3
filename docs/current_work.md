@@ -35,9 +35,28 @@ Tried and undone: moving 468 string reads from the exe image to the rewrite's ow
 copy. The difftests compare string pointers by address, and some drawing code
 depends on them too. String pointers stay exe addresses for now.
 
-## Now: the multiplayer functions no check has run
+## The multiplayer functions no check had run
 
-44 of the 131 belong to multiplayer:
+Status on 2026-11-30: all 139 message handlers have run in a real game. The last
+13, and how the scripts reach them:
+
+| Messages | How |
+|---|---|
+| 0x52 (the answer to a join) | `mp_host_ban.txt`: the host bans a guest, which is refused when it joins again |
+| 0x11, 0x18 | `mp_*_ban.txt`, in the lobby |
+| 0x43, 0x44 (a changed stop of a train) | `mp_client_play.txt`, for the host's train, before it is sold |
+| 0x4a to 0x4d (a proxy fight) | `mp_client_play.txt`, sent to the host only |
+| 0x1c, 0x66, 0x6a | `mp_client_play.txt`, sent directly: no code that sends them was found |
+| 0x58 (session notice) | `mp_client_play.txt`, sent directly. The game sends it when a player leaves or the host changes: that still needs a check |
+
+Still open: players leaving (by closing the game, and by a crash), a change of
+host, the mid-game resync and more than two players. The internet lobby works
+against a local stand-in (docs/testing.md), in all four pairings of the
+original and the rewrite: host, list, join and play. Next: the three lobby
+functions and the callbacks that have not run yet (docs/known_bugs.md), then
+the revived lobby server.
+
+How it was before:
 
 - **Network message handlers.** Each one runs when the other PC sends its message.
   - Game: `NetMsg_InsertOrder`, `NetMsg_SellTrain`, `NetMsg_MergerRequest`,
@@ -47,14 +66,6 @@ depends on them too. String pointers stay exe addresses for now.
   - Session: `NetMsg_Seed`, `NetMsg_Store6d1284`, `NetMsg_CopyToWorld`,
     `NetMsg_SaveGame`, `NetMsg_SendLobby`, `NetMsg_ReleaseSlots`.
   - Relays: `Net_Relay34` / `36` / `38` / `7e`, `Net_SendFiled4c`.
-- **Resync and save transfer:** `Net_OfferResync`, `NetMsg_SaveGame`,
-  `File_GetSize`, `Net_FreePendingList`. The save transfer works in the real flow
-  (docs/known_bugs.md, "Fixed on purpose"); the mid-game resync is open.
-- **Internet lobby (GameSpy):** about 15 `Lobby_*` / `Peer_*` / `GameList_*`
-  functions. Their master server no longer exists, so they need a small fake one
-  on localhost.
-- **Multiplayer setup dialogs:** `MpScenarioList_Fill`, `MpDialog_Refresh`,
-  `Lobby_SetMode`.
 
 Message types of the unreached handlers. These come from the registration
 calls `push <handler>; push <type>; call 0x468b10` in the session setup around
@@ -93,7 +104,6 @@ calls `push <handler>; push <type>; call 0x468b10` in the session setup around
 
 Known risks in this area (docs/known_bugs.md):
 
-- A proxy fight answer can crash the original host.
 - A company colour request desynced one weekly check.
 - The save transfer failed for a client without the save: fixed (docs/known_bugs.md).
 
@@ -200,9 +210,9 @@ Every point was checked against the code before acting on it.
      load / save.
    - Rewritten but not reached by a game check yet: the save packer's progress
      (0x441e20; the checks save uncompressed).
-   - **Still original:** the 12 GameSpy lobby callbacks (they need a stand-in
-     master server to be checked, so they stay original until then), and the
-     idle frame callback 0x4840d0 (the harness patches a CALL inside it).
+   - **Done on 2026-11-30:** the 12 GameSpy lobby callbacks and the idle frame
+     callback 0x4840d0, so 4416 of 4416 are rewritten. Six of the 12 have run
+     as the rewrite in a game (docs/known_bugs.md lists the others).
 3. **Phase 2 tooling.** *Confirmed and fixed:*
    - matchtry had put an off-by-one into match/Sites.cpp `Map_SetHeightsInRect`
      (`values[++k]`). Fixed.

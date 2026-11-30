@@ -24,6 +24,7 @@ run (default 240).
 """
 import os
 import re
+import shutil
 import subprocess
 import sys
 import time
@@ -78,6 +79,8 @@ def parse_actions(text):
         settext <id> <text>     sets widget id's text (as the game sets an edit box)
         waitplayers <n>         waits until the network session has n players
         waitgame                waits until the game world runs (later actions move with it)
+        waitdate <y> <m> <d>    waits until the game's date (a network game starts when both PCs are ready)
+        waitservers <n>         waits until n games are in the internet lobby's list
         waitjoined <n>          waits until n players have joined the lobby (a refused guest never does)
         waitlobby               waits until the multiplayer lobby takes clicks (later actions move with it)
         filepick <name>         answers the next save / load file dialog with that file name
@@ -117,6 +120,12 @@ def parse_actions(text):
             out.append(f"{f}:fn:" + "/".join(spec))
         elif cmd == "hex":  # hex <coll> <i> <len hex>: logs that object's bytes ("H" lines)
             out.append(f"{f}:hex:{t[2]}.{t[3]}:{t[4]}")
+        elif cmd == "text":  # text <global>.<off hex>: logs the text at *(global) + off
+            out.append(f"{f}:text:{t[2]}")
+        elif cmd == "waitdate":  # waitdate <year> <month> <day>
+            out.append(f"{f}:wd:{int(t[2]) * 10000 + int(t[3]) * 100 + int(t[4])}")
+        elif cmd == "waitservers":
+            out.append(f"{f}:ws:{t[2]}")
         elif cmd == "waitjoined":
             out.append(f"{f}:wj:{t[2]}")
         elif cmd == "waitlobby":
@@ -249,6 +258,62 @@ def run(tag, enabled, save, days, timeout=None):
     return [l.split()[1:] for l in trace.read_text().splitlines() if l]  # (size, crc) per write
 
 
+def record_bytes(w):
+    """The bytes of a write (size, crc, bytes) that the trace holds in full, else
+    None. A masked pointer ("..", src/engine/Sound.cpp) counts as 0."""
+    if len(w) < 3 or not isinstance(w[2], str) or len(w[2]) != 2 * int(w[0]):
+        return None
+    return bytes.fromhex(w[2].replace("..", "00"))
+
+
+def is_address(v):
+    return 0x10000 <= v < 0x80000000 and v % 4 == 0
+
+
+class HeapPointers:
+    """Saved heap pointers (a train's orders, +0): they differ between any two runs,
+    so the two original runs normally show them as noise. Now and then both
+    originals get the same address for one record, and the rewrite another:
+    that says nothing about the rewrite.
+
+    A difference is only that when each differing byte is in a 4-byte field that
+    differs between the two originals in at least 90% of the records of that
+    size where it is set (at least 10 of them), and that is an address in all
+    three runs. Set in one and not in the other is a difference."""
+
+    def __init__(self, a, b):
+        self.a, self.b, self.fields, self.records = a, b, {}, {}
+
+    def of_size(self, size):
+        if size not in self.records:
+            rs = [(record_bytes(x), record_bytes(y)) for x, y in zip(self.a, self.b) if x[0] == size == y[0]]
+            self.records[size] = [(x, y) for x, y in rs if x is not None and y is not None]
+        return self.records[size]
+
+    def is_field(self, size, o):
+        if (size, o) not in self.fields:
+            n = differ = 0
+            for x, y in self.of_size(size):
+                u, v = (int.from_bytes(r[o:o + 4], "little") for r in (x, y))
+                if not u and not v:
+                    continue
+                n += 1
+                differ += u != v and is_address(u) and is_address(v)
+            self.fields[size, o] = n >= 10 and differ >= 0.9 * n
+        return self.fields[size, o]
+
+    def only_pointers(self, x, y, z):
+        """Whether write z of the rewrite differs from x / y (the originals') in such fields only."""
+        p, q, r = record_bytes(x), record_bytes(y), record_bytes(z)
+        if p is None or q is None or r is None or not len(p) == len(q) == len(r):
+            return False
+        for d in (k for k in range(len(p)) if p[k] != r[k]):
+            if not any(self.is_field(x[0], o) and all(is_address(int.from_bytes(w[o:o + 4], "little")) for w in (p, q, r))
+                       for o in range(max(0, d - 3), min(d, len(p) - 4) + 1)):
+                return False
+        return True
+
+
 def draws(log):
     """Per main-loop frame, the draw CRCs of a run's log ("D <frame> <crc> <draws>
     <crc per kind>", src/drawtrace.cpp). Frames that ran a modal loop are logged
@@ -307,8 +372,37 @@ def main():
         return 1
     # Writes that differ between two original runs are noise (heap pointers
     # stored in the save); everything else must match exactly.
+    # Tree blocks with cells at the map's far edge: the rewrite marks the cells whose
+    # mask came from past the end of the map's grids ("past-end:<cells>"). Bits 0x0c
+    # of their flags vary from run to run in the original too (Map_UpdateBlockMask),
+    # so those bits, and nothing else, are left out of the comparison.
+    edge = {}
+    for i, w in enumerate(c):
+        if w and w[-1].startswith("past-end:"):
+            edge[i] = int(w[-1][9:], 16)
+            c[i] = w[:-1]
+
+    def content(w, cells):
+        block = bytearray.fromhex(w[2])
+        for k in range(16):
+            if cells >> k & 1:
+                block[10 + 8 * k] &= ~0x0C
+        return bytes(block)
+
+    for i, cells in edge.items():
+        for t in (a, b, c):
+            if i < len(t) and t[i][0] == "138" and len(t[i]) > 2:
+                t[i] = ["138", content(t[i], cells)]
     noise = {i for i in range(len(a)) if a[i] != b[i]}
     real = [i for i in range(len(a)) if a[i] != c[i] and i not in noise]
+    pointers = HeapPointers(a, b)
+    same_address = [i for i in real if pointers.only_pointers(a[i], b[i], c[i])]
+    if same_address:
+        real = [i for i in real if i not in same_address]
+        print(f"{len(same_address)} writes differ only in heap pointers that both original runs happen to share: "
+              + ", ".join(f"#{i} ({a[i][0]} bytes)" for i in same_address[:5]))
+    if edge:
+        print(f"{len(edge)} tree blocks at the map's far edge: {sum(bin(e).count('1') for e in edge.values())} cells compared without bits 0x0c")
     print(f"{len(a)} save writes, {len(noise)} vary between original runs (heap pointers)")
     # Normally about 2% of the writes (heap pointers) differ between the two
     # original runs. Far more means an unsettled run, and that much "noise"
@@ -318,6 +412,14 @@ def main():
         return 1
     if real:
         print(f"REWRITE DIFFERS in {len(real)} writes; first: write #{real[0]}")
+        for i in real[:5]:
+            x, y = a[i], c[i]
+            if x[0] == y[0] and len(x) > 2 and len(y) > 2 and isinstance(x[2], str) and ".." not in x[2] + y[2]:
+                p, q = bytes.fromhex(x[2]), bytes.fromhex(y[2])
+                where = [f"+{o:#x}: {p[o]:02x} / {q[o]:02x}" for o in range(len(p)) if p[o] != q[o]]
+                print(f"  write #{i}, {x[0]} bytes, original / rewrite: {', '.join(where[:12])}")
+            else:
+                print(f"  write #{i}, {x[0]} / {y[0]} bytes")
         return 1
     print("MATCH: rewrite produces the same game state as the original")
     # Drawing (src/drawtrace.cpp): one CRC per presented frame of everything
@@ -367,4 +469,15 @@ def main():
 
 if __name__ == "__main__":
     with shared_run("simcheck"):
-        sys.exit(main())
+        started = time.time()
+        rc = main()
+        if rc:  # keep the failed run's traces and logs: the next run overwrites them
+            keep = ROOT / "out" / "sim_failures" / f"{time.strftime('%Y%m%d_%H%M%S', time.localtime(started))}_{GAME.name}"
+            keep.mkdir(parents=True, exist_ok=True)
+            (keep / "command.txt").write_text(" ".join(sys.argv[1:]))
+            for f in GAME.glob("simcheck_*"):
+                if f.name.startswith(("simcheck_orig1", "simcheck_orig2", "simcheck_rewrite")) and f.suffix in (".trace", ".log"):
+                    if f.stat().st_mtime > started:
+                        shutil.copy(f, keep / f.name)
+            print(f"traces kept: {keep}")
+        sys.exit(rc)

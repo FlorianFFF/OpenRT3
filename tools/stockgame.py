@@ -6,7 +6,9 @@ and simcheck run here instead, where the game gets the system's DirectInput.
 
 Nothing a run writes may reach the real game folder. Read-only content is
 shared: subfolders of Data are junctions and top-level files hard links
-(copies if linking fails), so the mirror costs no disk space. What the game
+(copies if linking fails), so the mirror costs no disk space. The game's exe is
+a copy with the changes of online play patches undone (tools/pe.py, ORIGINAL).
+What the game
 writes is private to the mirror: Data/Configuration and Data/Log (settings
 saved on exit, logs), HotKeys (saved at shutdown) and Saved Games (autosaves,
 simcheck's saves) are copies, refreshed from the game folder only where the game folder changed;
@@ -25,6 +27,8 @@ import shutil
 import subprocess
 import tempfile
 from pathlib import Path
+
+from pe import is_game_image, original_image
 
 GAME = Path(__file__).resolve().parents[2] / "Railroad Tycoon 3 Full Game"
 # RT3_MIRROR: another mirror folder (tools/simsuite.py runs checks in parallel, one
@@ -97,6 +101,20 @@ def link_file(p, m):
         shutil.copy2(p, m)
 
 
+def clean_exe(p, m):
+    """The mirror's own copy of the game's exe, with known patches undone. Never
+    written in place: m can be a hard link to the real one (an older mirror), and
+    replacing it only drops the link."""
+    data = original_image(p.read_bytes())
+    if m.exists() and not os.path.samefile(m, p) and m.read_bytes() == data:
+        return
+    tmp = m.with_name(m.name + ".new")
+    tmp.write_bytes(data)
+    if os.path.samefile(tmp, p):
+        raise RuntimeError(f"{tmp} is the real game's file")
+    os.replace(tmp, m)
+
+
 def mirror_dir(src, dst, rel=""):
     for p in src.iterdir():
         r = (rel + "/" + p.name).lstrip("/")
@@ -122,12 +140,35 @@ def mirror_dir(src, dst, rel=""):
             if m.exists() and not is_junction(m) and os.path.samefile(m, p):
                 m.unlink()  # an older mirror linked it: drop the link, keep the game's file
             continue
+        if not rel and p.suffix.lower() == ".exe" and is_game_image(p):
+            clean_exe(p, m)
+            continue
         link_file(p, m)
+
+
+def reset_saves(mirror=MIRROR):
+    """Every run starts from the game folder's quick saves and autosaves: a
+    script that quick loads would otherwise load whatever an earlier run left.
+    One the game folder does not have is moved to the mirror's run_saves."""
+    src, dst = GAME / "Saved Games", mirror / "Saved Games"
+    for m in list(dst.glob("Quicksave.*")) + list(dst.glob("Autosave.*")):
+        p = src / m.name
+        if not p.exists():
+            (mirror / "run_saves").mkdir(exist_ok=True)
+            os.replace(m, mirror / "run_saves" / m.name)
+        elif os.path.samefile(m, p) or m.read_bytes() != p.read_bytes():
+            m.unlink()  # (a copy; at worst a link, of which only the link goes)
+            shutil.copy2(p, m)
+    for p in list(src.glob("Quicksave.*")) + list(src.glob("Autosave.*")):
+        if not (dst / p.name).exists():
+            shutil.copy2(p, dst / p.name)
 
 
 def reset_settings(mirror=MIRROR):
     """Every run starts from the game folder's settings: the game saves its
-    settings on exit, and a run's changes must not carry into the next one."""
+    settings on exit, and a run's changes must not carry into the next one.
+    The same for its quick saves and autosaves (reset_saves)."""
+    reset_saves(mirror)
     for rel in ("Data/Configuration",):
         src, dst = GAME / rel, mirror / rel
         # Files a run created (the options dialog saves new ones) go too, or they

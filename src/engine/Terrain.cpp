@@ -1276,6 +1276,12 @@ uint32_t __fastcall Terrain_CellByte(uint8_t* t, int, int32_t x, int32_t y) {
 }
 RT3_REPLACE(0x533f80, Terrain_CellByte);
 
+// Not in the original: see BlockGrid_MarkPastEnd (src/engine/Sound3D.cpp).
+void BlockGrid_MarkPastEnd(uint8_t* g, int32_t a, int32_t b, bool pastEnd);
+void Terrain_MarkPastEnd(uint8_t* t, int32_t x, int32_t y, bool pastEnd) {
+    if (uint8_t* g = FlagGrid(t, x, y)) BlockGrid_MarkPastEnd(g, x % 16, y % 16, pastEnd);
+}
+
 RT3_NOINLINE void __fastcall Terrain_SetFlag(uint8_t* t, int, int32_t x, int32_t y, uint8_t v) {
     if (uint8_t* g = FlagGrid(t, x, y)) BlockGrid_Set(g, 0, (int32_t)t, x % 16, y % 16, v);
 }
