@@ -111,7 +111,10 @@ Requests to the host must go to the host only (`call 407870`, Net_SendToHost): o
 by the sender as well. `--client-frames=<n>` / `--host-frames=<n>` let one player leave early
 (`--client-quit` / `--host-quit`: by closing the game; otherwise its process just ends).
 `tools/mp_client_drop.txt` (with `mp_host_lobby.txt`, `--client=rewrite --gamespy`) changes its name, is dropped by the chat
-server, connects again by itself, joins and plays. `tools/gsserver.py --refuse-games` refuses a host's game. A failed run keeps both logs in `out/mp_failures/`. Relayed messages
+server, connects again by itself, joins and plays. `tools/gsserver.py --refuse-games` refuses a host's game. `--players=3` / `=4` adds clients with a mirror, a port and a name of
+their own (`--client2=orig|rewrite`, `--client2-script=<file>`); each must pass its own weekly checks. Every player's
+mirror is brought up to date first. A game that crashes ends the run at once. A failed run keeps all logs in
+`out/mp_failures/`. Relayed messages
 apply when they arrive, not at a fixed tick, so the scripts only send ones that change nothing a
 weekly check compares (same names and colours, an empty cell, money, invalid ids); the original against
 itself stays in sync with them, and so do both mixed pairings.

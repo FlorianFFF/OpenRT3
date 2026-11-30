@@ -31,6 +31,7 @@ import os
 import shutil
 import subprocess
 import sys
+import tempfile
 import time
 from pathlib import Path
 
@@ -43,11 +44,22 @@ ROOT = Path(__file__).resolve().parents[1]
 GAME = stockgame.MIRROR
 
 
+def roles():
+    """The players: host, client and, with --players=3 / 4, client2 / client3. Each
+    of those runs in a mirror of its own (%TEMP%/rt3_stock_2 / _3) with a port of its
+    own, plays --client2=orig|rewrite (default: as the client) and the client's
+    script (or --client2-script=<file>) under the name Guest2 / Guest3."""
+    n = next((int(a[10:]) for a in sys.argv if a.startswith("--players=")), 2)
+    return ["host", "client"] + [f"client{k}" for k in range(2, n)]
+
+
 def game_of(role):
     """The folder a role runs in: --client-nomaps puts the client in the mirror
     without scenarios (tools/stockgame.py), so the host sends it the map."""
     # --client-mirror=<folder>: the client in another full mirror (e.g. a simsuite worker's
     # %TEMP%\rt3_stock_1), so a file the host sends does not land in the folder it reads from.
+    if role not in ("host", "client"):
+        return Path(tempfile.gettempdir()) / f"rt3_stock_{role[6:]}"
     own = next((Path(a[16:]) for a in sys.argv if a.startswith("--client-mirror=")), None)
     if role == "client" and own:
         return own
@@ -55,8 +67,8 @@ def game_of(role):
 
 
 def close_games():
-    """Closes the games of the two mirrors only (by path): never the user's own game."""
-    roots = ",".join("'" + str(game_of(r)) + os.sep + "'" for r in ("host", "client"))
+    """Closes the games of the players' mirrors only (by path): never the user's own game."""
+    roots = ",".join("'" + str(game_of(r)) + os.sep + "'" for r in roles())
     subprocess.run(["powershell", "-NoProfile", "-Command",
                     f"foreach ($root in {roots}) {{ Get-Process | Where-Object {{ $_.Path -and "
                     "$_.Path.StartsWith($root, 'OrdinalIgnoreCase') } | Stop-Process -Force }"], capture_output=True)
@@ -71,7 +83,13 @@ def launch(role, side, script, frames, timeout):
     off |= {n for a in sys.argv if a.startswith("--offfile=") for n in Path(a[10:]).read_text().split(",") if n}
     ini.write_text("[replace]\n" + ("" if on else "default=0\n") + "".join(f"{n}={1 if on and n not in off else 0}\n" for n in names()))
     acts = GAME / f"mp_{role}_actions.txt"
-    acts.write_text(parse_actions(Path(script).read_text()))
+    text = Path(script).read_text()
+    if role == "host" and len(roles()) > 2:  # the host starts when everyone is there
+        for wait in ("waitplayers", "waitjoined"):
+            text = text.replace(f"{wait} 2\n", f"waitjoined {len(roles())}\n")
+    if role not in ("host", "client"):  # a name of its own
+        text = text.replace("settext 3656 Guest", f"settext 3656 Guest{role[6:]}")
+    acts.write_text(parse_actions(text))
     out = f"mp_{role}.gmc"
     for f in (GAME / "Saved Games" / out, GAME / f"mp_{role}.log"):
         if f.exists():
@@ -80,8 +98,9 @@ def launch(role, side, script, frames, timeout):
     # --host-frames=<n>: the other way round (the client becomes the host).
     frames = next((int(a.split("=")[1]) for a in sys.argv if a.startswith(f"--{role}-frames=")), frames)
     spec = f"mp=1;frames={frames};out={out};do=@{acts.name}"
-    if role == "client":
-        spec += ";mpport=9001"  # (both on port 9000 cannot be on one machine; src/harness.cpp SetPort)
+    if role != "host":
+        # (all on port 9000 cannot be on one machine; src/harness.cpp SetPort)
+        spec += f";mpport={9000 + roles().index(role)}"
     # --quit (both) / --host-quit / --client-quit: after saving, close the game normally: the network
     # shutdown runs too. Otherwise the process just ends, as in a crash.
     if "--quit" in sys.argv or f"--{role}-quit" in sys.argv:
@@ -103,6 +122,9 @@ def main():
     if "--client-nomaps" in sys.argv:
         stockgame.build_nomaps()
         stockgame.reset_settings(stockgame.MIRROR_NOMAPS)
+    for mirror in {game_of(r) for r in roles()} - {GAME, stockgame.MIRROR_NOMAPS}:
+        stockgame.build(mirror)  # the same DLL, exe and settings for every player
+        stockgame.reset_settings(mirror)
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     host_script, client_script = args[0], args[1]
     frames = int(args[2]) if len(args) > 2 else 1000
@@ -123,6 +145,10 @@ def main():
     # The client joins at startup: only once the host is hosting.
     time.sleep(next((float(a[15:]) for a in sys.argv if a.startswith("--client-delay=")), 5))
     client = launch("client", side("client"), client_script, frames, timeout)
+    for role in roles()[2:]:
+        time.sleep(next((float(a[14:]) for a in sys.argv if a.startswith("--extra-delay=")), 8))
+        own = next((a.split("=", 1)[1] for a in sys.argv if a.startswith(f"--{role}=")), side("client"))
+        launch(role, own, next((a.split("=", 1)[1] for a in sys.argv if a.startswith(f"--{role}-script=")), client_script), frames, timeout)
     # The launcher exits once the game runs: wait for the games themselves.
     image = find_exe(GAME).name
     t0 = time.time()
@@ -132,13 +158,16 @@ def main():
     # --expect=<text>: a box with this text must show (a script that tests a refusal); it is no failure.
     expect = next((a[9:] for a in sys.argv if a.startswith("--expect=")), None)
     expected_seen = False
-    read_at = {r: 0 for r in ("host", "client")}
+    read_at = {r: 0 for r in roles()}
+    # A crash: the game logs the exception and then no more frames. (A fault the
+    # harness catches in a scripted call is followed by "R <function> fault".)
+    crash = {}
     failed = None
     while time.time() - t0 < timeout and not failed:
         r = subprocess.run(["tasklist", "/fi", f"imagename eq {image}"], capture_output=True, text=True)
         if image not in r.stdout:
             break
-        for role in ("host", "client"):
+        for role in roles():
             log = game_of(role) / f"mp_{role}.log"
             if not log.exists():
                 continue
@@ -146,7 +175,15 @@ def main():
                 f.seek(read_at[role])
                 new = f.read()
                 read_at[role] += len(new)
+            if role in crash and not any(l.startswith(b"F ") for l in new.splitlines()):
+                failed = f"{role}: crashed: {crash[role]}"
+                break
+            crash.pop(role, None)
             for line in new.decode(errors="replace").splitlines():
+                if line.startswith("exception "):
+                    crash.setdefault(role, line.strip())
+                elif line.startswith("F ") or (line.startswith("R ") and line.endswith(" fault")):
+                    crash.pop(role, None)
                 if expect and line.startswith("harness:") and "GAMEBOX" in line and expect in line:
                     expected_seen = True
                     continue
@@ -159,12 +196,14 @@ def main():
     else:
         if not failed:
             print("timeout")
+    if not failed and crash:  # (the game was gone before the next look)
+        failed = "; ".join(f"{r}: crashed: {l}" for r, l in crash.items())
     if failed:
         print(f"FAILED at once: {failed}")
         close_games()
         return 1
     close_games()
-    for role in ("host", "client"):
+    for role in roles():
         log = game_of(role) / f"mp_{role}.log"
         text = log.read_text(errors="replace") if log.exists() else ""
         save = game_of(role) / "Saved Games" / f"mp_{role}.gmc"
@@ -174,9 +213,14 @@ def main():
             if l.endswith(" track pieces") or "not found" in l or "not in view" in l:
                 print("  " + l)
     # The client's weekly state checks against the host (src/harness.cpp LogSyncChecks).
-    log = game_of("client") / "mp_client.log"
-    checks = [l for l in log.read_text(errors="replace").splitlines() if l.startswith("S ")] if log.exists() else []
-    bad = [l for l in checks if not l.endswith("mismatch")]
+    by_role = {}
+    for role in roles()[1:]:
+        log = game_of(role) / f"mp_{role}.log"
+        by_role[role] = [l for l in log.read_text(errors="replace").splitlines() if l.startswith("S ")] if log.exists() else []
+    checks = min(by_role.values(), key=len)  # every client must have them
+    bad = [f"{r}: {l}" for r, c in by_role.items() for l in c if not l.endswith("mismatch")]
+    if len(by_role) > 1:
+        print("sync checks of each client: " + ", ".join(f"{r} {len(c)}" for r, c in by_role.items()))
     # Scripted calls ("call" lines in both scripts, src/harness.cpp CallFunction)
     # that must return the same on both PCs: with the original on one side and
     # the rewrite on the other, this compares the two.
@@ -214,7 +258,7 @@ def main():
     # the host play on alone.
     import datetime
     stalled, dates, frozen = [], {}, {}
-    for r in ("host", "client"):
+    for r in roles():
         if not (game_of(r) / "Saved Games" / f"mp_{r}.gmc").exists():
             stalled.append(f"{r}: no save")
             continue
@@ -231,10 +275,10 @@ def main():
         if end_frame - last_change > 300:
             frozen[r] = (last_change, end_frame)
     for r, (stop, end_frame) in frozen.items():
-        other = "client" if r == "host" else "host"
-        if r in dates and other in dates and (dates[other] - dates[r]).days > 7:
-            stalled.append(f"{r}: the world stopped at frame {stop} of {end_frame} ({dates[r]}) "
-                           f"while the {other} played on to {dates[other]}")
+        for other in (o for o in roles() if o != r):
+            if r in dates and other in dates and (dates[other] - dates[r]).days > 7:
+                stalled.append(f"{r}: the world stopped at frame {stop} of {end_frame} ({dates[r]}) "
+                               f"while the {other} played on to {dates[other]}")
     if len(checks) < 3:
         stalled.append(f"only {len(checks)} weekly checks")
     if stalled:
@@ -251,7 +295,7 @@ def main():
             return 1
     if expect:
         # (read again: the last lines can come after the loop's last look)
-        for r in ("host", "client"):
+        for r in roles():
             text = (game_of(r) / f"mp_{r}.log").read_text(errors="replace")
             expected_seen |= any("GAMEBOX" in l and expect in l for l in text.splitlines())
         if not expected_seen:
@@ -270,7 +314,7 @@ if __name__ == "__main__":
             keep = ROOT / "out" / "mp_failures" / time.strftime("%Y%m%d_%H%M%S", time.localtime(started))
             keep.mkdir(parents=True, exist_ok=True)
             (keep / "command.txt").write_text(" ".join(sys.argv[1:]))
-            for role in ("host", "client"):
+            for role in roles():
                 log = game_of(role) / f"mp_{role}.log"
                 if log.exists() and log.stat().st_mtime > started:
                     shutil.copy(log, keep / log.name)

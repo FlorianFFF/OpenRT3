@@ -5,3 +5,5 @@
 # docs/coverage.md, so its line can go.
 #
 441e20 Save_PackProgressCb: runs only while a save is LZSS-packed (0x442900); the checks save uncompressed so that saves can be compared byte for byte
+468de0 PeerCb_Disconnected: has run as the rewrite in a game (tools/mp_client_drop.txt); the original crashes after a disconnect (docs/known_bugs.md, "Fixed on purpose") before its coverage is written
+4690d0 PeerCb_TeamKey: the SDK calls it once for each team (qr2.c), and PeerCb_Count (0x469160), as in the original, answers that there are none

@@ -54,7 +54,12 @@ game or by ending suddenly (16 combinations; `tools/mpcheck.py` with
 `--client-frames` / `--host-frames` and `--client-quit` / `--host-quit`). When the
 host leaves, the guest becomes the host and plays on.
 
-Still open: the mid-game resync and more than two players. The internet lobby works
+Three and four players (four is the lobby's limit) start a game and stay in sync:
+all 8 mixes of three with the original and the rewrite, and four mixes of four
+(`tools/mpcheck.py tools/mp_host.txt tools/mp_client.txt 1500 --players=3`).
+Every client made and passed its own weekly checks. These games only start and
+run. Still open: 3 or 4 players who also build and trade. (The released game has
+no mid-game resync, see below.) The internet lobby works
 against a local stand-in (docs/testing.md), in all four pairings of the
 original and the rewrite: host, list, join and play. Next: the three lobby
 functions and the callbacks that have not run yet (docs/known_bugs.md), then
@@ -239,12 +244,17 @@ Still open from the review:
 
 ## Resync and the save transfer (what the code says)
 
-- **The mid-game resync request** (a client's 0x4f): the host answers 0x6f and
-  every PC pauses at "Out of Sync" (`NetMsg_PauseForSync`, flag 0x6cd91c). No
-  code in the original resumes the world after it. Only a session reset or close
-  clears the flag. So a game stays paused there in the original as well, and the
-  rewrite does the same. Recovering means the host saves and starts again from
-  that save with "transfer saved game to all players".
+- **The mid-game resync** does not exist in the released game, as far as the
+  exe's direct uses of its flags show (2026-11-30, every one was listed):
+  - The weekly state check needs 0x6cd8ec to be 1. Nothing sets it: `Session_Open`
+    only clears it (the test harness sets it). So the released game does not
+    notice a desync, and does not send the request (0x4f) that starts the pause.
+  - The "Out of Sync" pause (0x6cd91c) is set by `Net_WeeklyCheck` and
+    `NetMsg_PauseForSync`, and cleared only by `Session_Open` and `Session_Close`.
+    A game paused that way stays paused, as seen in a run of the original on
+    both PCs. The rewrite does the same.
+  - Recovering means that the host saves and starts again from that save with
+    "transfer saved game to all players", which works (docs/known_bugs.md).
 - **The save transfer** (`Net_OfferResync`, 0x46d640) runs only from the lobby's
   Start button when that option (0x6ce9c8) is ticked. It sends the save in
   0x7f... messages.
