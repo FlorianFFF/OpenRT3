@@ -48,8 +48,8 @@ depends on them too. String pointers stay exe addresses for now.
     `NetMsg_SaveGame`, `NetMsg_SendLobby`, `NetMsg_ReleaseSlots`.
   - Relays: `Net_Relay34` / `36` / `38` / `7e`, `Net_SendFiled4c`.
 - **Resync and save transfer:** `Net_OfferResync`, `NetMsg_SaveGame`,
-  `File_GetSize`, `Net_FreePendingList`. The real "transfer to all players" flow
-  hangs the client (docs/known_bugs.md).
+  `File_GetSize`, `Net_FreePendingList`. The save transfer works in the real flow
+  (docs/known_bugs.md, "Fixed on purpose"); the mid-game resync is open.
 - **Internet lobby (GameSpy):** about 15 `Lobby_*` / `Peer_*` / `GameList_*`
   functions. Their master server no longer exists, so they need a small fake one
   on localhost.
@@ -95,7 +95,7 @@ Known risks in this area (docs/known_bugs.md):
 
 - A proxy fight answer can crash the original host.
 - A company colour request desynced one weekly check.
-- The save transfer hangs the client.
+- The save transfer failed for a client without the save: fixed (docs/known_bugs.md).
 
 These are exactly the paths a real two-player game takes, so each one gets a check
 before anything is called done.
@@ -233,60 +233,22 @@ Still open from the review:
   that save with "transfer saved game to all players".
 - **The save transfer** (`Net_OfferResync`, 0x46d640) runs only from the lobby's
   Start button when that option (0x6ce9c8) is ticked. It sends the save in
-  0x7f... messages. This is the flow docs/known_bugs.md lists as hanging the
-  client. Next step: script the host's lobby to pick a saved game with the
-  transfer ticked, and see whether the original on both PCs hangs too.
-- **Scripting it (tools/mp_host_load.txt):** the lobby's Load button did not
-  open with `clickid 3698`. It opens with a click at its position. The Load
-  panel's list of saved games is empty, though: the function that fills it
-  (`MpScenarioList_Fill`) has never run in any check. So the earlier
-  `mp_host_load` runs never loaded a save, and the transfer was never reached.
-  Next: find which files and folder that list reads (the mirror has Game1.gmt),
-  then pick a save and tick the transfer.
-- **Where the lobby flow stands (2026-11-29):**
-  - The lobby's Load button (0xe72) opens a file picker of `.gmt` saves only:
-    `FileDialog_Run(file, 0xc)`, where `Save_IsCompatible` mode 0xc requires
-    ".gmt" in the name.
-  - The mirror's `Game1.gmt` is 40 KB with a 0-byte picture beside it, probably
-    an earlier transfer that stopped partway (the known hang).
-  - tools/mp_client_play.txt now saves its multiplayer save as `mpsave.gmt`
-    (13.6 MB), a valid candidate.
-  - Clicking Load runs the button's handler (`Net_AllHaveVersion` ran), but
-    `FileDialog_Run` never runs. So the handler stops at the version check
-    (`Net_CommonVersion`, cached in 0x6cd96c, falls back to our own 1.05, which
-    passes) or at its `hosting` test, and no message shows in the screenshots.
-  - Next: log which branch returns (or poke the state it tests), then pick
-    `mpsave` and tick the transfer.
-- **The transfer reached (2026-11-29):**
-  - tools/mp_host_load.txt now sets what the Load picker leaves: the file name
-    at 0x6ce630, load 0x6ce9bc, transfer 0x6ce9c8. Clicks in the picker did not
-    take.
-  - The client runs from a full mirror of its own
-    (`--client-mirror=%TEMP%\rt3_stock_1`), so the incoming file does not
-    overwrite the host's. That copy of the game needs a firewall allow rule.
-  - With the original on both PCs: the host offers the save (`Net_OfferResync`
-    ran), but the client never gets `NetMsg_BeginTransfer`. Both games stop
-    advancing shortly after Start (harness "STALLED"), and the run times out
-    after 30 min.
-  - The lobby panel still advertises the map (only the picker's state is set),
-    so this may not be exactly the real flow.
-  - Open: is this the original's real hang, or the harness's fake clock not
-    advancing in a wait loop? A manual test of two plain games (no harness)
-    settles it.
-- **The transfer works, then the client fails (original on both PCs, 2026-11-30):**
-  - The harness's fake clock no longer stalls the wait loop: in a network
-    session, 4000 clock reads without a frame move it 16 ms. That change is in
-    src/harness.cpp, local only.
-  - The host script also calls `MpScenarioPanel_Update(lobby 0x6d1268,
-    "mpsave.gmt", "mpsave", 1)`, as the Load picker does. With it, the host
-    starts from the save (1900-6-8), and the client receives all of it
-    (`NetMsg_BeginTransfer` / `TransferChunk` / `EndTransfer`).
-  - The client writes the file into its **maps** folder: `NetMsg_BeginTransfer`
-    with flag +0x4c uses `Options_SaveFolder`, and the client's app +0x6c is
-    still 1 (maps) from the lobby.
-  - The client then loads it from **saved games** (+0x6c 0 by then). Program
-    error "File error opening 'saved games\mpsave.gmt'" and the client stops.
-  - That is a bug of the original game, and probably the real cause of the
-    known transfer "hang". For the rewrite: kept as in the original (identical
-    first) unless decided otherwise.
-
+  0x7f... messages.
+- **How the check drives the lobby** (tools/mp_host_load.txt):
+  - The lobby drops every click while its session worker runs (0x6d1274 = 1,
+    after Host and after Load), and one event when its one-second refresh is due.
+    `waitlobby` waits until a click gets through. Earlier scripts clicked too
+    early, and their click for the transfer box was in the wrong place (it hit
+    the Easy button while no save was loaded).
+  - `filepick` answers the file dialog, so the Load button's own code runs.
+  - `waitjoined` waits for the players' profiles (+0x258c). A refused client
+    still counts as a player, but has no profile.
+  - The client runs from its own mirror (`--client-mirror`), so the incoming file
+    cannot overwrite the host's. Windows Firewall has to allow that copy of the game.
+- **Result (2026-11-30):** the original only transfers a save to a client that
+  already has a file of that name. Fixed in the rewrite; the proof and the
+  original code are in docs/known_bugs.md, "Fixed on purpose".
+- **Withdrawn:** "the client stores the save in maps" (commit 131d89d). That came
+  from a test that set the lobby's state by hand and skipped part of the Load
+  button's code (app +0x6c = 0, worker mode 5). In the real flow the file goes
+  to *Saved Games*. The fix of the folder and the extra wait are removed.

@@ -52,6 +52,14 @@ def game_of(role):
     return stockgame.MIRROR_NOMAPS if role == "client" and "--client-nomaps" in sys.argv else GAME
 
 
+def close_games():
+    """Closes the games of the two mirrors only (by path): never the user's own game."""
+    roots = ",".join("'" + str(game_of(r)) + os.sep + "'" for r in ("host", "client"))
+    subprocess.run(["powershell", "-NoProfile", "-Command",
+                    f"foreach ($root in {roots}) {{ Get-Process | Where-Object {{ $_.Path -and "
+                    "$_.Path.StartsWith($root, 'OrdinalIgnoreCase') } | Stop-Process -Force }"], capture_output=True)
+
+
 def launch(role, side, script, frames, timeout):
     GAME = game_of(role)
     ini = GAME / f"mp_{role}.ini"
@@ -100,14 +108,38 @@ def main():
     # The launcher exits once the game runs: wait for the games themselves.
     image = find_exe(GAME).name
     t0 = time.time()
-    while time.time() - t0 < timeout:
+    # A Windows error box (the harness logs "MESSAGEBOX") or a failure dialog of the game
+    # (the harness logs "DIALOG") ends the run at once: no waiting for the timeout.
+    failures = ("MESSAGEBOX", "Connection to Server Failed", "unable to join")
+    read_at = {r: 0 for r in ("host", "client")}
+    failed = None
+    while time.time() - t0 < timeout and not failed:
         r = subprocess.run(["tasklist", "/fi", f"imagename eq {image}"], capture_output=True, text=True)
         if image not in r.stdout:
             break
+        for role in ("host", "client"):
+            log = game_of(role) / f"mp_{role}.log"
+            if not log.exists():
+                continue
+            with open(log, "rb") as f:
+                f.seek(read_at[role])
+                new = f.read()
+                read_at[role] += len(new)
+            for line in new.decode(errors="replace").splitlines():
+                if line.startswith("harness:") and any(k in line for k in failures):
+                    failed = f"{role}: {line[9:].strip()}"
+                    break
+            if failed:
+                break
         time.sleep(2)
     else:
-        print("timeout")
-    subprocess.run(["taskkill", "/f", "/im", image], capture_output=True)
+        if not failed:
+            print("timeout")
+    if failed:
+        print(f"FAILED at once: {failed}")
+        close_games()
+        return 1
+    close_games()
     for role in ("host", "client"):
         log = game_of(role) / f"mp_{role}.log"
         text = log.read_text(errors="replace") if log.exists() else ""
@@ -185,6 +217,13 @@ def main():
             print("  " + s)
         print("STALLED: a game stopped (Out of Sync / waiting for the other PC)")
         return 1
+    # A script that answers a file dialog (filepick) tests a loaded game: a new map
+    # in sync says nothing about it.
+    if "filepick" in Path(host_script).read_text():
+        text = (game_of("host") / "mp_host.log").read_text(errors="replace")
+        if "file dialog kind" not in text:
+            print("NOT TESTED: the host's file dialog never opened, so no save was loaded")
+            return 1
     print("IN SYNC: every weekly check matched")
     return 0
 

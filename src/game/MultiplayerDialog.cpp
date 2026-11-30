@@ -127,6 +127,7 @@ void __fastcall Glyph_Queue(uint8_t* g, int, float x, float y, uint32_t tint, fl
 
 uint32_t IsEnglish();
 int32_t __stdcall Net_AllHaveVersion(float v);
+int32_t __fastcall HostSave_Missing(const char* name);  // src/game/Network.cpp
 void* __fastcall Obj_Company21(void* o);
 
 uint32_t __fastcall Dialog_RunMessage(const char* text, int32_t type, uint32_t px, uint32_t py, int32_t p4,
@@ -1860,6 +1861,16 @@ RT3_NOINLINE void __fastcall MpScenarioPanel_Update(uint8_t* d, int, const char*
     }
     const char* hit = ((const char*)crt::strstr((const char*)g_newGame + 0x11, (const char*)0x5c9cf8));
     F<int32_t>(g_app, 0x6c) = !hit;
+    // BUGFIX (docs/known_bugs.md, "Fixed on purpose"): a saved game that still has to
+    // come from the host has no header to show here: only its title. (The host's
+    // setup, not this header's, is the one the game starts with.)
+    if (HostSave_Missing((const char*)g_newGame + 0x11)) {
+        Window_SendEvent5(d, 0, 0x6f, 0xe23, (uint32_t)(uintptr_t)(g_newGame + 0x44), 0, 0);
+        static const uint32_t details[] = { 0xe2e, 0xe4b, 0xe50 };
+        for (uint32_t id : details) Window_SendEvent5(d, 0, 0x6f, id, 0x5c87a8, 0, 0);
+        Window_SetMode1(d, 0, g_6ce9bc);
+        return;
+    }
     Block_Load((const char*)g_newGame + 0x11, g_lobbyBuffer, 0);
     uint8_t* info = g_lobbyBuffer;
     int32_t players = F<int32_t>(info, 0x3b6);

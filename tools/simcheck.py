@@ -78,6 +78,9 @@ def parse_actions(text):
         settext <id> <text>     sets widget id's text (as the game sets an edit box)
         waitplayers <n>         waits until the network session has n players
         waitgame                waits until the game world runs (later actions move with it)
+        waitjoined <n>          waits until n players have joined the lobby (a refused guest never does)
+        waitlobby               waits until the multiplayer lobby takes clicks (later actions move with it)
+        filepick <name>         answers the next save / load file dialog with that file name
         clickid <id>            clicks the visible widget with that id (waits until there is one)
         explore <period> <count>  clicks a harness-chosen visible button every period frames
         dump                    log every window and widget (harness "W" lines)
@@ -114,6 +117,12 @@ def parse_actions(text):
             out.append(f"{f}:fn:" + "/".join(spec))
         elif cmd == "hex":  # hex <coll> <i> <len hex>: logs that object's bytes ("H" lines)
             out.append(f"{f}:hex:{t[2]}.{t[3]}:{t[4]}")
+        elif cmd == "waitjoined":
+            out.append(f"{f}:wj:{t[2]}")
+        elif cmd == "waitlobby":
+            out.append(f"{f}:waitlobby")
+        elif cmd == "filepick":
+            out.append(f"{f}:pick:{t[2]}")
         elif cmd == "poke":  # poke <global>[.<off>...] <hex value>: writes a dword (an option, say)
             out.append(f"{f}:poke:{t[2]}:{t[3]}")
         elif cmd == "autoenter":

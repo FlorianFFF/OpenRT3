@@ -1,11 +1,13 @@
 # The multiplayer host loading a saved game (tools/mpcheck.py
-# tools/mp_host_load.txt tools/mp_client_load.txt 1000 --client-delay=45):
-# Multi Player -> LAN -> Host, then in the lobby Load 3698 (the harness's
-# Enter off), the save "Game1" picked from the list and loaded, "Transfer save
-# game to all players" ticked, all before the client joins (a client already
-# in the lobby is not told about the load: hence the delay). Once the client
-# is there, Start; actions run inside modal loops too, so the game's waits
-# for the other player go on.
+# tools/mp_host_load.txt tools/mp_client_load.txt 1000): Multi Player -> LAN
+# -> Host, then in the lobby Load (3698), the save mpsave.gmt (from
+# mp_client_play.txt), "Transfer save game to all players" (3699) and Start.
+# The client is in the lobby first: one that joins after Load, without the
+# save, is refused ("you do not have the required map"). The buttons' own handlers run in full; only the
+# file dialog is answered (filepick). The lobby drops clicks while its session
+# worker runs, as it does after Host and after Load: hence waitlobby before
+# every click. Actions run inside modal loops too once the game starts, so the
+# game's waits for the other player go on.
 50 move 0.4988 0.4925
 60 click 0.4988 0.4925   Multi Player
 290 move 0.4988 0.3975
@@ -14,21 +16,16 @@
 600 click 0.4938 0.8025  Host
 890 move 0.5041 0.4500
 900 click 0.5041 0.4500  OK (host name dialog)
+945 waitjoined 2
 950 autoenter 0
-# The load as the Load button's picker leaves it (MpDialog 0xe72 handler): the file to load (0x6ce630) is
-# mpsave.gmt (from tools/mp_client_play.txt), a file is to be loaded (0x6ce9bc), and "Transfer save game to
-# all players" is on (0x6ce9c8: Start then offers the file, Net_OfferResync). (Clicks in the picker did not
-# take: it runs a modal loop the screenshots do not show.)
-1000 poke 6ce630 6173706d
-1001 poke 6ce634 672e6576
-1002 poke 6ce638 0000746d
-1003 poke 6ce9bc 1
-1004 poke 6ce9c8 1
-# and the lobby shows it and takes its setup (MpScenarioPanel_Update on the lobby dialog 0x6d1268, as the picker
-# does): the setup Start sends to everyone then names the save, so each PC loads it.
-1005 call 4ee950 f v g6d1268 n0 smpsave.gmt smpsave n1
+955 filepick mpsave.gmt
+960 waitlobby
+961 clickid 3698         Load
+1060 waitlobby
+1061 clickid 3699        Transfer save game to all players
+1130 shot
 1150 autoenter 1
-1200 waitplayers 2
 1300 modal 1
-1590 move 0.3806 0.8900
-1600 click 0.3806 0.8900 Start
+1588 move 0.3806 0.8900
+1590 waitlobby
+1591 click 0.3806 0.8900 Start

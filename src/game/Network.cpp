@@ -814,6 +814,19 @@ static int32_t FindInList(const char* name, int32_t kind) {
     return found;
 }
 
+// Not in the original: part of the save transfer fix (docs/known_bugs.md, "Fixed
+// on purpose"). Whether this PC is a client and name is a saved game (.gmt) that
+// its list of saves does not have, so it can only come from the host's transfer.
+// Looked up each time: the file can arrive, or be there after all.
+RT3_NOINLINE int32_t __fastcall HostSave_Missing(const char* name) {
+    if (!hook::As<void*>(g_session) || g_6d40dc || !crt::strstr(name, (const char*)0x5c9cf8)) return 0;
+    const int32_t folder = F<int32_t>(g_app, 0x6c);
+    F<int32_t>(g_app, 0x6c) = 0;  // (the folder of saves, as Scenario_SelectByName sets it)
+    const int32_t found = FindInList(name, 0xc);
+    F<int32_t>(g_app, 0x6c) = folder;
+    return !found;
+}
+
 static inline uint8_t* Cargos() { return hook::As<uint8_t*>(g_cargoTypes); }
 
 static inline float BitsF(uint32_t b) { return *(float*)&b; }
@@ -3416,6 +3429,17 @@ RT3_REPLACE(0x46c390, NetMsg_SendLobby);
 // 0x6cd8e8 set, 0x6cd96c cleared); a pending restart (0x6ce9bc) clears the
 // lobby's +0x97 and sets 0x6ce9c4. Returns 1.
 int32_t NetMsg_GameStarted() {
+    // BUGFIX (docs/known_bugs.md, "Fixed on purpose"): the host starts a saved game
+    // this client does not have, and does not transfer it (no 0x83): the game's own
+    // refusal ("you do not have the required map"), shown by MpSession_ReportEvent,
+    // which then leaves the session. The original refused such a client when it
+    // joined, or failed to open a file when it was in the lobby already.
+    if (!g_6ce9c8 && HostSave_Missing((const char*)g_newGame + 0x11)) {
+        g_6d1284 = 1;
+        g_6d1280 = 3;
+        g_6d1278 = 1;
+        return 1;
+    }
     SetGlobal6cfeac();
     g_6cd90c = 1;
     g_6cd8e8 = 1;
@@ -4718,6 +4742,18 @@ int32_t __fastcall NetMsg_ScenarioInfo(uint8_t* msg) {
     if (crt::stricmp((const char*)g_newGame + 0x11, name)) {
         found = Scenario_SelectByName(name);
         changed = 1;
+        // BUGFIX (docs/known_bugs.md, "Fixed on purpose", with the original code): a
+        // saved game this client does not have is taken as found, under the host's
+        // title, as the host can transfer it at the start. The original then kept its
+        // own map, with the folder of saves left selected by the failed lookup: it
+        // received the save, but opened its own map there ("File error opening
+        // 'saved games/<its map>.gmp'"). A client that was still joining was refused.
+        if (found != 1 && HostSave_Missing(name)) {
+            strcpy((char*)0x6ce630, name);
+            StrCopyN((char*)0x6ce670, (const char*)info + 0x44, 0x32);
+            g_6ce9bc = 1;
+            found = 1;
+        }
     }
     if (g_6d127c == 3) {
         if (found != 1) {
