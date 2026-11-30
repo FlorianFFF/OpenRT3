@@ -541,7 +541,7 @@ RT3_NOINLINE void GameSpy_Pump();
 RT3_NOINLINE int32_t __fastcall Lobby_UpdateList(uint8_t* lobby);
 RT3_NOINLINE int32_t __fastcall Lobby_ListGames(uint8_t* lobby);
 const char* __fastcall Obj_NextBufferedLine(void* o);
-RT3_NOINLINE int32_t __stdcall Peer_JoinNamed(const char* name);
+RT3_NOINLINE int32_t __stdcall Peer_ChangeNick(const char* name);
 RT3_NOINLINE int32_t __stdcall Peer_SendRoom(const char* msg);
 RT3_NOINLINE int32_t __stdcall Peer_Think(int32_t);
 RT3_NOINLINE void __fastcall SList_InsertAfter(void** l, int, void** after, void** node);
@@ -2037,13 +2037,14 @@ const char* __fastcall Obj_NextBufferedLine(void* o) {
 }
 RT3_REPLACE(0x4695d0, Obj_NextBufferedLine);
 
-// 0x469620. Builds the room key from name and asks the peer to join it.
-RT3_NOINLINE int32_t __stdcall Peer_JoinNamed(const char* name) {
+// 0x469620. Changes this player's nick on the chat server (the SDK's blocking call
+// 0x58df20, after 0x58e650 made a valid nick of name); Lobby_NameCb gets the result.
+RT3_NOINLINE int32_t __stdcall Peer_ChangeNick(const char* name) {
     char key[0x100];
     ((void(__fastcall*)(char*, const char*))0x58e650)(key, name);
     return ((int32_t(__fastcall*)(void*, const char*, uint32_t, int32_t, int32_t))0x58df20)(Peer(), key, 0x4691a0, 0, 1);
 }
-RT3_REPLACE(0x469620, Peer_JoinNamed);
+RT3_REPLACE(0x469620, Peer_ChangeNick);
 
 // 0x469660. Sends a message to the peer's room (no-op for null).
 RT3_NOINLINE int32_t __stdcall Peer_SendRoom(const char* msg) {
@@ -3212,7 +3213,12 @@ RT3_NOINLINE int32_t __fastcall Session_Update(uint8_t* s) {
             }
         }
     }
-    if (hook::As<uint8_t*>(g_6cd970) && g_6cd974 && g_6cd8dc)
+    // BUGFIX (docs/known_bugs.md, "Fixed on purpose", with the original code): while
+    // the session worker renames the player (mode 6, Peer_ChangeNick), it runs the
+    // GameSpy peer itself until the server has answered. The original ran the same
+    // peer here at the same time, which is not safe from two threads, and crashed.
+    const bool renaming = g_6d1274 == 1 && g_6d127c == 6;
+    if (hook::As<uint8_t*>(g_6cd970) && g_6cd974 && g_6cd8dc && !renaming)
         ((void(__fastcall*)(uint8_t*))0x58def0)(hook::As<uint8_t*>(g_6cd970));
     return 1;
 }

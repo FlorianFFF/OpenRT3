@@ -24,6 +24,23 @@ static LONG CALLBACK LogException(EXCEPTION_POINTERS* ep) {
     rt3::Log("exception %08lx at %p (%s+%#x) addr %p esp[0..3] %08lx %08lx %08lx %08lx", code, at, base,
              (unsigned)((char*)at - (char*)mod), (void*)ep->ExceptionRecord->ExceptionInformation[1],
              esp[0], esp[1], esp[2], esp[3]);
+    // The game's code addresses on the stack that follow a call (stale ones can
+    // be among them): who called the code that faulted.
+    if (code != EXCEPTION_STACK_OVERFLOW) {
+        char line[512] = "";
+        const DWORD* end = (const DWORD*)((const NT_TIB*)NtCurrentTeb())->StackBase;
+        int n = 0;
+        for (const DWORD* s = esp; s < end && n < 24; ++s) {
+            if (*s < 0x401010 || *s >= 0x5c7000) continue;
+            const BYTE* c = (const BYTE*)(UINT_PTR)*s;
+            if (c[-5] == 0xe8 || (c[-2] == 0xff && (c[-1] & 0x38) == 0x10) || (c[-3] == 0xff && (c[-2] & 0x38) == 0x10) ||
+                (c[-6] == 0xff && (c[-5] & 0x38) == 0x10)) {
+                wsprintfA(line + lstrlenA(line), " %lx", *s);
+                ++n;
+            }
+        }
+        rt3::Log("exception stack (thread %lu):%s", GetCurrentThreadId(), line);
+    }
     return EXCEPTION_CONTINUE_SEARCH;
 }
 

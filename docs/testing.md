@@ -108,8 +108,10 @@ stands in for GameSpy's servers (game announcements, game list and chat), on 127
 chats in the title room, finds the new game in its list, joins it there, and both play. The harness sends whatever the game's
 own sockets send to another address to 127.0.0.1 (DirectPlay has its own: the scripts give it 127.0.0.1).
 Requests to the host must go to the host only (`call 407870`, Net_SendToHost): one sent to every PC is relayed
-by the sender as well. `--client-frames=<n>` lets the client leave early (`--client-quit`: by closing the
-game). A failed run keeps both logs in `out/mp_failures/`. Relayed messages
+by the sender as well. `--client-frames=<n>` / `--host-frames=<n>` let one player leave early
+(`--client-quit` / `--host-quit`: by closing the game; otherwise its process just ends).
+`tools/mp_client_drop.txt` (with `mp_host_lobby.txt`, `--client=rewrite --gamespy`) changes its name, is dropped by the chat
+server, connects again by itself, joins and plays. `tools/gsserver.py --refuse-games` refuses a host's game. A failed run keeps both logs in `out/mp_failures/`. Relayed messages
 apply when they arrive, not at a fixed tick, so the scripts only send ones that change nothing a
 weekly check compares (same names and colours, an empty cell, money, invalid ids); the original against
 itself stays in sync with them, and so do both mixed pairings.

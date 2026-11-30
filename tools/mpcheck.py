@@ -77,14 +77,14 @@ def launch(role, side, script, frames, timeout):
         if f.exists():
             f.unlink()
     # --client-frames=<n>: the client plays only n frames and leaves; the host plays on.
-    if role == "client":
-        frames = next((int(a[16:]) for a in sys.argv if a.startswith("--client-frames=")), frames)
+    # --host-frames=<n>: the other way round (the client becomes the host).
+    frames = next((int(a.split("=")[1]) for a in sys.argv if a.startswith(f"--{role}-frames=")), frames)
     spec = f"mp=1;frames={frames};out={out};do=@{acts.name}"
     if role == "client":
         spec += ";mpport=9001"  # (both on port 9000 cannot be on one machine; src/harness.cpp SetPort)
-    # --quit (both) / --client-quit: after saving, close the game normally: the network shutdown runs
-    # too. Otherwise the process just ends, as in a crash.
-    if "--quit" in sys.argv or (role == "client" and "--client-quit" in sys.argv):
+    # --quit (both) / --host-quit / --client-quit: after saving, close the game normally: the network
+    # shutdown runs too. Otherwise the process just ends, as in a crash.
+    if "--quit" in sys.argv or f"--{role}-quit" in sys.argv:
         spec += ";quit=1"
     env = dict(os.environ, RT3RE_HARNESS=spec,
                RT3RE_INI=str(ini), RT3RE_LOG=f"mp_{role}.log", RT3RE_COVERAGE="1")

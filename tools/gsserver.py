@@ -159,7 +159,9 @@ class Games:
             self.games[addr] = game = {"keys": keys, "instance": instance, "seen": time.time()}
             if old is None or old["keys"] != keys:
                 self.changed(addr, game)
-            if old is None or old["instance"] != instance:
+            if "--refuse-games" in sys.argv:  # PACKET_ADDERROR: a code and its text
+                sock.sendto(b"\xfe\xfd\x04" + instance + b"\x01" + b"refused by the test server\0", addr)
+            elif old is None or old["instance"] != instance:
                 sock.sendto(b"\xfe\xfd\x01" + instance + b"Local0" + b"00" + b"7F000001" + b"0000" + b"\0", addr)
                 log(f"qr2 {addr[1]}: challenge sent")
         elif kind == 1:  # its answer to the challenge (not checked)
@@ -459,6 +461,9 @@ class ChatClient:
             c.send(f":{self.prefix} {cmd} {to} :{text}")
 
     def cmd_privmsg(self, to, text):
+        if text == "!drop":  # a script asks to be disconnected, as by a server that goes down
+            log(f"chat {self.addr[1]}: dropped")
+            return False
         self.message("PRIVMSG", to, text)
 
     def cmd_notice(self, to, text):

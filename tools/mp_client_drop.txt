@@ -1,0 +1,27 @@
+# The internet lobby, a guest that is dropped (tools/mpcheck.py
+# tools/mp_host_lobby.txt tools/mp_client_drop.txt 1000 --client=rewrite
+# --gamespy): it says hello, changes its name (Change, a letter, Enter), is
+# dropped by the chat server (tools/gsserver.py does so on "!drop"), connects
+# again by itself, finds the host's game in the list, joins it and plays.
+# Only for the rewrite as the client: the original crashes after the drop,
+# and now and then in the rename (docs/known_bugs.md, "Fixed on purpose").
+50 move 0.4988 0.4925
+60 click 0.4988 0.4925   Multi Player
+290 move 0.4970 0.3020
+300 click 0.4970 0.3020   Game Lobby
+310 autoenter 2
+3000 call 469d30 f v g6cd8d8 n0 n0 n1 n21 y68656c6c6f2066726f6d2074686520677565737400 n1 n0
+4000 autoenter 0
+4010 waitlobby
+4011 clickid 3678        Change (the name)
+4110 type x
+4130 key 0d
+4200 autoenter 2
+7010 call 469d30 f v g6cd8d8 n0 n0 n1 n6 y2164726f7000 n1 n0   # "!drop": the server drops this player
+10000 waitservers 1
+10500 move 0.3700 0.3350
+10510 click 0.3700 0.3350  the game in the list
+10700 waitlobby
+10701 clickid 3672        Join
+11400 autoenter 1
+11410 modal 1

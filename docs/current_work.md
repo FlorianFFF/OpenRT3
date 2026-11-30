@@ -49,8 +49,12 @@ Status on 2026-11-30: all 139 message handlers have run in a real game. The last
 | 0x1c, 0x66, 0x6a | `mp_client_play.txt`, sent directly: no code that sends them was found |
 | 0x58 (session notice) | `mp_client_play.txt`, sent directly. The game sends it when a player leaves or the host changes: that still needs a check |
 
-Still open: players leaving (by closing the game, and by a crash), a change of
-host, the mid-game resync and more than two players. The internet lobby works
+Players leaving works in all four pairings: the guest or the host, by closing the
+game or by ending suddenly (16 combinations; `tools/mpcheck.py` with
+`--client-frames` / `--host-frames` and `--client-quit` / `--host-quit`). When the
+host leaves, the guest becomes the host and plays on.
+
+Still open: the mid-game resync and more than two players. The internet lobby works
 against a local stand-in (docs/testing.md), in all four pairings of the
 original and the rewrite: host, list, join and play. Next: the three lobby
 functions and the callbacks that have not run yet (docs/known_bugs.md), then

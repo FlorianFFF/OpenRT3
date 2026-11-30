@@ -9344,7 +9344,7 @@ void Slots_Find();
 void* __fastcall FreeList_Take(uint8_t* q);
 int32_t __stdcall Peer_Think(int32_t);
 int32_t __stdcall Peer_SendRoom(const char* msg);
-int32_t __stdcall Peer_JoinNamed(const char* name);
+int32_t __stdcall Peer_ChangeNick(const char* name);
 void Peer_LeaveStaging();
 int32_t __fastcall Lobby_ListGames(uint8_t* lobby);
 int32_t __fastcall Lobby_UpdateList(uint8_t* lobby);
@@ -9478,7 +9478,7 @@ DIFFTEST(net_GameSpyGlue) {
                 }
                 Logf("think %d", side ? rt3::Peer_Think(3) : ((int32_t(__stdcall*)(int32_t))0x469680)(3));
                 Logf("sendr %d", side ? rt3::Peer_SendRoom(msg) : ((int32_t(__stdcall*)(const char*))0x469660)(msg));
-                Logf("joinr %d", side ? rt3::Peer_JoinNamed("rt3") : ((int32_t(__stdcall*)(const char*))0x469620)("rt3"));
+                Logf("joinr %d", side ? rt3::Peer_ChangeNick("rt3") : ((int32_t(__stdcall*)(const char*))0x469620)("rt3"));
                 if (side) rt3::Peer_LeaveStaging();
                 else ((void (*)())0x4694c0)();
                 Logf("listr %d", side ? rt3::Lobby_ListGames(lobby) : ((int32_t(__fastcall*)(uint8_t*))0x469580)(lobby));
@@ -69249,7 +69249,7 @@ char* __stdcall Net_LocalAddress(char* out);
 float __fastcall Game_VersionNumber();
 int32_t ClockMs();
 int32_t __fastcall Session_Open(uint8_t* s, int, int32_t gamespy, const char* nick);
-int32_t __stdcall Peer_JoinNamed(const char* name);
+int32_t __stdcall Peer_ChangeNick(const char* name);
 int32_t __stdcall Peer_Think(int32_t);
 void GameSpy_Pump();
 void NewGameConfig_ClearSlots();
@@ -69323,7 +69323,7 @@ DIFFTEST(game_SmallCallbacksb475) {
     UiTrace t;
     IatSlot iat0(0x5c8084, (void*)&GenFakeb475_iat0);
     t.Add(0x469500, (void*)&rt3::GameSpy_Pump, (void*)&GenFakeb475_0);
-    t.Add(0x469620, (void*)&rt3::Peer_JoinNamed, (void*)&GenFakeb475_1);
+    t.Add(0x469620, (void*)&rt3::Peer_ChangeNick, (void*)&GenFakeb475_1);
     t.Add(0x469680, (void*)&rt3::Peer_Think, (void*)&GenFakeb475_2);
     t.Add(0x469d30, (void*)&rt3::Net_Send, (void*)&GenFakeb475_3);
     t.Add(0x46a030, (void*)&rt3::Lobby_HostGame, (void*)&GenFakeb475_4);

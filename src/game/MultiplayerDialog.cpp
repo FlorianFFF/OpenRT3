@@ -186,7 +186,7 @@ int32_t __fastcall Collection_IsValid(Collection* c, int, uint32_t id);
 void __fastcall MpDialog_Refresh(int32_t reselect);
 float __fastcall Obj_Sum12a7(void* o);
 int32_t __fastcall Session_Open(uint8_t* s, int, int32_t gamespy, const char* nick);
-int32_t __stdcall Peer_JoinNamed(const char* name);
+int32_t __stdcall Peer_ChangeNick(const char* name);
 void NewGameConfig_ClearSlots();
 void __fastcall Lobby_HostGame(uint8_t* lobby, int, const char* game, const char* name, const char* password, int32_t ms);
 int32_t __stdcall Peer_Think(int32_t);
@@ -2184,7 +2184,7 @@ uint32_t __fastcall SessionWorker_Run(uint8_t* thr) {
         }
         break;
     case 6:
-        Peer_JoinNamed(name());
+        Peer_ChangeNick(name());
         if (g_lobbyMode) done(6);
         break;
     case 2: {
@@ -2491,7 +2491,13 @@ int32_t __fastcall MpDialog_HandleEvent(uint8_t* d, int, uint32_t* msg) {
     }
     if (F<int32_t>(d, 0x80) < ClockMs()) {
         if (F<int32_t>(d, 0x7c) == 0xe12 || F<int32_t>(d, 0x7c) == 0xe13) Lobby_RefreshPlayers(d);
-        if (F<int32_t>(d, 0x7c) == 0xe11 || F<int32_t>(d, 0x7c) == 0xe13) GameList_Fill(d);
+        // BUGFIX (docs/known_bugs.md, "Fixed on purpose", with the original code): with
+        // no players left (the chat server dropped this PC), Lobby_RefreshPlayers has
+        // just restarted the session, and its worker connects again (0x6d1274 was not 1
+        // above). The original then filled the game list from the new session, which
+        // is not online yet: it took the LAN way, into a lock that was deleted with
+        // the old session, and crashed. The list waits for the next refresh.
+        if ((F<int32_t>(d, 0x7c) == 0xe11 || F<int32_t>(d, 0x7c) == 0xe13) && g_6d1274 != 1) GameList_Fill(d);
         F<int32_t>(d, 0x80) = ClockMs() + 1000;
         NewGameDialog_ShowSetting7b(d);
         if (hook::As<int32_t>(g_6d40d0) && g_6d40dc) GameSpy_Pump();

@@ -21,13 +21,12 @@ makes the rewrite differ from the original on purpose: it goes under "Fixed on p
 | What | Seen in | Status |
 |---|---|---|
 | Random desyncs. (1) The original as host and the rewrite as client, 1 mismatch in 3 weekly checks; later runs were in sync. (2) **The original on both PCs**, once (2026-11-30): the companies checksum (0x46dbd0) on 1900-4-15, so this one is not the rewrite's. 16 requests of `mp_client_play.txt` went to every PC; the game sends 14 of them to the host only, and no sender was found for the other two (0x1f, 0x7b). Their handlers relay without asking whether they run on the host, so the client relayed each a second time, with its own time stamp. They go to the host now. A likely cause, not a proven one: the logs of both runs are gone. | `tools/mpcheck.py mp_host_play.txt mp_client_play.txt 3000` | open: cause not proven. Failed runs now keep both logs (`out/mp_failures/`), with the company values behind that checksum (the harness's "Y" lines) |
-| With the CPU kept busy (7 processes), 5 of 12 runs of the two-player game stalled, the original on both PCs among them. In 4, the client's world stops one frame after "Do you wish to keep playing the current game?", while the host plays on alone. In one, the host's train route was not valid, although all 19 track pieces were there. Without the load, each of the four pairings passed once (4 of 4 runs). | `tools/mpcheck.py mp_host_play.txt mp_client_play.txt 3000` | open: the causes are not known; the logs of all five are kept (`out/mp_failures/`) |
 | Once, the client's Join click had no effect, so the host waited for a second player until the timeout. The lobby drops clicks while its session worker runs, and one event when its refresh is due; the lobby's events were not logged in that run, so this is not proven to be the cause. The scripts now wait (`waitlobby`) before every Host, Join and Start click, and every run logs the events. | `tools/mpcheck.py mp_host_play.txt mp_client_play.txt 3000` | watch for it |
 | `actions_company.txt` differed once in the drawing of frame 1 and matched in the next four runs. In one `simsuite --jobs=4` run `scenario2.gmc 3000` drew 464 frames differently (from frame 2637) and the two original runs of `ai_owned_lol.gmc 3000` gave different numbers of save writes (356457 / 356289); both matched when run alone. | `simcheck mature.gmc 400`, `simsuite --jobs=4` | open: the cause is not known. Failed runs now keep their traces and logs (`out/sim_failures/`) |
 | Two requests tried in `tools/mp_client_play.txt` (original host, rewrite client): message 0x11 (the host's lobby record back as message 2) in a running game leaves the client in a modal dialog Enter does not close. The game sends 0x11 in the lobby, and there it is tested (`mp_client_ban.txt`). And a company colour request 0x63 with company 0's colour (`m62be10.0@37`) desynced one weekly check: the host refuses it with an empty 0x64, and `NetMsg_CompanyColour` then restores the client's colour from 0x622094, which the scripted call (bypassing the colour window) had left at -1 (found by an outside review). The script now asks for a colour no company has, after raising the busy count 0x6d10a0 as the window does; rename and colour then match on both PCs, both ways round. Both left out. | `tools/mpcheck.py mp_host_play.txt mp_client_play.txt 3000` | open: find what message 2 opens in a running game; pass the full colour dword |
 | `StreamWrite` (0x531030) and `Collection_Save` (0x517d90) can never run as the original in a game check: the harness always installs the rewrite's two (`src/harness.cpp`, to trace the save writes), in the original's runs too. They have difftests. | coverage | by design; counted as "not run in a game" |
 | `Rules_DrawCountCb` (0x4dc0d0) draws only in the train rename prompt (`Train_PromptRename`, 0x4dc540), which needs the train-naming option (+0x273 of 0x6cec74) on; no action sets it. | coverage | open |
-| The internet lobby runs against a local stand-in (`tools/gsserver.py`). Not run in a game yet: the callbacks for a disconnect, a player leaving the title room, a changed nick and a team key, two empty ones, and `Lobby_NameCb`, `Peer_JoinNamed` and `MpScenarioList_Fill`. `AppFrameCb` (0x4840d0) is replaced by the harness in scripted multiplayer runs. | coverage | open |
+| The internet lobby runs against a local stand-in (`tools/gsserver.py`). Ten of the 12 GameSpy callbacks have run as the rewrite in a game. The other two: `PeerCb_TeamKey` cannot run, as the SDK calls it for each team and `PeerCb_Count` (as in the original) says there are none. The empty callback for cross pings (0x469060) needs a staging room: none was seen in the kept server log of hosting and joining, but that the game never enters one is not proven. `MpScenarioList_Fill` has not run either. `AppFrameCb` (0x4840d0) is replaced by the harness in scripted multiplayer runs. | coverage | open |
 | `EffectGroup_Rocket` / `EffectGroup_Fireworks` take their flags in EAX, which the harness's `call` cannot set. | coverage | open: needs a harness option |
 | `MapEditor_FillPaint` / `Map_FloodFill`: the map editor window's fill shape (+0x8c = 1) is not reached by the editor scripts. | coverage | open: find the button that sets it |
 | The train list filter callbacks (`TrainList_FilterCb`, `TrainList_AgeFilterCb`) fault when called with the train list open: they belong to another dialog (children 0x2759 / 0x275a). Same fault in the original. | `tools/actions_windows.txt` (calls removed) | open: find their dialog |
@@ -48,6 +47,8 @@ the original code is kept below.
 | What | Fix |
 |---|---|
 | **Save transfer to a player who does not have the save** (the host loads a saved game and ticks "Transfer save game to all players"). The client looks the save up by name, does not find it, and keeps its own map. The failed lookup also leaves the folder of saves selected. The whole file then arrives in *Saved Games*, but the client starts its own map from that folder: "File error opening 'saved games\\Chicago to New York.gmp'". A client that joins after the host loaded the save is refused ("you do not have the required map"). The transfer only works when the client already has a file with that name that its save list shows: it is then replaced. | A client takes a saved game (`.gmt`) that its save list does not have as found, under the host's title (`NetMsg_ScenarioInfo`). The lobby shows only its title until the file is there (`MpScenarioPanel_Update`). If the host starts without the transfer, the client gets the game's own refusal (`NetMsg_GameStarted`). `HostSave_Missing` (not in the original) is the test; it is never true on the host, or for a save the client has, so those follow the original code. |
+| **Crash when the chat server drops a player in the internet lobby.** The lobby's refresh, once a second, first refills the list of players (`Lobby_RefreshPlayers`). With none left, that restarts the session: the old one and its locks are deleted, and a worker connects again. The same refresh then fills the list of games (`GameList_Fill`) from the new session. As that one is not online yet, `Lobby_FreshList` takes the LAN way (`Net_ResetOutgoing`) and enters the deleted lock 0x6d4048. | The refresh leaves the list of games for the next time when the worker has just been started (`MpDialog_HandleEvent`). The player is connected again by itself. |
+| **Crash when a player changes its name in the internet lobby.** The session worker (mode 6) changes the nick with a blocking call, which runs the GameSpy peer until the server answers. The main loop runs the same peer every frame at the same time (`Session_Update`). The peer is not safe for two threads. | The main loop leaves the peer alone while the worker changes the name (`Session_Update`). |
 
 ### Proof: the save transfer
 
@@ -137,10 +138,53 @@ is there:
     Block_Load((const char*)g_newGame + 0x11, g_lobbyBuffer, 0);
 ```
 
+### Proof: the internet lobby
+
+With the local stand-in for GameSpy's servers (`tools/gsserver.py`) and another player (the original) in the lobby.
+
+| What | Client | Runs | Result |
+|---|---|---|---|
+| dropped by the server | original | 10 | crash, all 10 times. In the 9 runs that logged it, always with the same call stack: `MpDialog_HandleEvent` (0x4f060a), `GameList_Fill`, `Lobby_FreshList`, `Net_ResetOutgoing`. One run also logged the state at the crash: a new session, not online, no GameSpy peer, no network object, and the worker just started (mode 4) |
+| dropped by the server | **rewrite** | 5 | no crash; connected again and back in the title room, all 5 times; more than 29,000 frames after it |
+| changes its name 12 times | original | 12 | 6 crashes, all at 0x5a20e3 in the SDK: 2 in the main thread (`Session_Update`), 4 in the worker (`Peer_ChangeNick`). 3 more runs did not finish in time (cause not known) |
+| changes its name 12 times | rewrite without the fix | 12 | 10 crashes |
+| changes its name 12 times | **rewrite** | 12 | no crash, all 12 runs finished (144 name changes) |
+| changes its name, is dropped, connects again, finds the game, joins it and plays | **rewrite** (host: original and **rewrite**) | 2 | no crash, in sync (`tools/mp_client_drop.txt`) |
+
+A single name change in a run seldom crashes: none of 34 such runs of the original in which it was the only thing tried (10 alone,
+24 with another player, 8 of those with a screenshot in the dialog). In 12 runs that were to be dropped afterwards, 2 crashed at
+the name change. Seen in those runs: while the worker changes the name (mode 6), the flags by which the main loop runs the peer are
+still set.
+
+### The original code: the internet lobby
+
+`MpDialog_HandleEvent` (0x4f03f0), the refresh:
+
+```cpp
+    if (F<int32_t>(d, 0x80) < ClockMs()) {
+        // can restart the session, when there are no players left
+        if (F<int32_t>(d, 0x7c) == 0xe12 || F<int32_t>(d, 0x7c) == 0xe13) Lobby_RefreshPlayers(d);
+        // BUG: then uses the new session, which is not connected yet
+        if (F<int32_t>(d, 0x7c) == 0xe11 || F<int32_t>(d, 0x7c) == 0xe13) GameList_Fill(d);
+        F<int32_t>(d, 0x80) = ClockMs() + 1000;
+        // ...
+    }
+```
+
+`Session_Update` (0x46b780), its end:
+
+```cpp
+    // BUG: also while the session worker runs the same peer (a name change, mode 6)
+    if (hook::As<uint8_t*>(g_6cd970) && g_6cd974 && g_6cd8dc)
+        ((void(__fastcall*)(uint8_t*))0x58def0)(hook::As<uint8_t*>(g_6cd970));
+    return 1;
+```
+
 ## Fixed
 
 | What | Fix |
 |---|---|
+| With the CPU kept busy (7 processes), 8 of 16 runs of the two-player game failed, the original on both PCs among them: the client's world stood still while the host played on (often from the box "Do you wish to keep playing the current game?"), or the host's track or route was wrong. Not the game: in the three failures with the stall log, the client ran at speed 3 and its time was exactly the host's last known time, so it waited for the host, as it must. The harness counted the frames of that wait: they used up the client's frame limit, it saved and left, and the script went on without the game. | The harness no longer counts frames in which a running world only waits for the other PC (a world that never moves again still runs into mpcheck's timeout). With the same load, 16 of 16 runs pass (four of each pairing, 360 weekly checks, no mismatch), one of them with a late start of the world (+6) |
 | Two runs of the two-player game stalled (an original and a rewrite host): the track came out with 14 pieces instead of 19, and the train's route was not valid. The script counted frames, but the world only starts when both PCs are ready: at frame +9 and +13 instead of +2 or +3. The first station was then placed 6 to 10 world steps earlier, and the track from it was another one. The random state and the world were the same at the start of every run. | The script waits for 23 January 1900 (`waitdate`) before it founds the company. All 16 runs since built 19 pieces (12 of them with a busy CPU; their world started at +1 to +3, so a late start has not been seen again) |
 | In parallel `simsuite` runs, four checks of `mature.gmc` (`calls`, `company`, `calls2`, `commands`) differed in one 473-byte write each, and matched when run alone. For `calls` (#362403) and `company` (#363449), whose traces were kept, only the first four bytes of a train record differ: the address of its orders, which the game saves as it is. It differs between the two original runs in 76 of 78 trains. When both originals happen to get the same address for a train, the check took the rewrite's own address for a difference. The traces of `calls2` (#363345) and `commands` (#894322) are gone, and so are those of an older one-write difference in `actions_tour.txt` (#362404): probably the same, not proven. | `simcheck` leaves out a difference only in a field that is an address in all three runs, and that differs between the two originals in at least 90% of the records of that size where it is set. It passes both kept failures, and still finds 12 of 12 errors made on purpose |
 | After loading a developer map back (`actions_loadback.txt`), 1 to 12 save writes differed in some runs. Not the rewrite: `Map_UpdateBlockMask` reads past the end of the map (see above). | `simcheck` leaves out those bits: 4 of 4 runs match, and the check is in the standard suite |
