@@ -1,6 +1,6 @@
 """Finds which replaced function makes the game crash at startup.
 
-Runs the game (via rt3re.exe) with subsets of replacements disabled through
+Runs the game (via rt3re.exe, in the test mirror, tools/stockgame.py) with subsets of replacements disabled through
 rt3re.ini and checks rt3re.log for an exception. Prints the culprit(s).
 
     python tools/find_crash.py [seconds_per_run]
@@ -10,10 +10,11 @@ import sys
 import time
 from pathlib import Path
 from replacements import REPLACEMENT_RE
-from pe import find_exe
+
+import stockgame
 
 ROOT = Path(__file__).resolve().parents[1]
-GAME = ROOT.parent / "Railroad Tycoon 3 Full Game"
+GAME = stockgame.MIRROR
 INI = GAME / "rt3re.ini"
 LOG = GAME / "rt3re.log"
 
@@ -31,13 +32,14 @@ def crashes(enabled, all_names, secs):
         LOG.unlink()
     subprocess.Popen([str(GAME / "rt3re.exe")], cwd=GAME)
     time.sleep(secs)
-    subprocess.run(["taskkill", "/f", "/im", find_exe().name], capture_output=True)
+    stockgame.close_games(GAME)
     time.sleep(1)
     text = LOG.read_text() if LOG.exists() else ""
     return "exception" in text
 
 
 def main():
+    stockgame.build()
     secs = int(sys.argv[1]) if len(sys.argv) > 1 else 15
     all_names = names()
     suspects = list(all_names)

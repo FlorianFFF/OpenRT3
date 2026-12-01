@@ -146,12 +146,33 @@ def mirror_dir(src, dst, rel=""):
         link_file(p, m)
 
 
+def _games(mirror, then):
+    # By folder, never by name: other checks' games, and the user's own, have the same
+    # name. (A check that went by name waited for the games of the other checks of a
+    # parallel suite, and closed them at its timeout: docs/known_bugs.md.)
+    root = str(Path(mirror).resolve()) + os.sep
+    return subprocess.run(["powershell", "-NoProfile", "-Command",
+                           "Get-Process | Where-Object { $_.Path -and $_.Path.StartsWith('" + root.replace("'", "''") +
+                           "', 'OrdinalIgnoreCase') } | " + then], capture_output=True, text=True, check=True).stdout.split()
+
+
+def games_running(mirror=MIRROR):
+    """The process ids of the programs running from that mirror."""
+    return _games(mirror, "ForEach-Object { $_.Id }")
+
+
+def close_games(mirror=MIRROR):
+    """Closes the programs running from that mirror, and no others."""
+    _games(mirror, "Stop-Process -Force")
+
+
 def reset_saves(mirror=MIRROR):
     """Every run starts from the game folder's quick saves and autosaves: a
     script that quick loads would otherwise load whatever an earlier run left.
-    One the game folder does not have is moved to the mirror's run_saves."""
+    So is cmdsave, which tools/actions_commands.txt saves (a second run would be
+    asked whether to overwrite it). One the game folder does not have is moved to the mirror's run_saves."""
     src, dst = GAME / "Saved Games", mirror / "Saved Games"
-    for m in list(dst.glob("Quicksave.*")) + list(dst.glob("Autosave.*")):
+    for m in list(dst.glob("Quicksave.*")) + list(dst.glob("Autosave.*")) + list(dst.glob("cmdsave.*")):
         p = src / m.name
         if not p.exists():
             (mirror / "run_saves").mkdir(exist_ok=True)

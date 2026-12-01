@@ -11,9 +11,12 @@
 #include <string>
 #include "launcher/game_exe.h"
 
-// Quote one argument using the Windows CRT command-line rules. This also
+// Quote one argument using the Windows CRT command-line rules, which
 // preserves spaces/quotes in arguments forwarded to the game or test runner.
+// Only one that needs it: the game takes the quotes after -c for a part of the
+// address (Cmdline_Parse 0x481d00), and could not join "127.0.0.1".
 static std::string QuoteArg(const char* arg) {
+    if (*arg && !strpbrk(arg, " \t\"")) return arg;
     std::string out = "\"";
     size_t slashes = 0;
     for (const char* p = arg; *p; ++p) {

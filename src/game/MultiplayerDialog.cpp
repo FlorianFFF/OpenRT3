@@ -1861,7 +1861,10 @@ RT3_NOINLINE void __fastcall MpScenarioPanel_Update(uint8_t* d, int, const char*
     }
     const char* hit = ((const char*)crt::strstr((const char*)g_newGame + 0x11, (const char*)0x5c9cf8));
     F<int32_t>(g_app, 0x6c) = !hit;
-    // BUGFIX (docs/known_bugs.md, "Fixed on purpose"): a saved game that still has to
+    // BUGFIX, ALTERED FROM THE ORIGINAL (game-breaking bug: a transferred save the client
+    // does not have yet cannot be played). The original has no check here. It goes on with:
+    //     Block_Load((const char*)g_newGame + 0x11, g_lobbyBuffer, 0);
+    // (docs/known_bugs.md, "Fixed on purpose", with the original code): a saved game that still has to
     // come from the host has no header to show here: only its title. (The host's
     // setup, not this header's, is the one the game starts with.)
     if (HostSave_Missing((const char*)g_newGame + 0x11)) {
@@ -2491,7 +2494,10 @@ int32_t __fastcall MpDialog_HandleEvent(uint8_t* d, int, uint32_t* msg) {
     }
     if (F<int32_t>(d, 0x80) < ClockMs()) {
         if (F<int32_t>(d, 0x7c) == 0xe12 || F<int32_t>(d, 0x7c) == 0xe13) Lobby_RefreshPlayers(d);
-        // BUGFIX (docs/known_bugs.md, "Fixed on purpose", with the original code): with
+        // BUGFIX, ALTERED FROM THE ORIGINAL (game-breaking bug: crash when the chat server
+        // drops the player). The original line:
+        //     if (F<int32_t>(d, 0x7c) == 0xe11 || F<int32_t>(d, 0x7c) == 0xe13) GameList_Fill(d);
+        // (docs/known_bugs.md, "Fixed on purpose"): with
         // no players left (the chat server dropped this PC), Lobby_RefreshPlayers has
         // just restarted the session, and its worker connects again (0x6d1274 was not 1
         // above). The original then filled the game list from the new session, which

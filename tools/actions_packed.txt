@@ -1,0 +1,10 @@
+# A compressed save and its load back (simcheck mature.gmc 300
+# --do=@tools/actions_packed.txt): the developer menu's option for packed games
+# (0xe104; engine +0x11472e, off by default, so no file the game ships is packed)
+# makes World_Save (0x445de0) pack the quick save (0x442900, progress 0x441e20).
+# After another 120 frames the quick load unpacks it to a .tmp file (0x4427c0),
+# and the option is switched off again.
+20 call 464410 f v b5 n0 xe104    # DevMenu_Command: packed games on
+30 4408d0       Cmd_SaveWorld1 (quick save)
+150 441af0      Hotkey_QuickLoadAlt (quick load; 441ac0 opens the load dialog)
+200 call 464410 f v b5 n0 xe104   # off again

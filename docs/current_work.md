@@ -9,9 +9,9 @@ not only in a difftest.
 
 | | Functions | |
 |---|---|---|
-| Checked against the original (game check or difftest) | 4276 / 4276 | 100% |
-| Run inside a real game check | 4145 / 4276 | 96.9% |
-| Run only in difftests so far | 131 | see below |
+| Checked against the original (game check or difftest) | 4402 / 4405 | 99.9% |
+| Run inside a real game check | 4275 / 4405 | 97.0% |
+| Run only in difftests so far | 127 | see below |
 
 Done this session (all committed, latest `7c259d6`):
 
@@ -47,7 +47,7 @@ Status on 2026-11-30: all 139 message handlers have run in a real game. The last
 | 0x43, 0x44 (a changed stop of a train) | `mp_client_play.txt`, for the host's train, before it is sold |
 | 0x4a to 0x4d (a proxy fight) | `mp_client_play.txt`, sent to the host only |
 | 0x1c, 0x66, 0x6a | `mp_client_play.txt`, sent directly: no code that sends them was found |
-| 0x58 (session notice) | `mp_client_play.txt`, sent directly. The game sends it when a player leaves or the host changes: that still needs a check |
+| 0x58 (session notice) | `mp_client_play.txt`, sent directly. The new host sends it when the host changes. With three players that can fail in the original: "Desync after the host leaves" in [known_bugs.md](known_bugs.md) |
 
 Players leaving works in all four pairings: the guest or the host, by closing the
 game or by ending suddenly (16 combinations; `tools/mpcheck.py` with
@@ -217,8 +217,8 @@ Every point was checked against the code before acting on it.
      the idle / event / menu / detail callbacks of the app, the sound
      end-of-sample callbacks, the text-link hover, the scene object tint and pose
      load / save.
-   - Rewritten but not reached by a game check yet: the save packer's progress
-     (0x441e20; the checks save uncompressed).
+   - The save packer's progress (0x441e20) now runs in a game check
+     (`tools/actions_packed.txt`, a compressed save).
    - **Done on 2026-11-30:** the 12 GameSpy lobby callbacks and the idle frame
      callback 0x4840d0, so 4416 of 4416 are rewritten. Six of the 12 have run
      as the rewrite in a game (docs/known_bugs.md lists the others).

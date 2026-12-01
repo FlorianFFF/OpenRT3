@@ -27,6 +27,7 @@ the original as host and the rewrite as client, the game's own lockstep
 checks compare the two simulations as they run.
 """
 import atexit
+import json
 import os
 import shutil
 import subprocess
@@ -36,7 +37,6 @@ import time
 from pathlib import Path
 
 import stockgame
-from pe import find_exe
 from runlock import shared_run
 from simcheck import names, parse_actions
 
@@ -68,10 +68,8 @@ def game_of(role):
 
 def close_games():
     """Closes the games of the players' mirrors only (by path): never the user's own game."""
-    roots = ",".join("'" + str(game_of(r)) + os.sep + "'" for r in roles())
-    subprocess.run(["powershell", "-NoProfile", "-Command",
-                    f"foreach ($root in {roots}) {{ Get-Process | Where-Object {{ $_.Path -and "
-                    "$_.Path.StartsWith($root, 'OrdinalIgnoreCase') } | Stop-Process -Force }"], capture_output=True)
+    for mirror in {game_of(r) for r in roles()}:
+        stockgame.close_games(mirror)
 
 
 def launch(role, side, script, frames, timeout):
@@ -105,15 +103,76 @@ def launch(role, side, script, frames, timeout):
     # shutdown runs too. Otherwise the process just ends, as in a crash.
     if "--quit" in sys.argv or f"--{role}-quit" in sys.argv:
         spec += ";quit=1"
+    # --<role>-holdhost=<ms>: that player hears of a new host only after the new host's
+    # notice (0x58), or after <ms> (src/harness.cpp HoldingMessages).
+    for a in sys.argv:
+        if a.startswith(f"--{role}-holdhost="):
+            spec += ";holdhost=" + str(int(a.split("=")[1]))
     env = dict(os.environ, RT3RE_HARNESS=spec,
                RT3RE_INI=str(ini), RT3RE_LOG=f"mp_{role}.log", RT3RE_COVERAGE="1")
-    # --lobby=gamespy: the command-line way (-h / -c 127.0.0.1); else the
-    # script drives the menus (LAN).
-    if any(a == "--lobby=gamespy" for a in sys.argv):
-        args = [str(GAME / "rt3re.exe"), "-s4"] + (["-h", f"-n{role}"] if role == "host" else ["-c", "127.0.0.1", f"-n{role}"])
+    # --railty3: exactly as the Railty3 launcher starts the game (see railty3_server);
+    # --lobby=gamespy: the same with a name (-n); else the script drives the menus (LAN).
+    if "--railty3" in sys.argv:
+        args = [str(GAME / "rt3re.exe"), "-s4"] + (["-h"] if role == "host" else ["-c", JOIN["address"]])
+        # --name=<name>: the players' names (the title and the names have the PC's otherwise)
+        # (as an argument of its own: the game reads a name only after a space or a quote).
+        for a in sys.argv:
+            if a.startswith("--name="):
+                args += ["-n", a[7:] + ("" if role == "host" else str(roles().index(role) + 1))]
+    elif any(a == "--lobby=gamespy" for a in sys.argv):
+        args = [str(GAME / "rt3re.exe"), "-s4"] + (["-h", "-n", role] if role == "host" else ["-c", "127.0.0.1", "-n", role])
     else:
         args = [str(GAME / "rt3re.exe"), "-s4"]
     return subprocess.Popen(args, cwd=GAME, env=env)
+
+
+# --railty3: the Railty3Server's own gameserver.js (--gameserver=<file>, default: in the
+# folder above this repository) lists the games, as for real players. The host is started
+# with -h, and the client with -c and the LAN address of the host's entry in that list, once
+# it is there. tools/railty3_local.js keeps the server on this PC. It needs Node: --node=<exe>,
+# else node or VS Code (an Electron program, which runs as Node).
+RAILTY3_LOG = ROOT / "out" / "railty3.log"
+JOIN = {"address": "127.0.0.1"}
+
+
+def railty3_server():
+    node = next((a[7:] for a in sys.argv if a.startswith("--node=")), None) or shutil.which("node")
+    if not node:
+        node = str(Path(os.environ.get("LOCALAPPDATA", "")) / "Programs" / "Microsoft VS Code" / "Code.exe")
+    script = next((a[13:] for a in sys.argv if a.startswith("--gameserver=")), str(ROOT.parent / "gameserver.js"))
+    if not Path(node).exists() or not Path(script).exists():
+        print(f"--railty3 needs Node and gameserver.js (tried {Path(node).name}, {Path(script).name})")
+        return None
+    RAILTY3_LOG.parent.mkdir(exist_ok=True)
+    RAILTY3_LOG.unlink(missing_ok=True)
+    server = subprocess.Popen([node, str(ROOT / "tools" / "railty3_local.js"), script, str(RAILTY3_LOG)],
+                              env=dict(os.environ, ELECTRON_RUN_AS_NODE="1"), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    atexit.register(server.kill)
+    for _ in range(20):
+        time.sleep(0.5)
+        if any("started" in e for e in railty3_log()):
+            return server
+        if server.poll() is not None:
+            break
+    print("gameserver.js did not start (port 27900 in use?)")
+    return None
+
+
+def railty3_log():
+    if not RAILTY3_LOG.exists():
+        return []
+    return [json.loads(l) for l in RAILTY3_LOG.read_text().splitlines(keepends=True) if l.endswith("\n")]
+
+
+def railty3_listed(seconds):
+    """Waits until the server lists a game, and returns it (None: it never did)."""
+    t0 = time.time()
+    while time.time() - t0 < seconds:
+        games = [g for e in railty3_log() for g in e.get("games", [])]
+        if games:
+            return games[-1]
+        time.sleep(0.5)
+    return None
 
 
 def main():
@@ -141,7 +200,21 @@ def main():
         if server.poll() is not None:
             print("the local GameSpy server did not start (a port in use?)")
             return 1
+    if "--railty3" in sys.argv and not railty3_server():
+        return 1
     host = launch("host", side("host"), host_script, frames, timeout)
+    if "--railty3" in sys.argv:
+        listed = railty3_listed(120)
+        if not listed:
+            print("FAILED: the server never listed the host's game")
+            close_games()
+            return 1
+        # The launcher (lobby.html) joins a game on its own network by the host's LAN
+        # address, as here, and any other by its public one. (--join-external: that one,
+        # 127.0.0.1 here.) Neither the addresses nor the name (it has the PC's) are printed.
+        print("listed by gameserver.js: " + json.dumps({k: v for k, v in listed.items()
+                                                          if k not in ("id", "externalip", "localip", "hostname")}))
+        JOIN["address"] = listed["externalip" if "--join-external" in sys.argv else "localip"]
     # The client joins at startup: only once the host is hosting.
     time.sleep(next((float(a[15:]) for a in sys.argv if a.startswith("--client-delay=")), 5))
     client = launch("client", side("client"), client_script, frames, timeout)
@@ -150,7 +223,6 @@ def main():
         own = next((a.split("=", 1)[1] for a in sys.argv if a.startswith(f"--{role}=")), side("client"))
         launch(role, own, next((a.split("=", 1)[1] for a in sys.argv if a.startswith(f"--{role}-script=")), client_script), frames, timeout)
     # The launcher exits once the game runs: wait for the games themselves.
-    image = find_exe(GAME).name
     t0 = time.time()
     # A Windows error box (the harness logs "MESSAGEBOX") or a failure dialog of the game
     # (the harness logs "DIALOG") ends the run at once: no waiting for the timeout.
@@ -164,8 +236,7 @@ def main():
     crash = {}
     failed = None
     while time.time() - t0 < timeout and not failed:
-        r = subprocess.run(["tasklist", "/fi", f"imagename eq {image}"], capture_output=True, text=True)
-        if image not in r.stdout:
+        if not any(stockgame.games_running(m) for m in {game_of(r) for r in roles()}):
             break
         for role in roles():
             log = game_of(role) / f"mp_{role}.log"

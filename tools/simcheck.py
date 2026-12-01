@@ -75,7 +75,9 @@ def parse_actions(text):
         cities                  log every city's id, cell and name (harness "C" lines)
         tracks                  log every track piece's id, cell and owner (harness "T" lines)
         wheel <ticks>         mouse wheel at the mouse position (signed, notches of 120)
-        type <text>             characters, one a frame
+        type <text>             letters and digits as key presses, all in that frame. For a text box:
+                                with modal 1 after the command that opens it, else in the same frame
+                                as that command, before it (with Enter, key 0d)
         settext <id> <text>     sets widget id's text (as the game sets an edit box)
         waitplayers <n>         waits until the network session has n players
         waitgame                waits until the game world runs (later actions move with it)
@@ -110,7 +112,9 @@ def parse_actions(text):
         elif cmd == "key":
             out.append(f"{f}:k:{t[2]}")
         elif cmd == "type":
-            out += [f"{f + i}:c:{ord(ch):x}" for i, ch in enumerate(t[2])]
+            # (key presses: the game makes its characters from WM_KEYDOWN and ignores WM_CHAR)
+            assert t[2].isalnum() and t[2].isascii(), f"type takes letters and digits only: {line}"
+            out += [f"{f}:k:{ord(ch.upper()):x}" for ch in t[2]]
         elif cmd == "explore":
             out.append(f"{f}:x:{t[2]}:{t[3]}")
         elif cmd == "waitplayers":
@@ -208,7 +212,8 @@ def run(tag, enabled, save, days, timeout=None):
     ext = Path(save).suffix
     out = f"simcheck_{tag}{ext}"
     target = SAVES / out
-    for t in (target, GAME / "maps" / out):  # (the map editor saves into maps, private in the mirror)
+    # (an old trace must never pass for this run's: cached() below would reuse it)
+    for t in (target, GAME / f"{out}.trace", GAME / "maps" / out):  # (the map editor saves into maps, private in the mirror)
         if t.exists():
             t.unlink()
     spec = f"load={save};frames={days};out={out}"
@@ -236,18 +241,20 @@ def run(tag, enabled, save, days, timeout=None):
         pass
     t0 = time.time()
     while time.time() - t0 < timeout:
-        r = subprocess.run(["tasklist", "/fi", f"imagename eq {image}"], capture_output=True, text=True)
-        if image not in r.stdout:
+        if not stockgame.games_running(GAME):
             break
         time.sleep(2)
     else:
-        subprocess.run(["taskkill", "/f", "/im", image], capture_output=True)
+        stockgame.close_games(GAME)
         print(f"{tag}: timeout")
     ini.unlink()
     log = (GAME / "rt3re.log").read_text(errors="replace")
     (GAME / f"simcheck_{tag}.log").write_text(log)
     if "exception" in log:
         print(f"{tag}: exception in log:\n" + "\n".join(l for l in log.splitlines() if "exception" in l))
+    if "STALLED" in log:  # the watchdog's Enter comes by the real clock: the run is not repeatable
+        print(f"{tag}: FAILED: the game stalled (a box no action answers?): " + next(l for l in log.splitlines() if "STALLED" in l))
+        return None
     if "--quit" in sys.argv:
         print(f"{tag}: {'shut down cleanly' if 'harness: game closed' in log else 'DID NOT SHUT DOWN CLEANLY'}")
     trace = GAME / f"{out}.trace"
@@ -279,10 +286,34 @@ class HeapPointers:
     A difference is only that when each differing byte is in a 4-byte field that
     differs between the two originals in at least 90% of the records of that
     size where it is set (at least 10 of them), and that is an address in all
-    three runs. Set in one and not in the other is a difference."""
+    three runs. Set in one and not in the other is a difference.
+
+    A pointer that is a write of its own (4 bytes) is told by its place: the sizes
+    of the four writes before and after it. At least 20 writes must have that
+    place, and differ between the originals in at least 90% of those set."""
 
     def __init__(self, a, b):
         self.a, self.b, self.fields, self.records = a, b, {}, {}
+        self.places = None
+
+    def place(self, i):
+        return tuple(w[0] for w in self.a[i - 4:i + 5]) if 4 <= i < len(self.a) - 4 else None
+
+    def is_pointer_place(self, place):
+        if self.places is None:  # {place: [set, different and addresses]}
+            self.places = {}
+            for i, (x, y) in enumerate(zip(self.a, self.b)):
+                if x[0] != "4" or y[0] != "4":
+                    continue
+                p, q = record_bytes(x), record_bytes(y)
+                if p is None or q is None or not (any(p) or any(q)):
+                    continue
+                u, v = int.from_bytes(p, "little"), int.from_bytes(q, "little")
+                n = self.places.setdefault(self.place(i), [0, 0])
+                n[0] += 1
+                n[1] += u != v and is_address(u) and is_address(v)
+        n, differ = self.places.get(place, (0, 0))
+        return place is not None and n >= 20 and differ >= 0.9 * n
 
     def of_size(self, size):
         if size not in self.records:
@@ -302,11 +333,14 @@ class HeapPointers:
             self.fields[size, o] = n >= 10 and differ >= 0.9 * n
         return self.fields[size, o]
 
-    def only_pointers(self, x, y, z):
-        """Whether write z of the rewrite differs from x / y (the originals') in such fields only."""
+    def only_pointers(self, x, y, z, i=None):
+        """Whether write z (number i) of the rewrite differs from x / y (the originals') in such fields only."""
         p, q, r = record_bytes(x), record_bytes(y), record_bytes(z)
         if p is None or q is None or r is None or not len(p) == len(q) == len(r):
             return False
+        if len(p) == 4:
+            return i is not None and all(is_address(int.from_bytes(w, "little")) for w in (p, q, r)) and \
+                self.is_pointer_place(self.place(i))
         for d in (k for k in range(len(p)) if p[k] != r[k]):
             if not any(self.is_field(x[0], o) and all(is_address(int.from_bytes(w[o:o + 4], "little")) for w in (p, q, r))
                        for o in range(max(0, d - 3), min(d, len(p) - 4) + 1)):
@@ -353,8 +387,10 @@ def main():
         key = f"{save} {frames} {ACTIONS} {'--nocoverage' in sys.argv} {MODE} {'--quit' in sys.argv} {'--menu' in sys.argv} {'--sound' in sys.argv} {build}"
         if "--fresh" not in sys.argv and t.exists() and stamp.exists() and stamp.read_text() == key:
             return [l.split()[1:] for l in t.read_text().splitlines() if l]
+        stamp.unlink(missing_ok=True)
         r = run(tag, False, save, frames)
-        stamp.write_text(key)
+        if r:
+            stamp.write_text(key)
         return r
     if "--probe" in sys.argv:  # only whether the original gets through the actions (tools/autocall_run.py)
         ok = run("orig1", False, save, frames)
@@ -396,7 +432,7 @@ def main():
     noise = {i for i in range(len(a)) if a[i] != b[i]}
     real = [i for i in range(len(a)) if a[i] != c[i] and i not in noise]
     pointers = HeapPointers(a, b)
-    same_address = [i for i in real if pointers.only_pointers(a[i], b[i], c[i])]
+    same_address = [i for i in real if pointers.only_pointers(a[i], b[i], c[i], i)]
     if same_address:
         real = [i for i in real if i not in same_address]
         print(f"{len(same_address)} writes differ only in heap pointers that both original runs happen to share: "

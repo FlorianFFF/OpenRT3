@@ -1,0 +1,13 @@
+# A game through the Railty3Server, the host's side (tools/mpcheck.py
+# tools/mp_host_railty3.txt tools/mp_client_railty3.txt 1000 --railty3): the game
+# is started with -h, as the Railty3 launcher does, and opens its lobby by
+# itself. Enter takes the game's name; the server lists the game; the guest
+# comes in with -c and the address in that list; then the host starts. No
+# chat server runs: a game started this way does not connect to one.
+10 autoenter 2
+1000 waitjoined 2
+1500 autoenter 1
+1510 modal 1
+1788 move 0.3806 0.8900
+1790 waitlobby
+1791 click 0.3806 0.8900 Start

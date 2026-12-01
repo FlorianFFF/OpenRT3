@@ -1,0 +1,5 @@
+# A game through the Railty3Server, the guest's side (see
+# tools/mp_host_railty3.txt): started with -c <address>, it joins by itself.
+10 autoenter 2
+3000 autoenter 1
+3010 modal 1

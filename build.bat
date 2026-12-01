@@ -1,8 +1,7 @@
 @echo off
-if not defined RT3_BUILD_LOCKED (
-    python "%~dp0tools\runlock.py" --build %*
-    exit /b
-)
+rem (Two lines: a bare "exit /b" in one block with the command returned 0 when the build or a test failed.)
+if not defined RT3_BUILD_LOCKED python "%~dp0tools\runlock.py" --build %*
+if not defined RT3_BUILD_LOCKED exit /b %ERRORLEVEL%
 rem Builds (32-bit, the game is a 32-bit exe; needs Visual Studio 2019 C++ build tools):
 rem   out\rt3re.dll       the reimplementation, loaded into RT3.exe
 rem   out\rt3re_test.dll  same code + differential tests (replaces WinMain with the test runner)

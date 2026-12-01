@@ -7,7 +7,7 @@
 **A decompilation of Railroad Tycoon 3, rebuilt function by function in C++. It runs on your original game data.**
 
 ![Game code rewritten](https://img.shields.io/badge/game%20code-4416%2F4416%20functions-2ea44f)
-![Differential tests](https://img.shields.io/badge/difftests-857%20passing-2ea44f)
+![Differential tests](https://img.shields.io/badge/difftests-858%20passing-2ea44f)
 ![Target](https://img.shields.io/badge/target-RT3.exe%201.06-blue)
 ![Platform](https://img.shields.io/badge/platform-Windows%20x86-lightgrey)
 ![Language](https://img.shields.io/badge/C%2B%2B-MSVC%202019-00599C)
@@ -48,15 +48,15 @@ function at a time, so the game stays playable the whole way through.
 | Engine code (`Misc.cpp`, `Render.cpp`, …) | ✅ | rewritten |
 | All game functions | ✅ | 4,416 of 4,416, all of the game's machine code ([docs/progress.md](docs/progress.md)) |
 | Reads of never-written locals | 🟡 | where the original reads stack leftovers, the rewrite uses 0 and counts the path (`g_unwrittenReads`); exact only with byte matching |
-| Differential tests | ✅ | 857 tests, plus a generic test of 1,203 leaf functions |
+| Differential tests | ✅ | 858 tests, plus a generic test of 1,203 leaf functions |
 | Save-game, scenario and map-editor runs | ✅ | the same writes and the same Direct3D frames as the original |
-| LAN multiplayer, 2 to 4 players | 🟡 | original and rewrite together, in sync: 2 players (companies, stations, track, a train, players leaving), 3 and 4 players (starting and playing). Two random desyncs in earlier runs are still unexplained. The save transfer works, with one bug of the original fixed ([docs/known_bugs.md](docs/known_bugs.md)) |
-| Side-by-side coverage | 🟡 | of 4,405 functions, the original of 4,269 ran in game checks, of 131 only in difftests, and of 5 in neither ([docs/coverage.md](docs/coverage.md)) |
+| LAN multiplayer, 2 to 4 players | 🟡 | original and rewrite together, in sync in most runs: 2 players (companies, stations, track, a train, players leaving), 3 and 4 players (starting and playing). A desync after the host leaves a 3-player game (a bug of the original) is fixed, if every guest has the rewrite. Open: monthly buildings missing on a client, and two older desyncs without a known cause. Long games with trains and several companies are not tested yet. The save transfer works, with one bug of the original fixed ([docs/known_bugs.md](docs/known_bugs.md)) |
+| Side-by-side coverage | 🟡 | of 4,405 functions, the original of 4,275 ran in game checks, of 127 only in difftests, and of 3 in neither ([docs/coverage.md](docs/coverage.md)) |
 | Own process (`OpenRT3.exe`) | ✅ | loads the game image itself and runs our code in it |
 | Numeric constants and tables in our own code | 🟡 | read from our own copy of the game's read-only data, made from your RT3.exe at build time; strings and vtables still from the game image ([docs/imagedeps.md](docs/imagedeps.md)) |
 | Game globals in our own code | ⏳ | still at their original addresses in the game image |
 | D3DX 8, GameSpy SDK, C runtime, libjpeg | ⏳ | still run from the game image |
-| Internet lobby (GameSpy) | 🟡 | host, list, join and play work against a local stand-in for GameSpy's servers (`tools/gsserver.py`); not tested with the revived lobby yet |
+| Internet play through the Railty3Server | 🟡 | host, list, join and play as the launcher does (`-h` / `-c`): all four pairings of original and rewrite in sync with the server's code run locally, and one short game (rewrite as host, original as guest) listed by the live server. Both players were on one PC: joining from another network is not tested yet. The old GameSpy lobby is only tested with a local stand-in for its servers (`tools/gsserver.py`) |
 
 ✅ done · 🟡 partial · 🔍 untested · ⏳ planned
 
@@ -64,7 +64,7 @@ function at a time, so the game stays playable the whole way through.
 
 ```
 Phase 1  Replace every game function in the running game ........ ✅
-Phase 2  Prove it: difftests, simcheck, mpcheck, coverage ........ ✅
+Phase 2  Prove it: difftests, simcheck, mpcheck, coverage ........ 🟡
 Phase 3  Run in our own process (OpenRT3.exe) .................... ✅
 Phase 4  Move the game's global data into our own code ........... 🟡  ← we are here
 Phase 5  Replace the linked-in libraries (CRT, D3DX, GameSpy) .... ⏳
@@ -115,9 +115,9 @@ Any rewritten function can be switched back to the original in `rt3re.ini`
 
 **Multiplayer.** GameSpy's servers are gone.
 [RT3Multiplayer](https://github.com/FlorianFFF/RT3Multiplayer/releases) provides a
-replacement lobby server and sets the game up to use it. The GameSpy code still runs from the
-game image unchanged, so this should also work with OpenRT3, but it has not been tested in an
-online game yet.
+replacement lobby server, and its launcher starts the game as a host (`-h`) or joins one (`-c` and the
+address), without GameSpy's chat servers. The same steps have been tested with OpenRT3 (see the
+table above), but not yet from another network or with the launcher's own window.
 
 ## 🔬 Methodology
 

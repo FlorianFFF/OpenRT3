@@ -1910,7 +1910,8 @@ RT3_NOINLINE void __fastcall EditBox_RunModal(uint8_t* w, int, int32_t caret) {
         Engine_Nop();
         --F<int32_t>(w, 0xe8);
         InputEvent scratch;
-        InputEvent ev = *Input_NextEvent(g_input, 0, &scratch);
+        // Through the call site 0x55c163: the determinism harness wraps it, as in Ui_RunModal.
+        InputEvent ev = *hook::CallTarget<InputEvent*(__fastcall*)(uint8_t*, int, InputEvent*)>(0x55c163)(g_input, 0, &scratch);
         if (F<int32_t>(w, 0xd4) < g_d973e8 && ClockMs() - g_d973e8 < 60000) {
             Input_Unblock(g_input);
             Obj_Decc60(g_windowManager);

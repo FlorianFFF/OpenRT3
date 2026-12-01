@@ -4,7 +4,9 @@
 // rewrite's. Allocations come from a bump arena that restarts for each side, so
 // pointers to new objects and strings match when the calls do.
 #include <limits>
+#include <algorithm>
 #include <vector>
+#include "core/crt.h"
 #include "core/containers.h"
 #include "game/collection.h"
 #include "difftest.h"
@@ -11496,6 +11498,80 @@ DIFFTEST(net_MessagePartsAndDrops) {
             for (auto& l : g_b15Lists) logs[side] += " " + std::to_string(*(int32_t*)(l + 0x10));
         }
         CompareLogs(logs[0], logs[1], "message parts / drops", it);
+    }
+}
+
+namespace rt3 {
+int32_t __fastcall Hash_Init(HashMap* m, int, uint32_t buckets, int32_t poolSize);
+void __fastcall Hash_DestroyThunk(HashMap* m);
+int32_t __fastcall Hash_Get(HashMap* m, int, uint32_t key);
+void __fastcall Net_DropMessagesNotFrom(uint8_t* s, int, uint8_t* e, uint32_t sender);
+}
+
+namespace {
+std::vector<uint8_t*> g_notFromFreed;
+void __fastcall RecNotFromFree(uint8_t*, int, uint8_t* p) { g_notFromFreed.push_back(p); }
+} // namespace
+
+// Not in the original (the BUGFIX in NetMsg_SessionEvent): checked against what it must
+// do, on the game's hash map. Several minutes, messages and senders, lists that only
+// count parts, and a keep / drop of everything.
+DIFFTEST(net_DropMessagesNotFrom) {
+    UiTrace t;
+    t.Add(0x469890, (void*)&rt3::NetPacket_Free, (void*)&RecNotFromFree);
+    static uint8_t entry[0x2600], sess[0x9100], items[64][0x28];
+    for (int it = 0; it < 2000; ++it) {
+        rt3::HashMap map;
+        memset(&map, 0, sizeof map);
+        rt3::Hash_Init(&map, 0, 0x1f, 0x200);
+        *(rt3::HashMap**)(entry + 0x2580) = &map;
+        const uint32_t sender = 1 + Rnd() % 4;
+        const int lists = (int)(Rnd() % 9);
+        int used = 0;
+        std::vector<std::pair<uint32_t, std::vector<uint8_t*>>> want;
+        std::vector<uint8_t*> drop;
+        for (int l = 0; l < lists; ++l) {
+            const uint32_t key = 919363680u + (uint32_t)l * (Rnd() % 2 ? 60 : 1440);
+            if (rt3::Hash_Get(&map, 0, key)) continue;
+            uint8_t* h = (uint8_t*)rt3::NewListHeader((int32_t)key);
+            *(int32_t*)h = (int32_t)(Rnd() % 4);
+            std::vector<uint8_t*> kept;
+            uint8_t* last = nullptr;
+            for (int n = (int)(Rnd() % 6); n > 0; --n) {
+                uint8_t* m = items[used++];
+                memset(m, 0, 0x28);
+                *(uint32_t*)(m + 0x18) = 1 + Rnd() % 4;
+                if (last) *(uint8_t**)last = m;
+                else *(uint8_t**)(h + 8) = m;
+                *(uint8_t**)(h + 0xc) = last = m;
+                ++*(int32_t*)(h + 0x10);
+                if (*(uint32_t*)(m + 0x18) == sender) kept.push_back(m);
+                else drop.push_back(m);
+            }
+            rt3::Hash_Insert(&map, 0, key, (int32_t)(uintptr_t)h);
+            want.push_back({ key, kept });
+        }
+        g_notFromFreed.clear();
+        rt3::Net_DropMessagesNotFrom(sess, 0, entry, sender);
+        std::vector<uint8_t*> freed = g_notFromFreed;
+        std::sort(freed.begin(), freed.end());
+        std::sort(drop.begin(), drop.end());
+        EXPECT_EQ(1, freed == drop, "iteration %d: freed %d, not the %d of the others", it, (int)freed.size(), (int)drop.size());
+        for (auto& w : want) {
+            uint8_t* h = (uint8_t*)(uintptr_t)rt3::Hash_Get(&map, 0, w.first);
+            EXPECT_EQ(!w.second.empty(), h != nullptr, "iteration %d: list of %u", it, w.first);
+            if (!h) continue;
+            std::vector<uint8_t*> got;
+            uint8_t* tail = nullptr;
+            for (uint8_t* m = *(uint8_t**)(h + 8); m && got.size() < 64; m = *(uint8_t**)m) got.push_back(tail = m);
+            EXPECT_EQ(1, got == w.second, "iteration %d: the messages of %u", it, w.first);
+            EXPECT_EQ(1, tail == *(uint8_t**)(h + 0xc), "iteration %d: the last one of %u", it, w.first);
+            EXPECT_EQ((int32_t)w.second.size(), *(int32_t*)(h + 0x10), "iteration %d: the count of %u", it, w.first);
+            EXPECT_EQ(0, *(int32_t*)h, "iteration %d: the expected parts of %u", it, w.first);
+            rt3::Hash_Remove(&map, 0, w.first);
+            rt3::crt::operator_delete(h);
+        }
+        rt3::Hash_DestroyThunk(&map);
     }
 }
 
@@ -66719,7 +66795,23 @@ GENFAKE(GenFakeb460_26, GC(26, 4, 1, 2), 16)
 } // namespace
 namespace rt3 {
 int32_t __fastcall NetMsg_SessionEvent(uint8_t* msg);
+void __fastcall Net_DropMessagesNotFrom(uint8_t* s, int, uint8_t* e, uint32_t sender);
 void __fastcall TrainPanel_TooltipCb(int32_t id, int, int32_t, int32_t);
+}
+
+// The marked BUGFIX in NetMsg_SessionEvent calls this, where the original calls
+// Net_DropOldMessages(session, entry, 1): only when another PC became the host (event
+// 4), with that player's id. Then it does as the original's call, so that the rest of
+// the two logs must be the same.
+static int g_b460NotFrom;
+static void __fastcall FakeB460NotFrom(uint8_t* s, int, uint8_t* e, uint32_t sender) {
+    ++g_b460NotFrom;
+    const uint8_t* m = g_genBuf[3];
+    const uint8_t* p = *(uint8_t* const*)(m + 8);
+    EXPECT_EQ(4, *(const int32_t*)(m + 0x10), "kept messages at another event");
+    EXPECT_EQ(1, *(const int32_t*)(e + 0x48) != *(const int32_t*)(p + 0x48), "kept messages when this PC is the host");
+    EXPECT_EQ(*(const uint32_t*)(p + 4), sender, "kept the messages of another player");
+    rt3::Net_DropOldMessages(s, 0, e, 1);
 }
 
 // Watched globals of the b460 callbacks (pointer ones get a buffer).
@@ -66735,6 +66827,8 @@ DIFFTEST(game_SmallCallbacksb460) {
     t.Add(0x469d30, (void*)&rt3::Net_Send, (void*)&GenFakeb460_4);
     t.Add(0x46b6d0, (void*)&rt3::Net_CountMessagePart, (void*)&GenFakeb460_5);
     t.Add(0x46b910, (void*)&rt3::Net_DropOldMessages, (void*)&GenFakeb460_6);
+    t.Add(0, (void*)&rt3::Net_DropMessagesNotFrom, (void*)&FakeB460NotFrom);
+    g_b460NotFrom = 0;
     t.Add(0x46d610, (void*)&rt3::Obj_SetDateMinutes, (void*)&GenFakeb460_7);
     t.Add(0x46d980, (void*)&rt3::Profiles_IndexOf, (void*)&GenFakeb460_8);
     t.Add(0x46f410, (void*)&rt3::CancelMouseAction, (void*)&GenFakeb460_9);
@@ -66861,6 +66955,7 @@ DIFFTEST(game_SmallCallbacksb460) {
     for (int i = 0; i < NP; ++i) *(uint32_t*)kb460Ptr[i] = savedP[i];
     for (int i = 0; i < NI; ++i) *(uint32_t*)kb460Int[i] = savedI[i];
 
+    EXPECT_EQ(1, g_b460NotFrom > 0, "no event with another PC as the host");
 }
 
 namespace rt3 {

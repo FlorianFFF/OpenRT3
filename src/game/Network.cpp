@@ -2689,7 +2689,8 @@ void __fastcall PeerCb_NickChanged(void*, int32_t, const char* oldNick, const ch
 }
 RT3_REPLACE(0x469010, PeerCb_NickChanged);
 
-// 0x469060. Not used.
+// 0x469060. Empty: the GameSpy peer's cross-ping callback (slot 17 in Lobby_Connect), for
+// pings other players report in a room with cross-pings (here only staging rooms).
 void __fastcall PeerCb_Nothing469060(void*, int32_t, int32_t, int32_t, int32_t) {}
 RT3_REPLACE(0x469060, PeerCb_Nothing469060);
 
@@ -3213,7 +3214,11 @@ RT3_NOINLINE int32_t __fastcall Session_Update(uint8_t* s) {
             }
         }
     }
-    // BUGFIX (docs/known_bugs.md, "Fixed on purpose", with the original code): while
+    // BUGFIX, ALTERED FROM THE ORIGINAL (game-breaking bug: crash when a player changes its
+    // name in the lobby). The original lines:
+    //     if (hook::As<uint8_t*>(g_6cd970) && g_6cd974 && g_6cd8dc)
+    //         ((void(__fastcall*)(uint8_t*))0x58def0)(hook::As<uint8_t*>(g_6cd970));
+    // (docs/known_bugs.md, "Fixed on purpose"): while
     // the session worker renames the player (mode 6, Peer_ChangeNick), it runs the
     // GameSpy peer itself until the server has answered. The original ran the same
     // peer here at the same time, which is not safe from two threads, and crashed.
@@ -3247,6 +3252,61 @@ RT3_NOINLINE void __fastcall Net_DropOldMessages(uint8_t* s, int, uint8_t* e, in
     }
 }
 RT3_REPLACE(0x46b910, Net_DropOldMessages);
+
+// Not in the original (for the BUGFIX in NetMsg_SessionEvent): as Net_DropOldMessages
+// with stamp 0 (drops every stored message of entry e), but keeps those that player
+// `sender` (+0x18 of a message) sent, in their order and under their minute. A kept
+// list expects no parts (+0) any more, as when the original drops it whole: the count
+// is of parts this PC sent itself, and those are dropped (Net_MessageComplete).
+RT3_NOINLINE void __fastcall Net_DropMessagesNotFrom(uint8_t* s, int, uint8_t* e, uint32_t sender) {
+    typedef int32_t(__fastcall * ForEachFn)(HashMap*, int, uint32_t, void*, void*);
+    struct Kept {
+        Kept* next;
+        uint32_t key;
+        uint8_t* list;
+    };
+    Kept* kept = nullptr;
+    int32_t stamp = 0;
+    ForEachFn forEach = (ForEachFn)0x53db20;
+    while (forEach(F<HashMap*>(e, 0x2580), 0, 0, (void*)0x468ac0, &stamp)) {
+        const uint32_t key = g_6cd968;
+        uint8_t* n = (uint8_t*)(uintptr_t)Hash_Remove(F<HashMap*>(e, 0x2580), 0, key);
+        if (!n) continue;
+        uint8_t* p = F<uint8_t*>(n, 8);
+        F<uint8_t*>(n, 8) = nullptr;
+        F<uint8_t*>(n, 0xc) = nullptr;
+        F<int32_t>(n, 0x10) = 0;
+        while (p) {
+            uint8_t* next = F<uint8_t*>(p, 0);
+            if (F<uint32_t>(p, 0x18) == sender) {
+                F<uint8_t*>(p, 0) = nullptr;
+                if (uint8_t* last = F<uint8_t*>(n, 0xc)) F<uint8_t*>(last, 0) = p;
+                else F<uint8_t*>(n, 8) = p;
+                F<uint8_t*>(n, 0xc) = p;
+                ++F<int32_t>(n, 0x10);
+            } else {
+                NetPacket_Free(s, 0, p);
+            }
+            p = next;
+        }
+        if (!F<int32_t>(n, 0x10)) {
+            crt::operator_delete(n);
+            continue;
+        }
+        F<int32_t>(n, 0) = 0;
+        Kept* k = (Kept*)crt::operator_new(sizeof(Kept));
+        k->next = kept;
+        k->key = key;
+        k->list = n;
+        kept = k;
+    }
+    while (kept) {
+        Kept* k = kept;
+        kept = k->next;
+        Hash_Insert(F<HashMap*>(e, 0x2580), 0, k->key, (int32_t)(uintptr_t)k->list);
+        crt::operator_delete(k);
+    }
+}
 
 // 0x46b9f0. Network session s runs this frame's messages: the session's
 // clock (+0x9048) becomes tomorrow's date at the world's time, old
@@ -3563,7 +3623,10 @@ RT3_REPLACE(0x46c390, NetMsg_SendLobby);
 // 0x6cd8e8 set, 0x6cd96c cleared); a pending restart (0x6ce9bc) clears the
 // lobby's +0x97 and sets 0x6ce9c4. Returns 1.
 int32_t NetMsg_GameStarted() {
-    // BUGFIX (docs/known_bugs.md, "Fixed on purpose"): the host starts a saved game
+    // BUGFIX, ALTERED FROM THE ORIGINAL (game-breaking bug: file error when the game starts
+    // without the save). The original has no check here. It goes on with:
+    //     SetGlobal6cfeac();
+    // (docs/known_bugs.md, "Fixed on purpose", with the original code): the host starts a saved game
     // this client does not have, and does not transfer it (no 0x83): the game's own
     // refusal ("you do not have the required map"), shown by MpSession_ReportEvent,
     // which then leaves the session. The original refused such a client when it
@@ -4755,7 +4818,19 @@ int32_t __fastcall NetMsg_SessionEvent(uint8_t* msg) {
     case 4: {
         Obj_SetName8f48(g_session, 0, (const char*)Net_FindFlaggedPlayer() + 8);
         if (!g_world || !hook::As<void*>(g_messageLog)) break;
-        Net_DropOldMessages(g_session, 0, (uint8_t*)Engine_FirstListEntry(), 1);
+        // BUGFIX, ALTERED FROM THE ORIGINAL (game-breaking bug: desync after the host
+        // leaves a game of three or more players). The original line:
+        //     Net_DropOldMessages(g_session, 0, (uint8_t*)Engine_FirstListEntry(), 1);
+        // (docs/known_bugs.md, "Fixed on purpose"): it drops every stored message. The new
+        // host's notice (0x58, SendSessionNotice460) can be there already, before this
+        // event. Without it, this PC never clears the human flag (+0x1e1) of the player
+        // who left, and the others do. When another PC became the host, what that PC sent
+        // is kept; all else is dropped as before. The new host itself runs the original line.
+        uint8_t* own = (uint8_t*)Engine_FirstListEntry();
+        if (F<int32_t>(own, 0x48) == F<int32_t>(F<uint8_t*>(msg, 8), 0x48))
+            Net_DropOldMessages(g_session, 0, own, 1);
+        else
+            Net_DropMessagesNotFrom(g_session, 0, own, F<uint32_t>(F<uint8_t*>(msg, 8), 4));
         CancelMouseAction();
         uint8_t* p = F<uint8_t*>(msg, 8);
         if (F<int32_t>(Engine_FirstListEntry(), 0x48) == F<int32_t>(p, 0x48)) {
@@ -4876,7 +4951,11 @@ int32_t __fastcall NetMsg_ScenarioInfo(uint8_t* msg) {
     if (crt::stricmp((const char*)g_newGame + 0x11, name)) {
         found = Scenario_SelectByName(name);
         changed = 1;
-        // BUGFIX (docs/known_bugs.md, "Fixed on purpose", with the original code): a
+        // BUGFIX, ALTERED FROM THE ORIGINAL (game-breaking bug: a transferred save the client
+        // does not have cannot be played). The original has no check here: found stays 0, so it
+        // keeps its own map. It goes on (after this block) with:
+        //     if (g_6d127c == 3) {
+        // (docs/known_bugs.md, "Fixed on purpose"): a
         // saved game this client does not have is taken as found, under the host's
         // title, as the host can transfer it at the start. The original then kept its
         // own map, with the folder of saves left selected by the failed lookup: it

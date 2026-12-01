@@ -755,7 +755,8 @@ int32_t Cmd_TogglePause() {
 }
 RT3_REPLACE(0x440880, Cmd_TogglePause);
 
-// 0x4408b0 / 0x4408d0 (dev commands). Save the world (quick / flag 1).
+// 0x4408b0 / 0x4408d0 (hotkeys F7 / Shift+F7). The save dialog (flags 0) / the
+// quick save (flags 1).
 int32_t Cmd_SaveWorld() {
     if (uint8_t* w = g_world) World_Save(w, 0, nullptr, 0, nullptr);
     return 0;
@@ -1156,7 +1157,8 @@ int32_t Hotkey_SpeedDown() {
 }
 RT3_REPLACE(0x441a80, Hotkey_SpeedDown);
 
-// 0x441ac0 / 0x441af0 (hotkeys). Quick load (flags 0 / 1) in a game unless
+// 0x441ac0 / 0x441af0 (hotkeys F8 / Shift+F8). The load dialog (flags 0) / the
+// quick load (flags 1) in a game unless
 // a modal window is up (0x6d401c +0xc64).
 int32_t Hotkey_QuickLoad() {
     if (g_world && F<int32_t>(g_windowManager, 0xc64) <= 0)

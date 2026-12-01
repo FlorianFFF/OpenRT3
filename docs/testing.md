@@ -47,8 +47,10 @@ terrain painter (fills, ocean and land, undo); `tools/actions_menus.txt` first v
 and the credits, `tools/actions_menus2.txt` the new and saved scenario screens, the LAN screen and
 the settings. `tools/actions_ledger.txt` opens every page of the ledger (the modal report
 window) with its key command, and a player's detail page from the player list. `tools/actions_commands.txt` runs key
-commands no other script does: the cheat and city prompts, screenshots, the consist editor, and a
-quick save with a quick load. `--sound` turns the effects and music on (the game's audio session muted), so the
+commands no other script does: the cheat and city prompts (with typed names), screenshots, the
+consist editor, a game saved by name in the save dialog, the load dialog, and a quick save with a
+quick load. `tools/actions_packed.txt` saves a compressed game and loads it back: the developer
+menu's option for packed games (0xe104) is on meanwhile. `--sound` turns the effects and music on (the game's audio session muted), so the
 sound code runs too.
 
 Before saving, the harness clears record bytes that the original fills from stack leftovers and
@@ -110,6 +112,9 @@ own sockets send to another address to 127.0.0.1 (DirectPlay has its own: the sc
 Requests to the host must go to the host only (`call 407870`, Net_SendToHost): one sent to every PC is relayed
 by the sender as well. `--client-frames=<n>` / `--host-frames=<n>` let one player leave early
 (`--client-quit` / `--host-quit`: by closing the game; otherwise its process just ends).
+`--<role>-holdhost=<ms>` (`client`, `client2`, ...) lets that player hear of a new host only after the new host's notice
+(0x58) is stored, or after that time. It forces the order of the host-leave desync in [known_bugs.md](known_bugs.md),
+and needs a newer test harness than the one in this repository.
 `tools/mp_client_drop.txt` (with `mp_host_lobby.txt`, `--client=rewrite --gamespy`) changes its name, is dropped by the chat
 server, connects again by itself, joins and plays. `tools/gsserver.py --refuse-games` refuses a host's game. `--players=3` / `=4` adds clients with a mirror, a port and a name of
 their own (`--client2=orig|rewrite`, `--client2-script=<file>`); each must pass its own weekly checks. Every player's
@@ -118,6 +123,12 @@ mirror is brought up to date first. A game that crashes ends the run at once. A 
 apply when they arrive, not at a fixed tick, so the scripts only send ones that change nothing a
 weekly check compares (same names and colours, an empty cell, money, invalid ids); the original against
 itself stays in sync with them, and so do both mixed pairings.
+
+`tools/mp_host_railty3.txt` / `tools/mp_client_railty3.txt` with `--railty3` play as the Railty3 launcher
+does: the Railty3Server's own `gameserver.js` (from the folder above this repository, or `--gameserver=<file>`)
+runs unchanged, with every socket kept on this PC (`tools/railty3_local.js`; it needs Node, or VS Code, which runs
+as Node). The host is started with `-h`; once the server lists its game, the client is started with `-c` and the
+host's LAN address from the list. `--name=<name>` gives the players another name than the PC's.
 
 **Coverage**: simcheck records which original functions ran (a one-shot breakpoint on each),
 and `build.bat test` does the same for the difftests when `RT3RE_COVERAGE` is set.
