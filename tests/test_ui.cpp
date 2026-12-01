@@ -22469,6 +22469,96 @@ DIFFTEST(game_TrainTickWear) {
 }
 
 namespace rt3 {
+int32_t __fastcall Obj_CargoBonus(void* o, int, int32_t i, uint32_t company, uint32_t player, uint32_t region);
+int32_t __fastcall Obj_Get21(void* o);
+int32_t __fastcall Obj_Get25(void* o);
+}
+
+namespace {
+// As the game's (0x436710): without a player, the company's own (company 2 has player 6).
+int32_t __fastcall FakeCostBonus(void* o, int, int32_t i, uint32_t company, uint32_t player, uint32_t region) {
+    Logf("bonus %d %u %u %u", i, company, player, region);
+    const uint32_t p = player ? player : company == 2 ? 6 : 0;
+    return (int32_t)((company * 7 + p * 3 + i * 5 + region) % 9) - 4;
+}
+int32_t __fastcall FakeCostGet21(void* o) {
+    Logf("get21");
+    return *(int32_t*)((uint8_t*)o + 0x21);
+}
+int32_t __fastcall FakeCostGet25(void* o) {
+    Logf("get25");
+    return *(int32_t*)((uint8_t*)o + 0x25);
+}
+} // namespace
+
+// Train_RunningCost. Without a network session: the original's calls and result. With one
+// (the BUGFIX): the bonuses of the train's company 2, whatever this PC's company and player,
+// and the result the original has on the PC of that company.
+DIFFTEST(game_TrainRunningCostOwner) {
+    UiTrace t;
+    t.Add(0x518140, (void*)&rt3::Collection_Get, (void*)&FakeB139Get);
+    t.Add(0x41adb0, (void*)&rt3::Obj_Ref388, (void*)&FakeB139Ref);
+    t.Add(0x44ad60, (void*)&rt3::Map_GridByte, (void*)&FakeB139Grid);
+    t.Add(0x455800, (void*)&rt3::Obj_CellX, (void*)&FakeB139CellX);
+    t.Add(0x455810, (void*)&rt3::Obj_CellY, (void*)&FakeB139CellY);
+    t.Add(0x436710, (void*)&rt3::Obj_CargoBonus, (void*)&FakeCostBonus);
+    t.Add(0x4337a0, (void*)&rt3::Obj_Get21, (void*)&FakeCostGet21);
+    t.Add(0x4337b0, (void*)&rt3::Obj_Get25, (void*)&FakeCostGet25);
+    static uint8_t world[0x4c00], train[0x200], tabs[3][0x10], session[0x10];
+    const uint32_t at[] = { 0x6cec78, 0x62be10, 0x6ada84, 0x62ba84, 0x6cd8d8 };
+    uint8_t* saved[5];
+    for (int k = 0; k < 5; ++k) saved[k] = *(uint8_t**)at[k];
+    *(uint8_t**)0x6cec78 = world;
+    *(uint8_t**)0x62be10 = tabs[0];
+    *(uint8_t**)0x6ada84 = tabs[1];
+    *(uint8_t**)0x62ba84 = tabs[2];
+    typedef float(__fastcall * CostFn)(uint8_t*);
+    // The result's bits; the calls go to `log`.
+    auto run = [&](CostFn fn, bool online, int32_t company, int32_t player, std::string& log) {
+        *(uint8_t**)0x6cd8d8 = online ? session : nullptr;
+        *(int32_t*)(world + 0x21) = company;
+        *(int32_t*)(world + 0x25) = player;
+        uint32_t bits = 0;
+        log = t.Run([&] {
+            volatile float r = fn(train);
+            bits = *(uint32_t*)&r;
+            Logf("cost %08x", bits);
+        });
+        return bits;
+    };
+    const CostFn exe = (CostFn)0x4ac460, ours = &rt3::Train_RunningCost;
+    const int32_t locals[][2] = { { 2, 6 }, { 7, 4 }, { 0, 3 }, { 0, 0 } };  // this PC's company and player
+    for (int it = 0; it < 96; ++it) {
+        memset(train, 0, sizeof train);
+        memset(world, 0, sizeof world);
+        *(int32_t*)(world + 0x4b03) = it % 16 == 15;
+        *(uint16_t*)(world + 0xd) = (uint16_t)(1900 + it % 5);
+        *(int32_t*)(train + 0x41) = it % 12 == 11 ? 4 : 5;  // 4: no such car, so no region
+        *(int32_t*)(train + 0x51) = 2;
+        *(int32_t*)(train + 0xd4) = 1900;
+        *(float*)(train + 0xb8) = 37.5f * (it % 7);
+        *(float*)(train + 0xe0) = it % 3 ? 0.5f : 0.0f;
+        *(float*)(train + 0xdc) = 0.25f * (it % 6);
+        train[0x197] = (it >> 3) & 1;
+        *(int32_t*)(g_b139Eng + 0x10) = it % 4;
+        *(int32_t*)(g_b139Eng + 0x18) = it % 11;
+        *(uint32_t*)(g_b139Type + 0x126) = 4;
+        std::string ref, log, orig;
+        const uint32_t owner = run(exe, true, 2, 6, ref);
+        for (const auto& l : locals) {
+            run(exe, false, l[0], l[1], orig);
+            run(ours, false, l[0], l[1], log);
+            CompareLogs(orig, log, "train running cost, single player", it);
+            EXPECT_EQ(owner, run(ours, true, l[0], l[1], log), "case %d, company %d, player %d", it, l[0], l[1]);
+            if (!*(int32_t*)(world + 0x4b03))
+                EXPECT_EQ(1, (int)(log.find("get2") == std::string::npos && log.find("bonus 85 2 0 ") != std::string::npos),
+                          "case %d: calls %s", it, log.c_str());
+        }
+    }
+    for (int k = 0; k < 5; ++k) *(uint8_t**)at[k] = saved[k];
+}
+
+namespace rt3 {
 void __fastcall Input_PushEvent(uint8_t* in, int, const uint32_t* ev);
 void __fastcall Input_DetectDoubleClick(uint8_t* in, int, const uint32_t* ev);
 }

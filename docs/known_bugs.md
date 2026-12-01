@@ -37,7 +37,6 @@ makes the rewrite differ from the original on purpose: it goes under "Fixed on p
 |---|---|---|
 | `Map_UpdateBlockMask` (0x454d70) clamps the far edge of its block only when the near edge is already past it. In the map's last row it reads the row past the end of the two bit grids (+0x2139 / +0x213d), whatever follows them in memory. | bits 0x0c of the flags of the tree cells at that edge vary from run to run, in the original as well (they are saved with the map) | kept as in the original. The rewrite marks the cells that read past the end, and simcheck leaves out those two bits only. Proof, over every byte of every tree block: `actions_loadback.txt` in 12 game runs (8 of them the original): the 89 marked blocks, and no others, vary (350 of their 356 marked cells, only in bits 0x0c), all 89 of them in the original alone; `actions_commands.txt` in 9 game runs, on a save left by an earlier run: the same for 6 blocks and 12 cells |
 | A train order request (multiplayer message 0x41, as the train window sends it) whose stop names station 0: `NetMsg_InsertOrder` inserts it on every PC and the game then reads through a null station record (address 4). The game's own window never sends station 0, but a faulty or hostile client could crash every PC this way. | the original host crashes (seen in `tools/mpcheck.py` with the original on both PCs) | kept as in the original; the two-player script uses station 1 |
-| `Train_RunningCost` (0x4ac460) is the chance of a train breakdown. Its reliability bonuses (effects 0x55 and 0x56 + engine kind) are those of the local player and company (`Obj_Get25` / `Obj_Get21`), not of the train's owner, and the simulation uses the result for the breakdowns of every train (Train.cpp, after `t[0x1c5]` reaches 0x28). | possible desync in multiplayer, when a scenario gives these bonuses to only some players or companies. Without such bonuses there is no difference, so this does not explain the missing buildings | open: found by reading the code (2026-11-30), not tested |
 | `Table9_Append` (0x468c10) does not check the size of the lists of weekly checks (two of 512 entries in each player's record, up to its message table pointer, +0x2580). | None is known in the released game: the weekly check is off there (0x6cd8ec is 0), so the lists stay empty. Of the direct writes to 0x6cd8ec and 0x6cd918, those found do not turn it on; writes through a computed address would not be found. The harness turns the check on, and then a client about a year or more behind overwrote that pointer and crashed (see Fixed) | open; kept as in the original |
 
 ## Fixed on purpose (the rewrite differs from the original)
@@ -56,6 +55,7 @@ original has none and shows how it goes on.
 | **Crash when a player changes its name in the internet lobby.** The session worker (mode 6) changes the nick with a blocking call, which runs the GameSpy peer until the server answers. The main loop runs the same peer every frame at the same time (`Session_Update`). The peer is not safe for two threads. | The main loop leaves the peer alone while the worker changes the name (`Session_Update`). |
 | **Desync after the host leaves a game of three or more players.** The new host sends a notice (0x58) to run at a set game minute: every PC then clears the human flag (+0x1e1) of the player who left (`NetMsg_ReleaseSlots`). When another PC handles the host change (`NetMsg_SessionEvent`, event 4), it first deletes every message that waits. If the notice has already arrived, it is lost, and only that PC keeps the flag set: the players checksum (0x46dd10) differs from then on. The released game does not check this, so it would show no pause, but the AI's turn (`0x4073a0`) reads the flag. | When another PC became the host, the messages from that PC are kept (`Net_DropMessagesNotFrom`, not in the original); all others are deleted as before. The new host itself runs the original code. Proven with this order of the messages forced on purpose, with and without the fix (see below). An original guest can still lose the notice: **every guest needs the rewrite**. |
 | **Desync when a client falls more than about 500 game days behind the host.** Each PC keeps the messages that wait for their game minute in a table with room for 512 minutes (made in `Net_PlayerJoined`). The host's clock message (0x67) takes about one place a day. When the table is full, `Hash_Insert` drops the next new minute without an error, and all its messages with it. If one is the month's new buildings (0x72, `NetMsg_PlaceBuildings`), the client never gets them. The buildings (0x46de80) and the random seed (0x46de40) then differ from the host's. The released game does not check this, so it shows no pause. | The table has no limit (size 0, as the game's other tables without one): each entry comes from the heap. Proven with and without the fix (see below). An original guest can still lose messages: **every guest needs the rewrite**. |
+| **Desync when one company or player has a reliability bonus.** A scenario event can give a company, a player or a territory a bonus (effects 0x55, and 0x56 + the engine kind) that changes how often trains break down. `Train_RunningCost` (0x4ac460) gives the chance of a breakdown of every train (`Train_TickWear`), on every PC. It takes the bonuses of the company and the player **of this PC** (`Obj_Get21` / `Obj_Get25`), not of the train's company. So the PCs have different chances for the same train, and one can have a breakdown that another does not. The released game does not check this, so it shows no pause. | In multiplayer (a network session, `g_session`), the bonuses of the train's company, and of the player it belongs to, count. In single player the original code runs: there the result is as in the original, for the trains of other companies too. Proven with and without the fix (see below). An original host or guest still takes its own bonuses: **every player needs the rewrite**. |
 
 ### Proof: the save transfer
 
@@ -241,7 +241,7 @@ version. On the build of the 12 games above, all 858 difftests pass, and so do 2
 multiplayer checks: playing, the ban and the lobby (12), the dropped connection (2), a player leaving (16), 3 and 4
 players (12), and 6 of 8 save transfers. The other 2 had an original guest without the save (a bug of the original,
 see above). Those checks could miss a sync pause inside a dialog (see Fixed). They ran again with the stricter
-`mpcheck`, see "The checks on the build with both fixes" below.
+`mpcheck`, see "The checks on the build with the first two fixes" below.
 
 Two earlier tries to force the order do not count: they made
 DirectPlay's callback itself wait, and then DirectPlay also kept the 0x58 back until it returned. The order was then
@@ -318,9 +318,67 @@ how often a client gets that far behind. Nothing was found in the code that make
     if (!n) return;  // BUG: the pool is full, and the message is lost without an error
 ```
 
-### The checks on the build with both fixes
+### Proof: a reliability bonus of one company
 
-2026-12-01, one build for all of them, with the stricter `mpcheck` (a sync pause fails a run) and the held check
+Two players; the host founds a company (id 2, the second in the list) and runs a train (from
+`tools/mp_host_play.txt`); the client has no company. On 1900-6-1 both PCs call the same setter that events use
+(`Effects_Apply`, 0x4315d0) for a bonus 0x55 of -10: for the host's company (0x424050), or, as a control, for the
+world (0x434000), which is the same for every PC. This is forced: it shows what such a bonus does, not how often a
+game has one. Whether one of the game's own scenarios gives such a bonus is not checked. A new train cannot break
+down before July of the next year, so shorter games cannot show this.
+
+Short games logged the chance of the same train on both PCs, before and after the bonus was set. Both PCs had the
+bonus (-10) of the company; the local company is 2 on the host and none (0) on the client:
+
+| Host / client | Host: before -> after | Client: before -> after |
+|---|---|---|
+| original / original | 0.0000679 -> 0.0003056 (4.5 times) | 0.0000679 -> **0.0000679** |
+| rewrite / rewrite with the fix | 0.0000679 -> 0.0003056 | 0.0000679 -> 0.0003056 |
+| original / rewrite with the fix | 0.0000679 -> 0.0003056 | 0.0000679 -> 0.0003056 |
+
+The long games (16,000 frames, to October 1902; a game stops at the sync pause):
+
+| Bonus | Host / client | Build | Games | Result |
+|---|---|---|---|---|
+| company | original / original | before the fix | 3 | desync in all 3 |
+| company | rewrite / rewrite | before the fix | 2 | desync in both |
+| world (control) | original / original | before the fix | 3 | in sync (132, 132 and 133 checks); `Train_RandomMishap` ran on both PCs |
+| none (control) | original / original | before the fix | 1 | in sync (132 checks) |
+| company | rewrite / rewrite | **with the fix** | 3 | in sync (133, 132 and 133 checks) |
+| company | rewrite / rewrite, only `Train_RunningCost` original (`--off=`) | with the fix | 3 | desync in all 3 |
+| company | original / original | with the fix | 1 | desync |
+| company | original / rewrite | with the fix | 2 | in sync (129 and 126 checks): the host has the train's company, so the original takes the right bonus there |
+| company | rewrite / **original** | with the fix | 2 | desync in both: the original client has no such bonus |
+| world (control) | rewrite / rewrite; original / rewrite | with the fix | 1 each | in sync (131 checks in both) |
+
+In all 11 desyncs the first difference is the trains checksum (0x46e250) on 1901-7-15, the first or second week in
+which the train can break down. The mixed games with an original host are in sync only because its company owns the
+train. Coverage counts only original functions, so it does not show the rewrite's calls; that its calculation runs
+shows in the short games. Two earlier trial games do not count: there the bonus went to the first company in the
+list, which does not own the train, and both PCs had the same chance.
+
+The difftest `game_TrainRunningCostOwner` checks that without a network session the calls and the result are the
+original's, and that with one the result is, for any local company and player, the one the original has on the PC of
+the train's company.
+
+### The original code: the breakdown chance
+
+`Train_RunningCost` (0x4ac460), from the train's engine and regions on; it has no test for a network session:
+
+```cpp
+    uint32_t r1 = EngineRegion(t);
+    uint32_t r2 = EngineRegion(t);
+    void* w = hook::As<void*>(g_world);
+    int32_t p = Obj_Get25(w);  // BUG: this PC's player and company, not the train's
+    int32_t b = Obj_CargoBonus(w, 0, F<int32_t>(et, 0x10) + 0x56, Obj_Get21(w), p, r2);
+    p = Obj_Get25(w);
+    b += Obj_CargoBonus(w, 0, 0x55, Obj_Get21(w), p, r1);
+    int32_t step = F<int32_t>(et, 0x18) + b;  // 0 to 10; the chance is 4.5 (0) to 0.075 (10) times the base
+```
+
+### The checks on the build with the first two fixes
+
+2026-12-01, before the breakdown fix, one build for all of them, with the stricter `mpcheck` (a sync pause fails a run) and the held check
 lists. It differs from the build of the 14 lag games only in a comment:
 
 | Check | Games | Result |
@@ -338,13 +396,35 @@ lists. It differs from the build of the 14 lag games only in a comment:
 | through the Railty3Server's `gameserver.js`, run locally, all 4 pairings | 4 | in sync (8 or 9 checks) |
 | the save-game checks | 27 | all match |
 
-Most of these multiplayer games are short, and none has several companies that trade for years. They cannot show
-that no other desync exists.
+### The checks on the build with all three fixes
+
+2026-12-01, the build with the breakdown fix, one build for all of them, with the `mpcheck` that stops at the sync
+pause:
+
+| Check | Games | Result |
+|---|---|---|
+| difftests | - | 860 pass; none of the 1,203 leaf functions differ |
+| the reliability bonus | 13 | as expected, with and without the fix (see its proof above) |
+| playing, the ban and the lobby, all 4 pairings | 12 | in sync |
+| dropped by the chat server, then playing | 2 | in sync |
+| save transfer, all 4 pairings, without the save and with an older one | 8 | 6 in sync, with the host's file. The other 2 (an original guest without the save) have the file error of the original (see above) |
+| the guest or the host leaves | 16 | passed. After the host leaves there is no second PC to compare with |
+| 3 and 4 players (starting and playing) | 12 | in sync |
+| through the Railty3Server's `gameserver.js`, run locally, all 4 pairings | 4 | in sync (8 or 9 checks) |
+| the save-game checks | 27 | all match |
+
+The forced host change and the games 600 days behind were not run again on this build: their last games are those
+in the table before this one. The breakdown fix only changes `Train_RunningCost`. The play game with a rewritten host
+and an original client had 32 checks, all equal; the other three play games had 21 or 22. Why is not known.
+
+Most of the multiplayer games in both tables are short, and none has several companies that trade for years. They
+cannot show that no other desync exists.
 
 ## Fixed
 
 | What | Fix |
 |---|---|
+| `mpcheck` reported the game's sync pause ("Out of Sync") only when the game was over, so the box stayed on the screen for minutes. | The run ends at the pause (looked for every 2 seconds) and names the first check that differed. `--play-on-desync` plays on, for games that must desync. Three real games: one that must desync stopped (93 s); with the option it played all 20,000 frames on both PCs and still counted as a desync; one in sync still passed |
 | **The weekly check, which only the harness turns on, overwrote the game's memory** when a client was about a year or more behind: the host's checks filled a list of 512 entries without a size check (`Table9_Append`). The client then crashed. With the original on both PCs, 400 days behind, a write watchpoint saw the game's own 0x468c3f and 0x468bc2 overwrite the record's message table pointer, and the client crashed on the last value written when the host left. Six games with the table fix (600 days) crashed after the host had gone. Three long games nobody plays in crashed in 1914, each in another place. | The harness holds the checks that do not fit, in order, and hands them over when there is room; none is skipped. `CHECKLIST OVERFLOW` fails a run of `mpcheck`. No crash since: 2 of 2 games at 400 days in a first test, the 14 above, and 3 of 3 long games (to 1947). In the long ones the overwritten memory was not watched, so there the cause is shown only by the games before and after. The game's code is as in the original |
 | **`mpcheck` said "IN SYNC" for a game in the sync pause.** The harness did not log checks while a dialog was open, but a network game plays on there. An original/original game 600 days behind had really desynced. Earlier multiplayer passes could have missed a desync this way. | The harness logs the checks inside dialogs too, and the sync pause itself (`SYNCPAUSE`), which fails the run as a desync |
 | `mpcheck` reported crashes as STALLED when the last game closed before its next look at the logs. A 400-day control game with the original on both PCs was first taken for a stall this way. | It reads the rest of every log after the games have closed. Seven kept logs that end in a crash, replayed through `mpcheck` with the crash left for that last read: all 7 are reported as crashes, and as STALLED without the last read. Three games that passed still pass |

@@ -3067,10 +3067,29 @@ RT3_NOINLINE float __fastcall Train_RunningCost(uint8_t* t) {
     uint32_t r1 = EngineRegion(t);
     uint32_t r2 = EngineRegion(t);
     void* w = hook::As<void*>(g_world);
-    int32_t p = Obj_Get25(w);
-    int32_t b = Obj_CargoBonus(w, 0, F<int32_t>(et, 0x10) + 0x56, Obj_Get21(w), p, r2);
-    p = Obj_Get25(w);
-    b += Obj_CargoBonus(w, 0, 0x55, Obj_Get21(w), p, r1);
+    int32_t b;
+    if (g_session) {
+        // BUGFIX, ALTERED FROM THE ORIGINAL (game-breaking bug: desync in multiplayer when one
+        // company or player has a reliability bonus). The original has no test of g_session;
+        // in multiplayer too it goes on with:
+        //     int32_t p = Obj_Get25(w);
+        //     int32_t b = Obj_CargoBonus(w, 0, F<int32_t>(et, 0x10) + 0x56, Obj_Get21(w), p, r2);
+        //     p = Obj_Get25(w);
+        //     b += Obj_CargoBonus(w, 0, 0x55, Obj_Get21(w), p, r1);
+        // (docs/known_bugs.md, "Fixed on purpose"): the company and the player are this PC's,
+        // not the train's, and this result decides the breakdowns of every train
+        // (Train_TickWear). So each PC had another chance for the same train. Now the train's
+        // company (+0x51) counts, and (player 0) the player Obj_CargoBonus takes from it.
+        // Without a network session it is as in the original, below.
+        const uint32_t owner = F<uint32_t>(t, 0x51);
+        b = Obj_CargoBonus(w, 0, F<int32_t>(et, 0x10) + 0x56, owner, 0, r2);
+        b += Obj_CargoBonus(w, 0, 0x55, owner, 0, r1);
+    } else {
+        int32_t p = Obj_Get25(w);
+        b = Obj_CargoBonus(w, 0, F<int32_t>(et, 0x10) + 0x56, Obj_Get21(w), p, r2);
+        p = Obj_Get25(w);
+        b += Obj_CargoBonus(w, 0, 0x55, Obj_Get21(w), p, r1);
+    }
     int32_t step = F<int32_t>(et, 0x18) + b;
     if (step < 0) step = 0;
     if (step > 10) step = 10;

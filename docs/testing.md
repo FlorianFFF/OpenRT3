@@ -118,8 +118,8 @@ and needs a newer test harness than the one in this repository.
 `--<role>-behind=<days>` makes a client fall so many game days behind the host and then catch up, and
 `--<role>-watchrec` logs each write to the host record's message table pointer (+0x2580). Both need that newer
 harness too. It also holds the host's weekly checks while a player's list (512 entries, not checked by the game)
-has no room. `CHECKLIST OVERFLOW` in a log fails the run, and so does `SYNCPAUSE` (the game's sync pause), as a
-desync. `mpcheck` reads the rest of each log after the games have closed, so a crash at the very end is seen too.
+has no room. `CHECKLIST OVERFLOW` in a log fails the run. `SYNCPAUSE` (the game's sync pause) ends it at once, as a
+desync, and the first check that differed is printed (`--play-on-desync` plays on to the end). `mpcheck` reads the rest of each log after the games have closed, so a crash at the very end is seen too.
 `tools/mp_client_drop.txt` (with `mp_host_lobby.txt`, `--client=rewrite --gamespy`) changes its name, is dropped by the chat
 server, connects again by itself, joins and plays. `tools/gsserver.py --refuse-games` refuses a host's game. `--players=3` / `=4` adds clients with a mirror, a port and a name of
 their own (`--client2=orig|rewrite`, `--client2-script=<file>`); each must pass its own weekly checks. Every player's

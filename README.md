@@ -7,7 +7,7 @@
 **A decompilation of Railroad Tycoon 3, rebuilt function by function in C++. It runs on your original game data.**
 
 ![Game code rewritten](https://img.shields.io/badge/game%20code-4416%2F4416%20functions-2ea44f)
-![Differential tests](https://img.shields.io/badge/difftests-859%20passing-2ea44f)
+![Differential tests](https://img.shields.io/badge/difftests-860%20passing-2ea44f)
 ![Target](https://img.shields.io/badge/target-RT3.exe%201.06-blue)
 ![Platform](https://img.shields.io/badge/platform-Windows%20x86-lightgrey)
 ![Language](https://img.shields.io/badge/C%2B%2B-MSVC%202019-00599C)
@@ -48,9 +48,9 @@ function at a time, so the game stays playable the whole way through.
 | Engine code (`Misc.cpp`, `Render.cpp`, …) | ✅ | rewritten |
 | All game functions | ✅ | 4,416 of 4,416, all of the game's machine code ([docs/progress.md](docs/progress.md)) |
 | Reads of never-written locals | 🟡 | where the original reads stack leftovers, the rewrite uses 0 and counts the path (`g_unwrittenReads`); exact only with byte matching |
-| Differential tests | ✅ | 859 tests, plus a generic test of 1,203 leaf functions |
+| Differential tests | ✅ | 860 tests, plus a generic test of 1,203 leaf functions |
 | Save-game, scenario and map-editor runs | ✅ | the same writes and the same Direct3D frames as the original |
-| LAN multiplayer, 2 to 4 players | 🟡 | original and rewrite together, in sync in most runs: 2 players (companies, stations, track, a train, players leaving), 3 and 4 players (starting and playing). Two desyncs of the original are fixed, if every guest has the rewrite: after the host leaves a 3-player game, and when a client falls more than about 500 game days behind (it lost the month's new buildings). Open: two older desyncs without a known cause, and a possible one in the train breakdowns. Long games with trains and several companies are not tested yet. The save transfer works, with one bug of the original fixed ([docs/known_bugs.md](docs/known_bugs.md)) |
+| LAN multiplayer, 2 to 4 players | 🟡 | original and rewrite together, in sync in most runs: 2 players (companies, stations, track, a train, players leaving), 3 and 4 players (starting and playing). Three desyncs of the original are fixed. Two need the rewrite on every guest: after the host leaves a 3-player game, and when a client falls more than about 500 game days behind (it lost the month's new buildings). The third needs it on every PC: train breakdowns when one company or player has a reliability bonus. Open: two older desyncs without a known cause. Long games with trains and several companies are not tested yet. The save transfer works, with one bug of the original fixed ([docs/known_bugs.md](docs/known_bugs.md)) |
 | Side-by-side coverage | 🟡 | of 4,405 functions, the original of 4,275 ran in game checks, of 127 only in difftests, and of 3 in neither ([docs/coverage.md](docs/coverage.md)) |
 | Own process (`OpenRT3.exe`) | ✅ | loads the game image itself and runs our code in it |
 | Numeric constants and tables in our own code | 🟡 | read from our own copy of the game's read-only data, made from your RT3.exe at build time; strings and vtables still from the game image ([docs/imagedeps.md](docs/imagedeps.md)) |

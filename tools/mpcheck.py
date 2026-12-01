@@ -264,6 +264,11 @@ def main():
                 if expect and line.startswith("harness:") and "GAMEBOX" in line and expect in line:
                     expected_seen = True
                     continue
+                # The game's sync pause (Out of Sync) ends the run at once too. A game that
+                # must desync can play on for its whole log: --play-on-desync.
+                if line.startswith("SYNCPAUSE ") and "--play-on-desync" not in sys.argv:
+                    failed = f"{role}: DESYNC: the game's sync pause: {line[:60].strip()}"
+                    break
                 if line.startswith("harness:") and any(k in line for k in failures):
                     failed = f"{role}: {line[9:].strip()}"
                     break
@@ -290,6 +295,12 @@ def main():
         failed = "; ".join(f"{r}: crashed: {l}" for r, l in crash.items())
     if failed:
         print(f"FAILED at once: {failed}")
+        for r in roles()[1:]:  # the check that differed (it can be another PC's)
+            log = game_of(r) / f"mp_{r}.log"
+            for l in log.read_text(errors="replace").splitlines() if log.exists() else []:
+                if l.startswith("S ") and not l.rstrip().endswith("mismatch"):
+                    print(f"  {r}: first mismatch: {l}")
+                    break
         close_games()
         return 1
     close_games()
