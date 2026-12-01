@@ -4784,9 +4784,11 @@ RT3_REPLACE(0x46f410, CancelMouseAction);
 // (host migrated) takes the flagged player's name as host and, in a game,
 // drops old messages, cancels the mouse action and reports it (string 0xb77
 // when this peer became host, which also tells the others; else 0xb78); 5
-// takes the flagged player's name; 6 (player joined) caps the AI slots and in
-// a game logs the arrival (own: its line +0x78; others: string 0xb76, giving
-// them the first free colour slot 0x9864 and, as host, the notice). Always 1.
+// (player joined) takes the flagged player's name; 6 (player left) caps the AI
+// slots and in a game logs it (own: its line +0x78; others: string 0xb76, with
+// the profile index of the player who left in the first free slot of 0x9864
+// and, as host, the notice). It ends with that player's old messages dropped
+// (Net_DropOldMessages). Always 1.
 int32_t __fastcall NetMsg_SessionEvent(uint8_t* msg) {
     uint8_t* gs = g_session;
     switch (F<int32_t>(msg, 0x10)) {

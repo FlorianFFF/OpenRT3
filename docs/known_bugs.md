@@ -21,7 +21,6 @@ makes the rewrite differ from the original on purpose: it goes under "Fixed on p
 | What | Seen in | Status |
 |---|---|---|
 | Random desyncs. (1) The original as host and the rewrite as client, 1 mismatch in 3 weekly checks; later runs were in sync. (2) **The original on both PCs**, once (2026-11-30): the companies checksum (0x46dbd0) on 1900-4-15, so this one is not the rewrite's. 16 requests of `mp_client_play.txt` went to every PC; the game sends 14 of them to the host only, and no sender was found for the other two (0x1f, 0x7b). Their handlers relay without asking whether they run on the host, so the client relayed each a second time, with its own time stamp. They go to the host now. A likely cause, not a proven one: the logs of both runs are gone. | `tools/mpcheck.py mp_host_play.txt mp_client_play.txt 3000` | open: cause not proven. Failed runs now keep both logs (`out/mp_failures/`), with the company values behind that checksum (the harness's "Y" lines) |
-| A desync after almost three game years (the buildings checksum, 0x46de80, and once 0x46de40 too), in a game nobody plays in: the original as host (fake clocks, fresh heap blocks zeroed), the rewrite as client on the real clock (heap not zeroed). The first mismatch was listed on 1902-11-8 both times, and both runs ended in the sync pause. In the watching-only run all 94 checks before that date matched and all 19 from it on failed: it is permanent. The random seed (0x46de40) first differed a month later, on 1902-12-8, in 9 of those 19. The other multiplayer checks end long before that date. | two runs on 2026-11-30: 14 of 106 and 19 of 113 weekly checks (one client only watched; the other also read the game's state and chatted) | Cause unknown. **The rewrite on both sides desyncs too** (third run, same day, client only watching: 21 of 114 checks, first on 1902-12-8, so the first date varies), so a difference between the original and the rewrite is not needed. That run logged every building at each check (`blog=19021001`, `out/livetest/20261130_210134_rewrite`): all 1135 are identical on 1902-12-1; on 12-8 the host has 5 more (ids 1136-1140: a cattle farm, three houses, a school) and the client none of them, while the first 1135 are still identical. They are still missing on 1903-1-1, and by 1-8 the host has 1141 and the client 1135. That fits the monthly city growth (0x71 -> 0x72, NetMsg_PlaceBuildings), which had worked on both the month before, but the message was not logged. Next: log 0x72 on both PCs when it is sent, received, filed by day (Msg_Queue), dropped (Net_DropOldMessages) and applied, with Sites_CanPlace's answer, to see whether the client never gets it, drops it or refuses the buildings. Not tried yet: the original on both PCs, and the same clocks and heap on both. Control (no agent, both PCs on the test clock, the same build): two players, 20,000 frames, to September 1905: the original on both PCs matched in 191 of 191 checks, the rewrite on both in 190 of 190. So this desync did not happen there; one game each does not rule it out, and what causes it is not known. |
 | Once, the client's Join click had no effect, so the host waited for a second player until the timeout. The lobby drops clicks while its session worker runs, and one event when its refresh is due; the lobby's events were not logged in that run, so this is not proven to be the cause. The scripts now wait (`waitlobby`) before every Host, Join and Start click, and every run logs the events. | `tools/mpcheck.py mp_host_play.txt mp_client_play.txt 3000` | watch for it |
 | `actions_company.txt` differed once in the drawing of frame 1 and matched in the next four runs. In one `simsuite --jobs=4` run `scenario2.gmc 3000` drew 464 frames differently (from frame 2637) and the two original runs of `ai_owned_lol.gmc 3000` gave different numbers of save writes (356457 / 356289); both matched when run alone. | `simcheck mature.gmc 400`, `simsuite --jobs=4` | open: the cause is not known. Failed runs now keep their traces and logs (`out/sim_failures/`) |
 | Two requests tried in `tools/mp_client_play.txt` (original host, rewrite client): message 0x11 (the host's lobby record back as message 2) in a running game leaves the client in a modal dialog Enter does not close. The game sends 0x11 in the lobby, and there it is tested (`mp_client_ban.txt`). And a company colour request 0x63 with company 0's colour (`m62be10.0@37`) desynced one weekly check: the host refuses it with an empty 0x64, and `NetMsg_CompanyColour` then restores the client's colour from 0x622094, which the scripted call (bypassing the colour window) had left at -1 (found by an outside review). The script now asks for a colour no company has, after raising the busy count 0x6d10a0 as the window does; rename and colour then match on both PCs, both ways round. Both left out. | `tools/mpcheck.py mp_host_play.txt mp_client_play.txt 3000` | open: find what message 2 opens in a running game; pass the full colour dword |
@@ -39,6 +38,7 @@ makes the rewrite differ from the original on purpose: it goes under "Fixed on p
 | `Map_UpdateBlockMask` (0x454d70) clamps the far edge of its block only when the near edge is already past it. In the map's last row it reads the row past the end of the two bit grids (+0x2139 / +0x213d), whatever follows them in memory. | bits 0x0c of the flags of the tree cells at that edge vary from run to run, in the original as well (they are saved with the map) | kept as in the original. The rewrite marks the cells that read past the end, and simcheck leaves out those two bits only. Proof, over every byte of every tree block: `actions_loadback.txt` in 12 game runs (8 of them the original): the 89 marked blocks, and no others, vary (350 of their 356 marked cells, only in bits 0x0c), all 89 of them in the original alone; `actions_commands.txt` in 9 game runs, on a save left by an earlier run: the same for 6 blocks and 12 cells |
 | A train order request (multiplayer message 0x41, as the train window sends it) whose stop names station 0: `NetMsg_InsertOrder` inserts it on every PC and the game then reads through a null station record (address 4). The game's own window never sends station 0, but a faulty or hostile client could crash every PC this way. | the original host crashes (seen in `tools/mpcheck.py` with the original on both PCs) | kept as in the original; the two-player script uses station 1 |
 | `Train_RunningCost` (0x4ac460) is the chance of a train breakdown. Its reliability bonuses (effects 0x55 and 0x56 + engine kind) are those of the local player and company (`Obj_Get25` / `Obj_Get21`), not of the train's owner, and the simulation uses the result for the breakdowns of every train (Train.cpp, after `t[0x1c5]` reaches 0x28). | possible desync in multiplayer, when a scenario gives these bonuses to only some players or companies. Without such bonuses there is no difference, so this does not explain the missing buildings | open: found by reading the code (2026-11-30), not tested |
+| `Table9_Append` (0x468c10) does not check the size of the lists of weekly checks (two of 512 entries in each player's record, up to its message table pointer, +0x2580). | None is known in the released game: the weekly check is off there (0x6cd8ec is 0), so the lists stay empty. Of the direct writes to 0x6cd8ec and 0x6cd918, those found do not turn it on; writes through a computed address would not be found. The harness turns the check on, and then a client about a year or more behind overwrote that pointer and crashed (see Fixed) | open; kept as in the original |
 
 ## Fixed on purpose (the rewrite differs from the original)
 
@@ -55,6 +55,7 @@ original has none and shows how it goes on.
 | **Crash when the chat server drops a player in the internet lobby.** The lobby's refresh, once a second, first refills the list of players (`Lobby_RefreshPlayers`). With none left, that restarts the session: the old one and its locks are deleted, and a worker connects again. The same refresh then fills the list of games (`GameList_Fill`) from the new session. As that one is not online yet, `Lobby_FreshList` takes the LAN way (`Net_ResetOutgoing`) and enters the deleted lock 0x6d4048. | The refresh leaves the list of games for the next time when the worker has just been started (`MpDialog_HandleEvent`). The player is connected again by itself. |
 | **Crash when a player changes its name in the internet lobby.** The session worker (mode 6) changes the nick with a blocking call, which runs the GameSpy peer until the server answers. The main loop runs the same peer every frame at the same time (`Session_Update`). The peer is not safe for two threads. | The main loop leaves the peer alone while the worker changes the name (`Session_Update`). |
 | **Desync after the host leaves a game of three or more players.** The new host sends a notice (0x58) to run at a set game minute: every PC then clears the human flag (+0x1e1) of the player who left (`NetMsg_ReleaseSlots`). When another PC handles the host change (`NetMsg_SessionEvent`, event 4), it first deletes every message that waits. If the notice has already arrived, it is lost, and only that PC keeps the flag set: the players checksum (0x46dd10) differs from then on. The released game does not check this, so it would show no pause, but the AI's turn (`0x4073a0`) reads the flag. | When another PC became the host, the messages from that PC are kept (`Net_DropMessagesNotFrom`, not in the original); all others are deleted as before. The new host itself runs the original code. Proven with this order of the messages forced on purpose, with and without the fix (see below). An original guest can still lose the notice: **every guest needs the rewrite**. |
+| **Desync when a client falls more than about 500 game days behind the host.** Each PC keeps the messages that wait for their game minute in a table with room for 512 minutes (made in `Net_PlayerJoined`). The host's clock message (0x67) takes about one place a day. When the table is full, `Hash_Insert` drops the next new minute without an error, and all its messages with it. If one is the month's new buildings (0x72, `NetMsg_PlaceBuildings`), the client never gets them. The buildings (0x46de80) and the random seed (0x46de40) then differ from the host's. The released game does not check this, so it shows no pause. | The table has no limit (size 0, as the game's other tables without one): each entry comes from the heap. Proven with and without the fix (see below). An original guest can still lose messages: **every guest needs the rewrite**. |
 
 ### Proof: the save transfer
 
@@ -239,7 +240,8 @@ The 45 random games above, and an earlier set of the same 12 forced games with t
 version. On the build of the 12 games above, all 858 difftests pass, and so do 27 save-game checks and these
 multiplayer checks: playing, the ban and the lobby (12), the dropped connection (2), a player leaving (16), 3 and 4
 players (12), and 6 of 8 save transfers. The other 2 had an original guest without the save (a bug of the original,
-see above). The games through the Railty3Server ran on an earlier build only.
+see above). Those checks could miss a sync pause inside a dialog (see Fixed). They ran again with the stricter
+`mpcheck`, see "The checks on the build with both fixes" below.
 
 Two earlier tries to force the order do not count: they made
 DirectPlay's callback itself wait, and then DirectPlay also kept the 0x58 back until it returned. The order was then
@@ -259,10 +261,93 @@ left to chance (one desync, one game in sync; both all original).
         // ...
 ```
 
+### Proof: a client far behind the host
+
+The harness gives the client slow frames until it is so many game days behind, then normal speed
+(`--client-behind=<days>`, `tools/mp_host.txt` / `tools/mp_client.txt`, 2 players, 20,000 frames). It logs how many
+places of the table are used, and every 0x72 that arrives and that is handled. The host leaves first. All 14 games
+ran on one build (2026-12-01), with the check lists held (see Fixed):
+
+| Host / client | Days behind | Games | 0x72 arrived -> handled | Result |
+|---|---|---|---|---|
+| original / original | 600 | 3 | 30 -> 26, 26 and 28 | the table is full (512 of 512); desync and sync pause in all 3 |
+| rewrite / rewrite, only `Net_PlayerJoined` (0x522ab0) original (`--off=`) | 600 | 3 | 30 -> 26, 25 and 26 | the same in all 3 |
+| original / original (control: the table is not full) | 400 | 2 | 89 -> 89 and 90 -> 90 | in sync (269 checks in both) |
+| original / rewrite with the fix | 600 | 3 | 112 -> 112, 110 -> 110 and 110 -> 110 | in sync (254, 257 and 259 checks) |
+| rewrite / rewrite with the fix | 600 | 3 | 102 -> 102, 101 -> 101 and 101 -> 101 | in sync (265, 264 and 265 checks) |
+
+In the six desyncs the first mismatch is between 1901-9-1 and 1901-10-15: the random seed, in four of them together
+with the buildings. None of the 14 games crashed, also not when the host left.
+
+This desync was first seen in games nobody plays in, with the host on the fast test clock and the client on the real
+clock, so the client falls decades behind. On 2026-11-30 they differed from 1902-11-8 or 1902-12-8 on, with the
+rewrite on both PCs too. One logged all buildings: on 1902-12-8 the client lacked the host's 5 new ones, and the
+1135 others were the same. Later games of this kind also logged the 0x72 messages. "Due" are the host's 0x72
+messages up to the last one the client handled or the last minute in its log:
+
+| Host / client | Minutes | 0x72 due | Handled | Result |
+|---|---|---|---|---|
+| original / rewrite without the fix (an earlier harness) | 20 | 64 | 39 | 25 missing; 9 of the others with other building counts; desync (28 checks with a mismatch) |
+| original / rewrite with the fix | 25 | 549 | 549 | same records and building counts; in sync, to 1947 (2185 checks in the log) |
+| rewrite / rewrite with the fix | 25 | 549 | 549 | the same (2193 checks in the log) |
+
+The last two ran on the build of the 14 games, and an earlier game with the fix and the held check lists gave the
+same result. These games are quiet (nobody plays in the long ones), and they show what happens at this distance, not
+how often a client gets that far behind. Nothing was found in the code that makes the host wait for a slow client.
+
+### The original code: the table of waiting messages
+
+`Net_PlayerJoined` (0x522ab0) makes the table, and `Msg_Queue` (0x46ab40) stores a message under its game minute:
+
+```cpp
+                Hash_Init((HashMap*)m, 0, 0x1f, 0x200);  // BUG: room for only 512 minutes
+                // ...
+
+    void** h = Hash_Get(F<void*>(ctx, 0x2580), key);
+    // ... (a minute that is already there takes any number of messages)
+    uint32_t* l = (uint32_t*)NewListHeader(key);  // a new minute: a new list with the message
+    // ...
+    Hash_Insert((HashMap*)(F<void*>(ctx, 0x2580)), 0, (uint32_t)(key), (int32_t)(l));
+    return 1;  // the same when it was dropped
+```
+
+`Hash_Insert` (0x53d960; the rewrite keeps it as it is, for the game's other tables):
+
+```cpp
+    HashNode* n = (HashNode*)PoolAlloc(m->pool);
+    if (!n) return;  // BUG: the pool is full, and the message is lost without an error
+```
+
+### The checks on the build with both fixes
+
+2026-12-01, one build for all of them, with the stricter `mpcheck` (a sync pause fails a run) and the held check
+lists. It differs from the build of the 14 lag games only in a comment:
+
+| Check | Games | Result |
+|---|---|---|
+| difftests | - | 859 pass; none of the 1,203 leaf functions differ |
+| 600 days behind, rewrite / rewrite with the original `Net_PlayerJoined` | 1 | 0x72: 30 -> 26; desync, as expected |
+| 600 days behind, original / rewrite with the fix | 1 | 0x72: 109 -> 109; in sync (260 checks) |
+| the forced host change without the fix (3 original / original, 3 rewrite with the original `NetMsg_SessionEvent`) | 6 | 0x58: 1 -> 0; desync and sync pause in all 6, as expected |
+| the forced host change with the fix (3 original / rewrite, 3 rewrite / rewrite) | 6 | 0x58: 1 -> 1; in sync, no sync pause |
+| playing, the ban and the lobby, all 4 pairings | 12 | in sync |
+| dropped by the chat server, then playing | 2 | in sync |
+| save transfer, all 4 pairings, without the save and with an older one | 8 | 6 in sync, with the host's file. The other 2 (an original guest without the save) have the file error of the original (see above) |
+| the guest or the host leaves | 16 | passed. After the host leaves there is no second PC to compare with |
+| 3 and 4 players (starting and playing) | 12 | in sync |
+| through the Railty3Server's `gameserver.js`, run locally, all 4 pairings | 4 | in sync (8 or 9 checks) |
+| the save-game checks | 27 | all match |
+
+Most of these multiplayer games are short, and none has several companies that trade for years. They cannot show
+that no other desync exists.
+
 ## Fixed
 
 | What | Fix |
 |---|---|
+| **The weekly check, which only the harness turns on, overwrote the game's memory** when a client was about a year or more behind: the host's checks filled a list of 512 entries without a size check (`Table9_Append`). The client then crashed. With the original on both PCs, 400 days behind, a write watchpoint saw the game's own 0x468c3f and 0x468bc2 overwrite the record's message table pointer, and the client crashed on the last value written when the host left. Six games with the table fix (600 days) crashed after the host had gone. Three long games nobody plays in crashed in 1914, each in another place. | The harness holds the checks that do not fit, in order, and hands them over when there is room; none is skipped. `CHECKLIST OVERFLOW` fails a run of `mpcheck`. No crash since: 2 of 2 games at 400 days in a first test, the 14 above, and 3 of 3 long games (to 1947). In the long ones the overwritten memory was not watched, so there the cause is shown only by the games before and after. The game's code is as in the original |
+| **`mpcheck` said "IN SYNC" for a game in the sync pause.** The harness did not log checks while a dialog was open, but a network game plays on there. An original/original game 600 days behind had really desynced. Earlier multiplayer passes could have missed a desync this way. | The harness logs the checks inside dialogs too, and the sync pause itself (`SYNCPAUSE`), which fails the run as a desync |
+| `mpcheck` reported crashes as STALLED when the last game closed before its next look at the logs. A 400-day control game with the original on both PCs was first taken for a stall this way. | It reads the rest of every log after the games have closed. Seven kept logs that end in a crash, replayed through `mpcheck` with the crash left for that last read: all 7 are reported as crashes, and as STALLED without the last read. Three games that passed still pass |
 | **`build.bat test` returned 0 when tests failed, and even when they did not compile.** It starts itself again through `tools/runlock.py`, and then had a bare `exit /b` in the same block, which returned 0 (shown with a command that returns 3, and with a build that must fail). This hid six failures of one difftest. | The exit code is passed on in a line of its own. The same failing build now returns 1 |
 | **The game's clock was negative in every check, and different in every run.** The game stored the start of its clock (0x6d3d14) from the real clock before the harness put its own in place, so `ClockMs` (0x51d890) was minus the time the PC had been on: three runs of the original gave -558964547, -558986813 and -559008813 ms, each with a start 2.7 to 2.8 s after its launch. A text box (0x55bfd0) closes when a time stamp (0xd973e8, normally 0) is later than its own start, so each closed at once, before any typing. The original and the rewrite did the same, so the checks matched. (In a normal game the clock starts at 0, so this does not happen to players.) | The harness moves the start, so the clock goes on from 60 s. All 26 save-game checks were run again: 24 matched at once; the other two, `messingbeforeai.gmc` and `actions_company.txt`, have rows of their own below |
 | The scripts' `type` never typed anything: the game makes characters from key presses (WM_KEYDOWN), and `type` sent WM_CHAR. With the clock above, the city search of `actions_commands.txt` searched for its own cursor (`|`), and the harness's watchdog pressed Enter, by the real clock. | `type` presses keys, and scripts can act in text boxes (the harness wraps their event fetch, 0x55c163, too). Typing "bos" finds Boston, "zzq" gives "There is no city with a name that begins with 'zzq'", and a game is saved by name: read in the log of the original. For the rewrite, the check compares with the original and matches, but it leaves out the frames drawn inside dialogs. A run in which the watchdog acts now fails |

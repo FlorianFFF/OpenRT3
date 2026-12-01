@@ -13227,7 +13227,15 @@ void* __fastcall FakeB36Take(uint8_t* q) {
     Logf("take %p", q);
     return g_b36Rec ? g_b36Player : nullptr;
 }
+int32_t g_b36Side, g_b36Unlimited;
 int32_t __fastcall RecB36Hash(HashMap* m, int, uint32_t b, int32_t n) {
+    // The marked BUGFIX in Net_PlayerJoined: the table of waiting messages (0x1f buckets)
+    // has no limit in the rewrite, and 0x200 entries in the original. All else is the same.
+    if (g_b36Side == 1 && b == 0x1f) {
+        EXPECT_EQ(0, n, "the table of waiting messages has a limit");
+        ++g_b36Unlimited;
+        n = 0x200;
+    }
     Logf("hash init %u %d", b, n);
     return 1;
 }
@@ -13270,6 +13278,7 @@ DIFFTEST(net_PlayerJoined) {
             hook::Global<int32_t>(0x6d40a8) = 3;
             hook::Global<int32_t>(0x6d40e4) = -1;
             memset(g_b36Player, 0xcc, 0x9bd * 4);
+            g_b36Side = s;
             logs[s] = t.Run([&] {
                 int32_t r = s ? rt3::Net_PlayerJoined(0, msg) : ((int32_t(__fastcall*)(int32_t, uint8_t*))0x522ab0)(0, msg);
                 Logf("r %d", r);
@@ -13283,6 +13292,46 @@ DIFFTEST(net_PlayerJoined) {
             logs[s] += " " + std::to_string(hook::Global<int32_t>(0x6d40a8));
         }
         CompareLogs(logs[0], logs[1], "player joined", it);
+    }
+    EXPECT_EQ(1, g_b36Unlimited > 0, "no player was added");
+}
+
+namespace rt3 {
+int32_t __fastcall Hash_Get(HashMap* m, int, uint32_t key);
+int32_t __fastcall Hash_Remove(HashMap* m, int, uint32_t key);
+void __fastcall Hash_DestroyThunk(HashMap* m);
+}
+
+// The table of waiting messages (the BUGFIX in Net_PlayerJoined), a message a day for 2000
+// days, with the original's table functions and the rewrite's: the original's size keeps the
+// first 0x200, the new one keeps all, and gives each back once.
+DIFFTEST(net_WaitingTableLimit) {
+    typedef int32_t(__fastcall * InitFn)(HashMap*, int, uint32_t, int32_t);
+    typedef void(__fastcall * InsertFn)(HashMap*, int, uint32_t, int32_t);
+    typedef int32_t(__fastcall * KeyFn)(HashMap*, int, uint32_t);
+    typedef void(__fastcall * DestroyFn)(HashMap*);
+    const int32_t days = 2000;
+    for (int s = 0; s < 2; ++s) {
+        InitFn init = s ? (InitFn)&rt3::Hash_Init : (InitFn)0x53dbf0;
+        InsertFn insert = s ? (InsertFn)&rt3::Hash_Insert : (InsertFn)0x53d960;
+        KeyFn get = s ? (KeyFn)&rt3::Hash_Get : (KeyFn)0x53dae0;
+        KeyFn remove = s ? (KeyFn)&rt3::Hash_Remove : (KeyFn)0x53d9e0;
+        DestroyFn destroy = s ? (DestroyFn)&rt3::Hash_DestroyThunk : (DestroyFn)0x53dbe0;
+        for (int32_t size : { 0x200, 0 }) {
+            const int32_t kept = size ? size : days;
+            rt3::HashMap map;
+            memset(&map, 0, sizeof map);
+            init(&map, 0, 0x1f, size);
+            for (int32_t d = 0; d < days; ++d) insert(&map, 0, 919296000u + (uint32_t)d * 1440, d + 1);
+            for (int32_t d = 0; d < days; ++d)
+                EXPECT_EQ(d < kept ? d + 1 : 0, get(&map, 0, 919296000u + (uint32_t)d * 1440), "side %d, size %d, day %d", s, size, d);
+            for (int32_t d = 0; d < days; d += 2) {
+                const uint32_t key = 919296000u + (uint32_t)d * 1440;
+                EXPECT_EQ(d < kept ? d + 1 : 0, remove(&map, 0, key), "side %d, size %d, removed day %d", s, size, d);
+                EXPECT_EQ(0, remove(&map, 0, key), "side %d, size %d, removed day %d again", s, size, d);
+            }
+            destroy(&map);
+        }
     }
 }
 

@@ -115,6 +115,11 @@ by the sender as well. `--client-frames=<n>` / `--host-frames=<n>` let one playe
 `--<role>-holdhost=<ms>` (`client`, `client2`, ...) lets that player hear of a new host only after the new host's notice
 (0x58) is stored, or after that time. It forces the order of the host-leave desync in [known_bugs.md](known_bugs.md),
 and needs a newer test harness than the one in this repository.
+`--<role>-behind=<days>` makes a client fall so many game days behind the host and then catch up, and
+`--<role>-watchrec` logs each write to the host record's message table pointer (+0x2580). Both need that newer
+harness too. It also holds the host's weekly checks while a player's list (512 entries, not checked by the game)
+has no room. `CHECKLIST OVERFLOW` in a log fails the run, and so does `SYNCPAUSE` (the game's sync pause), as a
+desync. `mpcheck` reads the rest of each log after the games have closed, so a crash at the very end is seen too.
 `tools/mp_client_drop.txt` (with `mp_host_lobby.txt`, `--client=rewrite --gamespy`) changes its name, is dropped by the chat
 server, connects again by itself, joins and plays. `tools/gsserver.py --refuse-games` refuses a host's game. `--players=3` / `=4` adds clients with a mirror, a port and a name of
 their own (`--client2=orig|rewrite`, `--client2-script=<file>`); each must pass its own weekly checks. Every player's

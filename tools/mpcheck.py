@@ -108,6 +108,12 @@ def launch(role, side, script, frames, timeout):
     for a in sys.argv:
         if a.startswith(f"--{role}-holdhost="):
             spec += ";holdhost=" + str(int(a.split("=")[1]))
+        # --<role>-behind=<days>: that client gets slow frames until it is so many game days
+        # behind the host, then catches up (src/harness.cpp LogTable).
+        if a.startswith(f"--{role}-behind="):
+            spec += ";behind=" + str(int(a.split("=")[1]))
+        if a == f"--{role}-watchrec":  # what writes the host record's table pointer (WatchRecord)
+            spec += ";watchrec=1"
     env = dict(os.environ, RT3RE_HARNESS=spec,
                RT3RE_INI=str(ini), RT3RE_LOG=f"mp_{role}.log", RT3RE_COVERAGE="1")
     # --railty3: exactly as the Railty3 launcher starts the game (see railty3_server);
@@ -267,7 +273,20 @@ def main():
     else:
         if not failed:
             print("timeout")
-    if not failed and crash:  # (the game was gone before the next look)
+    # The games can be gone before the last look: the rest of each log, for a crash
+    # no frame follows. (A crash was once reported as STALLED.)
+    for role in roles():
+        log = game_of(role) / f"mp_{role}.log"
+        if not log.exists():
+            continue
+        with open(log, "rb") as f:
+            f.seek(read_at[role])
+            for line in f.read().decode(errors="replace").splitlines():
+                if line.startswith("exception "):
+                    crash.setdefault(role, line.strip())
+                elif line.startswith("F ") or (line.startswith("R ") and line.endswith(" fault")):
+                    crash.pop(role, None)
+    if not failed and crash:
         failed = "; ".join(f"{r}: crashed: {l}" for r, l in crash.items())
     if failed:
         print(f"FAILED at once: {failed}")
@@ -316,7 +335,21 @@ def main():
     if not checks:
         print("NO SYNC CHECKS (the game did not run long enough, or never started)")
         return 1
-    if bad:
+    # The game's own sync pause (harness "SYNCPAUSE" lines; "sync 1" in its stall lines):
+    # a desync, also if no mismatch was logged. A run once passed that stopped in it.
+    paused = []
+    for r in roles():
+        log = game_of(r) / f"mp_{r}.log"
+        for l in log.read_text(errors="replace").splitlines() if log.exists() else []:
+            if l.startswith("SYNCPAUSE ") or (l.startswith("Z ") and "| sync 1 " in l):
+                paused.append(f"{r}: the game's sync pause: {l[:60]}")
+                break
+            if l.startswith("CHECKLIST OVERFLOW"):  # (src/harness.cpp HoldChecks: the run counts for nothing)
+                print(f"FAILED: {r}: {l}")
+                return 1
+    for l in paused:
+        print("  " + l)
+    if bad or paused:
         print("DESYNC: the client's state differs from the host's")
         return 1
     # A game that stops (the "Out of Sync" pause the game shows while it waits

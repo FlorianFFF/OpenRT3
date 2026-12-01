@@ -1687,7 +1687,15 @@ RT3_NOINLINE int32_t __fastcall Net_PlayerJoined(int32_t, uint8_t* msg) {
                 m = (uint32_t*)crt::operator_new(0x14);
                 if (m) memset(m, 0, 0x14);
                 F<uint32_t*>(p, 0x2580) = m;
-                Hash_Init((HashMap*)m, 0, 0x1f, 0x200);
+                // BUGFIX, ALTERED FROM THE ORIGINAL (game-breaking bug: desync when a client is
+                // more than about 500 game days behind the host). The original line:
+                //     Hash_Init((HashMap*)m, 0, 0x1f, 0x200);
+                // (docs/known_bugs.md, "Fixed on purpose"): this table keeps the messages that
+                // wait for their game minute, with room for 0x200 minutes. The host's 0x67 takes
+                // one a day. When it was full, Hash_Insert dropped the next message without an
+                // error, such as the month's new buildings (0x72). With size 0 (as the game's
+                // other tables without a limit) each entry comes from the heap.
+                Hash_Init((HashMap*)m, 0, 0x1f, 0);
                 m = (uint32_t*)crt::operator_new(0xc);
                 if (m) memset(m, 0, 0xc);
                 F<uint32_t*>(p, 0x64) = m;
