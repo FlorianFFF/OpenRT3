@@ -70,3 +70,7 @@
 290 call 4ddbd0 f v g6d0818 n0 n23 n-1
 293 shot
 296 call 4ddbd0 f v g6d0818 n0 n0 n-1
+300 call 4ddbd0 f v g6d0818 n0 n6 n-1
+304 call 5086c0 f v n0 n0 n2   # Placement_RotateSteps: the building dialog (mode 6) turns by 2 sixteenths
+306 shot
+310 call 4ddbd0 f v g6d0818 n0 n0 n-1
