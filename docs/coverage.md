@@ -12,7 +12,7 @@ Runs: `After_00_3000`, `After_00_gmc_3000`, `ai_owned_lol_3000`, `ai_owned_lol_g
 
 | | Functions | Code bytes |
 |---|---|---|
-| Ran in simcheck | 4308 / 4405 (97.8%) | 1366607 / 1396288 (97.9%) |
+| Ran in simcheck | 4316 / 4405 (98.0%) | 1367257 / 1396288 (97.9%) |
 | Ran or difftest | 4403 / 4405 (100.0%) | 1396268 / 1396288 (100.0%) |
 
 ## Per source file
@@ -52,19 +52,19 @@ Runs: `After_00_3000`, `After_00_gmc_3000`, `ai_owned_lol_3000`, `ai_owned_lol_g
 | engine/Misc.cpp | 63/64 | 64/64 | 0 |
 | game/Train.cpp | 130/130 | 130/130 | 0 |
 | game/Trains.cpp | 44/44 | 44/44 | 0 |
-| game/CompanyWindow.cpp | 42/44 | 44/44 | 0 |
+| game/CompanyWindow.cpp | 44/44 | 44/44 | 0 |
 | game/CompanyList.cpp | 39/39 | 39/39 | 0 |
 | game/EditorDialogs.cpp | 53/55 | 55/55 | 0 |
 | game/RulesDialog.cpp | 79/79 | 79/79 | 0 |
 | game/GameWindows.cpp | 57/59 | 59/59 | 0 |
 | game/Reports.cpp | 21/22 | 22/22 | 0 |
 | game/MultiplayerDialog.cpp | 67/69 | 69/69 | 0 |
-| game/Newspaper.cpp | 35/41 | 41/41 | 0 |
+| game/Newspaper.cpp | 37/41 | 41/41 | 0 |
 | game/MapEditor.cpp | 13/16 | 16/16 | 0 |
-| game/OptionsDialog.cpp | 57/59 | 59/59 | 0 |
-| game/SetupScreen.cpp | 8/10 | 10/10 | 0 |
+| game/OptionsDialog.cpp | 58/59 | 59/59 | 0 |
+| game/SetupScreen.cpp | 10/10 | 10/10 | 0 |
 | game/StationWindow.cpp | 53/55 | 55/55 | 0 |
-| game/StockWindow.cpp | 12/14 | 14/14 | 0 |
+| game/StockWindow.cpp | 13/14 | 14/14 | 0 |
 | game/TrackTool.cpp | 42/43 | 43/43 | 0 |
 | game/TrainWindow.cpp | 46/50 | 50/50 | 0 |
 | game/Tutorial.cpp | 23/28 | 28/28 | 0 |
@@ -102,10 +102,12 @@ cannot be run against the original is in `docs/unchecked_reasons.txt`.
 
 ## Not run in a game yet
 
-95 functions ran only in difftests (against the original there), not yet in a
+87 functions ran only in difftests (against the original there), not yet in a
 game check (`docs/simcheck_coverage.txt` lists them with 0 runs):
 
 - 5: network flows two-player checks do not set up yet (internet lobby, map transfer, votes, resync)
-- 43: windows, dialogs and their callbacks in states no script reaches yet
+- 38: windows, dialogs and their callbacks in states no script reaches yet
 - 13: files, devices, textures, sound and the registry
-- 34: game logic in situations the saves do not contain
+- 31: game logic in situations the saves do not contain
+
+Listed in `docs/unchecked_reasons.txt` but checked now: 517d90 Collection_Save, 531030 StreamWrite.

@@ -6,6 +6,7 @@
 55 shot
 60 call 4ddbd0 f v g6d0818 n0 n0 n-1
 70 call 4ddbd0 f v g6d0818 n0 n26 n-1
+72 call 4f55b0 f v g6d12fc n0 n2   # Brush_SetSizeI62270c on that window (0x6d12fc): size 2
 75 shot
 80 call 4ddbd0 f v g6d0818 n0 n0 n-1
 90 call 4ddbd0 f v g6d0818 n0 n10 i62b26c.3

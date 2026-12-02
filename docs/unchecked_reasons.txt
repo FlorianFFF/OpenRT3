@@ -6,3 +6,5 @@
 #
 469060 PeerCb_Nothing469060: the GameSpy peer's cross-ping callback, which the SDK only calls in a room with cross pings: Lobby_Connect (0x46a900) passes peerSetup crossPingRooms {0, 0, 1}, the staging room only, and no game through the local stand-in had one (not shown that none can). Its whole body is "ret 0x0c" (bytes c2 0c 00); the rewrite, __fastcall with three stack arguments, returns the same way
 4690d0 PeerCb_TeamKey: the SDK calls it once for each team (qr2.c), and PeerCb_Count (0x469160), as in the original, answers that there are none
+517d90 Collection_Save: the harness always installs the rewrite's (src/harness.cpp, to trace the save writes), in the original's runs too, so the original never runs in a game check; it has a difftest
+531030 StreamWrite: the harness always installs the rewrite's (src/harness.cpp, to trace the save writes), in the original's runs too, so the original never runs in a game check; it has a difftest

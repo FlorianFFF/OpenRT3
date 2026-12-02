@@ -120,3 +120,8 @@
 132 call 44a320 f v g62c120 n0 f160 f150 f2 n2 # Map_MarkBlocks0
 132 call 44a560 f v g62c120 n0 f170 f150 f4 n1 # Map_MarkTiles
 133 call 44de30 f v g62c120 n0 n180 n180 n1 # Map_FloodCell
+# The scenario lock filters of three message dialogs (bonds 0x3f4, territory 0x3f2, stocks 0x3f4):
+# without the lock (0x6d3b4c) they pass the event on (1)
+134 call 4c15b0 f i n0 ycb000000f2030000 # Scenario_LockCb3f2 {0xcb, 0x3f2}
+134 call 4c1650 f i n0 ycb000000f4030000 # Scenario_LockCb3f4 {0xcb, 0x3f4}
+134 call 50a600 f i n0 ycb000000f4030000 # Scenario_LockCb3f4b {0xcb, 0x3f4}

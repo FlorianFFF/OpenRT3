@@ -29,6 +29,10 @@
 178 call 4fd3d0 f v n2           # Options_Choice23bCb: on, level 1
 179 call 4fd4f0 f v n1           # Options_Set311Cb (control 0x759f): +0x311 = 1
 180 call 4fd520 f v n1           # Options_Set315Cb (control 0x75a0): +0x315 = 1
+181 call 502160 f v n0           # Setup_Choice233Cb (the setup screen's +0x233): off
+182 call 502160 f v n2           # Setup_Choice233Cb: on, level 1
+183 call 5021c0 f v n0           # Setup_Choice23bCb (+0x23b): off
+184 call 5021c0 f v n2           # Setup_Choice23bCb: on, level 1
 185 key 1b                           Escape closes it
 195 autoenter 1
 196 modal 0
