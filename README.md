@@ -56,7 +56,7 @@ function at a time, so the game stays playable the whole way through.
 | Numeric constants and tables in our own code | 🟡 | read from our own copy of the game's read-only data, made from your RT3.exe at build time; strings and vtables still from the game image ([docs/imagedeps.md](docs/imagedeps.md)) |
 | Game globals in our own code | ⏳ | still at their original addresses in the game image |
 | D3DX 8, GameSpy SDK, C runtime, libjpeg | ⏳ | still run from the game image |
-| Internet play through the Railty3Server | 🟡 | host, list, join and play as the launcher does (`-h` / `-c`): all four pairings of original and rewrite in sync with the server's code run locally, and one short game (rewrite as host, original as guest) listed by the live server. Both players were on one PC: joining from another network is not tested yet. The old GameSpy lobby is only tested with a local stand-in for its servers (`tools/gsserver.py`) |
+| Internet play through the Railty3Server | 🟡 | host, list, join and play as the launcher does (`-h` / `-c`): all four pairings of original and rewrite in sync with the server's code run locally, and one short game (rewrite as host, original as guest) listed by the live server. Both players were on one PC: joining from another network is not tested yet (it needs a second PC on another connection, e.g. a laptop on a phone's mobile data). The old GameSpy lobby is only tested with a local stand-in for its servers (`tools/gsserver.py`) |
 
 ✅ done · 🟡 partial · 🔍 untested · ⏳ planned
 
