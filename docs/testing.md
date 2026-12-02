@@ -136,6 +136,8 @@ every PC).
 A PC whose game runs on without ending a frame for 2 minutes (a box that comes back each time it is closed) ends
 the run at once ("STUCK", with the last box), and a PC that has no game any more at its end is reported as
 dropped (the harness logs "NO GAME at the end" and saves nothing).
+`simcheck --cplog` logs every call of `Sites_CanPlace` with its arguments and result ("CP" lines), the
+original's through a trampoline, so each run keeps its own code; use it with only that function rewritten.
 `--<role>-behind=<days>` makes a client fall so many game days behind the host and then catch up, and
 `--<role>-watchrec` logs each write to the host record's message table pointer (+0x2580). Both need that newer
 harness too. It also holds the host's weekly checks while a player's list (512 entries, not checked by the game)

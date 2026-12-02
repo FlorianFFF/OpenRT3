@@ -25,6 +25,8 @@
 
 namespace rt3 {
 
+extern int32_t g_unwrittenReads[8];  // src/game/Train.cpp, before Train_Run
+
 void __fastcall TrackNet_RelayRect(Collection* net, int, uint32_t x0, uint32_t x1, uint32_t y0, uint32_t y1);
 
 template <typename T> static inline T& F(void* o, uint32_t off) { return *(T*)((uint8_t*)o + off); }
@@ -2421,8 +2423,13 @@ RT3_NOINLINE int32_t __fastcall Sites_CanPlace(Collection* mgr, int, uint32_t id
         while (ang < g_5c8598);
     // The scratch masks and the locals below them live in one block laid out
     // like the original frame (ESP offsets), so footprint cells that index
-    // outside a mask hit the same values (see the QUIRK above).
-    alignas(8) uint8_t fr[0x1090];
+    // outside a mask hit the same locals (see the QUIRK above). The original
+    // only clears each mask's own cells, so a cell past its mask reads a stack
+    // leftover: whatever ran in that memory before. The original's result there
+    // changes when only its caller's stack depth changes (docs/known_bugs.md),
+    // so no rewrite can match it; the block starts at 0 here, as other stack
+    // leftovers do, and the path is counted (g_unwrittenReads[6]).
+    alignas(8) uint8_t fr[0x1090] = {};
 #define FR(T, off) (*(T*)(fr + (off)))
     FR(uint8_t*, 0x6c) = btype;
     FR(float, 0x68) = (float)dW;
@@ -2450,8 +2457,12 @@ RT3_NOINLINE int32_t __fastcall Sites_CanPlace(Collection* mgr, int, uint32_t id
     // A cell outside the frame block (where the original would hit saved registers) reads 0 and is not written.
     auto cell = [&](int32_t layer, int32_t at) -> uint8_t* {
         int32_t o = (int32_t)bufOff[layer] + at;
+        if (at < 0 || at >= FR(int32_t, 0x78) * FR(int32_t, 0x78)) ++g_unwrittenReads[6];  // outside its own mask
         static uint8_t sink;
-        if (o < 0 || o >= (int32_t)sizeof fr) return sink = 0, &sink;
+        if (o < 0 || o >= (int32_t)sizeof fr) {
+            ++g_unwrittenReads[5];  // (the original reads and writes its caller's stack here)
+            return sink = 0, &sink;
+        }
         return fr + o;
     };
     // Layers: 0 base, 1 land, 2 water, 3 other.

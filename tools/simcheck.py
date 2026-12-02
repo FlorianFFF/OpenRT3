@@ -226,6 +226,8 @@ def run(tag, enabled, save, days, timeout=None):
         spec += ";quit=1"
     if "--sound" in sys.argv:  # effects on (the game's audio muted), so the sound code runs
         spec += ";sound=1"
+    if "--cplog" in sys.argv:  # every Sites_CanPlace call and its result ("CP" lines; src/harness.cpp)
+        spec += ";cplog=1"
     env = dict(os.environ, RT3RE_HARNESS=spec)
     if "--nocoverage" not in sys.argv:  # coverage: counting stubs / one-shot probes (src/hook/hook.cpp)
         env["RT3RE_COVERAGE"] = "1"
