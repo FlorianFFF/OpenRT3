@@ -12,14 +12,14 @@ Runs: `After_00_3000`, `After_00_gmc_3000`, `ai_owned_lol_3000`, `ai_owned_lol_g
 
 | | Functions | Code bytes |
 |---|---|---|
-| Ran in simcheck | 4324 / 4405 (98.2%) | 1368142 / 1396288 (98.0%) |
+| Ran in simcheck | 4325 / 4405 (98.2%) | 1368163 / 1396288 (98.0%) |
 | Ran or difftest | 4403 / 4405 (100.0%) | 1396268 / 1396288 (100.0%) |
 
 ## Per source file
 
 | File | Ran | Ran or difftest | Unchecked bytes |
 |---|---|---|---|
-| game/Network.cpp | 285/295 | 293/295 | 20 |
+| game/Network.cpp | 286/295 | 293/295 | 20 |
 | game/AI.cpp | 44/44 | 44/44 | 0 |
 | game/Vehicles.cpp | 22/22 | 22/22 | 0 |
 | game/Buildings.cpp | 133/133 | 133/133 | 0 |
@@ -102,10 +102,10 @@ cannot be run against the original is in `docs/unchecked_reasons.txt`.
 
 ## Not run in a game yet
 
-79 functions ran only in difftests (against the original there), not yet in a
+78 functions ran only in difftests (against the original there), not yet in a
 game check (`docs/simcheck_coverage.txt` lists them with 0 runs):
 
-- 5: network flows two-player checks do not set up yet (internet lobby, map transfer, votes, resync)
+- 4: network flows two-player checks do not set up yet (internet lobby, map transfer, votes, resync)
 - 31: windows, dialogs and their callbacks in states no script reaches yet
 - 13: files, devices, textures, sound and the registry
 - 30: game logic in situations the saves do not contain

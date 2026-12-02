@@ -111,3 +111,4 @@
 2774 call 469d30 f v g6cd8d8 n0 n0 x6a n0 n0 n1 n0
 2778 call 469d30 f v g6cd8d8 n0 n0 x66 n16 wp6cec78.66be+p6cec78.66c2+p6cec78.66c6+p6cec78.66ca n1 n0
 2782 call 469d30 f v g6cd8d8 n0 n0 x58 n0 n0 n1 n0
+2786 call 469d30 f v g6cd8d8 n0 n0 x22 n8 wn0+xffff n1 n0   # a chairman resigning (NetMsg_ChairmanResign) for no valid company: changes nothing; no code that sends 0x22 was found
