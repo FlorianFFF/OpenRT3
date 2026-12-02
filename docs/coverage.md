@@ -12,7 +12,7 @@ Runs: `After_00_3000`, `After_00_gmc_3000`, `ai_owned_lol_3000`, `ai_owned_lol_g
 
 | | Functions | Code bytes |
 |---|---|---|
-| Ran in simcheck | 4325 / 4405 (98.2%) | 1368163 / 1396288 (98.0%) |
+| Ran in simcheck | 4328 / 4405 (98.3%) | 1368365 / 1396288 (98.0%) |
 | Ran or difftest | 4403 / 4405 (100.0%) | 1396268 / 1396288 (100.0%) |
 
 ## Per source file
@@ -25,7 +25,7 @@ Runs: `After_00_3000`, `After_00_gmc_3000`, `ai_owned_lol_3000`, `ai_owned_lol_g
 | game/Buildings.cpp | 133/133 | 133/133 | 0 |
 | game/Sites.cpp | 64/65 | 65/65 | 0 |
 | game/Cars.cpp | 58/59 | 59/59 | 0 |
-| game/IndustryWindow.cpp | 54/58 | 58/58 | 0 |
+| game/IndustryWindow.cpp | 55/58 | 58/58 | 0 |
 | game/SaveGame.cpp | 6/6 | 6/6 | 0 |
 | game/Cargo.cpp | 45/46 | 46/46 | 0 |
 | game/Cities.cpp | 52/52 | 52/52 | 0 |
@@ -56,7 +56,7 @@ Runs: `After_00_3000`, `After_00_gmc_3000`, `ai_owned_lol_3000`, `ai_owned_lol_g
 | game/CompanyList.cpp | 39/39 | 39/39 | 0 |
 | game/EditorDialogs.cpp | 53/55 | 55/55 | 0 |
 | game/RulesDialog.cpp | 79/79 | 79/79 | 0 |
-| game/GameWindows.cpp | 57/59 | 59/59 | 0 |
+| game/GameWindows.cpp | 58/59 | 59/59 | 0 |
 | game/Reports.cpp | 22/22 | 22/22 | 0 |
 | game/MultiplayerDialog.cpp | 67/69 | 69/69 | 0 |
 | game/Newspaper.cpp | 41/41 | 41/41 | 0 |
@@ -64,7 +64,7 @@ Runs: `After_00_3000`, `After_00_gmc_3000`, `ai_owned_lol_3000`, `ai_owned_lol_g
 | game/OptionsDialog.cpp | 58/59 | 59/59 | 0 |
 | game/SetupScreen.cpp | 10/10 | 10/10 | 0 |
 | game/StationWindow.cpp | 54/55 | 55/55 | 0 |
-| game/StockWindow.cpp | 13/14 | 14/14 | 0 |
+| game/StockWindow.cpp | 14/14 | 14/14 | 0 |
 | game/TrackTool.cpp | 42/43 | 43/43 | 0 |
 | game/TrainWindow.cpp | 47/50 | 50/50 | 0 |
 | game/Tutorial.cpp | 23/28 | 28/28 | 0 |
@@ -102,12 +102,12 @@ cannot be run against the original is in `docs/unchecked_reasons.txt`.
 
 ## Not run in a game yet
 
-78 functions ran only in difftests (against the original there), not yet in a
+75 functions ran only in difftests (against the original there), not yet in a
 game check (`docs/simcheck_coverage.txt` lists them with 0 runs):
 
 - 4: network flows two-player checks do not set up yet (internet lobby, map transfer, votes, resync)
-- 31: windows, dialogs and their callbacks in states no script reaches yet
+- 29: windows, dialogs and their callbacks in states no script reaches yet
 - 13: files, devices, textures, sound and the registry
-- 30: game logic in situations the saves do not contain
+- 29: game logic in situations the saves do not contain
 
 Listed in `docs/unchecked_reasons.txt` but checked now: 4686f0 RegKey_Construct, 468740 HandleObj_Destruct, 468970 HandleObj_Delete, 4689a0 RegKey_SetString, 468a10 RegKey_GetString, 501f20 Shell_OpenCommand, 517d90 Collection_Save, 51e980 Fatal_Exit, 531030 StreamWrite, 55be40 EditBox_Paste.

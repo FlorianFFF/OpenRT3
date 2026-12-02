@@ -33,6 +33,8 @@
 182 call 502160 f v n2           # Setup_Choice233Cb: on, level 1
 183 call 5021c0 f v n0           # Setup_Choice23bCb (+0x23b): off
 184 call 5021c0 f v n2           # Setup_Choice23bCb: on, level 1
-185 key 1b                           Escape closes it
+184 call 4dd8d0 f i g6d0818 n0 n1   # Window_EnableControl7f9 (what control 0x7593 does): the game view's 0x7f9 on
+185 call 4dd8d0 f i g6d0818 n0 n0   # and off again
+186 key 1b                           Escape closes it
 195 autoenter 1
 196 modal 0

@@ -121,6 +121,7 @@
 142 call 4bc0f0 f v o6cfcbc.0 r n0                   # IndustryEditor_Run
 145 clickid 32013
 147 clickid 32001
+150 call 4b9d90 c i                                 # OrderEdit_NextActiveSite: the next active stop of that train's orders (0x6cfe08 kept)
 160 autoenter 1
 161 modal 0
 # The merger dialog (its company picker, overview and logos drawn; Enter answers it)

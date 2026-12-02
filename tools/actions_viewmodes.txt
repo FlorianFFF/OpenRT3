@@ -39,6 +39,7 @@
 186 call 4ddbd0 f v g6d0818 n0 n0 n-1
 190 call 4ddbd0 f v g6d0818 n0 n11 n-1
 193 shot
+194 call 50a5e0 c v   # Dialog_Clear3b60: the stock window (mode 11) drops its rows 0x3b60..0x3e7f
 196 call 4ddbd0 f v g6d0818 n0 n0 n-1
 200 call 4ddbd0 f v g6d0818 n0 n12 n-1
 203 shot
