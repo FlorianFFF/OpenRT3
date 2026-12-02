@@ -820,12 +820,14 @@ RT3_REPLACE(0x4b23d0, Trains_Create);
 // code), registered in the node grid when placed or live, and the first group
 // becomes the table's (+0x88). Returns its id, or -1.
 // The original copies the record from a local of which only the track-light part
-// is initialised; the local starts zeroed here. Filling the stack differently
-// before the original shows what that leaves in the record: +0x234..+0x237
-// (never read), +0x24c bit 3 (a visited mark, cleared before every use) and
-// +0x201 bit 1 (the branch side, only read with a branch +0x20e, which
-// Track_Connect sets together with it). None of it is read, but it is saved, so
-// the harness clears those bits before saving (src/harness.cpp kUnreadPadding).
+// is initialised. Filling the stack differently before the original shows what
+// that leaves in the record: +0x234..+0x237 (never read), +0x24c bit 3 (a visited
+// mark, cleared before every use), +0x201 bit 1 (the branch side, only read with
+// a branch +0x20e, which Track_Connect sets together with it) and the state byte
+// +0x216, which Track_Init reads before it sets it: a built piece is counted for
+// its company only when the leftover is not 2 (the 00 / 55 / aa / c8 fills used
+// then never gave 2). The bits that are saved but not read are cleared by the
+// harness before saving (src/harness.cpp kUnreadPadding).
 int32_t __fastcall Tracks_AddPiece(Collection* c, int, float x0, float z0, float x1, float z1, float x2, float z2, float x3, float z3,
                                    int32_t kind, int32_t owner, int32_t style) {
     uint8_t* m = g_map;
@@ -837,6 +839,14 @@ int32_t __fastcall Tracks_AddPiece(Collection* c, int, float x0, float z0, float
     Collection* companies = g_companies;
     if (Collection_IsValid(companies, 0, co) && !Company_Get7680(Collection_Get(g_companies, 0, co)))
         return -1;
+    // BUGFIX, ALTERED FROM THE ORIGINAL (game-breaking bug: desync in multiplayer). The original
+    // leaves the record uninitialised:
+    //     uint8_t local[0x260];
+    // so the piece's state byte +0x216 is a stack leftover of this PC, and Track_Init counts a
+    // new built piece for its company (+0x7664.., in the companies checksum) only when that
+    // leftover is not 2. Each PC has other leftovers, so the PCs counted the same station's
+    // track differently (docs/known_bugs.md, "Fixed on purpose"). Zeroed, every built piece is
+    // counted, as the original does whenever its leftover is not 2.
     uint8_t local[0x260] = {};
     TrackLight_Construct(local);
     uint32_t id = Collection_Allocate(

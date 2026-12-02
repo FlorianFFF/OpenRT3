@@ -107,12 +107,21 @@ def launch(role, side, script, frames, timeout):
         spec += ";previewcheck=1"
     if "--cargolog" in sys.argv:  # what each PC has when the cargo checksum is made ("C" and "G" lines)
         spec += ";cargolog=1"
-    if "--trainlog" in sys.argv:  # each train's fields when the trains checksum is made ("W" lines)
-        spec += ";trainlog=1"
-    elif "--trainlog2" in sys.argv:  # a CRC of each train at every new game minute ("X" lines; read only)
-        spec += ";trainlog=2"
-    elif "--trainlog3" in sys.argv:  # and each train's fields at every new game minute ("X1" lines)
-        spec += ";trainlog=3"
+    # the train logs, one at a time: "W" lines at the trains checksum (--trainlog), a CRC of each
+    # train at every new game minute ("X", --trainlog2, read only) and its fields too ("X1", --trainlog3)
+    trainlogs = [k for k, a in ((1, "--trainlog"), (2, "--trainlog2"), (3, "--trainlog3")) if a in sys.argv]
+    if len(trainlogs) > 1:
+        sys.exit("--trainlog, --trainlog2, --trainlog3: give one")
+    if trainlogs:
+        spec += f";trainlog={trainlogs[0]}"
+    # each building request / placement, track result and bought train (messages 0x12, 0x13, 0x15,
+    # 0x17) as it runs: "D12" / "D13" / "D15" / "D17" lines with the game minute and a CRC
+    if "--tracklog" in sys.argv:
+        spec += ";tracklog=1"
+    elif "--tracklog2" in sys.argv:  # and every track piece at each weekly check ("TP" lines)
+        spec += ";tracklog=2"
+    elif "--tracklog3" in sys.argv:  # and each count of a track piece during a placement ("CT" lines)
+        spec += ";tracklog=3"
     if role != "host":
         # (all on port 9000 cannot be on one machine; src/harness.cpp SetPort)
         spec += f";mpport={port + roles().index(role)}"
@@ -258,6 +267,12 @@ def main():
     # harness catches in a scripted call is followed by "R <function> fault".)
     crash = {}
     failed = None
+    # A PC stuck in a box: its game runs on (the log grows) but no frame ends (no "F" line),
+    # e.g. a script's box that comes back each time it is closed. It would never finish its
+    # frames, so the run ends at once when that lasts STUCK_S seconds; the last box is named.
+    STUCK_S = 120
+    last_frame = {r: time.time() for r in roles()}
+    last_box = {}
     while time.time() - t0 < timeout and not failed:
         if not any(stockgame.games_running(m) for m in {game_of(r) for r in roles()}):
             break
@@ -269,6 +284,15 @@ def main():
                 f.seek(read_at[role])
                 new = f.read()
                 read_at[role] += len(new)
+            if any(l.startswith(b"F ") for l in new.splitlines()):
+                last_frame[role] = time.time()
+            for l in new.decode(errors="replace").splitlines():
+                if "GAMEBOX" in l:
+                    last_box[role] = l.split("GAMEBOX", 1)[1].strip()[:120]
+            if new and time.time() - last_frame[role] > STUCK_S:
+                failed = (f"{role}: STUCK: no frame for {STUCK_S} s while its game runs on"
+                          + (f"; last box: {last_box[role]}" if role in last_box else ""))
+                break
             if role in crash and not any(l.startswith(b"F ") for l in new.splitlines()):
                 failed = f"{role}: crashed: {crash[role]}"
                 break
@@ -392,7 +416,8 @@ def main():
     stalled, dates, frozen = [], {}, {}
     for r in roles():
         if not (game_of(r) / "Saved Games" / f"mp_{r}.gmc").exists():
-            stalled.append(f"{r}: no save")
+            dropped = "NO GAME at the end" in (game_of(r) / f"mp_{r}.log").read_text(errors="replace")
+            stalled.append(f"{r}: no save" + (" (it had no game any more at its end: dropped from the game)" if dropped else ""))
             continue
         last_change, prev, end_frame = 0, None, 0
         for l in (game_of(r) / f"mp_{r}.log").read_text(errors="replace").splitlines():

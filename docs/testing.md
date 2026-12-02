@@ -128,6 +128,14 @@ checksum of the economy of every map cell ("G" lines). Both need that newer harn
 the rewrite's `Net_BuildTrainsPacket` on every PC); `--trainlog2` logs a CRC of each train at every new game minute
 ("X" lines) and `--trainlog3` the fields themselves ("X1" lines); these two only read, so every PC runs its own
 code.
+`--tracklog` logs building requests and placements, track results and bought trains (messages 0x12, 0x13, 0x15,
+0x17) as each PC runs them, with its game minute and a CRC ("D12".."D17"), and around a placement the track
+pieces and the company's counters ("D13+"); `--tracklog2` also every track piece at each check ("TP"),
+`--tracklog3` also each count of a piece during a placement ("CT"; the rewrite's `Obj_CountTrack` then runs on
+every PC).
+A PC whose game runs on without ending a frame for 2 minutes (a box that comes back each time it is closed) ends
+the run at once ("STUCK", with the last box), and a PC that has no game any more at its end is reported as
+dropped (the harness logs "NO GAME at the end" and saves nothing).
 `--<role>-behind=<days>` makes a client fall so many game days behind the host and then catch up, and
 `--<role>-watchrec` logs each write to the host record's message table pointer (+0x2580). Both need that newer
 harness too. It also holds the host's weekly checks while a player's list (512 entries, not checked by the game)

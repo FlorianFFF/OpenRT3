@@ -58,7 +58,10 @@ Three and four players (four is the lobby's limit) start a game and stay in sync
 all 8 mixes of three with the original and the rewrite, and four mixes of four
 (`tools/mpcheck.py tools/mp_host.txt tools/mp_client.txt 1500 --players=3`).
 Every client made and passed its own weekly checks. These games only start and
-run. Still open: 3 or 4 players who also build and trade. (The released game has
+run. Three players who each build stations, track and a train (`busy3.py`,
+30,000 frames): in sync in 6 mixes, one with the host leaving, after the fix of the
+train speed in `Train_Run` (2026-12-02, [known_bugs.md](known_bugs.md)). Still
+open: 4 players who build, and trading (shares, buying companies). (The released game has
 no mid-game resync, see below.) The internet lobby works
 against a local stand-in (docs/testing.md), in all four pairings of the
 original and the rewrite: host, list, join and play. Next: the three lobby

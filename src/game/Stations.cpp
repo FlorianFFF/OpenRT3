@@ -2269,8 +2269,8 @@ RT3_REPLACE(0x4819b0, Table_MoveRef);
 // valid owner must have pieces left. Charges the owner, stamps the group, registers
 // the piece and sets the table's first group as in Tracks_AddPiece. Returns its id
 // or -1. The original copies the record from a mostly uninitialised local, which
-// leaves the same unread bits as in Tracks_AddPiece (see there); the local starts
-// zeroed here.
+// leaves the same leftovers as in Tracks_AddPiece (see there), the state byte
+// +0x216 that Track_Init reads among them.
 RT3_NOINLINE int32_t __fastcall Tracks_AddPieceRotated(Collection* c, int, float cx, float cy, float angle, int32_t kind, int32_t owner,
                                           int32_t style, int32_t force) {
     uint8_t* m = g_map;
@@ -2282,6 +2282,12 @@ RT3_NOINLINE int32_t __fastcall Tracks_AddPieceRotated(Collection* c, int, float
     if (!force && Collection_IsValid(g_companies, 0, co) &&
         !Company_Get7680(Collection_Get(g_companies, 0, co)))
         return -1;
+    // BUGFIX, ALTERED FROM THE ORIGINAL (game-breaking bug: desync in multiplayer). The original
+    // leaves the record uninitialised:
+    //     uint8_t local[0x260];
+    // so the state byte +0x216 is a stack leftover, and Track_Init counts a new built piece for
+    // its company only when that leftover is not 2: the PCs counted the same station's track
+    // differently (see Tracks_AddPiece; docs/known_bugs.md, "Fixed on purpose").
     uint8_t local[0x260] = {};
     TrackLight_Construct(local);
     uint32_t id = Collection_Allocate(

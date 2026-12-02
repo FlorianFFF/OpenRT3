@@ -20,9 +20,12 @@ makes the rewrite differ from the original on purpose: it goes under "Fixed on p
 
 | What | Seen in | Status |
 |---|---|---|
+| Four players, the rewrite on all four PCs, at the end of short runs: each PC leaves when its frames are done, so the host and then a client leave close together. In 3 of 12 games that went wrong: (1) a client saw only one of the two leaving and its track, trains and players checksums differed (1900-5-1); (2) a client lost its game after the host left (it ended without one, "NO GAME"; also seen once with the original on all PCs); (3) the host stood in "Player 'Guest3' has left the game" for 2 minutes. | `busy4.py`, 2,000 frames | open: two players leaving close together |
+| A PC whose script is stuck in a box ("The route you've set up is not valid": the Salisbury client dragged its track before its first station was there) runs its world on without counting frames, so it never ends: `mpcheck` only saw it at its timeout (30 minutes), and reported STALLED. In one game with the rewrite on all four PCs, such a PC did not clear the human flag of a player who left (it only logged the host leaving) and the players checksum differed. Whether the original does the same is not tested. | `busy4.py` | open: `mpcheck` should end the run when a box stays open; the script now waits until 15 April |
+| In one all-original four-player game a client stood still for 1,300 frames, then lost its session when another client (Guest3) left. The harness then saved without a game and crashed (now it logs "NO GAME at the end" and `mpcheck` reports the PC as dropped). Why the client lost its session is not known. | `busy4.py` | open |
 | A weekly check compares a value only when it is not 0 on both PCs (`Net_WeeklyCheck`). Games in which the host has no station never compare the cargo (0x46dac0): the client's "compared" mask lacks 0x100. The 8 hover games first run for the building preview were such games and said nothing (the host had built no station); the busy games compare it. | the "compared" mask of the `S` lines | open: `mpcheck` should name the checks a game never compared |
 | Richmond games (`busy.py`, the client builds two stations and track near Richmond): the client's company had 9 pieces of track in all 6 games with the original on both PCs in which it built, in 3 of the 4 mixed games (the fourth, which stopped at the false "Out of Sync" below, had 10), and in 1 of 4 with the rewrite on both; 5 in the other 3 (the four pieces west of its station, 25 to 28, were missing). The weekly checks matched in those games. One with the rewrite on both had 9, so it is not the version alone. Six more games: 9 in 3 of 4 with the rewrite on both and in 2 of 2 with the original (all in all 5 pieces in 4 of 8 games with the rewrite on both, in 0 of 8 with the original). When the client waits until 20 March before it drags its track (its first station is a request the host answers in real time, not in frames), all 6 games had 9: 4 of 4 with the rewrite on both, 2 of 2 with the original. So the 5 pieces come from dragging before that station is there. It is not the version: in a long Philadelphia game with the original on both PCs the client's track had 5 pieces too (its train's route was then not valid, and the script's box stayed open). Both PCs always had the same track. | `out/mp_failures/busy_desync_46dac0` | explained: the test scripts drag too early; they should wait for the station |
-| Random desyncs. (1) The original as host and the rewrite as client, 1 mismatch in 3 weekly checks; later runs were in sync. (2) **The original on both PCs**, once (2026-11-30): the companies checksum (0x46dbd0) on 1900-4-15, so this one is not the rewrite's. 16 requests of `mp_client_play.txt` went to every PC; the game sends 14 of them to the host only, and no sender was found for the other two (0x1f, 0x7b). Their handlers relay without asking whether they run on the host, so the client relayed each a second time, with its own time stamp. They go to the host now. The logs of both runs are gone. This was thought the likely cause, but 22 games with the original on both PCs (2026-12-01) do not show it: all were in sync, 11 with those 16 requests sent to every PC again (and nothing else changed) and 11 with the script as it is. In 10 of them (5 of each) the requests started on 3 to 7 May 1900, so that they were sent before and after the check of 8 May. There the values in the checksum only changed after that check, in both kinds of games, and were the same on both PCs at every minute both logged: no sign that the 16 requests change them. That does not rule it out. | `tools/mpcheck.py mp_host_play.txt mp_client_play.txt 3000` | open: cause not proven. Failed runs now keep both logs (`out/mp_failures/`), with the company values behind that checksum (the harness's "Y" lines) |
+| Random desyncs. (1) The original as host and the rewrite as client, 1 mismatch in 3 weekly checks; later runs were in sync. (2) **The original on both PCs**, once (2026-11-30): the companies checksum (0x46dbd0) on 1900-4-15, so this one is not the rewrite's. 16 requests of `mp_client_play.txt` went to every PC; the game sends 14 of them to the host only, and no sender was found for the other two (0x1f, 0x7b). Their handlers relay without asking whether they run on the host, so the client relayed each a second time, with its own time stamp. They go to the host now. The logs of both runs are gone. This was thought the likely cause, but 22 games with the original on both PCs (2026-12-01) do not show it: all were in sync, 11 with those 16 requests sent to every PC again (and nothing else changed) and 11 with the script as it is. In 10 of them (5 of each) the requests started on 3 to 7 May 1900, so that they were sent before and after the check of 8 May. There the values in the checksum only changed after that check, in both kinds of games, and were the same on both PCs at every minute both logged: no sign that the 16 requests change them. That does not rule it out. | `tools/mpcheck.py mp_host_play.txt mp_client_play.txt 3000` | open: cause not proven. A possible cause found later: a track piece that one PC does not count for its company ("Desync when a station or track piece is built", the same checksum); its logs are gone, so not shown. Failed runs now keep both logs (`out/mp_failures/`), with the company values behind that checksum (the harness's "Y" lines) |
 | Once, the client's Join click had no effect, so the host waited for a second player until the timeout. The lobby drops clicks while its session worker runs, and one event when its refresh is due; the lobby's events were not logged in that run, so this is not proven to be the cause. The scripts now wait (`waitlobby`) before every Host, Join and Start click, and every run logs the events. | `tools/mpcheck.py mp_host_play.txt mp_client_play.txt 3000` | watch for it |
 | `actions_company.txt` differed once in the drawing of frame 1 and matched in the next four runs. In one `simsuite --jobs=4` run `scenario2.gmc 3000` drew 464 frames differently (from frame 2637) and the two original runs of `ai_owned_lol.gmc 3000` gave different numbers of save writes (356457 / 356289); both matched when run alone. | `simcheck mature.gmc 400`, `simsuite --jobs=4` | open: the cause is not known. Failed runs now keep their traces and logs (`out/sim_failures/`) |
 | Two requests tried in `tools/mp_client_play.txt` (original host, rewrite client): message 0x11 (the host's lobby record back as message 2) in a running game leaves the client in a modal dialog Enter does not close. The game sends 0x11 in the lobby, and there it is tested (`mp_client_ban.txt`). And a company colour request 0x63 with company 0's colour (`m62be10.0@37`) desynced one weekly check: the host refuses it with an empty 0x64, and `NetMsg_CompanyColour` then restores the client's colour from 0x622094, which the scripted call (bypassing the colour window) had left at -1 (found by an outside review). The script now asks for a colour no company has, after raising the busy count 0x6d10a0 as the window does; rename and colour then match on both PCs, both ways round. Both left out. | `tools/mpcheck.py mp_host_play.txt mp_client_play.txt 3000` | open: find what message 2 opens in a running game; pass the full colour dword |
@@ -53,6 +56,7 @@ original has none and shows how it goes on.
 
 | What | Fix |
 |---|---|
+| **Desync when a station or track piece is built: its company counts it or not by a stack leftover.** `Track_Init` (0x48f2b0) adds a new built piece to its company's track counters (+0x7664.., in the companies checksum) only when the piece's state byte +0x216 is not already 2, and sets that byte only afterwards. `Tracks_AddPiece` (0x493ec0) and `Tracks_AddPieceRotated` (0x493cf0) copy the new piece from a local record of which only the track-light part is initialised, so +0x216 is whatever this PC's stack held. Where that was 2, the piece was built but not counted; the other PCs counted it. In four-player games with the original on every PC the companies checksum differed in 7 of 59 games, at the first check after the host's first station. | Both functions start the record zeroed, so every built piece is counted, as the original does whenever its leftover is not 2. Only the rewrite's PCs are fixed: an original PC can still miss its count in a mixed game. Proof: see "Proof: the track count from a stack leftover" |
 | **Save transfer to a player who does not have the save** (the host loads a saved game and ticks "Transfer save game to all players"). The client looks the save up by name, does not find it, and keeps its own map. The failed lookup also leaves the folder of saves selected. The whole file then arrives in *Saved Games*, but the client starts its own map from that folder: "File error opening 'saved games\\Chicago to New York.gmp'". A client that joins after the host loaded the save is refused ("you do not have the required map"). The transfer only works when the client already has a file with that name that its save list shows: it is then replaced. | A client takes a saved game (`.gmt`) that its save list does not have as found, under the host's title (`NetMsg_ScenarioInfo`). The lobby shows only its title until the file is there (`MpScenarioPanel_Update`). If the host starts without the transfer, the client gets the game's own refusal (`NetMsg_GameStarted`). `HostSave_Missing` (not in the original) is the test; it is never true on the host, or for a save the client has, so those follow the original code. |
 | **Crash when the chat server drops a player in the internet lobby.** The lobby's refresh, once a second, first refills the list of players (`Lobby_RefreshPlayers`). With none left, that restarts the session: the old one and its locks are deleted, and a worker connects again. The same refresh then fills the list of games (`GameList_Fill`) from the new session. As that one is not online yet, `Lobby_FreshList` takes the LAN way (`Net_ResetOutgoing`) and enters the deleted lock 0x6d4048. | The refresh leaves the list of games for the next time when the worker has just been started (`MpDialog_HandleEvent`). The player is connected again by itself. |
 | **Crash when a player changes its name in the internet lobby.** The session worker (mode 6) changes the nick with a blocking call, which runs the GameSpy peer until the server answers. The main loop runs the same peer every frame at the same time (`Session_Update`). The peer is not safe for two threads. | The main loop leaves the peer alone while the worker changes the name (`Session_Update`). |
@@ -379,6 +383,47 @@ the train's company.
     int32_t step = F<int32_t>(et, 0x18) + b;  // 0 to 10; the chance is 4.5 (0) to 0.075 (10) times the base
 ```
 
+### Proof: the track count from a stack leftover
+
+`busy4.py`: four players, each with a company (Washington DC, Philadelphia, Richmond, Salisbury), 2,000 to 30,000
+frames, 2026-12-02. `mpcheck --tracklog` logs, around each building placement (message 0x13), the number of track
+pieces and the placing company's counters right before and after the game's handler ("D13+"); `--tracklog2` every
+track piece at each check ("TP"); `--tracklog3` each count of a piece during a placement and where it came from ("CT").
+
+| Games | Result |
+|---|---|
+| the original on all four PCs | the companies checksum (0x46dbd0) differed on 1900-2-1 in 7 of 59 games |
+| the same, with the station log (2 games) | the host's station, the same message at the same minute on every PC, took the track pieces from 0 to 5 everywhere; the company's counter (+0x7664) went from 0 to 5 on three PCs and to 1 on the client |
+| the same, with the piece list (1 game) | at the check all four PCs had the same 5 pieces (owner, state, kind, class, position); only the counter differed (5, 5, 5, 1) |
+| the same, with the count log (1 game) | every count came from `Track_Init` (return address 0x48f499); on the PCs that counted all five, pieces 2 to 5 had leftovers of 48 (host) and 238 (client2) in +0x216; on the client they were not counted at all |
+| the rewrite on all four PCs (12 games) | no desync on 2-1; in the 11 games whose station came at that minute, every PC (44) counted all 5 pieces |
+
+The rewrite already started both records zeroed; its comment said that nothing of the leftover is read. The stack fills
+used to check that (00, 55, aa, c8) never gave 2. The logs are in `out/mp_failures/busy4_trackcount`.
+
+### The original code: the track count
+
+`Tracks_AddPiece` (0x493ec0), the same in `Tracks_AddPieceRotated` (0x493cf0):
+
+```cpp
+    uint8_t local[0x260];                      // BUG: only the track-light part is initialised
+    TrackLight_Construct(local);
+    uint32_t id = Collection_Allocate(c, 0, local, 0x257, 0, 0);   // copies the leftovers into the piece
+    ...
+    Track_Init(t, 0, (int32_t)id, F<int32_t>(c, 0x90), x0, z0, x1, z1, x2, z2, x3, z3, kind, owner, style);
+```
+
+`Track_Init` (0x48f2b0), at its end:
+
+```cpp
+    uint8_t newKind = (uint8_t)kind;
+    if (newKind == 2 && t[0x216] != 2) {       // t[0x216]: not yet written for a new piece
+        Obj_CountTrack(g_tracks, 0, t, 1);     // its company's counters (Company_CountTrack)
+        Trains_Clear1a3(g_trains);
+    }
+    t[0x216] = newKind;
+```
+
 ### Proof: the building preview
 
 The two-player game of `tools/mp_host_play.txt` (the host builds two stations, track and a train), and a client that
@@ -414,6 +459,7 @@ PC with a building preview:
 | rewrite / original | 263 | in sync; every kind 257 to 263 times, the cargo 260 |
 | rewrite / rewrite | 261 | in sync; every kind 255 to 261 times, the cargo 258 |
 | original / original | 263 | no mismatch, but STALLED: the client's track had 5 pieces (see "Problems in the checks"), its train's route was not valid, and the box stayed open |
+| original / original, again with the client dragging its track after 20 March (when its first station is there) | 258 | in sync; the client's track had 10 pieces and its train no route error (to 1906-4-15) |
 
 Both companies had a train running in the three games that passed. One game per pairing, two companies, no
 computer companies or trading: this does not show that no other desync exists.
@@ -438,7 +484,11 @@ the first that differed was its speed (+0xcc), 0.01 higher on the rewrite (3.80 
 with the position still the same, at most two game minutes after they were equal. The position followed.
 
 A search that switched halves of the rewrite back to the original did not find this: with only some functions
-rewritten the desync came and went, as it depends on where the speed lands.
+rewritten the desync came and went, as it depends on where the speed lands. Two games of that search desynced
+otherwise, in the players checksum (0x46dd10) on 1900-8-8 on the second client: the host had ended its 4,000 frames
+and left on 8-5, the rewritten client (the new host) cleared the leaving player's human flag on 8-6 and the original
+second client did not. That is the desync after the host leaves a game of three (see "Fixed on purpose"), whose fix
+needs the rewrite on every guest; two more games with the same functions rewritten were in sync.
 
 After the fix, 30,000 frames each (to 1905 / 1906), one game per mix, host / client / second client:
 
