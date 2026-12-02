@@ -8,18 +8,18 @@ function ran during the difftests (`build.bat test` with
 RT3RE_COVERAGE set), inside a test that compared it, or a caller,
 with the rewrite. Neither = only checked by reading.
 
-Runs: `After_00_3000`, `After_00_gmc_3000`, `ai_owned_lol_3000`, `ai_owned_lol_gmc_3000`, `auto_mature_1ac4471689`, `auto_mature_324782730c`, `auto_mature_33066f8075`, `auto_mature_573e805649`, `auto_mature_5cb825c12a`, `auto_mature_788a9692bf`, `auto_mature_7cd9f8942c`, `auto_mature_89c50269a5`, `auto_mature_8ae9162d2b`, `auto_mature_8d636e423e`, `auto_mature_940e85cdbb`, `auto_mature_9f9a15b9d8`, `auto_mature_b138b9b30e`, `auto_mature_bd7d4ff39a`, `auto_mature_chunk_000`, `auto_mature_chunk_001`, `auto_mature_chunk_002`, `auto_mature_chunk_003`, `auto_mature_chunk_004`, `auto_mature_chunk_005`, `auto_mature_chunk_006`, `auto_mature_chunk_008`, `auto_mature_d9ac95dc9e`, `auto_mature_f861bd805a`, `britain_3000`, `calls2`, `calls3`, `clock_After_00_gmc_3000`, `clock_ai_owned_lol_gmc_3000`, `clock_editor_gmp_1000_menu_do_tools_actions_editor_events_txt`, `clock_editor_gmp_1000_menu_do_tools_actions_editor_terrain_txt`, `clock_editor_gmp_1200_menu_do_tools_actions_editor_paint_txt`, `clock_editor_gmp_2000_menu_do_tools_actions_editor_txt`, `clock_editor_gmp_200_menu_do_tools_actions_menus_txt`, `clock_maps_Britain_gmp_3000_do_tools_actions_scenario_txt`, `clock_mature_gmc_150_do_tools_actions_loadback_txt`, `clock_mature_gmc_170_do_tools_actions_models_txt`, `clock_mature_gmc_2000`, `clock_mature_gmc_300_do_tools_actions_calls2_txt_sound`, `clock_mature_gmc_300_do_tools_actions_calls3_txt`, `clock_mature_gmc_300_do_tools_actions_packed_txt`, `clock_mature_gmc_320_do_tools_actions_viewmodes_txt`, `clock_mature_gmc_400_do_tools_actions_company_txt`, `clock_mature_gmc_600_do_tools_actions_calls_txt`, `clock_mature_gmc_600_do_tools_actions_ledger_txt`, `clock_mature_gmc_600_do_tools_actions_tour_txt`, `clock_mature_gmc_600_do_tools_actions_txt`, `clock_mature_gmc_600_do_tools_actions_windows_txt`, `clock_mature_gmc_600_sound`, `clock_mature_gmc_700_do_tools_actions_commands_txt`, `clock_messingbeforeai_gmc_3000`, `clock_scenario2_gmc_100_do_tools_actions_merger_txt`, `clock_scenario2_gmc_3000`, `editor`, `editor_events`, `editor_gmp_1000_menu_do_tools_actions_editor_events_txt`, `editor_gmp_1000_menu_do_tools_actions_editor_terrain_txt`, `editor_gmp_1200_menu_do_tools_actions_editor_paint_txt`, `editor_gmp_2000_menu_do_tools_actions_editor_txt`, `editor_gmp_200_menu_do_tools_actions_menus_txt`, `editor_paint`, `editor_terrain`, `explore1`, `loadback`, `maps_Britain_gmp_3000_do_tools_actions_scenario_txt`, `mature_2000`, `mature_actions`, `mature_calls`, `mature_calls2`, `mature_commands`, `mature_company`, `mature_dialogs`, `mature_events`, `mature_gmc_170_do_tools_actions_models_txt`, `mature_gmc_2000`, `mature_gmc_300_do_tools_actions_calls2_txt_sound`, `mature_gmc_300_do_tools_actions_calls3_txt`, `mature_gmc_320_do_tools_actions_viewmodes_txt`, `mature_gmc_400_do_tools_actions_company_txt`, `mature_gmc_600_do_tools_actions_calls_txt`, `mature_gmc_600_do_tools_actions_commands_txt`, `mature_gmc_600_do_tools_actions_ledger_txt`, `mature_gmc_600_do_tools_actions_tour_txt`, `mature_gmc_600_do_tools_actions_txt`, `mature_gmc_600_do_tools_actions_windows_txt`, `mature_gmc_600_sound`, `mature_ledger`, `mature_options`, `mature_orders`, `mature_quit`, `mature_sound`, `mature_tour`, `mature_trains`, `mature_windows`, `menus`, `menus2`, `messingbeforeai_3000`, `messingbeforeai_gmc_3000`, `models`, `mp_client`, `mp_client_ban`, `mp_client_ban2`, `mp_client_bankrupt`, `mp_client_buildings`, `mp_client_chat`, `mp_client_company`, `mp_client_explore`, `mp_client_fin`, `mp_client_fin2`, `mp_client_hostleave_sudden`, `mp_client_leave_quit`, `mp_client_leave_sudden`, `mp_client_load`, `mp_client_lobby`, `mp_client_msgs`, `mp_client_msgs2`, `mp_client_msgs3`, `mp_client_order`, `mp_client_play`, `mp_client_play2`, `mp_client_quit`, `mp_client_rare2`, `mp_client_renameplay`, `mp_client_save`, `mp_client_savetransfer`, `mp_client_tohost`, `mp_client_trains`, `mp_client_vote`, `mp_client_xfer`, `mp_host`, `mp_host_ban`, `mp_host_ban2`, `mp_host_bankrupt`, `mp_host_buildings`, `mp_host_chat`, `mp_host_company`, `mp_host_drop`, `mp_host_explore`, `mp_host_fin`, `mp_host_fin2`, `mp_host_leave_quit`, `mp_host_leave_sudden`, `mp_host_load`, `mp_host_lobby`, `mp_host_msgs`, `mp_host_msgs2`, `mp_host_msgs3`, `mp_host_order`, `mp_host_play`, `mp_host_play2`, `mp_host_quit`, `mp_host_rare2`, `mp_host_refused`, `mp_host_renameplay`, `mp_host_save`, `mp_host_savetransfer`, `mp_host_sync`, `mp_host_tohost`, `mp_host_trains`, `mp_host_vote`, `scenario2_3000`, `scenario2_gmc_100_do_tools_actions_merger_txt`, `scenario2_gmc_3000`, `scenario2_merger`, `track1`, `try_mouse`, `viewmodes`
+Runs: `After_00_3000`, `After_00_gmc_3000`, `ai_owned_lol_3000`, `ai_owned_lol_gmc_3000`, `auto_mature_1ac4471689`, `auto_mature_324782730c`, `auto_mature_33066f8075`, `auto_mature_573e805649`, `auto_mature_5cb825c12a`, `auto_mature_788a9692bf`, `auto_mature_7cd9f8942c`, `auto_mature_89c50269a5`, `auto_mature_8ae9162d2b`, `auto_mature_8d636e423e`, `auto_mature_940e85cdbb`, `auto_mature_9f9a15b9d8`, `auto_mature_b138b9b30e`, `auto_mature_bd7d4ff39a`, `auto_mature_chunk_000`, `auto_mature_chunk_001`, `auto_mature_chunk_002`, `auto_mature_chunk_003`, `auto_mature_chunk_004`, `auto_mature_chunk_005`, `auto_mature_chunk_006`, `auto_mature_chunk_008`, `auto_mature_d9ac95dc9e`, `auto_mature_f861bd805a`, `britain_3000`, `calls2`, `calls3`, `clock_After_00_gmc_3000`, `clock_ai_owned_lol_gmc_3000`, `clock_editor_gmp_1000_menu_do_tools_actions_editor_events_txt`, `clock_editor_gmp_1000_menu_do_tools_actions_editor_terrain_txt`, `clock_editor_gmp_1200_menu_do_tools_actions_editor_paint_txt`, `clock_editor_gmp_2000_menu_do_tools_actions_editor_txt`, `clock_editor_gmp_200_menu_do_tools_actions_menus_txt`, `clock_maps_Britain_gmp_3000_do_tools_actions_scenario_txt`, `clock_mature_gmc_150_do_tools_actions_loadback_txt`, `clock_mature_gmc_170_do_tools_actions_models_txt`, `clock_mature_gmc_2000`, `clock_mature_gmc_300_do_tools_actions_calls2_txt_sound`, `clock_mature_gmc_300_do_tools_actions_calls3_txt`, `clock_mature_gmc_300_do_tools_actions_packed_txt`, `clock_mature_gmc_320_do_tools_actions_viewmodes_txt`, `clock_mature_gmc_400_do_tools_actions_company_txt`, `clock_mature_gmc_600_do_tools_actions_calls_txt`, `clock_mature_gmc_600_do_tools_actions_ledger_txt`, `clock_mature_gmc_600_do_tools_actions_tour_txt`, `clock_mature_gmc_600_do_tools_actions_txt`, `clock_mature_gmc_600_do_tools_actions_windows_txt`, `clock_mature_gmc_600_sound`, `clock_mature_gmc_700_do_tools_actions_commands_txt`, `clock_messingbeforeai_gmc_3000`, `clock_scenario2_gmc_100_do_tools_actions_merger_txt`, `clock_scenario2_gmc_3000`, `editor`, `editor_events`, `editor_gmp_1000_menu_do_tools_actions_editor_events_txt`, `editor_gmp_1000_menu_do_tools_actions_editor_terrain_txt`, `editor_gmp_1200_menu_do_tools_actions_editor_paint_txt`, `editor_gmp_2000_menu_do_tools_actions_editor_txt`, `editor_gmp_200_menu_do_tools_actions_menus_txt`, `editor_paint`, `editor_terrain`, `explore1`, `loadback`, `maps_Britain_gmp_3000_do_tools_actions_scenario_txt`, `mature_2000`, `mature_actions`, `mature_calls`, `mature_calls2`, `mature_commands`, `mature_company`, `mature_dialogs`, `mature_events`, `mature_gmc_170_do_tools_actions_models_txt`, `mature_gmc_2000`, `mature_gmc_300_do_tools_actions_calls2_txt_sound`, `mature_gmc_300_do_tools_actions_calls3_txt`, `mature_gmc_300_do_tools_actions_debugmodels_txt`, `mature_gmc_320_do_tools_actions_viewmodes_txt`, `mature_gmc_400_do_tools_actions_company_txt`, `mature_gmc_600_do_tools_actions_calls_txt`, `mature_gmc_600_do_tools_actions_commands_txt`, `mature_gmc_600_do_tools_actions_ledger_txt`, `mature_gmc_600_do_tools_actions_tour_txt`, `mature_gmc_600_do_tools_actions_txt`, `mature_gmc_600_do_tools_actions_windows_txt`, `mature_gmc_600_sound`, `mature_ledger`, `mature_options`, `mature_orders`, `mature_quit`, `mature_sound`, `mature_tour`, `mature_trains`, `mature_windows`, `menus`, `menus2`, `messingbeforeai_3000`, `messingbeforeai_gmc_3000`, `models`, `mp_client`, `mp_client_ban`, `mp_client_ban2`, `mp_client_bankrupt`, `mp_client_buildings`, `mp_client_chat`, `mp_client_company`, `mp_client_drop`, `mp_client_explore`, `mp_client_fin`, `mp_client_fin2`, `mp_client_hostleave_sudden`, `mp_client_leave_quit`, `mp_client_leave_sudden`, `mp_client_load`, `mp_client_lobby`, `mp_client_msgs`, `mp_client_msgs2`, `mp_client_msgs3`, `mp_client_order`, `mp_client_play`, `mp_client_play2`, `mp_client_quit`, `mp_client_rare2`, `mp_client_renameplay`, `mp_client_save`, `mp_client_savetransfer`, `mp_client_tohost`, `mp_client_trains`, `mp_client_vote`, `mp_client_xfer`, `mp_host`, `mp_host_ban`, `mp_host_ban2`, `mp_host_bankrupt`, `mp_host_buildings`, `mp_host_chat`, `mp_host_company`, `mp_host_drop`, `mp_host_explore`, `mp_host_fin`, `mp_host_fin2`, `mp_host_leave_quit`, `mp_host_leave_sudden`, `mp_host_load`, `mp_host_lobby`, `mp_host_msgs`, `mp_host_msgs2`, `mp_host_msgs3`, `mp_host_order`, `mp_host_play`, `mp_host_play2`, `mp_host_quit`, `mp_host_rare2`, `mp_host_refused`, `mp_host_renameplay`, `mp_host_save`, `mp_host_savetransfer`, `mp_host_sync`, `mp_host_tohost`, `mp_host_trains`, `mp_host_vote`, `scenario2_3000`, `scenario2_gmc_100_do_tools_actions_merger_txt`, `scenario2_gmc_3000`, `scenario2_merger`, `track1`, `try_mouse`, `viewmodes`
 
 | | Functions | Code bytes |
 |---|---|---|
-| Ran in simcheck | 4275 / 4405 (97.0%) | 1364577 / 1396288 (97.7%) |
-| Ran or difftest | 4402 / 4405 (99.9%) | 1396250 / 1396288 (100.0%) |
+| Ran in simcheck | 4308 / 4405 (97.8%) | 1366607 / 1396288 (97.9%) |
+| Ran or difftest | 4403 / 4405 (100.0%) | 1396268 / 1396288 (100.0%) |
 
 ## Per source file
 
 | File | Ran | Ran or difftest | Unchecked bytes |
 |---|---|---|---|
-| game/Network.cpp | 284/295 | 292/295 | 38 |
+| game/Network.cpp | 285/295 | 293/295 | 20 |
 | game/AI.cpp | 44/44 | 44/44 | 0 |
 | game/Vehicles.cpp | 22/22 | 22/22 | 0 |
 | game/Buildings.cpp | 133/133 | 133/133 | 0 |
@@ -29,12 +29,12 @@ Runs: `After_00_3000`, `After_00_gmc_3000`, `ai_owned_lol_3000`, `ai_owned_lol_g
 | game/SaveGame.cpp | 6/6 | 6/6 | 0 |
 | game/Cargo.cpp | 45/46 | 46/46 | 0 |
 | game/Cities.cpp | 52/52 | 52/52 | 0 |
-| game/Company.cpp | 105/112 | 112/112 | 0 |
+| game/Company.cpp | 111/112 | 112/112 | 0 |
 | game/Records.cpp | 54/54 | 54/54 | 0 |
 | game/Events.cpp | 10/10 | 10/10 | 0 |
 | game/World.cpp | 95/97 | 97/97 | 0 |
 | game/Camera.cpp | 81/81 | 81/81 | 0 |
-| game/Commands.cpp | 87/105 | 105/105 | 0 |
+| game/Commands.cpp | 105/105 | 105/105 | 0 |
 | game/Callbacks.cpp | 14/14 | 14/14 | 0 |
 | game/Map.cpp | 119/120 | 120/120 | 0 |
 | game/SceneObjects.cpp | 142/143 | 143/143 | 0 |
@@ -61,7 +61,7 @@ Runs: `After_00_3000`, `After_00_gmc_3000`, `ai_owned_lol_3000`, `ai_owned_lol_g
 | game/MultiplayerDialog.cpp | 67/69 | 69/69 | 0 |
 | game/Newspaper.cpp | 35/41 | 41/41 | 0 |
 | game/MapEditor.cpp | 13/16 | 16/16 | 0 |
-| game/OptionsDialog.cpp | 51/59 | 59/59 | 0 |
+| game/OptionsDialog.cpp | 57/59 | 59/59 | 0 |
 | game/SetupScreen.cpp | 8/10 | 10/10 | 0 |
 | game/StationWindow.cpp | 53/55 | 55/55 | 0 |
 | game/StockWindow.cpp | 12/14 | 14/14 | 0 |
@@ -76,7 +76,7 @@ Runs: `After_00_3000`, `After_00_gmc_3000`, `ai_owned_lol_3000`, `ai_owned_lol_g
 | engine/Sound.cpp | 54/56 | 56/56 | 0 |
 | engine/Terrain.cpp | 144/145 | 145/145 | 0 |
 | engine/EngineContainers.cpp | 120/123 | 123/123 | 0 |
-| engine/MouseCursor.cpp | 35/37 | 37/37 | 0 |
+| engine/MouseCursor.cpp | 36/37 | 37/37 | 0 |
 | engine/Texture.cpp | 64/66 | 66/66 | 0 |
 | engine/Render.cpp | 135/138 | 138/138 | 0 |
 | engine/Fx.cpp | 5/5 | 5/5 | 0 |
@@ -84,7 +84,7 @@ Runs: `After_00_3000`, `After_00_gmc_3000`, `ai_owned_lol_3000`, `ai_owned_lol_g
 | engine/Font.cpp | 44/44 | 44/44 | 0 |
 | engine/Emitter.cpp | 37/37 | 37/37 | 0 |
 | engine/Music.cpp | 59/59 | 59/59 | 0 |
-| engine/Widgets.cpp | 63/67 | 67/67 | 0 |
+| engine/Widgets.cpp | 64/67 | 67/67 | 0 |
 | engine/SysInfo.cpp | 30/30 | 30/30 | 0 |
 | engine/Controls.cpp | 72/76 | 76/76 | 0 |
 | engine/Utilities.cpp | 56/60 | 60/60 | 0 |
@@ -92,21 +92,20 @@ Runs: `After_00_3000`, `After_00_gmc_3000`, `ai_owned_lol_3000`, `ai_owned_lol_g
 
 ## Unchecked functions
 
-3 rewritten functions (38 bytes) never ran in a check. The reason each
-cannot be run against the original is in `docs/unchecked_reasons.txt`; 1 have none yet.
+2 rewritten functions (20 bytes) never ran in a check. The reason each
+cannot be run against the original is in `docs/unchecked_reasons.txt`.
 
 | Address | Function | File | Bytes | Reason |
 |---|---|---|---|---|
-| 468de0 | PeerCb_Disconnected | game/Network.cpp | 18 | has run as the rewrite in a game (tools/mp_client_drop.txt); the original crashes after a disconnect (docs/known_bugs.md, "Fixed on purpose") before its coverage is written |
-| 469060 | PeerCb_Nothing469060 | game/Network.cpp | 3 | (none yet) |
+| 469060 | PeerCb_Nothing469060 | game/Network.cpp | 3 | the GameSpy peer's cross-ping callback, which the SDK only calls in a room with cross pings: Lobby_Connect (0x46a900) passes peerSetup crossPingRooms {0, 0, 1}, the staging room only, and no game through the local stand-in had one (not shown that none can). Its whole body is "ret 0x0c" (bytes c2 0c 00); the rewrite, __fastcall with three stack arguments, returns the same way |
 | 4690d0 | PeerCb_TeamKey | game/Network.cpp | 17 | the SDK calls it once for each team (qr2.c), and PeerCb_Count (0x469160), as in the original, answers that there are none |
 
 ## Not run in a game yet
 
-127 functions ran only in difftests (against the original there), not yet in a
+95 functions ran only in difftests (against the original there), not yet in a
 game check (`docs/simcheck_coverage.txt` lists them with 0 runs):
 
 - 5: network flows two-player checks do not set up yet (internet lobby, map transfer, votes, resync)
-- 51: windows, dialogs and their callbacks in states no script reaches yet
-- 22: files, devices, textures, sound and the registry
-- 49: game logic in situations the saves do not contain
+- 43: windows, dialogs and their callbacks in states no script reaches yet
+- 13: files, devices, textures, sound and the registry
+- 34: game logic in situations the saves do not contain

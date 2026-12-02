@@ -14,7 +14,25 @@
 470 440f20   select previous
 500 4410d0   show station
 540 440e00   select next
+541 440b10  bookmark 2 save
+544 440bb0  bookmark 2 load
+547 440b20  bookmark 3 save
+550 440bc0  bookmark 3 load
+553 440b30  bookmark 4 save
+556 440bd0  bookmark 4 load
+559 440b40  bookmark 5 save
+562 440be0  bookmark 5 load
+565 440b50  bookmark 6 save
+568 440bf0  bookmark 6 load
 570 440f20   select previous
+571 440b60  bookmark 7 save
+574 440c00  bookmark 7 load
+577 440b70  bookmark 8 save
+580 440c10  bookmark 8 load
+583 440b80  bookmark 9 save
+586 440c20  bookmark 9 load
+589 440b90  bookmark 0 save
+592 440c30  bookmark 0 load
 600 440560   tool mode 1
 640 440580   tool mode 4
 680 440530   stock tool

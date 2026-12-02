@@ -17,6 +17,9 @@
 132 modal 1
 140 441500       Cities_FindByPrompt
 160 type bos
+163 key 08       Backspace in the prompt (EditBox_DeleteAt): "bo"
+165 type s
+167 key 2e       Delete at the end of the text (EditBox_DeleteAt, nothing to delete)
 170 key 0d
 180 441500       Cities_FindByPrompt
 190 type zzq

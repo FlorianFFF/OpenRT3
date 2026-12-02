@@ -1,0 +1,7 @@
+# The debug model key commands (the key table's keys 1 to 3 with modifier flag 1). Windowed, each opens the Windows "Open file"
+# dialog for a model; with filepick in the script the harness cancels it, as a player who
+# clicks Cancel (in full screen the commands only show string 0xd1).
+100 filepick none.gmc
+110 42a660   Cmd_DropModel
+130 42a6c0   Cmd_PlaceTestCar
+150 42a720   Cmd_PlaceTestModel

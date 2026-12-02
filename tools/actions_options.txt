@@ -20,7 +20,15 @@
 168 call 500620 f v n12           # Options_ShowPageCb: page 12
 170 call 4fe6f0 f v g6d1350        # Window_SelectOption755f (the options window's list 0x755f)
 172 call 4fe730 f v g6d1350        # Window_SelectOption7569
+171 call 4fd130 f v n1           # Options_SetF4Cb (control 0x7548): +0xf4 = 1
+173 call 4fd160 f v n1           # Options_Set22fCb (control 0x7591): +0x22f = 1
+174 call 4fd260 f v n0           # Options_Choice233Cb (control 0x7587): off
+175 call 4fd260 f v n2           # Options_Choice233Cb: on, level 1
 176 shot
+177 call 4fd3d0 f v n0           # Options_Choice23bCb (control 0x7588): off
+178 call 4fd3d0 f v n2           # Options_Choice23bCb: on, level 1
+179 call 4fd4f0 f v n1           # Options_Set311Cb (control 0x759f): +0x311 = 1
+180 call 4fd520 f v n1           # Options_Set315Cb (control 0x75a0): +0x315 = 1
 185 key 1b                           Escape closes it
 195 autoenter 1
 196 modal 0
