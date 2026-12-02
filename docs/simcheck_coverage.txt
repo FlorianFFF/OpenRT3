@@ -700,13 +700,13 @@
 00438840 World_ReopenLastEvent 1
 00438890 World_Startup 165
 00439140 World_Frame 165
-00439820 Camera_ClampToGround 64
+00439820 Camera_ClampToGround 65
 00439a80 Obj_Set65 1
 00439a90 Obj_CellPos 162
 00439ac0 Camera_SaveWithBookmarks 173
 00439b20 Map_TileToScreen 15
 00439b70 Obj_Nudge92 2
-00439ba0 Options_Get10c 45
+00439ba0 Options_Get10c 46
 00439bb0 OptionTable10c 165
 00439bd0 Obj_Float18 25
 00439be0 View_AccumulateMotion 165
@@ -748,7 +748,7 @@
 0043cc30 Camera_ZoomStep 22
 0043cdf0 Camera_ResetView 165
 0043ce80 Camera_UpdateGround 173
-0043cec0 Camera_SmoothHeight 63
+0043cec0 Camera_SmoothHeight 64
 0043d050 Camera_MoveTo 30
 0043d0c0 Camera_MoveToCell 22
 0043d130 Camera_Pan 1
@@ -769,7 +769,7 @@
 0043e610 Camera_MouseInputMomentum 2
 0043e830 Camera_Drag 2
 0043ea40 Camera_DragPick 17
-0043f050 Camera_Step 43
+0043f050 Camera_Step 44
 0043f4c0 Camera_DragToMouse 2
 0043f4f0 Camera_MouseInput 165
 0043f610 ResetPair5ee4fc 11
@@ -1038,7 +1038,7 @@
 00455840 SceneObj_TintPacked 21
 00455860 SceneObj_DebugTooltip 157
 00455870 SceneObj_LoadPose 66
-00455930 SceneObj_SavePose 72
+00455930 SceneObj_SavePose 73
 004559d0 NamedObj_Save 172
 00455a40 Obj_VCall44 128
 00455a50 Obj_CloseCurrent 94
@@ -1767,7 +1767,7 @@
 004839b0 Options_Check1bf 150
 004839e0 Options_SaveFolder 165
 00483a10 App_HandleEvent 166
-00483c30 AppIdleCb 71
+00483c30 AppIdleCb 72
 00483dc0 AppEventCb 89
 00483dd0 App_DispatchEvent 165
 00483ea0 App_PumpInput 165
@@ -3270,8 +3270,8 @@
 0052ce70 Camera_TakeChanged 165
 0052cea0 Obj_GetXY10 103
 0052cec0 SceneObj_GroundHeight 34
-0052cf00 Camera_GroundAround 64
-0052d0c0 Camera_TargetGround 64
+0052cf00 Camera_GroundAround 65
+0052d0c0 Camera_TargetGround 65
 0052d0f0 Camera_InBounds 155
 0052d140 Camera_SetBounds 165
 0052d160 Camera_SetMode 19
@@ -3929,10 +3929,10 @@
 0054e710 Input_Construct 165
 0054e780 Nop54e780 4
 0054e790 Input_RemoveHandler 1
-0054e7d0 Input_Key 36
+0054e7d0 Input_Key 37
 0054e7e0 Input_Block 165
 0054e7f0 Input_Unblock 165
-0054e810 Input_ClearKeys 43
+0054e810 Input_ClearKeys 42
 0054e830 Input_UpdateCtrl 165
 0054e880 Input_DetectDoubleClick 165
 0054e9c0 Input_PushEvent 165

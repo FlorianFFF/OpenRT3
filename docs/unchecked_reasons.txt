@@ -8,3 +8,11 @@
 4690d0 PeerCb_TeamKey: the SDK calls it once for each team (qr2.c), and PeerCb_Count (0x469160), as in the original, answers that there are none
 517d90 Collection_Save: the harness always installs the rewrite's (src/harness.cpp, to trace the save writes), in the original's runs too, so the original never runs in a game check; it has a difftest
 531030 StreamWrite: the harness always installs the rewrite's (src/harness.cpp, to trace the save writes), in the original's runs too, so the original never runs in a game check; it has a difftest
+468740 HandleObj_Destruct: closes a registry key (RegCloseKey) of the registry wrapper; not run on purpose: the checks do not open or change this PC's registry (see 4686f0)
+468970 HandleObj_Delete: the deleting form of 468740; not run on purpose, as 468740
+4686f0 RegKey_Construct: creates or opens a key of this PC's Windows registry with full access; not run on purpose: a check must not change the registry of the PC it runs on. The game uses it for the program that opens a link (Shell_OpenCommand)
+4689a0 RegKey_SetString: writes a value into this PC's Windows registry; not run on purpose, as 4686f0
+468a10 RegKey_GetString: reads a registry value and writes the default when it is missing; not run on purpose, as 4686f0
+501f20 Shell_OpenCommand: takes its kind in EAX, which the harness's call cannot set, and its caller starts the PC's browser or mail program with the result; not run on purpose: a check does not start programs on this PC
+51e980 Fatal_Exit: shows the error box and ends the program (exit(0)) after a fatal error: a run that reaches it leaves no saved game to compare with the original's
+55be40 EditBox_Paste: pastes the Windows clipboard, that is whatever the PC's user last copied; not run on purpose: it would put the user's own data into the check, and it can change between the original's runs and the rewrite's
