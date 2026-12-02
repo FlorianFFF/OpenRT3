@@ -96,9 +96,20 @@ def launch(role, side, script, frames, timeout):
     # --host-frames=<n>: the other way round (the client becomes the host).
     frames = next((int(a.split("=")[1]) for a in sys.argv if a.startswith(f"--{role}-frames=")), frames)
     spec = f"mp=1;frames={frames};out={out};do=@{acts.name}"
+    # --port=<n>: the host's port (9000), and the clients' after it: a second game at the same
+    # time needs other ports, and mirrors of its own (RT3_MIRROR and --client-mirror).
+    port = next((int(a[7:]) for a in sys.argv if a.startswith("--port=")), 9000)
+    if port != 9000:
+        spec += f";mphostport={port}"
+    # The cargo checksum of a PC with a building preview is left out (it counts the preview's
+    # station: a false "Out of Sync", see docs/known_bugs.md); --previewcheck: as the game has it.
+    if "--previewcheck" in sys.argv:
+        spec += ";previewcheck=1"
+    if "--cargolog" in sys.argv:  # what each PC has when the cargo checksum is made ("C" and "G" lines)
+        spec += ";cargolog=1"
     if role != "host":
         # (all on port 9000 cannot be on one machine; src/harness.cpp SetPort)
-        spec += f";mpport={9000 + roles().index(role)}"
+        spec += f";mpport={port + roles().index(role)}"
     # --quit (both) / --host-quit / --client-quit: after saving, close the game normally: the network
     # shutdown runs too. Otherwise the process just ends, as in a crash.
     if "--quit" in sys.argv or f"--{role}-quit" in sys.argv:
@@ -426,7 +437,10 @@ if __name__ == "__main__":
         started = time.time()
         rc = main()
         if rc:  # keep both logs of a failed run: the next one overwrites them
-            keep = ROOT / "out" / "mp_failures" / time.strftime("%Y%m%d_%H%M%S", time.localtime(started))
+            # (a folder per run and per host port: two games at once can start in the same second)
+            port = next((a[7:] for a in sys.argv if a.startswith("--port=")), "9000")
+            keep = ROOT / "out" / "mp_failures" / (time.strftime("%Y%m%d_%H%M%S", time.localtime(started))
+                                                    + ("" if port == "9000" else f"_{port}"))
             keep.mkdir(parents=True, exist_ok=True)
             (keep / "command.txt").write_text(" ".join(sys.argv[1:]))
             for role in roles():

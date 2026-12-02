@@ -40,8 +40,8 @@
 # without asking whether this PC is the host, so one sent to everyone (469d30) is relayed, and applied, once
 # more by the PC that sent it (seen in the original's code; the game does not send them that way).
 # Requests the host relays to every PC (Net_RelayStamped), as the game's own tools send them.
-# They change nothing (same name, same colours, an empty cell): relayed messages apply
-# when they arrive, so a real change could fall on either side of a weekly check.
+# They change nothing (same name, same colours, an empty cell). The host stamps each one with a
+# game minute, and a PC queues it for that minute (Net_RelayStamped, Msg_Queue).
 2620 call 407870 f v g6cd8d8 n0 x77 n16 wn0+i62be10.1+f520+f245   # bulldoze an empty cell (NetMsg_Bulldoze; sender 0: as the own request the original resets the bulldozer tool, null here)
 2622 call 407870 f v g6cd8d8 n0 x5b n4 wi62be10.1   # electrify (NetMsg_Electrify)
 2624 call 407870 f v g6cd8d8 n0 x5d n16 wg6d40e4+n1+x73657547+x74   # rename the player to its own name 'Guest' (NetMsg_RenamePlayer)
