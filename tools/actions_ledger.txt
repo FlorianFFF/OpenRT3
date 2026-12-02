@@ -32,3 +32,16 @@
 490 key 1b
 500 modal 0
 502 autoenter 1
+# A company's page the same way, from the company ranking (page 2): its next / previous
+# company buttons 16135 / 16134 (CompanyWindow_StepCompany), then Escape.
+510 autoenter 0
+512 modal 1
+520 440820
+540 move 0.31 0.2125
+542 click 0.31 0.2125
+546 click 0.31 0.2125
+570 clickid 16135                     the next company
+580 clickid 16134                     the previous one
+590 key 1b
+596 modal 0
+598 autoenter 1

@@ -12,7 +12,7 @@ Runs: `After_00_3000`, `After_00_gmc_3000`, `ai_owned_lol_3000`, `ai_owned_lol_g
 
 | | Functions | Code bytes |
 |---|---|---|
-| Ran in simcheck | 4317 / 4405 (98.0%) | 1367315 / 1396288 (97.9%) |
+| Ran in simcheck | 4319 / 4405 (98.0%) | 1367455 / 1396288 (97.9%) |
 | Ran or difftest | 4403 / 4405 (100.0%) | 1396268 / 1396288 (100.0%) |
 
 ## Per source file
@@ -57,7 +57,7 @@ Runs: `After_00_3000`, `After_00_gmc_3000`, `ai_owned_lol_3000`, `ai_owned_lol_g
 | game/EditorDialogs.cpp | 53/55 | 55/55 | 0 |
 | game/RulesDialog.cpp | 79/79 | 79/79 | 0 |
 | game/GameWindows.cpp | 57/59 | 59/59 | 0 |
-| game/Reports.cpp | 21/22 | 22/22 | 0 |
+| game/Reports.cpp | 22/22 | 22/22 | 0 |
 | game/MultiplayerDialog.cpp | 67/69 | 69/69 | 0 |
 | game/Newspaper.cpp | 37/41 | 41/41 | 0 |
 | game/MapEditor.cpp | 13/16 | 16/16 | 0 |
@@ -76,7 +76,7 @@ Runs: `After_00_3000`, `After_00_gmc_3000`, `ai_owned_lol_3000`, `ai_owned_lol_g
 | engine/Sound.cpp | 54/56 | 56/56 | 0 |
 | engine/Terrain.cpp | 144/145 | 145/145 | 0 |
 | engine/EngineContainers.cpp | 120/123 | 123/123 | 0 |
-| engine/MouseCursor.cpp | 36/37 | 37/37 | 0 |
+| engine/MouseCursor.cpp | 37/37 | 37/37 | 0 |
 | engine/Texture.cpp | 64/66 | 66/66 | 0 |
 | engine/Render.cpp | 135/138 | 138/138 | 0 |
 | engine/Fx.cpp | 5/5 | 5/5 | 0 |
@@ -102,11 +102,11 @@ cannot be run against the original is in `docs/unchecked_reasons.txt`.
 
 ## Not run in a game yet
 
-86 functions ran only in difftests (against the original there), not yet in a
+84 functions ran only in difftests (against the original there), not yet in a
 game check (`docs/simcheck_coverage.txt` lists them with 0 runs):
 
 - 5: network flows two-player checks do not set up yet (internet lobby, map transfer, votes, resync)
-- 38: windows, dialogs and their callbacks in states no script reaches yet
+- 36: windows, dialogs and their callbacks in states no script reaches yet
 - 13: files, devices, textures, sound and the registry
 - 30: game logic in situations the saves do not contain
 
