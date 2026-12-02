@@ -2930,7 +2930,7 @@
 00513130 SelectedTrainId 31
 00513170 HasSelectedTrain 2
 005131a0 SelectedTrainIsOwn 2
-00513220 TrainWindow_ShowOwnerMessage 0
+00513220 TrainWindow_ShowOwnerMessage 1
 00513310 TrainView_DrawRowCb 35
 005133b0 TrainView_DrawStopCb 35
 00513460 TrainView_DeleteRowsCb 35

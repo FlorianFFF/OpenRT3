@@ -12,7 +12,7 @@ Runs: `After_00_3000`, `After_00_gmc_3000`, `ai_owned_lol_3000`, `ai_owned_lol_g
 
 | | Functions | Code bytes |
 |---|---|---|
-| Ran in simcheck | 4319 / 4405 (98.0%) | 1367455 / 1396288 (97.9%) |
+| Ran in simcheck | 4320 / 4405 (98.1%) | 1367684 / 1396288 (98.0%) |
 | Ran or difftest | 4403 / 4405 (100.0%) | 1396268 / 1396288 (100.0%) |
 
 ## Per source file
@@ -66,7 +66,7 @@ Runs: `After_00_3000`, `After_00_gmc_3000`, `ai_owned_lol_3000`, `ai_owned_lol_g
 | game/StationWindow.cpp | 54/55 | 55/55 | 0 |
 | game/StockWindow.cpp | 13/14 | 14/14 | 0 |
 | game/TrackTool.cpp | 42/43 | 43/43 | 0 |
-| game/TrainWindow.cpp | 46/50 | 50/50 | 0 |
+| game/TrainWindow.cpp | 47/50 | 50/50 | 0 |
 | game/Tutorial.cpp | 23/28 | 28/28 | 0 |
 | engine/CollectionCore.cpp | 33/34 | 34/34 | 0 |
 | engine/TextDate.cpp | 42/42 | 42/42 | 0 |
@@ -102,11 +102,11 @@ cannot be run against the original is in `docs/unchecked_reasons.txt`.
 
 ## Not run in a game yet
 
-84 functions ran only in difftests (against the original there), not yet in a
+83 functions ran only in difftests (against the original there), not yet in a
 game check (`docs/simcheck_coverage.txt` lists them with 0 runs):
 
 - 5: network flows two-player checks do not set up yet (internet lobby, map transfer, votes, resync)
-- 36: windows, dialogs and their callbacks in states no script reaches yet
+- 35: windows, dialogs and their callbacks in states no script reaches yet
 - 13: files, devices, textures, sound and the registry
 - 30: game logic in situations the saves do not contain
 

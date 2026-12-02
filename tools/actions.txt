@@ -10,6 +10,7 @@
 320 441940   F4 tool
 360 441980   F5 tool
 400 441040   show train
+405 call 513220 c v   TrainWindow_ShowOwnerMessage: the shown train's company (a message box)
 440 440e00   select next
 470 440f20   select previous
 500 4410d0   show station
