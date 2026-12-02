@@ -40,7 +40,7 @@
 00409830 AI_BuyTrain 5
 00409950 AI_ReviewTrains 5
 00409d00 Daylight_Factor 165
-00409e60 Table_At 24
+00409e60 Table_At 25
 00409e80 World_SetTime 165
 0040a150 World_RefreshTime 3
 0040a160 World_YearEnd 147
@@ -2682,10 +2682,10 @@
 004f38f0 Newspaper_HandleEvent 22
 004f3a10 Newspaper_Show 17
 004f3b30 TrackWindow_Destruct 12
-004f3b90 Picker_Hover90ec 0
-004f3c60 Picker_HoverCb90ec 0
-004f3c90 Picker_Hover9376 0
-004f3d60 Picker_HoverCb9376 0
+004f3b90 Picker_Hover90ec 1
+004f3c60 Picker_HoverCb90ec 1
+004f3c90 Picker_Hover9376 1
+004f3d60 Picker_HoverCb9376 1
 004f3d90 PickerWindow_Build 12
 004f4970 TrackPicker_SetTab 12
 004f4ac0 TrackPicker_HandleEvent 12
@@ -3939,7 +3939,7 @@
 0054ea20 Input_PopEvent 165
 0054eb10 Input_PostChar 1
 0054eb90 Input_OnMouse 1
-0054ee50 Input_OnMouseMessage 90
+0054ee50 Input_OnMouseMessage 91
 0054f290 Input_OnKey 164
 0054f4d0 Input_NextEvent 173
 0054f540 Cursor_InWindow 165
@@ -4100,8 +4100,8 @@
 00558080 Widget_Init 165
 00558130 Widget_Attach 165
 00558180 Widget_SetFont 0
-005581e0 Widget_HitTest 84
-005582f0 Widget_Contains 101
+005581e0 Widget_HitTest 85
+005582f0 Widget_Contains 102
 00558400 Nop558400 171
 00558410 Nop558410 173
 00558420 Nop558420 173
@@ -4117,10 +4117,10 @@
 00558670 Widget_IsVisible 173
 005586c0 Widget_IsEnabled 165
 00558710 Widget_Usable10 173
-00558730 Widget_Usable20 99
+00558730 Widget_Usable20 100
 00558750 Nop558750 173
-00558760 Widget_OnHover 99
-00558840 Widget_OnLeave 94
+00558760 Widget_OnHover 100
+00558840 Widget_OnLeave 95
 005588b0 Widget_ClearFlags 165
 00558930 Widget_ReleaseResources 165
 00558980 Widget_SetFlags 165
@@ -4245,7 +4245,7 @@
 005626a0 ListBox_HandleEvent 173
 00562d30 TimerWidget_Init 165
 00562da0 Widget_DrawDebugFrames 170
-00562e40 Widget_OnHoverTimed 42
+00562e40 Widget_OnHoverTimed 43
 00562eb0 Widget_ResetAndLeave 39
 00562ed0 PushButton_HandleEvent 173
 00563120 TimerWidget_Load 165

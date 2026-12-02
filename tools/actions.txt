@@ -5,7 +5,11 @@
 # are left out, and so is the consist editor (4406c0): its screen does not
 # close on Enter.
 200 441900   F1 tool
+215 move 0.5691 0.8684   the mouse over a frame of the F1 picker (hover)
+225 move 0.6707 0.8684   and onto the next one
 240 4419c0   F2 tool
+255 move 0.5212 0.7665   the mouse over the F2 picker's company frame (hover)
+265 move 0.30 0.30       and away again
 280 441a00   F3 tool
 320 441940   F4 tool
 360 441980   F5 tool
