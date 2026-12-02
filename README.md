@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/assets/logo.svg" width="460" alt="OpenRT3 logo: worn lettering on a rusted, riveted iron plate with a winged wheel">
+<img src="docs/assets/banner.gif" width="720" alt="OpenRT3 logo, a rusted iron plate, over an old black-and-white film of a steam train">
 
 # OpenRT3
 
