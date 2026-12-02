@@ -4513,8 +4513,31 @@ RT3_NOINLINE void __fastcall Train_Run(uint8_t* t, int, float slice) {
                     owner = F<uint16_t>(Collection_Get(g_tracks, 0, F<uint32_t>(car, 0x356)), 0x22e);
                 float& cc = F<float>(t, 0xcc);
                 if (IsMultiplayer()) {
-                    const float r = (float)Ftol((double)cc * Fl(0x5c8c28));
-                    cc = (float)((double)r / Fl(0x5c8c28));
+                    // As the original (0x4b0f5d): FLD cc; FMUL dword 100.0; __ftol. The product
+                    // goes to __ftol unrounded: rounded to a float first (passing it to the
+                    // float Ftol), 379.99999 became 380, so this PC's speed was 0.01 higher
+                    // than the original's and the trains went out of sync in multiplayer.
+                    const float* hundred = (const float*)rt3::Rdata(0x5c8c28);
+                    float* speed = &cc;
+                    int32_t whole;
+                    __asm {
+                        mov eax, speed
+                        fld dword ptr [eax]
+                        mov eax, hundred
+                        fmul dword ptr [eax]
+                        call Rt3_Ftol
+                        mov whole, eax
+                    }
+                    float r;  // FILD; FSTP dword; FLD; FDIV dword 100.0; FSTP cc
+                    __asm {
+                        fild whole
+                        fstp r
+                        fld r
+                        mov eax, hundred
+                        fdiv dword ptr [eax]
+                        mov eax, speed
+                        fstp dword ptr [eax]
+                    }
                     if (Fl(0x5c85b4) > cc) cc = 1.0f;
                 }
                 const float dist = (float)((double)slice / D(0x5c88a8) * cc / D(0x5c86a8));

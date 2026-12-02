@@ -21,7 +21,7 @@ makes the rewrite differ from the original on purpose: it goes under "Fixed on p
 | What | Seen in | Status |
 |---|---|---|
 | A weekly check compares a value only when it is not 0 on both PCs (`Net_WeeklyCheck`). Games in which the host has no station never compare the cargo (0x46dac0): the client's "compared" mask lacks 0x100. The 8 hover games first run for the building preview were such games and said nothing (the host had built no station); the busy games compare it. | the "compared" mask of the `S` lines | open: `mpcheck` should name the checks a game never compared |
-| Richmond games (`busy.py`, the client builds two stations and track near Richmond): the client's company had 9 pieces of track in all 6 games with the original on both PCs in which it built, in 3 of the 4 mixed games (the fourth, which stopped at the false "Out of Sync" below, had 10), and in 1 of 4 with the rewrite on both; 5 in the other 3 (the four pieces west of its station, 25 to 28, were missing). The weekly checks matched in those games. One with the rewrite on both had 9, so it is not the version alone; the cause is not known. | `out/mp_failures/busy_desync_46dac0` | open |
+| Richmond games (`busy.py`, the client builds two stations and track near Richmond): the client's company had 9 pieces of track in all 6 games with the original on both PCs in which it built, in 3 of the 4 mixed games (the fourth, which stopped at the false "Out of Sync" below, had 10), and in 1 of 4 with the rewrite on both; 5 in the other 3 (the four pieces west of its station, 25 to 28, were missing). The weekly checks matched in those games. One with the rewrite on both had 9, so it is not the version alone. Six more games: 9 in 3 of 4 with the rewrite on both and in 2 of 2 with the original (all in all 5 pieces in 4 of 8 games with the rewrite on both, in 0 of 8 with the original). When the client waits until 20 March before it drags its track (its first station is a request the host answers in real time, not in frames), all 6 games had 9: 4 of 4 with the rewrite on both, 2 of 2 with the original. So the 5 pieces come from dragging before that station is there. It is not the version: in a long Philadelphia game with the original on both PCs the client's track had 5 pieces too (its train's route was then not valid, and the script's box stayed open). Both PCs always had the same track. | `out/mp_failures/busy_desync_46dac0` | explained: the test scripts drag too early; they should wait for the station |
 | Random desyncs. (1) The original as host and the rewrite as client, 1 mismatch in 3 weekly checks; later runs were in sync. (2) **The original on both PCs**, once (2026-11-30): the companies checksum (0x46dbd0) on 1900-4-15, so this one is not the rewrite's. 16 requests of `mp_client_play.txt` went to every PC; the game sends 14 of them to the host only, and no sender was found for the other two (0x1f, 0x7b). Their handlers relay without asking whether they run on the host, so the client relayed each a second time, with its own time stamp. They go to the host now. The logs of both runs are gone. This was thought the likely cause, but 22 games with the original on both PCs (2026-12-01) do not show it: all were in sync, 11 with those 16 requests sent to every PC again (and nothing else changed) and 11 with the script as it is. In 10 of them (5 of each) the requests started on 3 to 7 May 1900, so that they were sent before and after the check of 8 May. There the values in the checksum only changed after that check, in both kinds of games, and were the same on both PCs at every minute both logged: no sign that the 16 requests change them. That does not rule it out. | `tools/mpcheck.py mp_host_play.txt mp_client_play.txt 3000` | open: cause not proven. Failed runs now keep both logs (`out/mp_failures/`), with the company values behind that checksum (the harness's "Y" lines) |
 | Once, the client's Join click had no effect, so the host waited for a second player until the timeout. The lobby drops clicks while its session worker runs, and one event when its refresh is due; the lobby's events were not logged in that run, so this is not proven to be the cause. The scripts now wait (`waitlobby`) before every Host, Join and Start click, and every run logs the events. | `tools/mpcheck.py mp_host_play.txt mp_client_play.txt 3000` | watch for it |
 | `actions_company.txt` differed once in the drawing of frame 1 and matched in the next four runs. In one `simsuite --jobs=4` run `scenario2.gmc 3000` drew 464 frames differently (from frame 2637) and the two original runs of `ai_owned_lol.gmc 3000` gave different numbers of save writes (356457 / 356289); both matched when run alone. | `simcheck mature.gmc 400`, `simsuite --jobs=4` | open: the cause is not known. Failed runs now keep their traces and logs (`out/sim_failures/`) |
@@ -401,6 +401,59 @@ of the checksum) show the same 9 cells of a third station, which the host did no
 those lines existed: that it was the same is likely, not shown. Not shown by these games either: whether another
 player building while a preview is there makes a difference. All games are in `out/mp_failures/busy_desync_46dac0`.
 
+### Long games in which both players build
+
+`busy.py` / `busy_runs.py`: the host builds two stations, track and a train at Washington DC
+(`tools/mp_host_play.txt`); the client founds a company and builds the same at Philadelphia, with its own train.
+30,000 frames each (to 1905-7-1 on the host); one game per pairing, 2026-12-02, with the cargo checksum left out on a
+PC with a building preview:
+
+| Host / client | Weekly checks | Result |
+|---|---|---|
+| original / rewrite | 251 | in sync; every kind of check compared 245 to 251 times, the cargo 247 |
+| rewrite / original | 263 | in sync; every kind 257 to 263 times, the cargo 260 |
+| rewrite / rewrite | 261 | in sync; every kind 255 to 261 times, the cargo 258 |
+| original / original | 263 | no mismatch, but STALLED: the client's track had 5 pieces (see "Problems in the checks"), its train's route was not valid, and the box stayed open |
+
+Both companies had a train running in the three games that passed. One game per pairing, two companies, no
+computer companies or trading: this does not show that no other desync exists.
+
+### Proof: the train speed in three-player games
+
+`busy3.py`: three players, each with a company, stations, track and a train (the host at Washington DC, the client at
+Philadelphia, the second client at Richmond). The original as host and as second client, the rewrite as client.
+4,000 frames per game (`bisect3.py` / `repeat3.py`), 2026-12-02:
+
+| Client (rewrite) | Games | Result |
+|---|---|---|
+| everything rewritten, before the fix | 14 | 13 desynced in the trains checksum (0x46e250) on 1900-7-1 (the host saw it first once, on 7-2); one was in sync |
+| the same, only the trains checksum back to the original | 3 | 2 desynced the same way: the checksum is not the cause |
+| the same, only `Trains_Advance` back to the original | 3 | 2 desynced the same way |
+| the same, only `Train_Run` back to the original | 3 | all in sync |
+| everything rewritten, with the fix | 4 | all in sync |
+
+With `mpcheck --trainlog2` / `--trainlog3` each PC logs every train at each new game minute. In the 5 desyncs logged
+so, only the client's train 2 (company 3) differed, from 23 to 25 June 1900; where the fields were logged (2 games),
+the first that differed was its speed (+0xcc), 0.01 higher on the rewrite (3.80 against 3.79, 4.72 against 4.71),
+with the position still the same, at most two game minutes after they were equal. The position followed.
+
+A search that switched halves of the rewrite back to the original did not find this: with only some functions
+rewritten the desync came and went, as it depends on where the speed lands.
+
+After the fix, 30,000 frames each (to 1905 / 1906), one game per mix, host / client / second client:
+
+| Mix | Weekly checks of the clients | Result |
+|---|---|---|
+| original / rewrite / original | 250 / 262 | in sync |
+| rewrite / original / rewrite | 267 / 260 | in sync |
+| rewrite / rewrite / rewrite | 249 / 259 | in sync |
+| original / original / rewrite | 303 / 273 | in sync |
+| rewrite / rewrite / original | 249 / 237 | in sync |
+| original / rewrite / original, the host leaves after 15,000 frames | 277 / 235 | in sync |
+
+The logs are in `out/mp_failures/busy_desync_46dac0` (`speed_repeat3`, `speed_busy3`). One game per mix: this does not show that no
+other desync exists.
+
 ### The checks on the build with the first two fixes
 
 2026-12-01, before the breakdown fix, one build for all of them, with the stricter `mpcheck` (a sync pause fails a run) and the held check
@@ -454,6 +507,7 @@ cannot show that no other desync exists.
 
 | What | Fix |
 |---|---|
+| **Desync of three-player games: the rewrite rounded a train's speed differently.** In multiplayer, `Train_Run` (0x4b0310) rounds the train's speed (+0xcc) down to 0.01 every step: the original multiplies it by 100 on the FPU stack and truncates that product (`__ftol`, 0x4b0f5d). The rewrite passed the product to a helper that takes a float, so it was rounded first: 379.99999 became 380 instead of 379, and that PC's train ran 0.01 faster. It only shows when the speed lands just under a hundredth, so it came and went with the timing of the players' actions. An original host with a rewritten client and an original second client (`busy3.py`) desynced in the trains checksum (0x46e250) on 1900-7-1. | `Train_Run` now does what the original does (`FLD` speed, `FMUL` 100.0, `__ftol`, then `FILD` / `FDIV` 100.0 back into +0xcc), in inline assembly. This is a mistake of the rewrite, not of the game: no `BUGFIX`. No difftest covers it (it is a multiplayer-only step in the middle of `Train_Run`); the proof is the real games in "Proof: the train speed in three-player games" |
 | A false "Out of Sync": the cargo checksum of the weekly check counted the station of a building preview on the PC with the building tool open (a quirk of the original, see "Bugs of the original game"). The check is off in the released game; the harness switched it on. Two of the busy Richmond games desynced so. | In a multiplayer run the harness leaves the cargo checksum out on a PC that has a building preview at that moment (the other checksums, and the cargo on the other PCs, go on); `mpcheck --previewcheck` keeps the game's behaviour. The checksum then comes from the rewrite's `Net_BuildCargoPacket` on both sides (it has a difftest), so the coverage of a multiplayer run no longer shows the original's. Proof: see "Proof: the building preview" |
 | `mpcheck` reported the game's sync pause ("Out of Sync") only when the game was over, so the box stayed on the screen for minutes. | The run ends at the pause (looked for every 2 seconds) and names the first check that differed. `--play-on-desync` plays on, for games that must desync. Three real games: one that must desync stopped (93 s); with the option it played all 20,000 frames on both PCs and still counted as a desync; one in sync still passed |
 | **The weekly check, which only the harness turns on, overwrote the game's memory** when a client was about a year or more behind: the host's checks filled a list of 512 entries without a size check (`Table9_Append`). The client then crashed. With the original on both PCs, 400 days behind, a write watchpoint saw the game's own 0x468c3f and 0x468bc2 overwrite the record's message table pointer, and the client crashed on the last value written when the host left. Six games with the table fix (600 days) crashed after the host had gone. Three long games nobody plays in crashed in 1914, each in another place. | The harness holds the checks that do not fit, in order, and hands them over when there is room; none is skipped. `CHECKLIST OVERFLOW` fails a run of `mpcheck`. No crash since: 2 of 2 games at 400 days in a first test, the 14 above, and 3 of 3 long games (to 1947). In the long ones the overwritten memory was not watched, so there the cause is shown only by the games before and after. The game's code is as in the original |

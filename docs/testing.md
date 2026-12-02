@@ -124,6 +124,10 @@ The harness leaves the cargo checksum out on a PC that has a building preview wh
 preview's station (a false "Out of Sync", see [known_bugs.md](known_bugs.md)). `--previewcheck` keeps the game's
 behaviour; `--cargolog` logs what each PC has at that moment ("C" lines: counted cells, stations, preview) and a
 checksum of the economy of every map cell ("G" lines). Both need that newer harness too.
+`--trainlog` logs each train's fields when the trains checksum is made ("W" lines; the checksum then comes from
+the rewrite's `Net_BuildTrainsPacket` on every PC); `--trainlog2` logs a CRC of each train at every new game minute
+("X" lines) and `--trainlog3` the fields themselves ("X1" lines); these two only read, so every PC runs its own
+code.
 `--<role>-behind=<days>` makes a client fall so many game days behind the host and then catch up, and
 `--<role>-watchrec` logs each write to the host record's message table pointer (+0x2580). Both need that newer
 harness too. It also holds the host's weekly checks while a player's list (512 entries, not checked by the game)

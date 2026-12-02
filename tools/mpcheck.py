@@ -107,6 +107,12 @@ def launch(role, side, script, frames, timeout):
         spec += ";previewcheck=1"
     if "--cargolog" in sys.argv:  # what each PC has when the cargo checksum is made ("C" and "G" lines)
         spec += ";cargolog=1"
+    if "--trainlog" in sys.argv:  # each train's fields when the trains checksum is made ("W" lines)
+        spec += ";trainlog=1"
+    elif "--trainlog2" in sys.argv:  # a CRC of each train at every new game minute ("X" lines; read only)
+        spec += ";trainlog=2"
+    elif "--trainlog3" in sys.argv:  # and each train's fields at every new game minute ("X1" lines)
+        spec += ";trainlog=3"
     if role != "host":
         # (all on port 9000 cannot be on one machine; src/harness.cpp SetPort)
         spec += f";mpport={port + roles().index(role)}"
