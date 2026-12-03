@@ -110,4 +110,4 @@ game check (`docs/simcheck_coverage.txt` lists them with 0 runs):
 - 13: files, devices, textures, sound and the registry
 - 22: game logic in situations the saves do not contain
 
-Listed in `docs/unchecked_reasons.txt` but checked now: 4686f0 RegKey_Construct, 468740 HandleObj_Destruct, 468970 HandleObj_Delete, 4689a0 RegKey_SetString, 468a10 RegKey_GetString, 501f20 Shell_OpenCommand, 517d90 Collection_Save, 51e980 Fatal_Exit, 531030 StreamWrite, 546390 Render_CreateDevice, 54b4e0 Terrain_DrawChunksFixed, 55be40 EditBox_Paste.
+Listed in `docs/unchecked_reasons.txt` but checked now: 42a970 OpenFileDialog, 4686f0 RegKey_Construct, 468740 HandleObj_Destruct, 468970 HandleObj_Delete, 4689a0 RegKey_SetString, 468a10 RegKey_GetString, 501f20 Shell_OpenCommand, 517d90 Collection_Save, 51e980 Fatal_Exit, 520830 Engine_PosterScreenshot, 531030 StreamWrite, 5423d0 Texture_DecompressDxt3, 546390 Render_CreateDevice, 54b4e0 Terrain_DrawChunksFixed, 55be40 EditBox_Paste.
