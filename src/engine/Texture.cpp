@@ -698,14 +698,17 @@ RT3_NOINLINE int32_t __fastcall Texture_MaxSize(uint8_t* t) {
 }
 RT3_REPLACE(0x541160, Texture_MaxSize);
 
-// 0x5411c0. Whether the file is an uncompressed true-colour TGA (type 2, descriptor 0).
+// 0x5411c0. Whether the file is an uncompressed true-colour TGA: no colour map
+// (header byte 1, read at [ESP + 0x15] while the 0x10 bytes of call arguments
+// are still pushed) and image type 2 (byte 2). The descriptor (byte 0x11) is
+// not looked at.
 RT3_NOINLINE int32_t __fastcall Tga_IsPlain(const char* path) {
     int32_t fd = crt::open(path, 0x8000);
     if (fd == -1) return 0;
     uint8_t hdr[0x12];
     crt::read(fd, hdr, 0x12);
     crt::close(fd);
-    return !hdr[0x11] && hdr[2] == 2 ? 1 : 0;
+    return !hdr[1] && hdr[2] == 2 ? 1 : 0;
 }
 RT3_REPLACE(0x5411c0, Tga_IsPlain);
 

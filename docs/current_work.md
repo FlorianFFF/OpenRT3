@@ -10,8 +10,8 @@ not only in a difftest.
 | | Functions | |
 |---|---|---|
 | Checked against the original (game check or difftest) | 4403 / 4405 | 99.95% |
-| Run inside a real game check | 4345 / 4405 | 98.6% |
-| Run only in difftests so far | 58 | see below |
+| Run inside a real game check | 4348 / 4405 | 98.7% |
+| Run only in difftests so far | 55 | see below |
 
 Done this session (all committed, latest `7c259d6`):
 

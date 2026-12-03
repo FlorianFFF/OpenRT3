@@ -1,0 +1,12 @@
+# A new map from a heightmap (simcheck --menu):
+#   python tools/simcheck.py editor.gmp 600 --menu --do=@tools/actions_heightmap.txt
+# The editor's New Map dialog with "from a heightmap" 3551 (0xddf): its Windows open-file
+# dialog is answered with the game's own Data\GrayscaleMaps\Spain.TGA (filepick), and the
+# map is built from it (Map_ImportHeightmap, Terrain_ImportHeightmap).
+30 clickid 3009   Extras
+60 clickid 3103   Editor
+90 clickid 3530   New Map
+120 filepick Data\GrayscaleMaps\Spain.TGA
+130 clickid 3551  from a heightmap
+140 key 0d
+150 key 0d
