@@ -637,7 +637,7 @@ void __fastcall PlayerSetup_Build(uint8_t* w, int, float x, float y, float wd, f
         F<uint32_t>(l, 0xc3) = 0x3c088889;
         F<uint32_t>(l, 0xc7) = 0x3e51eb85;
         F<uint32_t>(l, 0xcb) = 0x3c088889;
-        String_Assign(&F<char*>(l, 0x43), (const char*)0x5ce8d8);
+        String_Assign(&F<char*>(l, 0x43), (const char*)rt3::Rdata(0x5ce8d8));
         uint8_t* b = (uint8_t*)crt::operator_new(0x1b9);
         b = b ? ListBox_Construct(b, 0, l) : nullptr;
         Window_AddChild(w, 0, b, 0);
@@ -688,7 +688,7 @@ void __fastcall PlayerSetup_Build(uint8_t* w, int, float x, float y, float wd, f
         F<float>(s, 0xb) = (float)((double)row - D(0x5c9bc0));
         int32_t slot = NthFreeCompanySlot(slotFrom);
         F<uint16_t>(s, 0x5f) = (uint16_t)slot;
-        String_Assign(&F<char*>(s, 0x43), (const char*)0x5c9f98);
+        String_Assign(&F<char*>(s, 0x43), (const char*)rt3::Rdata(0x5c9f98));
         if (F<int16_t>(s, 0x5f) >= 0x24) {
             Collection* logos = F<Collection*>(g_pack, 0x429b0);
             String_Assign(&F<char*>(s, 0x43), (const char*)Collection_Get(logos, 0, Collection_IdAt(logos, 0, F<int16_t>(s, 0x5f) - 0x24, 0)));
@@ -713,7 +713,7 @@ void __fastcall PlayerSetup_Build(uint8_t* w, int, float x, float y, float wd, f
         c[0x89] = 6;
         c[0x8a] = 7;
         F<uint16_t>(c, 0) = id;
-        String_Assign(&F<char*>(c, 0x43), (const char*)0x5ce8d8);
+        String_Assign(&F<char*>(c, 0x43), (const char*)rt3::Rdata(0x5ce8d8));
         uint8_t* b = (uint8_t*)crt::operator_new(0xe9);
         b = b ? Control_Construct(b, 0, c) : nullptr;
         Window_AddChild(w, 0, b, 0);
@@ -1644,8 +1644,8 @@ int32_t __fastcall Station_PickCargo(uint8_t* st, int, int32_t tag, uint32_t des
                     value = 10000.0f;
                     if (F<int32_t>(world(), 0x4afb)) {
                         const char* name = (const char*)Collection_Get(cargos, 0, id) + 4;
-                        if (!crt::stricmp(name, (const char*)0x5c99b8) || !crt::stricmp(name, (const char*)0x5c99b0) ||
-                            !crt::stricmp(name, (const char*)0x5c99a4))
+                        if (!crt::stricmp(name, (const char*)rt3::Rdata(0x5c99b8)) || !crt::stricmp(name, (const char*)rt3::Rdata(0x5c99b0)) ||
+                            !crt::stricmp(name, (const char*)rt3::Rdata(0x5c99a4)))
                             value = 20000.0f;
                     }
                 }
@@ -2027,7 +2027,7 @@ RT3_NOINLINE void __fastcall Station_Place(uint8_t* s, int, float x, float y) {
         strcpy(name, (const char*)c + 0x356);
         suffix[0] = 0;
         if (F<int32_t>(c, 0x266)) {
-            FormatText(suffix, (const char*)0x5ce908, GetString(((const int32_t*)0x5f2d18)[F<int32_t>(c, 0x266)]), nullptr, nullptr, nullptr, nullptr, nullptr,
+            FormatText(suffix, (const char*)rt3::Rdata(0x5ce908), GetString(((const int32_t*)0x5f2d18)[F<int32_t>(c, 0x266)]), nullptr, nullptr, nullptr, nullptr, nullptr,
                        nullptr, nullptr);
             if (strlen(suffix) + strlen(name) < 0x3b) strcat(name, suffix);
         }
@@ -2035,7 +2035,7 @@ RT3_NOINLINE void __fastcall Station_Place(uint8_t* s, int, float x, float y) {
         auto numbered = [&](int32_t count) {
             if (count <= 1) return;
             const char* num = Num_Format(number, 1, (double)count, 10, 1, 0, 0);
-            FormatText(more, (const char*)0x5ce908, num, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr);
+            FormatText(more, (const char*)rt3::Rdata(0x5ce908), num, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr);
             strcat(suffix, more);
         };
         uint8_t* b = building();
@@ -2049,7 +2049,7 @@ RT3_NOINLINE void __fastcall Station_Place(uint8_t* s, int, float x, float y) {
             crt::sprintf(suffix, GetString(0x24e));
             numbered(F<int32_t>(c, 0x26e));
         } else {
-            FormatText(suffix, (const char*)0x5ce908, GetString(((const int32_t*)0x5f2cf8)[F<int32_t>(c, 0x262)]), nullptr, nullptr, nullptr, nullptr, nullptr,
+            FormatText(suffix, (const char*)rt3::Rdata(0x5ce908), GetString(((const int32_t*)0x5f2cf8)[F<int32_t>(c, 0x262)]), nullptr, nullptr, nullptr, nullptr, nullptr,
                        nullptr, nullptr);
             if (++F<int32_t>(c, 0x262) == 9) {
                 F<int32_t>(c, 0x262) = 0;
@@ -2319,8 +2319,8 @@ const char* SysInfo_Report() {
     const char* vendor = SysInfo_CpuVendor();
     const char* priority = Error_Message(Sys_Call5c81d0());
     const char* os = Os_VersionName();
-    Num_Format(minor, 1, (double)(File_Version((const char*)0x5cec18) & 0xffff), 10, 1, 0, 0);
-    Num_Format(major, 1, (double)(File_Version((const char*)0x5cec18) >> 16), 10, 1, 0, 0);
+    Num_Format(minor, 1, (double)(File_Version((const char*)rt3::Rdata(0x5cec18)) & 0xffff), 10, 1, 0, 0);
+    Num_Format(major, 1, (double)(File_Version((const char*)rt3::Rdata(0x5cec18)) >> 16), 10, 1, 0, 0);
     FormatText(out, GetString(0x2f1), major, minor, os, priority, vendor, name, speed, mmx);
     const char* f3 = yesNo(SysInfo_HasFeature3());
     const char* f2 = yesNo(SysInfo_HasFeature2());
@@ -2438,12 +2438,12 @@ RT3_NOINLINE uint8_t* __fastcall Game_InitStart(uint8_t* g) {
         root[0] = (char)('A' + d);
         if (driveType(root) != 5) continue;
         char path[0x1e8];
-        FormatText(path, (const char*)0x5ceca4, root, 0, 0, 0, 0, 0, 0, 0);
+        FormatText(path, (const char*)rt3::Rdata(0x5ceca4), root, 0, 0, 0, 0, 0, 0, 0);
         int fd = crt::open(path, 0x8000);
         if (fd != -1)
             disc1 = 1;
         else {
-            FormatText(path, (const char*)0x5cec8c, root, 0, 0, 0, 0, 0, 0, 0);
+            FormatText(path, (const char*)rt3::Rdata(0x5cec8c), root, 0, 0, 0, 0, 0, 0, 0);
             fd = crt::open(path, 0x8000);
             if (fd == -1) continue;
         }
@@ -2458,8 +2458,8 @@ RT3_NOINLINE uint8_t* __fastcall Game_InitStart(uint8_t* g) {
     memset(g + 0x1c, 0, 0x11 * 4);
     StreamInit();
     Language_Load();
-    if (StrFind(GetString(0x5be), (const char*)0x5cec80, 0)) memset((void*)0x5ee8e0, 0x63, 0x25b * 4 + 3);
-    if (g_language == 0xc) Fatal_Exit((const char*)0x5cec20);
+    if (StrFind(GetString(0x5be), (const char*)rt3::Rdata(0x5cec80), 0)) memset((void*)0x5ee8e0, 0x63, 0x25b * 4 + 3);
+    if (g_language == 0xc) Fatal_Exit((const char*)rt3::Rdata(0x5cec20));
     return g;
 }
 RT3_REPLACE(0x481fd0, Game_InitStart);

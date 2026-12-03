@@ -379,7 +379,7 @@ RT3_NOINLINE StringList* __fastcall Strings_LoadFile(const char* path) {
             line[e] = 0;
             int32_t id = crt::atoi(&line[j]);
             if (id <= 0 || id >= 15000) {
-                report((const char*)0x5dcca4);
+                report((const char*)rt3::Rdata(0x5dcca4));
                 break;
             }
             if (id == 0xfc8) {
@@ -419,7 +419,7 @@ RT3_NOINLINE StringList* __fastcall Strings_LoadFile(const char* path) {
             signed char c = (signed char)line[j];
             if (c < '0' || c > '9') {
                 if (c > ' ') {
-                    if (c != ';' && c != '/') report((const char*)0x5dcbbc);
+                    if (c != ';' && c != '/') report((const char*)rt3::Rdata(0x5dcbbc));
                     break;
                 }
                 if (LeadByte(c)) ++j;
@@ -432,7 +432,7 @@ RT3_NOINLINE StringList* __fastcall Strings_LoadFile(const char* path) {
             int32_t id = crt::atoi(&line[j]);
             line[e] = save;
             if (id <= 0 || id >= 15000) {
-                report((const char*)0x5dcca4);
+                report((const char*)rt3::Rdata(0x5dcca4));
                 break;
             }
             if (line[e]) {
@@ -445,11 +445,11 @@ RT3_NOINLINE StringList* __fastcall Strings_LoadFile(const char* path) {
                 } while (c2);
             }
             if (!line[e]) {
-                report((const char*)0x5dcc0c);
+                report((const char*)rt3::Rdata(0x5dcc0c));
                 break;
             }
             if (line[e] != '"') {
-                report((const char*)0x5dcbdc);
+                report((const char*)rt3::Rdata(0x5dcbdc));
                 break;
             }
             int32_t start = ++e, p = e;
@@ -461,7 +461,7 @@ RT3_NOINLINE StringList* __fastcall Strings_LoadFile(const char* path) {
                             char ch = line[p];
                             if (pass == 0 ? (ch == '{' || ch == '[') : (ch == '}' || ch == ']')) {
                                 Num_Format(num, 1, (double)lineNo, 10, 1, 0, 0);
-                                crt::sprintf(msg, (const char*)0x5dcc7c, (int)(signed char)ch, num, line);
+                                crt::sprintf(msg, (const char*)rt3::Rdata(0x5dcc7c), (int)(signed char)ch, num, line);
                                 DebugLog(msg, -1234, -1234, -1234, -1234, -1234, -1234, -1234, -1234, -1234);
                                 line[p] = pass == 0 ? '(' : ')';
                             }
@@ -473,7 +473,7 @@ RT3_NOINLINE StringList* __fastcall Strings_LoadFile(const char* path) {
                     if (!c2) break;
                 }
             }
-            if (line[p] != '"') report((const char*)0x5dcc58);
+            if (line[p] != '"') report((const char*)rt3::Rdata(0x5dcc58));
             line[p] = 0;
             String_Assign(&l->items[id], &line[start]);
             line[p] = '"';
@@ -502,7 +502,7 @@ RT3_NOINLINE StringList* __fastcall Strings_LoadFile(const char* path) {
                     ++p;
                 } while (c2);
                 if (line[p]) {
-                    if (line[p] != ';') report((const char*)0x5dcc2c);
+                    if (line[p] != ';') report((const char*)rt3::Rdata(0x5dcc2c));
                     break;
                 }
             }
@@ -563,49 +563,49 @@ RT3_NOINLINE char* __fastcall Date_Format(char* buf, const uint8_t* d, int32_t m
     switch (mode) {
     case 1: {
         const char* year = num(ya, 8, F<uint16_t>((void*)d, 0));
-        FormatText(buf, lang == 7 ? (const char*)0x5dcce8 : (const char*)0x5d0070, GetString(shortNames[d[2]]), year, 0, 0, 0, 0, 0, 0);
+        FormatText(buf, lang == 7 ? (const char*)rt3::Rdata(0x5dcce8) : (const char*)rt3::Rdata(0x5d0070), GetString(shortNames[d[2]]), year, 0, 0, 0, 0, 0, 0);
         break;
     }
     case 2: {
         if (lang == 7) {
             const char* day = num(ya, 1, d[4]);
             const char* year = num(yb, 8, F<uint16_t>((void*)d, 0));
-            FormatText(buf, (const char*)0x5dccd0, GetString(longNames[d[2]]), year, day, 0, 0, 0, 0, 0);
+            FormatText(buf, (const char*)rt3::Rdata(0x5dccd0), GetString(longNames[d[2]]), year, day, 0, 0, 0, 0, 0);
         } else if (lang >= 1 && lang <= 5) {
             const char* year = num(ya, 8, F<uint16_t>((void*)d, 0));
             const char* month = GetString(longNames[d[2]]);
             const char* day = num(yb, 8, d[4]);
-            const char* fmt = lang == 1 ? (const char*)0x5dccdc : lang <= 3 ? (const char*)0x5d0d5c : (const char*)0x5dccc4;
+            const char* fmt = lang == 1 ? (const char*)rt3::Rdata(0x5dccdc) : lang <= 3 ? (const char*)rt3::Rdata(0x5d0d5c) : (const char*)rt3::Rdata(0x5dccc4);
             FormatText(buf, fmt, day, month, year, 0, 0, 0, 0, 0);
         } else {
             const char* year = num(ya, 8, F<uint16_t>((void*)d, 0));
             const char* day = num(yb, 8, d[4]);
-            FormatText(buf, (const char*)0x5dccc4, GetString(longNames[d[2]]), day, year, 0, 0, 0, 0, 0);
+            FormatText(buf, (const char*)rt3::Rdata(0x5dccc4), GetString(longNames[d[2]]), day, year, 0, 0, 0, 0, 0);
         }
         break;
     }
     case 3: {
         const char* day = num(ya, 8, d[4]);
-        FormatText(buf, (const char*)0x5d0070, GetString(shortNames[d[2]]), day, 0, 0, 0, 0, 0, 0);
+        FormatText(buf, (const char*)rt3::Rdata(0x5d0070), GetString(shortNames[d[2]]), day, 0, 0, 0, 0, 0, 0);
         break;
     }
     case 4:
         if (lang) {
-            crt::sprintf(buf, (const char*)0x5dcd04, d[5], d[6]);
+            crt::sprintf(buf, (const char*)rt3::Rdata(0x5dcd04), d[5], d[6]);
         } else {
             int32_t h = d[5] % 12;
             if (!h) h = 12;
-            crt::sprintf(buf, (const char*)0x5dccf0, h, d[6], d[5] >= 12 ? (const char*)0x5dcd00 : (const char*)0x5dccfc);
+            crt::sprintf(buf, (const char*)rt3::Rdata(0x5dccf0), h, d[6], d[5] >= 12 ? (const char*)rt3::Rdata(0x5dcd00) : (const char*)rt3::Rdata(0x5dccfc));
         }
         break;
     case 5: {
         if (lang == 7) {
             const char* year = num(ya, 8, F<uint16_t>((void*)d, 0));
-            FormatText(buf, (const char*)0x5dcce8, GetString(shortNames[d[2]]), year, 0, 0, 0, 0, 0, 0);
+            FormatText(buf, (const char*)rt3::Rdata(0x5dcce8), GetString(shortNames[d[2]]), year, 0, 0, 0, 0, 0, 0);
         } else {
             const char* year = num(ya, 8, F<uint16_t>((void*)d, 0));
             const char* day = num(yb, 8, d[4]);
-            FormatText(buf, (const char*)0x5dccc4, GetString(shortNames[d[2]]), day, year, 0, 0, 0, 0, 0);
+            FormatText(buf, (const char*)rt3::Rdata(0x5dccc4), GetString(shortNames[d[2]]), day, year, 0, 0, 0, 0, 0);
         }
         break;
     }
@@ -627,20 +627,20 @@ RT3_NOINLINE void Language_Load() {
     Language_Select();
     char path[0x12c];
     const char* folder = g_6d3c90;
-    FormatText(path, folder ? (const char*)0x5dce20 : (const char*)0x5dce00, folder, 0, 0, 0, 0, 0, 0, 0);
+    FormatText(path, folder ? (const char*)rt3::Rdata(0x5dce20) : (const char*)rt3::Rdata(0x5dce00), folder, 0, 0, 0, 0, 0, 0, 0);
     char* p = path;
     if (*p)
         while (*p != ' ' && *++p) {
         }
     *p = 0;
-    DebugLog_SetFile((const char*)0x5dcdec);
+    DebugLog_SetFile((const char*)rt3::Rdata(0x5dcdec));
     DebugLog_WriteHeader();
     if (g_6d3c94) {
         StringList_Free(g_6d3c94);
         FreeAndNull((void**)0x6d3c94);
     }
     g_6d3c94 = Strings_LoadFile(path);
-    DebugLog_SetFile((const char*)0x5dcddc);
+    DebugLog_SetFile((const char*)rt3::Rdata(0x5dcddc));
     g_language = 0;
     static const struct { uint32_t name; int32_t lang; } kLangs[] = {
         { 0x5dcdd0, 0 }, { 0x5dcdbc, 1 }, { 0x5dcda8, 2 }, { 0x5dcd94, 3 }, { 0x5dcd84, 4 },
@@ -653,7 +653,7 @@ RT3_NOINLINE void Language_Load() {
             found = true;
             break;
         }
-    if (!found) g_language = StrFind(GetString(0x5be), (const char*)0x5cec80, 0) ? 12 : 6;
+    if (!found) g_language = StrFind(GetString(0x5be), (const char*)rt3::Rdata(0x5cec80), 0) ? 12 : 6;
     if (strlen(GetString(0xfc8)) >= 2) {
         g_6d3c8c = 3;
         g_6d4034 = 1;
@@ -661,11 +661,11 @@ RT3_NOINLINE void Language_Load() {
     if (strlen(GetString(0xfc9))) g_6d3c88 = crt::atoi(GetString(0xfc9));
     auto setlocale_ = (char*(__cdecl*)(int, const char*))0x5a3c18;
     switch (g_6d3c88) {
-    case 0x80: g_624328 = 0x3a4; setlocale_(0, (const char*)0x5dcd44); break;
-    case 0x81: g_624328 = 0x3b5; setlocale_(0, (const char*)0x5dcd14); break;
-    case 0x86: g_624328 = 0x3b6; setlocale_(0, (const char*)0x5dcd1c); break;
-    case 0x88: g_624328 = 0x3b6; setlocale_(0, (const char*)0x5dcd30); break;
-    case 0xde: g_624328 = 0x36a; setlocale_(0, (const char*)0x5dcd0c); break;
+    case 0x80: g_624328 = 0x3a4; setlocale_(0, (const char*)rt3::Rdata(0x5dcd44)); break;
+    case 0x81: g_624328 = 0x3b5; setlocale_(0, (const char*)rt3::Rdata(0x5dcd14)); break;
+    case 0x86: g_624328 = 0x3b6; setlocale_(0, (const char*)rt3::Rdata(0x5dcd1c)); break;
+    case 0x88: g_624328 = 0x3b6; setlocale_(0, (const char*)rt3::Rdata(0x5dcd30)); break;
+    case 0xde: g_624328 = 0x36a; setlocale_(0, (const char*)rt3::Rdata(0x5dcd0c)); break;
     }
     char sep[0x3e8];
     strcpy(sep, GetString(0x283));

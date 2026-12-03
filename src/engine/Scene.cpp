@@ -1149,11 +1149,11 @@ RT3_NOINLINE int32_t __fastcall Scene_FogDensity(uint8_t* s) {
     float f21 = F<float>(s, 0x21);
     int32_t v;
     __asm {
-        fld dword ptr ds:[0x5c85b4]
+        fld dword ptr g_rt3Rdata[0x5b4]
         fsub f21
-        fsub qword ptr ds:[0x5c8758]
-        fmul qword ptr ds:[0x5dcff8]
-        fsubr qword ptr ds:[0x5dcff8]
+        fsub qword ptr g_rt3Rdata[0x758]
+        fmul qword ptr g_rt3Rdata[0x14ff8]
+        fsubr qword ptr g_rt3Rdata[0x14ff8]
         call Rt3_Ftol
         mov v, eax
     }
@@ -1162,9 +1162,9 @@ RT3_NOINLINE int32_t __fastcall Scene_FogDensity(uint8_t* s) {
     if ((double)h > *(const double*)rt3::Rdata(0x5dcff0)) {
         int32_t base = v;
         __asm {
-            fld dword ptr ds:[0x5ca164]
+            fld dword ptr g_rt3Rdata[0x2164]
             fsub h
-            fmul qword ptr ds:[0x5d0c70]
+            fmul qword ptr g_rt3Rdata[0x8c70]
             fimul base
             call Rt3_Ftol
             mov v, eax
@@ -1508,7 +1508,7 @@ RT3_NOINLINE void __fastcall SceneStats_Draw(uint8_t* s, int, float dt) {
         int32_t rate = Ftol((double)tris * fps);
         if (F<int32_t>(F<uint8_t*>(s, 0x29), 0x8c)) {
             char* n = nf(big, 4, (double)fps);
-            FormatText(text, (const char*)0x5dd150, n, 0, 0, 0, 0, 0, 0, 0);
+            FormatText(text, (const char*)rt3::Rdata(0x5dd150), n, 0, 0, 0, 0, 0, 0, 0);
             shadow = 1;
         } else {
             float c87 = F<float>(s, 0x22b87);
@@ -1522,17 +1522,17 @@ RT3_NOINLINE void __fastcall SceneStats_Draw(uint8_t* s, int, float dt) {
             char* n5 = nf(slot[2], 8, (double)g_cc3b34);
             char* n6 = nf(slot[4], 4, D(0x5c87f8) / fpsC);
             char* n7 = nf(slot[0], 4, (double)fps);
-            FormatText(text, (const char*)0x5dd0d8, n7, n6, n5, n4, n3, n2, n1, 0);
+            FormatText(text, (const char*)rt3::Rdata(0x5dd0d8), n7, n6, n5, n4, n3, n2, n1, 0);
             char* m1 = nf(slot[1], 3, (double)F<int32_t>(s, 0xd) * Fl(0x5dcfb8));
             char* m2 = nf(slot[3], 8, (double)g_ccd81c);
             char* m3 = nf(slot[2], 8, (double)hook::As<int32_t>(g_ccd818));
             char* m4 = nf(slot[4], 8, (double)g_cc3b38);
             char* m5 = nf(slot[0], 8, (double)g_cc3b3c);
-            FormatText(text, (const char*)0x5dd090, text, m5, m4, m3, m2, m1, 0, 0);
+            FormatText(text, (const char*)rt3::Rdata(0x5dd090), text, m5, m4, m3, m2, m1, 0, 0);
         }
     }
     if (F<uint8_t*>(s, 0x29)[0x18]) {
-        memcpy(text + strlen(text), (const void*)0x5c9ce8, 2);
+        memcpy(text + strlen(text), (const void*)rt3::Rdata(0x5c9ce8), 2);
         int32_t video, resident;
         Textures_MemoryTotals(&video, &resident, nullptr);
         int32_t total = Engine_TotalTextureMem(hook::As<void*>(g_engine));
@@ -1543,13 +1543,13 @@ RT3_NOINLINE void __fastcall SceneStats_Draw(uint8_t* s, int, float dt) {
         char* l4 = nf(slot[4], 1, (double)(total / 1024));
         uint32_t z = (uint32_t)SysInfo_Zero();
         char* l5 = nf(slot[0], 3, (double)z * Fl(0x5dd08c));
-        FormatText(big, (const char*)0x5dd028, l5, l4, l3, l2, l1, 0, 0, 0);
+        FormatText(big, (const char*)rt3::Rdata(0x5dd028), l5, l4, l3, l2, l1, 0, 0, 0);
         strcat(text, big);
     }
     if (F<uint8_t*>(s, 0x29)[0x1a]) {
-        memcpy(text + strlen(text), (const void*)0x5c9ce8, 2);
+        memcpy(text + strlen(text), (const void*)rt3::Rdata(0x5c9ce8), 2);
         char* n = nf(slot[0], 1, (double)F<int32_t>(F<uint8_t*>(s, 0x2d), 0x370d));
-        FormatText(big, (const char*)0x5dd004, n, 0, 0, 0, 0, 0, 0, 0);
+        FormatText(big, (const char*)rt3::Rdata(0x5dd004), n, 0, 0, 0, 0, 0, 0, 0);
         strcat(text, big);
     }
     Overlay_DrawText(text, shadow);
@@ -1652,7 +1652,7 @@ RT3_NOINLINE uint8_t __fastcall Scene_ViewNeedsRebuild(uint8_t* s, int, uint8_t*
             call eax
             fst pitch
             fcos
-            fdivr qword ptr ds:[0x5c8770]
+            fdivr qword ptr g_rt3Rdata[0x770]
             fmul dirX
             mov eax, 0x5a3e90
             call eax
@@ -1898,15 +1898,15 @@ RT3_NOINLINE void __fastcall Sky_Render(uint8_t* s, int, float fog) {
         float a = F<float>(s, 0x1d), sway;
         __asm {
             fild k
-            mov eax, 0x5dd17c
+            lea eax, g_rt3Rdata[0x1517c]
             fmul dword ptr [eax]
-            mov eax, 0x5c85b4
+            lea eax, g_rt3Rdata[0x5b4]
             fsubr dword ptr [eax]
             fld a
             fchs
             fsin
             fmulp st(1), st
-            mov eax, 0x5c86b8
+            lea eax, g_rt3Rdata[0x6b8]
             fmul qword ptr [eax]
             fstp sway
         }

@@ -181,7 +181,7 @@ static inline int32_t CellOf(float v) {
     int32_t r;
     __asm {
         fld v
-        fmul dword ptr ds:[0x5dcfe8]
+        fmul dword ptr g_rt3Rdata[0x14fe8]
         call Rt3_Ftol
         mov r, eax
     }
@@ -602,8 +602,8 @@ RT3_NOINLINE void __fastcall Sound_EnumProviders() {
     while (count < 0x20) {
         F<int32_t>(Provider(count), 8) = 1;
         const char* name = F<const char*>(Provider(count), 4);
-        if (ExeStrStr(name, (const char*)0x5de458) || ExeStrStr(F<const char*>(Provider(count), 4), (const char*)0x5de450) ||
-            ExeStrStr(F<const char*>(Provider(count), 4), (const char*)0x5de44c))
+        if (ExeStrStr(name, (const char*)rt3::Rdata(0x5de458)) || ExeStrStr(F<const char*>(Provider(count), 4), (const char*)rt3::Rdata(0x5de450)) ||
+            ExeStrStr(F<const char*>(Provider(count), 4), (const char*)rt3::Rdata(0x5de44c)))
             F<int32_t>(Provider(count), 8) = 0;
         ++count;
         if (!enumerate(&next, Provider(count), Provider(count) + 4)) break;

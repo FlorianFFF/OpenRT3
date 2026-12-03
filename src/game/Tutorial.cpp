@@ -283,7 +283,7 @@ RT3_NOINLINE void __fastcall Tutorial_ShowPicture(int32_t page, int, float x, fl
     F<float>(def, 0xb) = y;
     F<uint16_t>(def, 0) = 0xc79f;
     F<uint32_t>(def, 0x2f) = 0x40b0;
-    crt::sprintf(name, (const char*)0x5d19f8, page);
+    crt::sprintf(name, (const char*)rt3::Rdata(0x5d19f8), page);
     String_Assign(&F<char*>(def, 0x43), name);
     F<uint16_t>(def, 0x5f) = 0;
     uint8_t* s = (uint8_t*)crt::operator_new(0x111);
@@ -430,8 +430,8 @@ RT3_REPLACE(0x5166e0, Tutorial_ShowStep);
 RT3_NOINLINE uint8_t* __fastcall TutorialWindow_Construct(uint8_t* w) {
     Widget_SetVtblRet(w);
     F<uint32_t>(w, 0) = 0x5d1a34;
-    g_6d3b3c = Pack_AcquireNamed(g_pack, 0, (const char*)0x5d1a20);
-    Window_Load(w, 0, 0.0f, 0.0f, (const char*)0x5d1a10);
+    g_6d3b3c = Pack_AcquireNamed(g_pack, 0, (const char*)rt3::Rdata(0x5d1a20));
+    Window_Load(w, 0, 0.0f, 0.0f, (const char*)rt3::Rdata(0x5d1a10));
     F<int32_t>(w, 0x21) = 0x15;
     return w;
 }
@@ -538,7 +538,7 @@ int32_t __fastcall TutorialWindow_HandleEvent(void*, int, uint32_t* msg) {
             g_6d3b60 = 1;
             MapPointers_Close();
             F<int32_t>(g_app, 0x6c) = 2;
-            World_Load(g_world, 0, (const char*)0x5c9f58, 0, nullptr);
+            World_Load(g_world, 0, (const char*)rt3::Rdata(0x5c9f58), 0, nullptr);
             F<int32_t>(g_app, 0x6c) = 0;
             g_6d3b60 = 0;
             Tutorial_Advance();
@@ -678,7 +678,7 @@ uint8_t* __fastcall VideoWindow_Construct(uint8_t* w) {
     g_6d3b68 = g_624308 == 1;
     Obj_Incc60(g_windowManager);
     Engine_SetDisplayMode(g_engine, 0, 0x280, 0x1e0, -1, 0);
-    Window_Load(w, 0, 0.0f, 0.0f, (const char*)0x5d1a40);
+    Window_Load(w, 0, 0.0f, 0.0f, (const char*)rt3::Rdata(0x5d1a40));
     hook::As<uint32_t>(g_6d3b78) = 0;
     Window_SendEvent5(w, 0, 0x80, 0xc096, 0x517460, 0, 0);
     return w;
@@ -734,7 +734,7 @@ RT3_REPLACE(0x5175e0, ScenarioEnd_HandleEvent);
 RT3_NOINLINE uint8_t* __fastcall WinLose_Construct(uint8_t* w) {
     Widget_SetVtblRet(w);
     F<uint32_t>(w, 0) = 0x5d1a58;
-    Window_Load(w, 0, 0.0f, 0.0f, (const char*)0x5d1a64);
+    Window_Load(w, 0, 0.0f, 0.0f, (const char*)rt3::Rdata(0x5d1a64));
     bool foreign = !(uint8_t)IsEnglish();
     const char* own = (const char*)WorldG() + 0x4b47;
     int32_t outcome = g_6d3b80;
@@ -850,12 +850,12 @@ RT3_NOINLINE void __fastcall Scenario_ShowResult(int32_t level) {
     for (int32_t k = 0; k < 0x10; ++k) g_world[0x66e1 + k] = g_newGame[0xc6 + k];
     g_world[0x66f1] = g_newGame[0x7d];
     char name[0xc4];
-    memcpy(name, (const void*)0x5d1a98, 7);
-    if (g_language == 1) memcpy(name, (const void*)0x5d1a90, 6);
-    else if (g_language == 4) memcpy(name, (const void*)0x5d1a84, 9);
+    memcpy(name, (const void*)rt3::Rdata(0x5d1a98), 7);
+    if (g_language == 1) memcpy(name, (const void*)rt3::Rdata(0x5d1a90), 6);
+    else if (g_language == 4) memcpy(name, (const void*)rt3::Rdata(0x5d1a84), 9);
     if (HasString(0xf85)) strcpy(name, GetString(0xf85));
     char file[0x190];
-    crt::sprintf(file, (const char*)0x5d1a78, name, (uint32_t)g_newGame[0xc4]);
+    crt::sprintf(file, (const char*)rt3::Rdata(0x5d1a78), name, (uint32_t)g_newGame[0xc4]);
     World_Save(g_world, 0, file, 0, nullptr);
     g_world[0x66df] = 0;
 }

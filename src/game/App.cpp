@@ -421,8 +421,8 @@ static inline int32_t VersionInt(float v) {
     int32_t r;
     __asm {
         fld v
-        fadd qword ptr ds:[0x5c88a0]
-        fmul qword ptr ds:[0x5c85d8]
+        fadd qword ptr g_rt3Rdata[0x8a0]
+        fmul qword ptr g_rt3Rdata[0x5d8]
         call Rt3_Ftol
         mov r, eax
     }
@@ -662,9 +662,9 @@ RT3_NOINLINE float __cdecl Sky_NightFactor() {
     float t;
     __asm {
         fild m
-        fdiv qword ptr ds:[0x5c88a8]
+        fdiv qword ptr g_rt3Rdata[0x8a8]
         fild s
-        fdiv qword ptr ds:[0x5c9f30]
+        fdiv qword ptr g_rt3Rdata[0x1f30]
         faddp st(1), st
         fiadd h
         fstp t
@@ -876,7 +876,7 @@ RT3_NOINLINE void __fastcall Options_SetDisplayMode(uint8_t* o, int, int32_t m) 
         if (hook::As<HMENU*>(g_6ada8c)) Menu_UpdateChecks(hook::As<HMENU*>(g_6ada8c), 0, 0);
         if (hook::As<void*>(g_62be68)) Obj_Nudge92(hook::As<void*>(g_62be68));
     }
-    if (Models_ValueByName((const char*)0x5ced40) == 0x91) Keyboard_SetScrollLock(*(uint8_t*)(0x5ee4d0 + m) != 0);
+    if (Models_ValueByName((const char*)rt3::Rdata(0x5ced40)) == 0x91) Keyboard_SetScrollLock(*(uint8_t*)(0x5ee4d0 + m) != 0);
 }
 RT3_REPLACE(0x482c90, Options_SetDisplayMode);
 
@@ -884,7 +884,7 @@ RT3_REPLACE(0x482c90, Options_SetDisplayMode);
 RT3_NOINLINE float __fastcall Game_VersionNumber() {
     if (!g_6cec84) {
         g_6cec84 = 1;
-        uint32_t v = File_Version((const char*)0x5cec18);
+        uint32_t v = File_Version((const char*)rt3::Rdata(0x5cec18));
         float lo = (float)(int32_t)(v & 0xffff);
         float hi = (float)(int32_t)(v >> 16);
         g_6cec5c = (float)((double)lo / *(const float*)rt3::Rdata(0x5c8c28) + hi);
@@ -898,9 +898,9 @@ RT3_NOINLINE const char* __fastcall Game_VersionText() {
     if (!g_6cec85) {
         g_6cec85 = 1;
         char buf[0x34];
-        uint32_t lo = File_Version((const char*)0x5cec18) & 0xffff;
-        uint32_t hi = File_Version((const char*)0x5cec18) >> 16;
-        crt::sprintf(buf, (const char*)0x5ced5c, hi, lo);
+        uint32_t lo = File_Version((const char*)rt3::Rdata(0x5cec18)) & 0xffff;
+        uint32_t hi = File_Version((const char*)rt3::Rdata(0x5cec18)) >> 16;
+        crt::sprintf(buf, (const char*)rt3::Rdata(0x5ced5c), hi, lo);
         FormatText((char*)0x6cec24, GetString(0xf54), buf, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr);
     }
     return (const char*)0x6cec24;
@@ -1190,7 +1190,7 @@ RT3_NOINLINE void __fastcall Options_StepResolution(int32_t dir) {
     char nh[0x40], nw[0x40], text[0x128];
     const char* sh = Num_Format(nh, 8, (double)mh, 10, 1, 0, 0);
     const char* sw = Num_Format(nw, 8, (double)mw, 10, 1, 0, 0);
-    FormatText(text, (const char*)0x5ced70, sw, sh, 0, 0, 0, 0, 0, 0);
+    FormatText(text, (const char*)rt3::Rdata(0x5ced70), sw, sh, 0, 0, 0, 0, 0, 0);
     StatusLine_Set(g_windowManager, 0, text, 0xbb8);
     if (hook::As<HMENU*>(g_6ada8c)) Menu_UpdateChecks(hook::As<HMENU*>(g_6ada8c), 0, 0);
     Options_Save(g_app, 0, 1);
@@ -1215,9 +1215,9 @@ RT3_REPLACE(0x4839b0, Options_Check1bf);
 // 0x4839e0. Folder for saves/maps from the options object.
 RT3_NOINLINE const char* __fastcall Options_SaveFolder(void* opt) {
     int32_t kind = F<int32_t>(opt, 0x6c);
-    if (kind == 2) return (const char*)0x5ca338;                     // "data\tutorial"
-    if (F<int32_t>(opt, 0x68) != 0 || kind == 1) return (const char*)0x5ced78; // "maps"
-    return (const char*)0x5ced80;                                     // "saved games"
+    if (kind == 2) return (const char*)rt3::Rdata(0x5ca338);                     // "data\tutorial"
+    if (F<int32_t>(opt, 0x68) != 0 || kind == 1) return (const char*)rt3::Rdata(0x5ced78); // "maps"
+    return (const char*)rt3::Rdata(0x5ced80);                                     // "saved games"
 }
 RT3_REPLACE(0x4839e0, Options_SaveFolder);
 
@@ -1394,7 +1394,7 @@ RT3_NOINLINE void __fastcall App_Run(uint8_t* a, int, void* inst) {
     Engine_Init(g_engine, 0, inst, w, h);
     F<int32_t>(g_engine, 0x114216) = F<int32_t>(g_app, 0xa0) == 0;
     g_620e98 = 0x2648;
-    if (NameTable_ContainsName(g_pack, 0, (const char*)0x5cecbc, 0, nullptr)) g_620e98 = 0x26ac;
+    if (NameTable_ContainsName(g_pack, 0, (const char*)rt3::Rdata(0x5cecbc), 0, nullptr)) g_620e98 = 0x26ac;
     Hotkeys_Init(1);
     for (uint8_t* r = (uint8_t*)0x6103a0; r < (uint8_t*)0x620b74; r += 0x6e) StrCopyN((char*)r, GetString(F<int32_t>(r, 0x62)), 0x46);
     for (uint8_t* r = (uint8_t*)0x5f3d9c; r < (uint8_t*)0x6103a1; r += 0x81) StrCopyN((char*)r, GetString(F<int32_t>(r, 0x69)), 0x46);
@@ -1466,7 +1466,7 @@ int __stdcall Game_WinMain(void* inst, void* prev, char* cmdLine, int show) {
     ResetRand();
     Cmdline_Parse(cmdLine);
     Set_ccba28();
-    memcpy((void*)0x624b68, (const void*)0x5ced8c, 0x12);
+    memcpy((void*)0x624b68, (const void*)rt3::Rdata(0x5ced8c), 0x12);
     hook::As<int32_t>(g_6d4038) = 0x82;
     Keyboard_SaveScrollLock();
     {
@@ -1558,7 +1558,7 @@ RT3_REPLACE(0x484590, Options_SetDefaults);
 // on request, the engine configuration.
 RT3_NOINLINE void __fastcall Options_Save(uint8_t* o, int, int32_t withEngine) {
     if (withEngine && hook::As<void*>(g_engine)) Engine_SaveConfig(g_engine);
-    Stream s = StreamOpen((const char*)0x5ceda0, 0, 0x30d40, 1);
+    Stream s = StreamOpen((const char*)rt3::Rdata(0x5ceda0), 0, 0x30d40, 1);
     if (s == (Stream)-1) return;
     uint32_t version = 0x429;
     StreamWrite(s, &version, 4, 0);
@@ -1575,8 +1575,8 @@ RT3_REPLACE(0x484910, Options_Save);
 // not read.
 RT3_NOINLINE void __fastcall Options_Load(uint8_t* o, int, int32_t withEngine) {
     if (withEngine && g_engine) Engine_LoadConfig(g_engine);
-    if (FileExists((const char*)0x5ceda0) && !g_6cec6c) {
-        int32_t s = StreamOpen((const char*)0x5ceda0, 1, 200000, 1);
+    if (FileExists((const char*)rt3::Rdata(0x5ceda0)) && !g_6cec6c) {
+        int32_t s = StreamOpen((const char*)rt3::Rdata(0x5ceda0), 1, 200000, 1);
         int32_t ver;
         StreamRead(s, &ver, 4, 0, 1);
         if (ver != 0x429) {
@@ -1894,31 +1894,31 @@ RT3_NOINLINE uint8_t* __fastcall Tank_Construct(uint8_t* t, int, const char* nam
     F<uint32_t>(t, 0x3e0) = 0x43fa0000;
     F<uint32_t>(t, 0x3e4) = 0;
     F<uint32_t>(t, 0x430) = 1;
-    crt::sprintf(tex, (const char*)0x5cf088, name);
-    FormatText(path, (const char*)0x5cadc8, name, 0, 0, 0, 0, 0, 0, 0);
+    crt::sprintf(tex, (const char*)rt3::Rdata(0x5cf088), name);
+    FormatText(path, (const char*)rt3::Rdata(0x5cadc8), name, 0, 0, 0, 0, 0, 0, 0);
     SceneObj_Init(t, 0, (uint32_t)(uintptr_t)scene, path, tex);
-    FormatText(path, (const char*)0x5cb3bc, name, 0, 0, 0, 0, 0, 0, 0);
+    FormatText(path, (const char*)rt3::Rdata(0x5cb3bc), name, 0, 0, 0, 0, 0, 0, 0);
     F<uint8_t*>(t, 0x20a) = t;
     F<uint8_t*>(t, 0x20e) = NewSceneObj(path, tex);
-    FormatText(path, (const char*)0x5cb3ac, name, 0, 0, 0, 0, 0, 0, 0);
+    FormatText(path, (const char*)rt3::Rdata(0x5cb3ac), name, 0, 0, 0, 0, 0, 0, 0);
     F<uint8_t*>(t, 0x212) = NewSceneObj(path, tex);
-    FormatText(path, (const char*)0x5cb39c, name, 0, 0, 0, 0, 0, 0, 0);
+    FormatText(path, (const char*)rt3::Rdata(0x5cb39c), name, 0, 0, 0, 0, 0, 0, 0);
     F<uint8_t*>(t, 0x21e) = NewSceneObj(path, tex);
-    FormatText(path, (const char*)0x5cb364, name, 0, 0, 0, 0, 0, 0, 0);
+    FormatText(path, (const char*)rt3::Rdata(0x5cb364), name, 0, 0, 0, 0, 0, 0, 0);
     uint8_t* flash = NewSceneObj(path, name);
     F<uint8_t*>(t, 0x22e) = flash;
     SceneObj_AddChild(F<uint8_t*>(t, 0x21e), 0, flash);
-    FormatText(path, (const char*)0x5cf02c, name, 0, 0, 0, 0, 0, 0, 0);
+    FormatText(path, (const char*)rt3::Rdata(0x5cf02c), name, 0, 0, 0, 0, 0, 0, 0);
     SceneObj_AddAttachment(F<uint8_t*>(t, 0x212), 0, NewLight(path, F<uint8_t*>(t, 0x212)));
     SceneObj_AddChild(F<uint8_t*>(t, 0x212), 0, F<uint8_t*>(t, 0x21e));
     SceneObj_AddChild(F<uint8_t*>(t, 0x20e), 0, F<uint8_t*>(t, 0x212));
     SceneObj_AddChild(t, 0, F<uint8_t*>(t, 0x20e));
     SceneObj_GetPos2(F<uint8_t*>(t, 0x21e), 0, (uint32_t*)(t + 0x222), (uint32_t*)(t + 0x226), (uint32_t*)(t + 0x22a));
     F<uint8_t*>(t, 0x232) = nullptr;
-    FormatText(path, (const char*)0x5cf01c, name, 0, 0, 0, 0, 0, 0, 0);
+    FormatText(path, (const char*)rt3::Rdata(0x5cf01c), name, 0, 0, 0, 0, 0, 0, 0);
     F<uint8_t*>(t, 0x232) = NewSceneObj(path, name);
     Model_PrepareTint(F<uint8_t*>(t, 0x232), 0, 0x3f000000);
-    FormatText(path, (const char*)0x5cf00c, name, 0, 0, 0, 0, 0, 0, 0);
+    FormatText(path, (const char*)rt3::Rdata(0x5cf00c), name, 0, 0, 0, 0, 0, 0, 0);
     F<uint8_t*>(t, 0x236) = NewSceneObj(path, name);
     Model_PrepareTint(F<uint8_t*>(t, 0x236), 0, 0x3f000000);
     static const uint32_t tracks[2] = { 0x232, 0x236 };
@@ -1949,7 +1949,7 @@ RT3_NOINLINE uint8_t* __fastcall Tank_Construct(uint8_t* t, int, const char* nam
             ++t[sd[1]];
         }
     }
-    FormatText(path, (const char*)0x5cef80, name, 0, 0, 0, 0, 0, 0, 0);
+    FormatText(path, (const char*)rt3::Rdata(0x5cef80), name, 0, 0, 0, 0, 0, 0, 0);
     if (PackHas(path)) {
         uint32_t r[4] = { 0, 0, 0x3f000000, 0x3f000000 };
         uint8_t* m = (uint8_t*)crt::operator_new(0x1fd);
@@ -1969,7 +1969,7 @@ RT3_NOINLINE uint8_t* __fastcall Tank_Construct(uint8_t* t, int, const char* nam
         Timer_SetBudget(F<uint8_t*>(t, 0x216), 0, 0x96);
         Camera_AddListener(t, 0, F<uint8_t*>(t, 0x216));
     }
-    FormatText(path, (const char*)0x5cef6c, name, 0, 0, 0, 0, 0, 0, 0);
+    FormatText(path, (const char*)rt3::Rdata(0x5cef6c), name, 0, 0, 0, 0, 0, 0, 0);
     if (PackHas(path)) {
         uint32_t r[4] = { 0, 0x3f000000, 0x3f000000, 0x3f800000 };
         uint8_t* m = (uint8_t*)crt::operator_new(0x1fd);

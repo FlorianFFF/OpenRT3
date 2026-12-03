@@ -522,26 +522,26 @@ RT3_NOINLINE uint8_t* __fastcall Scene_Construct(uint8_t* s) {
         PtrList* l = (PtrList*)crt::operator_new(0x18);
         F<PtrList*>(s, 0x79 + k * 4) = l ? PtrList_Construct(l, 0, 1, 100) : nullptr;
     }
-    Texture_SetD9399c((const char*)0x5ce4b4);
-    Texture_SetD93990((const char*)0x5de124);
-    Texture_SetD97ab0((const char*)0x5de118);
+    Texture_SetD9399c((const char*)rt3::Rdata(0x5ce4b4));
+    Texture_SetD93990((const char*)rt3::Rdata(0x5de124));
+    Texture_SetD97ab0((const char*)rt3::Rdata(0x5de118));
     static const uint32_t tex[][2] = { { 0x3659, 0x5de10c }, { 0x3651, 0x5de100 }, { 0x3655, 0x5de0f4 }, { 0x365d, 0x5de0dc }, { 0x3661, 0x5de0cc } };
     for (const auto& t : tex) F<uint8_t*>(s, t[0]) = TextureCache_Get(g_pack, 0, (const char*)t[1], 0, 0, 0x7f);
-    F<uint8_t*>(s, 0x95) = Scene_NewObject((const char*)0x5de0b4, (const char*)0x5de0c4);
+    F<uint8_t*>(s, 0x95) = Scene_NewObject((const char*)rt3::Rdata(0x5de0b4), (const char*)rt3::Rdata(0x5de0c4));
     ((uint8_t*)(uintptr_t)Obj_Get1c(F<uint8_t*>(s, 0x95)))[5] = 0x20;
-    Texture_SetCcba20((const char*)0x5de0a4);
+    Texture_SetCcba20((const char*)rt3::Rdata(0x5de0a4));
     bool fog = !F<uint8_t>(g_engine, 0x114251) && F<int32_t>(F<uint8_t*>(s, 0x4d), 4) == 2;
-    F<uint8_t*>(s, 0x99) = Scene_NewObject((const char*)0x5de088, (const char*)(fog ? 0x5de098 : 0x5de080));
+    F<uint8_t*>(s, 0x99) = Scene_NewObject((const char*)rt3::Rdata(0x5de088), (const char*)(fog ? 0x5de098 : 0x5de080));
     ((uint8_t*)(uintptr_t)Obj_Get1c(F<uint8_t*>(s, 0x99)))[5] = 0x20;
-    F<uint8_t*>(s, 0x9d) = Scene_NewObject((const char*)0x5de06c, (const char*)0x5de07c);
+    F<uint8_t*>(s, 0x9d) = Scene_NewObject((const char*)rt3::Rdata(0x5de06c), (const char*)rt3::Rdata(0x5de07c));
     uint8_t* o = (uint8_t*)crt::operator_new(0xd9);
-    F<uint8_t*>(s, 0x3665) = o ? Object_InitFromCollision(o, 0, (const char*)0x5de06c, 0x437f0000) : nullptr;
-    F<uint8_t*>(s, 0xa1) = Scene_NewObject((const char*)0x5de054, (const char*)0x5de064);
-    F<uint8_t*>(s, 0xa5) = Scene_NewObject((const char*)0x5de03c, (const char*)0x5de04c);
+    F<uint8_t*>(s, 0x3665) = o ? Object_InitFromCollision(o, 0, (const char*)rt3::Rdata(0x5de06c), 0x437f0000) : nullptr;
+    F<uint8_t*>(s, 0xa1) = Scene_NewObject((const char*)rt3::Rdata(0x5de054), (const char*)rt3::Rdata(0x5de064));
+    F<uint8_t*>(s, 0xa5) = Scene_NewObject((const char*)rt3::Rdata(0x5de03c), (const char*)rt3::Rdata(0x5de04c));
     Obj_MoveTo(F<uint8_t*>(s, 0x99), 0, 0.0f, -18.0f, 0.0f);
     Obj_MoveTo(F<uint8_t*>(s, 0x9d), 0, 0.0f, 16.0f, 0.0f);
     Obj_MoveTo(F<uint8_t*>(s, 0xa5), 0, 0.0f, 0.0f, 0.0f);
-    F<uint8_t*>(s, 0x364d) = Scene_NewObject((const char*)0x5de01c, (const char*)0x5de030);
+    F<uint8_t*>(s, 0x364d) = Scene_NewObject((const char*)rt3::Rdata(0x5de01c), (const char*)rt3::Rdata(0x5de030));
     F<uint32_t>(s, 0x3672) = 0;
     F<uint32_t>(s, 0x3720) = 0;
     F<uint32_t>(s, 0x3724) = 0;
@@ -784,7 +784,7 @@ RT3_NOINLINE void __fastcall Movie_Open(uint8_t* w, int, int32_t index) {
     F<int32_t>(w, 0x102) = 0;
     g_d97980 = 0;
     char path[0x190];
-    FormatText(path, (const char*)0x5de2fc, hook::Global<const char*>(0x625830 + F<int32_t>(w, 0xea) * 0x10), nullptr, nullptr, nullptr, nullptr, nullptr,
+    FormatText(path, (const char*)rt3::Rdata(0x5de2fc), hook::Global<const char*>(0x625830 + F<int32_t>(w, 0xea) * 0x10), nullptr, nullptr, nullptr, nullptr, nullptr,
                nullptr, nullptr);
     int fd = crt::open(path, 0, 0x100);
     if (fd == -1) {
@@ -793,7 +793,7 @@ RT3_NOINLINE void __fastcall Movie_Open(uint8_t* w, int, int32_t index) {
             char drive[4];
             drive[0] = (char)(g_625a90 + 0x41);
             drive[1] = 0;
-            FormatText(path, (const char*)0x5de2e8, drive, hook::Global<const char*>(0x625830 + F<int32_t>(w, 0xea) * 0x10), nullptr, nullptr, nullptr,
+            FormatText(path, (const char*)rt3::Rdata(0x5de2e8), drive, hook::Global<const char*>(0x625830 + F<int32_t>(w, 0xea) * 0x10), nullptr, nullptr, nullptr,
                        nullptr, nullptr, nullptr);
             fd = crt::open(path, 0, 0x100);
             if (fd != -1) {
@@ -1699,9 +1699,9 @@ RT3_NOINLINE void __fastcall TreeView_AddRow(uint8_t* tv, int, const uint32_t* r
     uint32_t r[8];
     memcpy(r, row, sizeof r);
     r[0] = 0;
-    String_Assign((char**)&r[0], row[0] ? (const char*)row[0] : (const char*)0x5c87a8);
+    String_Assign((char**)&r[0], row[0] ? (const char*)row[0] : (const char*)rt3::Rdata(0x5c87a8));
     r[1] = 0;
-    String_Assign((char**)&r[1], row[1] ? (const char*)row[1] : (const char*)0x5c87a8);
+    String_Assign((char**)&r[1], row[1] ? (const char*)row[1] : (const char*)rt3::Rdata(0x5c87a8));
     r[7] = 0;
     if (r[4]) F<int32_t>(F<uint8_t*>(tv, 0x176) + r[5] * 0x20, 0x1c) = 1;
     uint8_t* rows = (uint8_t*)crt::malloc((F<int32_t>(tv, 0x1d2) + 1) * 0x20);
@@ -2507,7 +2507,7 @@ uint8_t* __fastcall Button_Load(uint8_t* w, int, int32_t) {
     F<uint16_t>(w, 0xb6) = F<uint16_t>(rec, 0x73);
     F<char*>(w, 0xb2) = nullptr;
     NameTable_ReadBlock(g_pack, 0, 0xbc1, &F<void*>(w, 0xb2));
-    if (!F<char*>(w, 0xb2)) String_Assign(&F<char*>(w, 0xb2), (const char*)0x5c87a8);
+    if (!F<char*>(w, 0xb2)) String_Assign(&F<char*>(w, 0xb2), (const char*)rt3::Rdata(0x5c87a8));
     memcpy(w + 0xb8, rec + 0x75, 0x24);
     crt::free(rec);
     return w;

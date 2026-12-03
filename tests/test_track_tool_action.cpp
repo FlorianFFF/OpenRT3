@@ -62,7 +62,9 @@ Fixture g_f;
 uint32_t g_bits, g_case;
 const char kNumber[] = "NUM";
 const char kFormat[] = "cost=%1";
+// (a pointer into the rewrite's copy of .rdata is logged as the exe address it stands for)
 void Event(uint32_t a, uint32_t b = 0, uint32_t c = 0) {
+    a = rt3::ExeOf((const void*)(uintptr_t)a), b = rt3::ExeOf((const void*)(uintptr_t)b), c = rt3::ExeOf((const void*)(uintptr_t)c);
     g_f.log[g_f.used++] = a; g_f.log[g_f.used++] = b; g_f.log[g_f.used++] = c;
 }
 uint32_t Bits(float f) { return *(uint32_t*)&f; }

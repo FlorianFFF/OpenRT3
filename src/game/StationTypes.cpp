@@ -169,7 +169,7 @@ RT3_NOINLINE void Tank_SpawnDemo() {
         return;
     }
     g_6cfc8c =
-        Tank_Construct(m, 0, (const char*)0x5cf100, (uint8_t*)Engine_Get1C(hook::As<void*>(g_engine)), p[2], p[0], p[1]);
+        Tank_Construct(m, 0, (const char*)rt3::Rdata(0x5cf100), (uint8_t*)Engine_Get1C(hook::As<void*>(g_engine)), p[2], p[0], p[1]);
 }
 RT3_REPLACE(0x487450, Tank_SpawnDemo);
 
@@ -193,7 +193,7 @@ RT3_NOINLINE void __fastcall StationType_Init(uint8_t* s) {
     F<int32_t>(s, 0x31) = 1;
     F<int32_t>(s, 0x35) = 1;
     F<int32_t>(s, 0x39) = 100000;
-    FormatText((char*)s + 4, (const char*)0x5ca2b4, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr);
+    FormatText((char*)s + 4, (const char*)rt3::Rdata(0x5ca2b4), nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr);
     static const uint32_t kZero[] = { 0x3d, 0x41, 0x45, 0x49, 0x1fd, 0x201, 0x4d, 0x51, 0x205, 0x209 };
     for (uint32_t off : kZero) F<int32_t>(s, off) = 0;
     for (int32_t i = 0; i < 0x35; ++i) {

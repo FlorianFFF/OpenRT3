@@ -788,8 +788,8 @@ static inline int32_t VersionInt(float v) {
     int32_t r;
     __asm {
         fld v
-        fadd qword ptr ds:[0x5c88a0]
-        fmul qword ptr ds:[0x5c85d8]
+        fadd qword ptr g_rt3Rdata[0x8a0]
+        fmul qword ptr g_rt3Rdata[0x5d8]
         call Rt3_Ftol
         mov r, eax
     }
@@ -820,7 +820,7 @@ static int32_t FindInList(const char* name, int32_t kind) {
 // its list of saves does not have, so it can only come from the host's transfer.
 // Looked up each time: the file can arrive, or be there after all.
 RT3_NOINLINE int32_t __fastcall HostSave_Missing(const char* name) {
-    if (!hook::As<void*>(g_session) || g_6d40dc || !crt::strstr(name, (const char*)0x5c9cf8)) return 0;
+    if (!hook::As<void*>(g_session) || g_6d40dc || !crt::strstr(name, (const char*)rt3::Rdata(0x5c9cf8))) return 0;
     const int32_t folder = F<int32_t>(g_app, 0x6c);
     F<int32_t>(g_app, 0x6c) = 0;  // (the folder of saves, as Scenario_SelectByName sets it)
     const int32_t found = FindInList(name, 0xc);
@@ -940,9 +940,9 @@ static int32_t __stdcall Chat_HandleCommandImpl(uint8_t* msg, uint8_t* sender) {
         const char* name = (const char*)p + 8;
         double ver = F<float>(p, 0x268c);
         if (!g_6cd8f0)
-            crt::sprintf((char*)0x6ce700, (const char*)0x5ce368, name, ip, name, F<int32_t>(p, 0x2694), name, ver);
+            crt::sprintf((char*)0x6ce700, (const char*)rt3::Rdata(0x5ce368), name, ip, name, F<int32_t>(p, 0x2694), name, ver);
         else
-            crt::sprintf((char*)0x6ce700, (const char*)0x5ce320, name, ip, name, F<int32_t>(p, 0x2694), name, ver, (const char*)0x5ce35c);
+            crt::sprintf((char*)0x6ce700, (const char*)rt3::Rdata(0x5ce320), name, ip, name, F<int32_t>(p, 0x2694), name, ver, (const char*)rt3::Rdata(0x5ce35c));
         Net_UnlockQueueArg(id);
         Chat_AddLine((const char*)0x6ce700);
         return 0;
@@ -984,7 +984,7 @@ static int32_t __stdcall Chat_HandleCommandImpl(uint8_t* msg, uint8_t* sender) {
         return 0;
     }
     if (has(0x5ce308)) {
-        crt::sprintf((char*)0x6ce700, (const char*)0x5ce184, (const char*)sender + 8, text + 4);
+        crt::sprintf((char*)0x6ce700, (const char*)rt3::Rdata(0x5ce184), (const char*)sender + 8, text + 4);
         Chat_AddLine((const char*)0x6ce700);
         return 0;
     }
@@ -1018,14 +1018,14 @@ static int32_t __stdcall Chat_HandleCommandImpl(uint8_t* msg, uint8_t* sender) {
     memset(ent, 0, 0x5c);
     F<int32_t>(g_app, 0x6c) = 0;
     char path[0x12c];
-    FormatText(path, (const char*)0x5c9d00, Options_SaveFolder(hook::As<void*>(g_app)), name, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr);
+    FormatText(path, (const char*)rt3::Rdata(0x5c9d00), Options_SaveFolder(hook::As<void*>(g_app)), name, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr);
     if (!FileOpens(path)) return 0;
     ent[0x4c / 4] = 1;
     ent[0x50 / 4] = (uint32_t)Exe_FileSize(path);
     ent[0x48 / 4] = Crc32String(name, 1);
     ent[0] = (uint32_t)Global6d40e4();
     ent[1] = 0;
-    ent[0x58 / 4] = (uint32_t)(uintptr_t)crt::fopen(path, (const char*)0x5c9678);
+    ent[0x58 / 4] = (uint32_t)(uintptr_t)crt::fopen(path, (const char*)rt3::Rdata(0x5c9678));
     strcpy((char*)(ent + 2), name);
     Net_Send(GameSpyObj(), 0, nullptr, 0x7f, 0x5c, (const uint8_t*)ent, 3, 0);
     return 0;
@@ -1051,7 +1051,7 @@ int32_t ExtendStyle(uint8_t* n, int32_t kind) {
 }
 
 namespace {
-int32_t Tooltip_Clear() { return Ui_ShowTooltip(g_windowManager, 0, (const char*)0x5c87a8, 3, 0, -1); }
+int32_t Tooltip_Clear() { return Ui_ShowTooltip(g_windowManager, 0, (const char*)rt3::Rdata(0x5c87a8), 3, 0, -1); }
 // A network message's handler gets the packet (+8) when it has one (+0xc).
 template <typename P, typename Fn> int32_t NetMsg_Forward(uint8_t* m, Fn handler) {
     if (F<int32_t>(m, 0xc) > 0) handler(F<P>(m, 8));
@@ -1288,7 +1288,7 @@ static void Pool_Give(uint8_t* pool, uint8_t* node) {
 
 // 0x46c2f0 body. The size of file name (0 when it cannot be opened).
 static int32_t __cdecl File_SizeImpl(const char* name) {
-    void* f = crt::fopen(name, (const char*)0x5ce2c0);
+    void* f = crt::fopen(name, (const char*)rt3::Rdata(0x5ce2c0));
     if (!f) return 0;
     crt::fseek(f, 0, 2);
     int32_t size = ((int32_t)crt::ftell(f));
@@ -1535,7 +1535,7 @@ RT3_REPLACE(0x4683f0, Obj_Free108);
 RT3_NOINLINE int32_t __fastcall CountMp3Files(const char* dir) {
     char pattern[0x100];
     uint8_t findData[0x140];
-    FormatText(pattern, (const char*)0x5ce13c, dir, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr);
+    FormatText(pattern, (const char*)rt3::Rdata(0x5ce13c), dir, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr);
     int32_t n = 0;
     void* h = ((void*(__stdcall*)(const char*, void*))imp::FindFirstFileA)(pattern, findData);
     if (h == (void*)-1) return 0;
@@ -1558,7 +1558,7 @@ RT3_NOINLINE void __fastcall Music_BuildList(uint8_t* o) {
     uint8_t* e = (uint8_t*)crt::malloc(F<int32_t>(o, 0x100) * 0x104);
     char pattern[0x100];
     uint8_t find[0x140];
-    FormatText(pattern, (const char*)0x5ce13c, (const char*)o, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr);
+    FormatText(pattern, (const char*)rt3::Rdata(0x5ce13c), (const char*)o, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr);
     F<uint8_t*>(o, 0x108) = e;
     void* h = ((void*(__stdcall*)(const char*, void*))imp::FindFirstFileA)(pattern, find);
     if (h == (void*)-1) return;
@@ -1566,7 +1566,7 @@ RT3_NOINLINE void __fastcall Music_BuildList(uint8_t* o) {
     const char* fileName = (const char*)find + 0x2c;
     do {
         F<uint32_t>(e, 0x100) = Crc32String(fileName, 1);
-        FormatText((char*)e, (const char*)0x5c8730, (const char*)o, fileName, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr);
+        FormatText((char*)e, (const char*)rt3::Rdata(0x5c8730), (const char*)o, fileName, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr);
         e += 0x104;
     } while (findNext(h, find) == 1);
     imp::FindClose(h);
@@ -1578,7 +1578,7 @@ RT3_REPLACE(0x468490, Music_BuildList);
 // track; shuffle (+0x104) avoids the last few picks (history 0x6ada9c).
 RT3_NOINLINE void __fastcall Playlist_Next(uint8_t* p) {
     uint8_t* entries = F<uint8_t*>(p, 0x108);
-    uint32_t h = Crc32String((const char*)0x5ce144, 1);
+    uint32_t h = Crc32String((const char*)rt3::Rdata(0x5ce144), 1);
     if (!F<uint8_t*>(p, 0x108)) return;
     if (!F<int32_t>(p, 0x114)) {
         for (int32_t i = 0; i < F<int32_t>(p, 0x100); ++i)
@@ -1650,7 +1650,7 @@ uint8_t* __fastcall Music_Construct(uint8_t* o) {
     F<int32_t>(o, 0x10c) = -1;
     F<int32_t>(o, 0x114) = 0;
     char dir[12];
-    for (int k = 0; k < 12; ++k) dir[k] = ((const char*)0x5ce160)[k];
+    for (int k = 0; k < 12; ++k) dir[k] = ((const char*)rt3::Rdata(0x5ce160))[k];
     char* d = (char*)o;
     const char* s = dir;
     while ((*d++ = *s++) != 0) {}
@@ -1853,7 +1853,7 @@ RT3_NOINLINE void __fastcall Obj_EditNameList(uint8_t* o, int, const char* name,
     };
     if (mode == 1) {
         if (crt::strstr(list, name)) return;
-        append(list, (const char*)0x5cbc48);
+        append(list, (const char*)rt3::Rdata(0x5cbc48));
         append(list, name);
         return;
     }
@@ -1923,8 +1923,8 @@ void __fastcall ServerList_Cb(int32_t, int32_t list, const char* name, void* ser
         F<void*>(s, 0x10c) = server;
         F<int32_t>(s, 0x104) = 0x2328;
         F<int32_t>(s, 0x118) = ((int32_t(__fastcall*)(void*))0x58d5a0)(server);
-        F<int32_t>(s, 0x110) = ((int32_t(__fastcall*)(void*, const char*, int32_t))0x58d6d0)(server, (const char*)0x5ce1a0, 0);
-        F<int32_t>(s, 0x114) = ((int32_t(__fastcall*)(void*, const char*, int32_t))0x58d6d0)(server, (const char*)0x5ce194, 0);
+        F<int32_t>(s, 0x110) = ((int32_t(__fastcall*)(void*, const char*, int32_t))0x58d6d0)(server, (const char*)rt3::Rdata(0x5ce1a0), 0);
+        F<int32_t>(s, 0x114) = ((int32_t(__fastcall*)(void*, const char*, int32_t))0x58d6d0)(server, (const char*)rt3::Rdata(0x5ce194), 0);
         strcpy((char*)s + 0x84, ((const char*(__fastcall*)(void*))0x58d1e0)(server));
     };
     if (msg == 0) {
@@ -1988,7 +1988,7 @@ RT3_REPLACE(0x469450, Peer_Shutdown);
 RT3_NOINLINE void Peer_LeaveStaging() {
     if (!Peer() || !g_6cd978 || !g_6cd920) return;
     ((void(__fastcall*)(void*, int32_t))0x58d960)(Peer(), 1);
-    ((void(__fastcall*)(void*, const char*, int32_t))0x58e100)(Peer(), (const char*)0x5c87a8, 1);
+    ((void(__fastcall*)(void*, const char*, int32_t))0x58e100)(Peer(), (const char*)rt3::Rdata(0x5c87a8), 1);
 }
 RT3_REPLACE(0x4694c0, Peer_LeaveStaging);
 
@@ -2104,7 +2104,7 @@ void __fastcall Lobby_DrawQueue(uint8_t* lobby) {
     text[0] = 0;
     if (uint8_t** q = (uint8_t**)(uintptr_t)Net_LockQueue()) {
         for (uint8_t* node = q[0]; node; node = F<uint8_t*>(node, 0)) {
-            crt::sprintf(line, (const char*)0x5ce1ac, (const char*)(node + 8), F<int32_t>(node, 0x54));
+            crt::sprintf(line, (const char*)rt3::Rdata(0x5ce1ac), (const char*)(node + 8), F<int32_t>(node, 0x54));
             strcat(text, line);
         }
         Net_UnlockQueue();
@@ -2455,9 +2455,9 @@ RT3_NOINLINE const char* Net_WaitingPlayersText() {
         for (const char* s = (const char*)e + 8; (*d++ = *s++) != 0;) {}
         d = names;
         while (*d) ++d;
-        d[0] = ((const char*)0x5c9f38)[0];
-        d[1] = ((const char*)0x5c9f38)[1];
-        d[2] = ((const char*)0x5c9f38)[2];
+        d[0] = ((const char*)rt3::Rdata(0x5c9f38))[0];
+        d[1] = ((const char*)rt3::Rdata(0x5c9f38))[1];
+        d[2] = ((const char*)rt3::Rdata(0x5c9f38))[2];
     }
     if (names[0]) {
         size_t len = 0;
@@ -2551,8 +2551,8 @@ RT3_NOINLINE float __fastcall Net_CommonVersion() {
     int32_t r;
     __asm {
         fld best
-        fadd qword ptr ds:[0x5c88a0]
-        fmul qword ptr ds:[0x5c85d8]
+        fadd qword ptr g_rt3Rdata[0x8a0]
+        fmul qword ptr g_rt3Rdata[0x5d8]
         call Rt3_Ftol
         mov r, eax
     }
@@ -2620,7 +2620,7 @@ void __fastcall Lobby_RetryNameCb(uint8_t* s, int32_t flag, int32_t a, int32_t) 
     }
     if (n == 1) Lobby_SetMode((flag != 0) + 5, a, 0, 0);
     g_lcg = g_lcg * 0x19660d + 0x3c6ef35f;
-    crt::sprintf((char*)0x6ae0c0, (const char*)0x5ce1e4, (int32_t)(g_lcg & 0x7fff) % 1000);
+    crt::sprintf((char*)0x6ae0c0, (const char*)rt3::Rdata(0x5ce1e4), (int32_t)(g_lcg & 0x7fff) % 1000);
     char name[0x100];
     ((void(__fastcall*)(char*, const char*))0x58e650)(name, (const char*)0x6ae0c0);
     NameDialog_SetNameIfOpen(name);
@@ -2647,7 +2647,7 @@ void __fastcall PeerCb_RoomMessage(void*, int32_t room, const char* nick, const 
     char line[0x200];
     if (room || !nick || !text || Global6d4100() > 0) return;
     if (strlen(text) + strlen(nick) >= 0x1f4) return;
-    const char* fmt = type == 0 ? (const char*)0x5ce18c : type == 1 ? (const char*)0x5ce184 : (const char*)0x5ce17c;
+    const char* fmt = type == 0 ? (const char*)rt3::Rdata(0x5ce18c) : type == 1 ? (const char*)rt3::Rdata(0x5ce184) : (const char*)rt3::Rdata(0x5ce17c);
     crt::sprintf(line, fmt, nick, text);
     Chat_AddLine(line);
 }
@@ -2707,12 +2707,12 @@ void __fastcall PeerCb_PlayerKey(void*, int32_t key, int32_t index, void* buffer
             return;
         }
     }
-    Qr_Add(buffer, (const char*)0x5c87a8);
+    Qr_Add(buffer, (const char*)rt3::Rdata(0x5c87a8));
 }
 RT3_REPLACE(0x469070, PeerCb_PlayerKey);
 
 // 0x4690d0. The value of a team key: "" (no teams).
-void __fastcall PeerCb_TeamKey(void*, int32_t, int32_t, void* buffer, void*) { Qr_Add(buffer, (const char*)0x5c87a8); }
+void __fastcall PeerCb_TeamKey(void*, int32_t, int32_t, void* buffer, void*) { Qr_Add(buffer, (const char*)rt3::Rdata(0x5c87a8)); }
 RT3_REPLACE(0x4690d0, PeerCb_TeamKey);
 
 // 0x4690f0. The server's keys (type 0), answered by PeerCb_ServerKey.
@@ -2740,7 +2740,7 @@ void __fastcall PeerCb_ServerKey(void*, int32_t key, void* buffer, void*) {
     case 4: Qr_AddInt(buffer, 9000); return;
     case 5: {
         const uint8_t* g = g_newGame;
-        Qr_Add(buffer, g && g[0x11] ? (const char*)g + 0x44 : (const char*)0x5ce1d4);
+        Qr_Add(buffer, g && g[0x11] ? (const char*)g + 0x44 : (const char*)rt3::Rdata(0x5ce1d4));
         return;
     }
     case 8: Qr_AddInt(buffer, Global6d4100()); return;
@@ -2749,9 +2749,9 @@ void __fastcall PeerCb_ServerKey(void*, int32_t key, void* buffer, void*) {
         Qr_AddInt(buffer, l ? F<int32_t>((void*)l, 0x3b6) : 4);
         return;
     }
-    case 11: Qr_Add(buffer, g_6cd90c ? (const char*)0x5ce1b8 : (const char*)0x5ce1c8); return;
+    case 11: Qr_Add(buffer, g_6cd90c ? (const char*)rt3::Rdata(0x5ce1b8) : (const char*)rt3::Rdata(0x5ce1c8)); return;
     case 19: Qr_AddInt(buffer, g_6d40dc && g_6cd928 ? 1 : 0); return;
-    default: Qr_Add(buffer, (const char*)0x5c87a8); return;
+    default: Qr_Add(buffer, (const char*)rt3::Rdata(0x5c87a8)); return;
     }
 }
 RT3_REPLACE(0x46a6c0, PeerCb_ServerKey);
@@ -2799,7 +2799,7 @@ RT3_NOINLINE int32_t __fastcall Lobby_Connect(uint8_t* lobby, int, const char* n
     else {
         uint32_t r = g_lcg * 0x19660d + 0x3c6ef35f;
         g_lcg = r;
-        crt::sprintf(name, (const char*)0x5ce1e4, (int32_t)(r & 0x7fff) % 1000);
+        crt::sprintf(name, (const char*)rt3::Rdata(0x5ce1e4), (int32_t)(r & 0x7fff) % 1000);
     }
     char key[0x100];
     ((void(__fastcall*)(char*, const char*))0x58e650)(key, name);
@@ -3573,7 +3573,7 @@ RT3_REPLACE(0x46c280, DetailLevelFor);
 
 // 0x46c2c0. Whether the file can be opened (mode 0x5ce2c0).
 RT3_NOINLINE int32_t __fastcall FileOpens(const char* path) {
-    void* f = crt::fopen(path, (const char*)0x5ce2c0);
+    void* f = crt::fopen(path, (const char*)rt3::Rdata(0x5ce2c0));
     if (!f) return 0;
     crt::fclose(f);
     return 1;
@@ -3952,10 +3952,10 @@ int32_t __fastcall NetMsg_BeginTransfer(uint8_t* m) {
     char path[0x12c];
     void* f;
     if (F<int32_t>(d, 0x4c)) {
-        FormatText(path, (const char*)0x5c9d00, Options_SaveFolder(hook::As<void*>(g_app)), name, 0, 0, 0, 0, 0, 0);
-        f = crt::fopen(path, (const char*)0x5ca334);
+        FormatText(path, (const char*)rt3::Rdata(0x5c9d00), Options_SaveFolder(hook::As<void*>(g_app)), name, 0, 0, 0, 0, 0, 0);
+        f = crt::fopen(path, (const char*)rt3::Rdata(0x5ca334));
     } else {
-        f = crt::fopen(name, (const char*)0x5ca334);
+        f = crt::fopen(name, (const char*)rt3::Rdata(0x5ca334));
     }
     *(void**)(0x6ce2e8 + i * 0x5c) = f;
     return 1;
@@ -4082,7 +4082,7 @@ RT3_NOINLINE void __fastcall Net_FeedResync(uint8_t* s) {
                 }
             }
             if (!g_windowManager || !F<void*>(rec, 0x58)) continue;
-            const char* who = F<int32_t>(rec, 4) ? Net_PlayerNameById(F<int32_t>(rec, 4)) : (const char*)0x5ca2bc;
+            const char* who = F<int32_t>(rec, 4) ? Net_PlayerNameById(F<int32_t>(rec, 4)) : (const char*)rt3::Rdata(0x5ca2bc);
             float sent = (float)F<int32_t>(rec, 0x54);
             float total = (float)F<int32_t>(rec, 0x50);
             double scale = *(const float*)rt3::Rdata(0x5c8c28);
@@ -4143,9 +4143,9 @@ RT3_NOINLINE void Net_OfferResync() {
     memset(rec, 0, 0x5c);
     F<int32_t>(g_app, 0x6c) = 0;
     char path[0x12c];
-    FormatText(path, (const char*)0x5c9d00, Options_SaveFolder(hook::As<void*>(g_app)), (const char*)0x6ce630, 0, 0, 0, 0,
+    FormatText(path, (const char*)rt3::Rdata(0x5c9d00), Options_SaveFolder(hook::As<void*>(g_app)), (const char*)0x6ce630, 0, 0, 0, 0,
                0, 0);
-    void* f = crt::fopen(path, (const char*)0x5ce2c0);
+    void* f = crt::fopen(path, (const char*)rt3::Rdata(0x5ce2c0));
     if (!f) return;
     crt::fclose(f);
     F<int32_t>(rec, 0x4c) = 1;
@@ -4161,7 +4161,7 @@ RT3_NOINLINE void Net_OfferResync() {
     F<uint32_t>(rec, 0x48) = Crc32String((const char*)0x6ce630, 1);
     F<int32_t>(rec, 0) = Global6d40e4();
     F<int32_t>(rec, 4) = 0;
-    F<void*>(rec, 0x58) = crt::fopen(path, (const char*)0x5c9678);
+    F<void*>(rec, 0x58) = crt::fopen(path, (const char*)rt3::Rdata(0x5c9678));
     strcpy((char*)rec + 8, (const char*)0x6ce630);
     Net_Send(g_session, 0, nullptr, 0x7f, 0x5c, rec, 3, 0);
 }
@@ -4931,7 +4931,7 @@ int32_t __fastcall NetMsg_Chat(uint8_t* m, uint8_t* from) {
     }
     if (r != 1) return 1;
     char text[0x200];
-    crt::sprintf(text, (const char*)0x5ce18c, from + 8, F<const char*>(m, 8));
+    crt::sprintf(text, (const char*)rt3::Rdata(0x5ce18c), from + 8, F<const char*>(m, 8));
     if (!g_world) Lobby_AddChatText(text);
     else Log_Add(g_messageLog, 0, text, 5, 1, 0);
     return 1;
@@ -4993,7 +4993,7 @@ int32_t __fastcall NetMsg_ScenarioInfo(uint8_t* msg) {
     }
     SetSeed(F<int32_t>(g_newGame, 0x83));
     g_6ce9bc =
-        ((const char*)crt::strstr((const char*)g_newGame + 0x11, (const char*)0x5c9cf8)) ? 1 : 0;
+        ((const char*)crt::strstr((const char*)g_newGame + 0x11, (const char*)rt3::Rdata(0x5c9cf8))) ? 1 : 0;
     return 1;
 }
 RT3_REPLACE(0x470290, NetMsg_ScenarioInfo);
@@ -5023,7 +5023,7 @@ int32_t NetMsg_Resume() {
     }
     Net_UnlockQueue();
     g_6ce98c = ClockMs();
-    if (g_windowManager) Ui_ShowTooltip(g_windowManager, 0, (const char*)0x5c87a8, 3, 0, -1);
+    if (g_windowManager) Ui_ShowTooltip(g_windowManager, 0, (const char*)rt3::Rdata(0x5c87a8), 3, 0, -1);
     if (g_6d40dc) World_SetSpeed(g_world, 0, 3, 1, 0);
     return 1;
 }
@@ -5676,7 +5676,7 @@ int32_t __fastcall NetMsg_CheckScenario(uint8_t* m, uint8_t* from) {
     int32_t r = Scenario_SelectByName(F<const char*>(m, 8));
     if (r) {
         char path[0x100];
-        crt::sprintf(path, (const char*)0x5c89e4, F<const char*>(m, 8));
+        crt::sprintf(path, (const char*)rt3::Rdata(0x5c89e4), F<const char*>(m, 8));
         uint8_t* b = ((uint8_t*)crt::malloc(0x403c2));
         Block_Load(path, b, 0);
         int32_t players = F<int32_t>(b, 0x3b6);

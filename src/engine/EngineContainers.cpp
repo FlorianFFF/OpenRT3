@@ -282,7 +282,7 @@ static inline int32_t CellOf(float v) {
     int32_t r;
     __asm {
         fld v
-        fmul dword ptr ds:[0x5dcfe8]
+        fmul dword ptr g_rt3Rdata[0x14fe8]
         call Rt3_Ftol
         mov r, eax
     }
@@ -330,9 +330,9 @@ static Collection* NewTable(int32_t stride) {
 }
 
 // Reads the next whitespace-delimited token of `f` into `dst`.
-static void Token(FILE* f, char* dst) { crt::fscanf(f, (const char*)0x5c89e4, dst); }
+static void Token(FILE* f, char* dst) { crt::fscanf(f, (const char*)rt3::Rdata(0x5c89e4), dst); }
 
-static void AddImb(char* s) { memcpy(s + strlen(s), (const void*)0x5dd630, 5); }
+static void AddImb(char* s) { memcpy(s + strlen(s), (const void*)rt3::Rdata(0x5dd630), 5); }
 
 static inline double D(uint32_t a) { return *(const double*)rt3::Rdata(a); }
 
@@ -416,7 +416,7 @@ static inline uint32_t Bucket(const HashMap* m, uint32_t key) { return ((key >> 
 // the map rebuild. Returns the texture load result. 0xccb9e8 counts progress.
 RT3_NOINLINE int32_t __fastcall Terrain_ImportHeightmap(uint8_t* t, int, const char* name, float scale, float curve, int32_t smooth) {
     char path[0x104], image[0x100];
-    FormatText(path, (const char*)0x5c8730, (const char*)0x5dd3d0, name, 0, 0, 0, 0, 0, 0);
+    FormatText(path, (const char*)rt3::Rdata(0x5c8730), (const char*)rt3::Rdata(0x5dd3d0), name, 0, 0, 0, 0, 0, 0);
     int32_t result = Terrain_LoadTexture(t, 0, path, 1);
     uint8_t* e = g_engine;
     uint8_t keep254 = F<uint8_t>(e, 0x114254), keep255 = F<uint8_t>(e, 0x114255);
@@ -425,7 +425,7 @@ RT3_NOINLINE int32_t __fastcall Terrain_ImportHeightmap(uint8_t* t, int, const c
     F<uint8_t>(g_engine, 0x114254) = 0;
     F<uint32_t>(g_engine, 0x11423f) = 0x1000;
     F<uint32_t>(g_engine, 0x11423b) = 0x1000;
-    FormatText(image, (const char*)0x5dd3c8, name, 0, 0, 0, 0, 0, 0, 0);
+    FormatText(image, (const char*)rt3::Rdata(0x5dd3c8), name, 0, 0, 0, 0, 0, 0, 0);
     uint8_t* tex = TextureCache_Get(g_pack, 0, image, 0, 0, 0x7f);
     F<uint32_t>(g_engine, 0x11423b) = keep23b;
     F<uint32_t>(g_engine, 0x11423f) = keep23f;
@@ -667,7 +667,7 @@ RT3_REPLACE(0x538a60, Obj_Idlec60);
 // tooltip strings (+0xbd8, 16 bytes each, count +0xc58), the message (+0x10, font
 // +0xc), the status text (+0x14, font +0x18) and the font list +0xc69.
 RT3_NOINLINE void __fastcall Windows_Shutdown(uint8_t* m) {
-    StatusLine_Set(m, 0, (const char*)0x5c87a8, 0xbb8);
+    StatusLine_Set(m, 0, (const char*)rt3::Rdata(0x5c87a8), 0xbb8);
     for (uint8_t* w = F<uint8_t*>(m, 0); w;) {
         uint8_t* next = F<uint8_t*>(w, 0x58);
         Window_DeleteAllChildren(w);
@@ -701,7 +701,7 @@ RT3_REPLACE(0x538a70, Windows_Shutdown);
 RT3_NOINLINE void __fastcall WindowManager_Draw(uint8_t* m) {
     if (m[0xc68]) return;
     Fade_StartSlow();
-    if (F<int32_t>(m, 0x1c) && F<int32_t>(m, 0x1c) < ClockMs()) StatusLine_Set(m, 0, (const char*)0x5c87a8, 0xbb8);
+    if (F<int32_t>(m, 0x1c) && F<int32_t>(m, 0x1c) < ClockMs()) StatusLine_Set(m, 0, (const char*)rt3::Rdata(0x5c87a8), 0xbb8);
     for (uint8_t* w = F<uint8_t*>(m, 4); w;) {
         Widget_Redraw(w);
         w = F<uint8_t*>(w, 0x54);
@@ -1559,15 +1559,15 @@ void Mem_ReportLeaks() {
         uint8_t* r = hook::As<uint8_t*>(g_ccba2c) + i * 0x30;
         int32_t n = ++g_ccba4c;
         char line[0x200];
-        crt::sprintf(line, (const char*)0x5dd408, n, (const char*)(r + 4), (int32_t)F<uint16_t>(r, 0x19), F<int32_t>(r, 0), p,
+        crt::sprintf(line, (const char*)rt3::Rdata(0x5dd408), n, (const char*)(r + 4), (int32_t)F<uint16_t>(r, 0x19), F<int32_t>(r, 0), p,
                      (const char*)(r + 0x1b));
         DebugLog(line, none, none, none, none, none, none, none, none, none);
         out(line);
-        out((const char*)0x5c9ce8);
+        out((const char*)rt3::Rdata(0x5c9ce8));
     }
     char num[0x20], text[0x100];
     Num_Format(num, 8, (double)g_ccba3c, 10, 1, 0, 0);
-    FormatText(text, (const char*)0x5dd3f0, num, 0, 0, 0, 0, 0, 0, 0);
+    FormatText(text, (const char*)rt3::Rdata(0x5dd3f0), num, 0, 0, 0, 0, 0, 0, 0);
     out(text);
     DebugLog(text, none, none, none, none, none, none, none, none, none);
 }
@@ -1630,7 +1630,7 @@ RT3_NOINLINE void __fastcall Anims_LoadPack(uint8_t* o, int, const char* path, i
             crt::read(F<int32_t>(o, 0x204ac + cur * 4), buf + i * 0xd, 0xd);
             crt::read(F<int32_t>(o, 0x204ac + cur * 4), name, 0x3d);
             const char* dot = ((const char*)crt::strchr(name, '.'));
-            if (dot && !crt::stricmp(dot, (const char*)0x5dd56c)) {
+            if (dot && !crt::stricmp(dot, (const char*)rt3::Rdata(0x5dd56c))) {
                 void* reg = hook::As<void*>(g_ccba50);
                 (*(void(__thiscall**)(void*, const char*, int32_t, int32_t, int32_t))(*(uint8_t**)reg + 4))(reg, name, 0, 0, 0);
             }
@@ -1892,10 +1892,10 @@ RT3_NOINLINE void __fastcall Pack_Shutdown(uint8_t* t) {
         Num_Format(type, 8, (double)e[8], 10, 1, 0, 0);
         Num_Format(id, 8, (double)F<uint32_t>(e, 4), 10, 1, 0, 0);
         Num_Format(idx, 8, (double)index, 10, 1, 0, 0);
-        FormatText(line, (const char*)0x5dd598, (const char*)0x5c87a8, idx, id, type, uses, ptr, 0, 0);
+        FormatText(line, (const char*)rt3::Rdata(0x5dd598), (const char*)rt3::Rdata(0x5c87a8), idx, id, type, uses, ptr, 0, 0);
         DebugLog(line, none, none, none, none, none, none, none, none, none);
         out(line);
-        out((const char*)0x5c9ce8);
+        out((const char*)rt3::Rdata(0x5c9ce8));
     }
     for (int32_t p = 0; p < F<int32_t>(t, 0x427b8); ++p) {
         for (int k = 0; k < 0x20; ++k) FreeAndNull((void**)(t + (p * 0x20 + k) * 4));
@@ -1912,7 +1912,7 @@ RT3_NOINLINE void __fastcall Pack_Shutdown(uint8_t* t) {
     char num[0x20], line[0x200];
     F<int32_t>(t, 0x427b8) = 0;
     Num_Format(num, 8, (double)leaks, 10, 1, 0, 0);
-    FormatText(line, (const char*)0x5dd574, num, 0, 0, 0, 0, 0, 0, 0);
+    FormatText(line, (const char*)rt3::Rdata(0x5dd574), num, 0, 0, 0, 0, 0, 0, 0);
     DebugLog(line, none, none, none, none, none, none, none, none, none);
     out(line);
 }
@@ -1945,7 +1945,7 @@ FILE* __fastcall NameTable_OpenFile(uint8_t* t, int, int32_t id, uint8_t text) {
     if (pack < 0) {
         NameTable_OpenPack(t);
         uint8_t* e = NameTable_Nth(t, 0, -pack);
-        if (!F<FILE*>(e, 8)) F<FILE*>(e, 8) = Fdopen(F<int32_t>(e, 4), (const char*)0x5c9678);
+        if (!F<FILE*>(e, 8)) F<FILE*>(e, 8) = Fdopen(F<int32_t>(e, 4), (const char*)rt3::Rdata(0x5c9678));
         return F<FILE*>(e, 8);
     }
     ++F<int32_t>(t, 0x428f4);
@@ -2057,9 +2057,9 @@ RT3_NOINLINE uint8_t* __fastcall TextureCache_Get(uint8_t* t, int, const char* n
         strcpy(paths[0], name);
         n = 1;
         typedef int(__cdecl * StricmpFn)(const char*, const char*);
-        if (!crt::stricmp(dot, (const char*)0x5dd27c)) kind = 3;
-        else if (!crt::stricmp(dot, (const char*)0x5dd608)) kind = 2;
-        else if (!crt::stricmp(dot, (const char*)0x5dd274)) kind = 4;
+        if (!crt::stricmp(dot, (const char*)rt3::Rdata(0x5dd27c))) kind = 3;
+        else if (!crt::stricmp(dot, (const char*)rt3::Rdata(0x5dd608))) kind = 2;
+        else if (!crt::stricmp(dot, (const char*)rt3::Rdata(0x5dd274))) kind = 4;
         else Fatal_Exit(GetString(0x5c));
         if (!NameTable_Locate(t, 0, NameTable_Hash(t, 0, name), &c, &b, &a, 0)) crt::sprintf(msg, GetString(0x5d), name);
     } else {
@@ -2148,7 +2148,7 @@ RT3_REPLACE(0x53c6f0, Pack_AcquireFont);
 // offsets (+0x2042c) of the later buckets.
 RT3_NOINLINE void __fastcall NameTable_Add(uint8_t* t, int, const char* dir, const char* name, int32_t size, int32_t counted) {
     char path[0x1f4];
-    FormatText(path, (const char*)0x5c8730, dir, name, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr);
+    FormatText(path, (const char*)rt3::Rdata(0x5c8730), dir, name, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr);
     if (size == -1) size = File_Size(path);
     uint8_t* e = (uint8_t*)crt::operator_new(0x18);
     for (int k = 0; k < 6; ++k) F<int32_t>(e, k * 4) = 0;
@@ -2177,7 +2177,7 @@ RT3_NOINLINE void __fastcall NameTable_ScanDirs(uint8_t* t) {
     for (const char* const* dir = (const char* const*)0x624e14; dir < (const char* const*)0x624e48; ++dir) {
         char pattern[0x11c];
         uint8_t fd[0x140];
-        FormatText(pattern, (const char*)0x5dd610, *dir, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr);
+        FormatText(pattern, (const char*)rt3::Rdata(0x5dd610), *dir, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr);
         void* h = findFirst(pattern, fd);
         findNext(h, fd);
         while (findNext(h, fd)) NameTable_Add(t, 0, *dir, (const char*)fd + 0x2c, F<int32_t>(fd, 0x20), 0);
@@ -2297,10 +2297,10 @@ uint8_t* __fastcall NameTable_Construct(uint8_t* t) {
     for (uint32_t dir = 0x624e14; dir < 0x624e48; dir += 4) {
         const char* folder = *(const char**)dir;
         char limit[0x130];
-        memcpy(limit, (const void*)0x5dd64c, 9);
+        memcpy(limit, (const void*)rt3::Rdata(0x5dd64c), 9);
         for (;;) {
             char pattern[0x130], best[0x130];
-            FormatText(pattern, (const char*)0x5dd644, folder, 0, 0, 0, 0, 0, 0, 0);
+            FormatText(pattern, (const char*)rt3::Rdata(0x5dd644), folder, 0, 0, 0, 0, 0, 0, 0);
             best[0] = 0;
             bool found = false;
             WIN32_FIND_DATAA fd;
@@ -2315,7 +2315,7 @@ uint8_t* __fastcall NameTable_Construct(uint8_t* t) {
             (((BOOL(__stdcall*)(HANDLE))imp::FindClose))(h);
             if (!found) break;
             char path[0x320];
-            FormatText(path, (const char*)0x5c8730, folder, best, 0, 0, 0, 0, 0, 0);
+            FormatText(path, (const char*)rt3::Rdata(0x5c8730), folder, best, 0, 0, 0, 0, 0, 0);
             Anims_LoadPack(t, 0, path, (int32_t)folder);
             strcpy(limit, best);
         }
@@ -2328,13 +2328,13 @@ uint8_t* __fastcall NameTable_Construct(uint8_t* t) {
         FILE* f = NameTable_OpenFile(t, 0, NameTable_Hash(t, 0, name), 1);
         char kind[0x400];
         Token(f, kind);
-        if (!crt::stricmp(kind, (const char*)0x5dd638)) {
+        if (!crt::stricmp(kind, (const char*)rt3::Rdata(0x5dd638))) {
             char rec[0x400] = {};
             Token(f, rec);
             AddImb(rec);
             Collection* c = F<Collection*>(t, 0x429b0);
             c->vtbl->allocate(c, rec, 0, 0, 0);
-        } else if (!crt::stricmp(kind, (const char*)0x5dd624)) {
+        } else if (!crt::stricmp(kind, (const char*)rt3::Rdata(0x5dd624))) {
             char rec[0x600] = {};
             Token(f, rec);
             Token(f, rec + 0x20);
@@ -2346,7 +2346,7 @@ uint8_t* __fastcall NameTable_Construct(uint8_t* t) {
             Token(f, rec + 0xa0);
             Collection* c = F<Collection*>(t, 0x429b8);
             c->vtbl->allocate(c, rec, 0, 0, 0);
-        } else if (!crt::stricmp(kind, (const char*)0x5dd618)) {
+        } else if (!crt::stricmp(kind, (const char*)rt3::Rdata(0x5dd618))) {
             char rec[0x600] = {};
             Token(f, rec);
             Token(f, rec + 0x20);
@@ -2804,8 +2804,8 @@ RT3_NOINLINE uint32_t __fastcall Table_Entry(uint8_t* t, int, int32_t idx) {
     if (idx < n) return F<uint32_t*>(t, 0x24)[idx];
     char buf[0x190];
     const char* name = F<const char*>(t, 0x20);
-    if (!name) name = (const char*)0x5c87a8;
-    crt::sprintf(buf, (const char*)0x5dd658, idx, n, name);
+    if (!name) name = (const char*)rt3::Rdata(0x5c87a8);
+    crt::sprintf(buf, (const char*)rt3::Rdata(0x5dd658), idx, n, name);
     return F<uint32_t*>(t, 0x24)[0];
 }
 RT3_REPLACE(0x53de00, Table_Entry);
@@ -2843,7 +2843,7 @@ RT3_NOINLINE void __fastcall TextureDesc_Load(uint8_t* d) {
         }
     }
     char ext[0xc8];
-    strcpy(ext, (const char*)0x5dd6c0);
+    strcpy(ext, (const char*)rt3::Rdata(0x5dd6c0));
     float limit = (float)Engine_TextureMemLimit(dev);
     double budget = (double)Obj_Getc5c(g_windowManager) * limit * F<float>(d, 0x1c);
     dev = g_engine;
@@ -2878,25 +2878,25 @@ RT3_NOINLINE void __fastcall TextureDesc_Load(uint8_t* d) {
     char** list = (char**)crt::malloc(0x24);
     char names[9][0x100];
     for (int32_t i = 0; i < 9; ++i) {
-        crt::sprintf(names[i], (const char*)0x5c87a8);
+        crt::sprintf(names[i], (const char*)rt3::Rdata(0x5c87a8));
         list[i] = nullptr;
     }
     list[0] = names[0];
     uint8_t* pack = g_pack;
     const char* base = F<const char*>(d, 0x20);
     int32_t first = level;
-    crt::sprintf(names[0], (const char*)0x5dd6a8, base, level + 0x41, ext);
+    crt::sprintf(names[0], (const char*)rt3::Rdata(0x5dd6a8), base, level + 0x41, ext);
     if (!NameTable_ContainsName(g_pack, 0, names[0], 0, nullptr)) {
         for (int32_t i = 1; i <= 5; ++i) {
             first = i + level;
-            crt::sprintf(names[0], (const char*)0x5dd6a8, base, level + 0x41 + i, ext);
+            crt::sprintf(names[0], (const char*)rt3::Rdata(0x5dd6a8), base, level + 0x41 + i, ext);
             if (NameTable_ContainsName(g_pack, 0, names[0], 0, nullptr)) break;
         }
     }
     if (!NameTable_ContainsName(g_pack, 0, names[0], 0, nullptr)) {
         for (int32_t i = 1 - level;; ++i) {
             first = i;
-            crt::sprintf(names[0], (const char*)0x5dd6a8, base, i + 0x41, ext);
+            crt::sprintf(names[0], (const char*)rt3::Rdata(0x5dd6a8), base, i + 0x41, ext);
             if (NameTable_ContainsName(g_pack, 0, names[0], 0, nullptr)) break;
             if (i + 1 + level > 5) break;
         }
@@ -2906,7 +2906,7 @@ RT3_NOINLINE void __fastcall TextureDesc_Load(uint8_t* d) {
     if (F<int32_t>(d, 0x18)) {
         char tmp[0x12c];
         for (int32_t c = first + 1 + 0x41, k = 1; first + 1 < 8 && c < 0x49; ++c, ++k) {
-            crt::sprintf(tmp, (const char*)0x5dd6a8, base, c, ext);
+            crt::sprintf(tmp, (const char*)rt3::Rdata(0x5dd6a8), base, c, ext);
             if (NameTable_ContainsName(g_pack, 0, tmp, 0, nullptr)) {
                 strcpy(names[k], tmp);
                 list[k] = names[k];

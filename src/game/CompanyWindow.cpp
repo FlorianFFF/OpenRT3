@@ -376,7 +376,7 @@ RT3_NOINLINE void __fastcall StopList_DrawLabel(void* stops, int32_t idx, float 
     char name[0x12c], text[0x12c], num[0x40];
     Stop_Name((uint8_t*)Array33_At(stops, 0, idx), name);
     const char* n = Num_Format(num, 1, (double)(idx + 1), 10, 1, 0, 0);
-    FormatText(text, (const char*)0x5d06e8, n, name, 0, 0, 0, 0, 0, 0);
+    FormatText(text, (const char*)rt3::Rdata(0x5d06e8), n, name, 0, 0, 0, 0, 0, 0);
     float hh = (float)(h * D(0x5c8628));
     float lx = (float)((double)x + D(0x5d0720));
     Font_DrawTextBox(F<uint8_t*>(g_world, 0x46a98), 0, text, lx, y, BitsF(0x3e51eb85), hh, 0xffffffff, 2, 1, 0, 1.0f);
@@ -411,7 +411,7 @@ RT3_NOINLINE void __fastcall BuildingRow_AddCargoButtons(uint8_t* w, uint8_t* li
     F<uint32_t>(def, 0x2f) = 0x800;
     F<uint16_t>(def, 0x5f) = F<int32_t>(list, 8) != type;
     String_Assign(&F<char*>(def, 0x3f), GetString(0x38b));
-    String_Assign(&F<char*>(def, 0x43), (const char*)0x5c9ee8);
+    String_Assign(&F<char*>(def, 0x43), (const char*)rt3::Rdata(0x5c9ee8));
     addButton();
     uint8_t* e = (uint8_t*)Array33_At(list, 0, type);
     if ((int8_t)e[0x28] < 0) return;
@@ -435,25 +435,25 @@ RT3_NOINLINE void __fastcall BuildingRow_AddCargoButtons(uint8_t* w, uint8_t* li
         char icon[0x100], tip[0x200];
         const char* fmt;
         if (Collection_IsValid(g_cargoTypes, 0, cargo)) {
-            FormatText(icon, (const char*)0x5d01bc, (const char*)Collection_Get(g_cargoTypes, 0, cargo) + 4, 0, 0, 0, 0, 0, 0, 0);
+            FormatText(icon, (const char*)rt3::Rdata(0x5d01bc), (const char*)Collection_Get(g_cargoTypes, 0, cargo) + 4, 0, 0, 0, 0, 0, 0, 0);
             fmt = LocalizeName((const char*)Collection_Get(g_cargoTypes, 0, cargo) + 4);
         } else {
             int32_t str;
             if (cargo == 0x384) {
-                FormatText(icon, (const char*)0x5d0640, 0, 0, 0, 0, 0, 0, 0, 0);
+                FormatText(icon, (const char*)rt3::Rdata(0x5d0640), 0, 0, 0, 0, 0, 0, 0, 0);
                 str = 0x38c;
             } else if (cargo == 0x385) {
-                FormatText(icon, (const char*)0x5d0630, 0, 0, 0, 0, 0, 0, 0, 0);
+                FormatText(icon, (const char*)rt3::Rdata(0x5d0630), 0, 0, 0, 0, 0, 0, 0, 0);
                 str = 0x38d;
             } else if (cargo == 0x386) {
-                FormatText(icon, (const char*)0x5d0620, 0, 0, 0, 0, 0, 0, 0, 0);
+                FormatText(icon, (const char*)rt3::Rdata(0x5d0620), 0, 0, 0, 0, 0, 0, 0, 0);
                 str = 0x38e;
             } else
                 break;
             fmt = GetString(str);
         }
         FormatText(tip, fmt, 0, 0, 0, 0, 0, 0, 0, 0);
-        String_Assign(&F<char*>(def, 0x43), NameTable_ContainsName(g_pack, 0, icon, 0, 0) ? icon : (const char*)0x5d0194);
+        String_Assign(&F<char*>(def, 0x43), NameTable_ContainsName(g_pack, 0, icon, 0, 0) ? icon : (const char*)rt3::Rdata(0x5d0194));
         String_Assign(&F<char*>(def, 0x3f), tip);
         addButton();
         last = k;
@@ -480,7 +480,7 @@ RT3_NOINLINE void __fastcall BuildingRow_AddCargoButtons(uint8_t* w, uint8_t* li
     F<uint16_t>(def, 0) = (uint16_t)(base + 0x661a);
     F<float>(def, 0xb) = (float)((double)y + Fl(0x5d0738));
     F<uint32_t>(def, 0x2f) = 0x810;
-    String_Assign(&F<char*>(def, 0x43), (const char*)0x5d0728);
+    String_Assign(&F<char*>(def, 0x43), (const char*)rt3::Rdata(0x5d0728));
     String_Assign(&F<char*>(def, 0x3f), GetString(0x391));
     F<uint16_t>(def, 0x5f) = (e[0x28] & 0x40) ? e[0x21] : e[0x22];
     addButton();
@@ -516,14 +516,14 @@ RT3_NOINLINE void __fastcall TrainPanel_TooltipCb(int32_t id, int, int32_t, int3
     case 6: {
         Num_Format(num, 1, (double)Ftol(F<float>(t, 0xcc)), 10, 1, 0, 0);
         FormatText(text, GetString(0x392), num, 0, 0, 0, 0, 0, 0, 0);
-        memcpy(text + strlen(text), (const void*)0x5c9ce8, 2);
+        memcpy(text + strlen(text), (const void*)rt3::Rdata(0x5c9ce8), 2);
         strcat(text, GetString(0xf2e));
         break;
     }
     case 5: {
         Num_FormatSimple2(num, 0xb, (double)Train_CargoRate(t, 0, 0), 0xb);
         FormatText(text, GetString(0x393), num, 0, 0, 0, 0, 0, 0, 0);
-        memcpy(text + strlen(text), (const void*)0x5c9ce8, 2);
+        memcpy(text + strlen(text), (const void*)rt3::Rdata(0x5c9ce8), 2);
         strcat(text, GetString(0xf2e));
         break;
     }
@@ -609,7 +609,7 @@ RT3_NOINLINE void __fastcall TrainRow_Build(uint8_t* win, uint32_t trainId, int3
             F<uint16_t>(def, 0) = (uint16_t)(base + i);
             def[0x89] = 6;
             def[0x8a] = 7;
-            String_Assign(&F<char*>(def, 0x43), (const char*)0x5c9fa8);
+            String_Assign(&F<char*>(def, 0x43), (const char*)rt3::Rdata(0x5c9fa8));
             String_Assign(&F<char*>(def, 0x3f), GetString(hook::Global<int32_t>(0x621f20 + i * 4)));
             uint8_t* b = (uint8_t*)crt::operator_new(0xe9);
             b = b ? Control_Construct(b, 0, def) : nullptr;
@@ -625,7 +625,7 @@ RT3_NOINLINE void __fastcall TrainRow_Build(uint8_t* win, uint32_t trainId, int3
         F<uint32_t>(def, 0xf) = 0x3ca3d70a;
         F<uint32_t>(def, 0x13) = 0x3cda740e;
         F<uint16_t>(def, 0x5f) = 0x8e;
-        String_Assign(&F<char*>(def, 0x43), (const char*)0x5c9ee8);
+        String_Assign(&F<char*>(def, 0x43), (const char*)rt3::Rdata(0x5c9ee8));
         char text[0x200];
         const char* name = Train_DisplayName(t, 0, 0);
         FormatText(text, GetString(0x39c), name, 0, 0, 0, 0, 0, 0, 0);
@@ -1007,7 +1007,7 @@ RT3_NOINLINE void __fastcall CompanyStock_DrawChart(uint8_t* win, uint32_t linkB
                     float tf = (float)t;
                     float gx = (float)((double)tf * dx + x + D(0x5d07b0));
                     Ui_Line(frameColor, 0, gx, bottom, gx, tickY, 1.0f);
-                    if (!t || (t == count && today)) FormatText(buf, (const char*)0x5c87a8, 0, 0, 0, 0, 0, 0, 0, 0);
+                    if (!t || (t == count && today)) FormatText(buf, (const char*)rt3::Rdata(0x5c87a8), 0, 0, 0, 0, 0, 0, 0, 0);
                     else if (!show[0] && !show[1]) Num_Format(buf, 8, (double)(t + from), 10, 1, 0, 0);
                     else {
                         Num_Format(num, 1, (double)((t + from) % 100), 10, 1, 0, 0);
@@ -1268,7 +1268,7 @@ void __fastcall FinanceList_AddRowButton(uint8_t* list, int, int32_t idx, float 
         F<uint16_t>(d, 5) = (uint16_t)(0x947b + (bonds ? 1 : 0));
         F<uint16_t>(d, 0x61) = 0xe;
         F<uint16_t>(d, 0) = (uint16_t)(idx + (bonds ? 0x94e8 : 0x9510));
-        String_Assign(&F<char*>(d, 0x43), (const char*)0x5d0838);
+        String_Assign(&F<char*>(d, 0x43), (const char*)rt3::Rdata(0x5d0838));
         String_Assign(&F<char*>(d, 0x3f), GetString(0x3b6));
     });
 }
@@ -1609,7 +1609,7 @@ RT3_NOINLINE void __fastcall CompanyWindow_IssueBond(uint8_t* w) {
         return;
     }
     uint32_t x = hook::As<uint32_t>(g_6d3b4c) ? 0x3ef5c28f : 0xbf800000;
-    uint32_t r = Dialog_RunMessage((const char*)0x5c87a8, 2, x, 0xbf800000, 0x4c1650, nullptr, 0x4c3560, Prod_Bits(0x3e800000), 0, 0x1e, 0, nullptr, nullptr, 0,
+    uint32_t r = Dialog_RunMessage((const char*)rt3::Rdata(0x5c87a8), 2, x, 0xbf800000, 0x4c1650, nullptr, 0x4c3560, Prod_Bits(0x3e800000), 0, 0x1e, 0, nullptr, nullptr, 0,
                                    0, nullptr, 0);
     if (r != 0x3f2 || !SelectedCompany()) return;
     if (!IsMultiplayer()) {
@@ -1711,7 +1711,7 @@ RT3_NOINLINE void __fastcall CompanyWindow_IssueStock(uint8_t* w) {
         return;
     }
     uint32_t x = hook::As<uint32_t>(g_6d3b4c) ? 0x3ef5c28f : 0xbf800000;
-    uint32_t r = Dialog_RunMessage((const char*)0x5c87a8, 2, x, 0xbf800000, 0x4c1650, nullptr, 0x4c3b50, Prod_Bits(0x3e800000), 0, 0x1e, 0, nullptr, nullptr, 0,
+    uint32_t r = Dialog_RunMessage((const char*)rt3::Rdata(0x5c87a8), 2, x, 0xbf800000, 0x4c1650, nullptr, 0x4c3b50, Prod_Bits(0x3e800000), 0, 0x1e, 0, nullptr, nullptr, 0,
                                    0, nullptr, 0);
     if (r != 0x3f2 || !SelectedCompany()) return;
     if (!IsMultiplayer()) {
@@ -1831,7 +1831,7 @@ RT3_NOINLINE void __fastcall CompanyWindow_BuyBackStock(uint8_t* w) {
         Message_Show(GetString(0x3db), 1, 0);
         return;
     }
-    uint32_t r = Dialog_RunMessage((const char*)0x5c87a8, 2, 0xbf800000, 0xbf800000, 0, nullptr, 0x4c4300, Prod_Bits(0x3e800000), 0, 0x1e, 0, nullptr, nullptr,
+    uint32_t r = Dialog_RunMessage((const char*)rt3::Rdata(0x5c87a8), 2, 0xbf800000, 0xbf800000, 0, nullptr, 0x4c4300, Prod_Bits(0x3e800000), 0, 0x1e, 0, nullptr, nullptr,
                                    0, 0, nullptr, 0);
     if (r != 0x3f2 || !SelectedCompany()) return;
     if (!IsMultiplayer()) {
@@ -1868,7 +1868,7 @@ void __fastcall CompanyDetail_AddArrowButtons(uint8_t* win, int, float x, float 
         d[0x89] = 2;
         d[0x8a] = 3;
         F<uint16_t>(d, 0) = 0x99e8;
-        String_Assign(&F<char*>(d, 0x43), (const char*)0x5d08b8);
+        String_Assign(&F<char*>(d, 0x43), (const char*)rt3::Rdata(0x5d08b8));
     });
     y = (float)((double)y + D(0x5caaf0));
     AddControlButton(win, [&](uint8_t* d) {
@@ -1881,7 +1881,7 @@ void __fastcall CompanyDetail_AddArrowButtons(uint8_t* win, int, float x, float 
         d[0x89] = 2;
         d[0x8a] = 3;
         F<uint16_t>(d, 0) = 0xc0f9;
-        String_Assign(&F<char*>(d, 0x43), (const char*)0x5d08b8);
+        String_Assign(&F<char*>(d, 0x43), (const char*)rt3::Rdata(0x5d08b8));
     });
 }
 RT3_REPLACE(0x4c4c70, CompanyDetail_AddArrowButtons);
@@ -1978,7 +1978,7 @@ RT3_NOINLINE void __fastcall CompanyWindow_EditDividend(uint8_t* w) {
     uint32_t old = F<uint32_t>(company(), 0x4b);
     hook::As<uint32_t>(g_dividendPerShare) = old;
     g_6cfe6c = 1;
-    Dialog_RunMessage((const char*)0x5c87a8, 1, 0xbf800000, 0xbf800000, 0x4c5140,
+    Dialog_RunMessage((const char*)rt3::Rdata(0x5c87a8), 1, 0xbf800000, 0xbf800000, 0x4c5140,
                       (void(__fastcall*)(uint8_t*, int, uint32_t, uint32_t, uint32_t, float))0x4c4c70, 0x4c4e30, Prod_Bits(0x3e333333), 0, 0x1e, 0, nullptr,
                       nullptr, 0, 0, nullptr, 0);
     g_6cfe6c = 0;
@@ -2008,10 +2008,10 @@ RT3_NOINLINE uint8_t* __fastcall CompanyWindow_Construct(uint8_t* w) {
     F<uint32_t>(w, 0) = 0x5d0858;
     g_6cfe4c = w;
     g_6cfe5c = 0;
-    g_6cfe54 = Pack_AcquireNamed(g_pack, 0, (const char*)0x5c9f98);
-    g_6cfe58 = Pack_AcquireNamed(g_pack, 0, (const char*)0x5d0838);
+    g_6cfe54 = Pack_AcquireNamed(g_pack, 0, (const char*)rt3::Rdata(0x5c9f98));
+    g_6cfe58 = Pack_AcquireNamed(g_pack, 0, (const char*)rt3::Rdata(0x5d0838));
     g_6cfe50 = Pack_AcquireFont(g_pack, 0, 2);
-    Window_Load(w, 0, 0.0f, 0.0f, (const char*)0x5d0900);
+    Window_Load(w, 0, 0.0f, 0.0f, (const char*)rt3::Rdata(0x5d0900));
     static const uint32_t events[][3] = { { 0x7a, 0x9470, 0x4c1730 }, { 0x7a, 0x9471, 0x4c1ab0 }, { 0x7a, 0x947d, 0x4c1ec0 }, { 0x7a, 0x947e, 0x4c1ec0 },
                                           { 0x7b, 0x948c, 0x4c22e0 }, { 0xba, 0x948c, 0 },        { 0x7a, 0x948d, 0x4c1d70 }, { 0x7a, 0x948e, 0x4c1d70 },
                                           { 0x7b, 0x948d, 0x4c1d30 }, { 0x7b, 0x948e, 0x4c1d30 } };
@@ -2067,7 +2067,7 @@ int32_t __fastcall CompanyWindow_HandleEvent(uint8_t* w, int, int32_t* ev) {
             int32_t fee;
             __asm {
                 fld pa
-                fmul qword ptr ds:[0x5c8918]
+                fmul qword ptr g_rt3Rdata[0x918]
                 call Rt3_Ftol
                 mov fee, eax
             }

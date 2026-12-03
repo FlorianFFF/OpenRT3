@@ -665,9 +665,9 @@ static float TreeTypes_Coord(float base, float off) {
     __asm {
         fld base
         fadd off
-        fmul dword ptr ds:[0x5c8700]
-        fmul dword ptr ds:[0x5c8c28]
-        fadd qword ptr ds:[0x5c8628]
+        fmul dword ptr g_rt3Rdata[0x700]
+        fmul dword ptr g_rt3Rdata[0xc28]
+        fadd qword ptr g_rt3Rdata[0x628]
         call Rt3_Ftol
         mov n, eax
     }
@@ -789,7 +789,7 @@ void DriveCamera(uint8_t* v) {
 }
 
 namespace {
-int32_t Tooltip_Clear() { return Ui_ShowTooltip(g_windowManager, 0, (const char*)0x5c87a8, 3, 0, -1); }
+int32_t Tooltip_Clear() { return Ui_ShowTooltip(g_windowManager, 0, (const char*)rt3::Rdata(0x5c87a8), 3, 0, -1); }
 // A network message's handler gets the packet (+8) when it has one (+0xc).
 template <typename P, typename Fn> int32_t NetMsg_Forward(uint8_t* m, Fn handler) {
     if (F<int32_t>(m, 0xc) > 0) handler(F<P>(m, 8));
@@ -1197,8 +1197,8 @@ RT3_NOINLINE void __fastcall TreeTypes_Load(uint8_t* r) {
     char path[0x12c], err[0x11c], model[0x80], species[0x64], name[0x40];
     char letter;
     uint32_t value;
-    crt::sprintf(path, (const char*)0x5cadf0);
-    void* f = crt::fopen(path, (const char*)0x5c89e8);
+    crt::sprintf(path, (const char*)rt3::Rdata(0x5cadf0));
+    void* f = crt::fopen(path, (const char*)rt3::Rdata(0x5c89e8));
     if (!f) {
         FormatText(err, GetString(0x1a9), path, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr);
         Fatal_Exit(err);
@@ -1206,17 +1206,17 @@ RT3_NOINLINE void __fastcall TreeTypes_Load(uint8_t* r) {
     uint8_t* pk = g_engine;
     int32_t quality = F<int32_t>(pk, 0x114736);
     F<int32_t>(pk, 0x114736) = 2;
-    F<int32_t>(r, 0x1689) = TextureSlots_Add(r, 0, (const char*)0x5cade8);
-    TextureSlots_Add(r, 0, (const char*)0x5cade0);
+    F<int32_t>(r, 0x1689) = TextureSlots_Add(r, 0, (const char*)rt3::Rdata(0x5cade8));
+    TextureSlots_Add(r, 0, (const char*)rt3::Rdata(0x5cade0));
     F<int32_t>(g_engine, 0x114736) = quality;
     F<int32_t>(r, 0x168d) = F<int32_t>(r, 0x1689);
     Loading_Pump(g_app, 0, 0, 0);
     int32_t count = 0;
     while (!(F<uint8_t>(f, 0xc) & 0x10)) {
         Loading_Pump(g_app, 0, 0, 0);
-        crt::fscanf(f, (const char*)0x5cadd4, name, &letter, &value);
+        crt::fscanf(f, (const char*)rt3::Rdata(0x5cadd4), name, &letter, &value);
         if (!strlen(name)) continue;
-        FormatText(model, (const char*)0x5cadc8, name, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr);
+        FormatText(model, (const char*)rt3::Rdata(0x5cadc8), name, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr);
         uint8_t code = letter >= 0x41 ? (uint8_t)(ToUpper(letter) - 0x40) : 0;
         uint8_t* obj = (uint8_t*)crt::operator_new(0x206);
         if (obj) obj = SceneObj_Construct(obj, 0, 0, model, nullptr);
@@ -1557,7 +1557,7 @@ RT3_NOINLINE void __fastcall WorldModel_Init(uint8_t* o, int, const char* name, 
     if (tex) String_Assign((char**)(o + 0x20e), tex);
     char file[0x80];
     if (model) strcpy(file, model);
-    else FormatText(file, (const char*)0x5cb234, name, 0, 0, 0, 0, 0, 0, 0);
+    else FormatText(file, (const char*)rt3::Rdata(0x5cb234), name, 0, 0, 0, 0, 0, 0, 0);
     const char* skin = tex ? tex : name;
     uint32_t owner = freeStanding ? 0 : (uint32_t)(uintptr_t)Engine_Get1C(hook::As<void*>(g_engine));
     SceneObj_Init(o, 0, owner, file, skin);
@@ -1631,7 +1631,7 @@ RT3_NOINLINE void __fastcall SceneObj_ShowPreview(uint8_t* o) {
     g_previewModel = m;
     float cz = (float)((double)F<float>(o, 0x1ea) / Fl_207(0x5c8700));
     float cx = (float)((double)F<float>(o, 0x1e2) / Fl_207(0x5c8700));
-    Building_Init(m, 0, (const char*)0x5cb244, (const char*)0x5cb244, cx, cz, 1, 0, 0, 0);
+    Building_Init(m, 0, (const char*)rt3::Rdata(0x5cb244), (const char*)rt3::Rdata(0x5cb244), cx, cz, 1, 0, 0, 0);
     uint8_t* part = nullptr;
     if (uint8_t* tbl = F<uint8_t*>(o, 0x14)) part = F<uint8_t*>(tbl, F<int32_t>(o, 0x3a) * 0x18 + 0xc) + F<int32_t>(o, 0x21) * 0x45;
     uint32_t px, py, pz;
@@ -1931,10 +1931,10 @@ RT3_NOINLINE void __fastcall Vehicle_LoadParts(uint8_t* v) {
     for (int32_t k = 0; k < 6; ++k) {
         F<uint8_t*>(v, 0x302 + k * 4) = nullptr;
         double n = (double)(k + 1);
-        FormatText(path, (const char*)0x5cb440, name, Num_Format(num, 1, n, 10, 1, 0, 0), 0, 0, 0, 0, 0, 0);
+        FormatText(path, (const char*)rt3::Rdata(0x5cb440), name, Num_Format(num, 1, n, 10, 1, 0, 0), 0, 0, 0, 0, 0, 0);
         bool found = PackHas(path) != 0;
         if (!found) {
-            FormatText(path, (const char*)0x5cb430, name, Num_Format(num, 1, n, 10, 1, 0, 0), 0, 0, 0, 0, 0, 0);
+            FormatText(path, (const char*)rt3::Rdata(0x5cb430), name, Num_Format(num, 1, n, 10, 1, 0, 0), 0, 0, 0, 0, 0, 0);
             if (PackHas(path)) {
                 v[0x2f5] = 1;
                 found = true;
@@ -1946,7 +1946,7 @@ RT3_NOINLINE void __fastcall Vehicle_LoadParts(uint8_t* v) {
             SceneObj_AddChild(v, 0, o);
         }
         F<uint8_t*>(v, 0x356 + k * 4) = nullptr;
-        FormatText(path, (const char*)0x5cb418, name, Num_Format(num, 1, (double)k, 10, 1, 0, 0), 0, 0, 0, 0, 0, 0);
+        FormatText(path, (const char*)rt3::Rdata(0x5cb418), name, Num_Format(num, 1, (double)k, 10, 1, 0, 0), 0, 0, 0, 0, 0, 0);
         if (PackHas(path)) {
             uint8_t* c = NewLight(path, v);
             F<uint8_t*>(v, 0x356 + k * 4) = c;
@@ -1955,14 +1955,14 @@ RT3_NOINLINE void __fastcall Vehicle_LoadParts(uint8_t* v) {
         }
     }
     for (int32_t i = 1; i < 8; ++i) {
-        FormatText(path, (const char*)0x5cb408, name, Num_Format(num, 1, (double)i, 10, 1, 0, 0), 0, 0, 0, 0, 0, 0);
+        FormatText(path, (const char*)rt3::Rdata(0x5cb408), name, Num_Format(num, 1, (double)i, 10, 1, 0, 0), 0, 0, 0, 0, 0, 0);
         if (!PackHas(path)) break;
         uint8_t* c = NewLight(path, v);
         ShowLight(c);
         SceneObj_AddAttachment(v, 0, c);
     }
     for (int32_t k = 0; k < 2; ++k) {
-        FormatText(path, (const char*)0x5cb3f8, name, Num_Format(num, 1, (double)(k + 1), 10, 1, 0, 0), 0, 0, 0, 0, 0, 0);
+        FormatText(path, (const char*)rt3::Rdata(0x5cb3f8), name, Num_Format(num, 1, (double)(k + 1), 10, 1, 0, 0), 0, 0, 0, 0, 0, 0);
         F<uint8_t*>(v, 0x36e + k * 4) = nullptr;
         F<uint32_t>(v, 0x376 + k * 4) = 0;
         if (!PackHas(path)) continue;
@@ -1974,39 +1974,39 @@ RT3_NOINLINE void __fastcall Vehicle_LoadParts(uint8_t* v) {
         ShowLight(F<uint8_t*>(v, 0x36e + k * 4));
     }
     F<uint8_t*>(v, 0x2f6) = nullptr;
-    FormatText(path, (const char*)0x5cb3e0, name, 0, 0, 0, 0, 0, 0, 0);
+    FormatText(path, (const char*)rt3::Rdata(0x5cb3e0), name, 0, 0, 0, 0, 0, 0, 0);
     if (PackHas(path)) {
         uint32_t r[4] = { 0, 0, 0x3f000000, 0x3f000000 };
         F<uint8_t*>(v, 0x2f6) = NewExhaust(path, 0xffffffff, 0x100, (const float*)r, v, 0x80, 0x3f333333);
     }
     F<uint8_t*>(v, 0x2fa) = nullptr;
-    FormatText(path, (const char*)0x5cb3cc, name, 0, 0, 0, 0, 0, 0, 0);
+    FormatText(path, (const char*)rt3::Rdata(0x5cb3cc), name, 0, 0, 0, 0, 0, 0, 0);
     if (PackHas(path)) {
         uint32_t r[4] = { 0, 0x3e800000, 0x3e800000, 0x3f000000 };
         F<uint8_t*>(v, 0x2fa) = NewExhaust(path, 0xff3f3f3f, 0x20, (const float*)r, v, 0x190, 0x3e800000);
     }
     do {
-        FormatText(path, (const char*)0x5cb3bc, name, 0, 0, 0, 0, 0, 0, 0);
+        FormatText(path, (const char*)rt3::Rdata(0x5cb3bc), name, 0, 0, 0, 0, 0, 0, 0);
         if (!PackHas(path)) break;
         F<uint8_t*>(v, 0x31a) = NewSceneObj(path, name);
         SceneObj_AddChild(v, 0, F<uint8_t*>(v, 0x31a));
-        FormatText(path, (const char*)0x5cb3ac, name, 0, 0, 0, 0, 0, 0, 0);
+        FormatText(path, (const char*)rt3::Rdata(0x5cb3ac), name, 0, 0, 0, 0, 0, 0, 0);
         if (!PackHas(path)) break;
         F<uint8_t*>(v, 0x31e) = NewSceneObj(path, name);
         SceneObj_AddChild(F<uint8_t*>(v, 0x31a), 0, F<uint8_t*>(v, 0x31e));
-        FormatText(path, (const char*)0x5cb39c, name, 0, 0, 0, 0, 0, 0, 0);
+        FormatText(path, (const char*)rt3::Rdata(0x5cb39c), name, 0, 0, 0, 0, 0, 0, 0);
         if (!PackHas(path)) break;
         F<uint8_t*>(v, 0x322) = NewSceneObj(path, name);
         SceneObj_AddChild(F<uint8_t*>(v, 0x31e), 0, F<uint8_t*>(v, 0x322));
-        FormatText(path, (const char*)0x5cb388, name, 0, 0, 0, 0, 0, 0, 0);
+        FormatText(path, (const char*)rt3::Rdata(0x5cb388), name, 0, 0, 0, 0, 0, 0, 0);
         if (PackHas(path)) {
-            FormatText(path, (const char*)0x5cb378, name, 0, 0, 0, 0, 0, 0, 0);
+            FormatText(path, (const char*)rt3::Rdata(0x5cb378), name, 0, 0, 0, 0, 0, 0, 0);
             uint32_t minus1 = 0xbf800000;
             F<uint8_t*>(v, 0x32a) = NewSound(path, v, *(float*)&minus1);
             Obj_AttachChannel(v, 0, F<uint8_t*>(v, 0x32a));
             Channel_SetLoop(F<uint8_t*>(v, 0x32a), 0, 1);
         }
-        FormatText(path, (const char*)0x5cb364, name, 0, 0, 0, 0, 0, 0, 0);
+        FormatText(path, (const char*)rt3::Rdata(0x5cb364), name, 0, 0, 0, 0, 0, 0, 0);
         if (!PackHas(path)) break;
         uint8_t* c = NewLight(path, F<uint8_t*>(v, 0x31e));
         F<uint8_t*>(v, 0x326) = c;
@@ -2022,13 +2022,13 @@ RT3_NOINLINE void __fastcall Vehicle_LoadParts(uint8_t* v) {
         F<float>(v, 0x346 + k * 4) = phase;
         F<float>(v, 0x336 + k * 4) = phase;
         double n = (double)(k + 1);
-        FormatText(path, (const char*)0x5cb354, name, Num_Format(num, 1, n, 10, 1, 0, 0), 0, 0, 0, 0, 0, 0);
+        FormatText(path, (const char*)rt3::Rdata(0x5cb354), name, Num_Format(num, 1, n, 10, 1, 0, 0), 0, 0, 0, 0, 0, 0);
         if (PackHas(path)) {
             uint8_t* o = NewSceneObj(path, name);
             F<uint8_t*>(v, 0x32e + k * 4) = o;
             SceneObj_AddChild(k ? F<uint8_t*>(v, 0x32a + k * 4) : v, 0, o);
         }
-        FormatText(path, (const char*)0x5cb344, name, Num_Format(num, 1, n, 10, 1, 0, 0), 0, 0, 0, 0, 0, 0);
+        FormatText(path, (const char*)rt3::Rdata(0x5cb344), name, Num_Format(num, 1, n, 10, 1, 0, 0), 0, 0, 0, 0, 0, 0);
         if (PackHas(path)) {
             uint8_t* o = NewSceneObj(path, name);
             F<uint8_t*>(v, 0x33e + k * 4) = o;
@@ -2036,9 +2036,9 @@ RT3_NOINLINE void __fastcall Vehicle_LoadParts(uint8_t* v) {
         }
     }
     F<uint8_t*>(v, 0x2fe) = nullptr;
-    FormatText(path, (const char*)0x5cb334, name, 0, 0, 0, 0, 0, 0, 0);
+    FormatText(path, (const char*)rt3::Rdata(0x5cb334), name, 0, 0, 0, 0, 0, 0, 0);
     if (PackHas(path)) {
-        FormatText(path, (const char*)0x5cb328, name, 0, 0, 0, 0, 0, 0, 0);
+        FormatText(path, (const char*)rt3::Rdata(0x5cb328), name, 0, 0, 0, 0, 0, 0, 0);
         uint8_t* m = (uint8_t*)crt::operator_new(0x141);
         uint8_t* ch = nullptr;
         if (m) {
@@ -2531,8 +2531,8 @@ RT3_NOINLINE bool __fastcall Vehicle_DriveUpdate(uint8_t* v, int, float dt) {
         int32_t rate;
         __asm {
             fld throttle
-            fmul dword ptr ds:[0x5c89a0]
-            fadd dword ptr ds:[0x5ca1c0]
+            fmul dword ptr g_rt3Rdata[0x9a0]
+            fadd dword ptr g_rt3Rdata[0x21c0]
             call Rt3_Ftol
             mov rate, eax
         }
@@ -2634,8 +2634,8 @@ RT3_NOINLINE bool __fastcall Vehicle_DriveUpdate(uint8_t* v, int, float dt) {
             }
         }
         char speedText[0x10], throttleText[0x10], line[0x100];
-        crt::sprintf(speedText, (const char*)0x5cb488, Vec3_Length(vel) * Fl4588(0x5c9ac8));
-        crt::sprintf(throttleText, (const char*)0x5cb488, (double)throttle * Fl4588(0x5ca19c));
+        crt::sprintf(speedText, (const char*)rt3::Rdata(0x5cb488), Vec3_Length(vel) * Fl4588(0x5c9ac8));
+        crt::sprintf(throttleText, (const char*)rt3::Rdata(0x5cb488), (double)throttle * Fl4588(0x5ca19c));
         FormatText(line, GetString(0x1ad), speedText, throttleText, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr);
         DriveStatus(line, 0x3f666666);
         DriveCamera(v);
@@ -2718,10 +2718,10 @@ RT3_NOINLINE bool __fastcall Vehicle_DriveUpdate(uint8_t* v, int, float dt) {
     }
     SceneObj_ApplyQuat(v);
     char t1[0x10], t2[0x10], t3[0x10], t4[0x10], line[0x100];
-    crt::sprintf(t1, (const char*)0x5cb488, Vec3_Length(vel) * Fl4588(0x5c9ac8));
-    crt::sprintf(t2, (const char*)0x5cb478, (double)dot);
-    crt::sprintf(t3, (const char*)0x5cb478, (double)lenC);
-    crt::sprintf(t4, (const char*)0x5cb478, (double)lenA);
+    crt::sprintf(t1, (const char*)rt3::Rdata(0x5cb488), Vec3_Length(vel) * Fl4588(0x5c9ac8));
+    crt::sprintf(t2, (const char*)rt3::Rdata(0x5cb478), (double)dot);
+    crt::sprintf(t3, (const char*)rt3::Rdata(0x5cb478), (double)lenC);
+    crt::sprintf(t4, (const char*)rt3::Rdata(0x5cb478), (double)lenA);
     FormatText(line, GetString(0x1ae), t1, t2, t3, t4, nullptr, nullptr, nullptr, nullptr);
     DriveStatus(line, 0x3f4ccccd);
     float mx = (float)-((double)k * vel[0]), my = (float)-((double)k * F<float>(v, 0x2b1)), mz = (float)-((double)k * F<float>(v, 0x2b5));
@@ -3415,7 +3415,7 @@ RT3_NOINLINE int32_t __fastcall Building_AttachSound(uint8_t* b, int, int32_t, u
     int32_t found = Obj_StaticEntry(((IndFn)(*(void***)b)[0x80 / 4])(b), 0, base, &vol, &range);
     if (!found) return 0;
     char name[0x190];
-    FormatText(name, (const char*)0x5cb550, base, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr);
+    FormatText(name, (const char*)rt3::Rdata(0x5cb550), base, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr);
     uint8_t* p = NewChannel();
     uint8_t* ch = p ? Channel_Setup(p, 0, name, grid, x, y, z, -1, 1, -1.0f) : nullptr;
     F<uint8_t*>(b, 0x24a) = ch;
@@ -3579,12 +3579,12 @@ RT3_NOINLINE void __fastcall Building_LoadParts(uint8_t* o, int, int32_t upgrade
     auto has = [](const char* n) { return NameTable_ContainsName(g_pack, 0, n, 0, nullptr); };
     for (int32_t i = 1; i < 0xff; ++i) {
         const char* n = Num_Format(num, 1, (double)i, 10, 1, 0, 0);
-        FormatText(path, upgraded ? (const char*)0x5cb598 : (const char*)0x5cb408, F<const char*>(o, 0x23e), n, nullptr, nullptr, nullptr, nullptr, nullptr,
+        FormatText(path, upgraded ? (const char*)rt3::Rdata(0x5cb598) : (const char*)rt3::Rdata(0x5cb408), F<const char*>(o, 0x23e), n, nullptr, nullptr, nullptr, nullptr, nullptr,
                    nullptr);
         if (!has(path)) break;
         ((void(__thiscall*)(uint8_t*, const char*))(*(void***)o)[0x1f])(o, path);
     }
-    FormatText(path, upgraded ? (const char*)0x5cb58c : (const char*)0x5cb588, F<const char*>(o, 0x23e), nullptr, nullptr, nullptr, nullptr, nullptr, nullptr,
+    FormatText(path, upgraded ? (const char*)rt3::Rdata(0x5cb58c) : (const char*)rt3::Rdata(0x5cb588), F<const char*>(o, 0x23e), nullptr, nullptr, nullptr, nullptr, nullptr, nullptr,
                nullptr);
     Effects_SpawnForModel(o, 0, path, nullptr, -1, 0x400, 1.0f);
     if (!upgraded && F<uint8_t*>(o, 0x256)) {
@@ -3599,10 +3599,10 @@ RT3_NOINLINE void __fastcall Building_LoadParts(uint8_t* o, int, int32_t upgrade
     for (int32_t i = 1; i < 0xff; ++i) {
         const char* fmt;
         if (upgraded == 1)
-            fmt = (const char*)0x5cb570;
+            fmt = (const char*)rt3::Rdata(0x5cb570);
         else {
             if (F<int32_t>(o, 0x246)) return;
-            fmt = (const char*)0x5cb560;
+            fmt = (const char*)rt3::Rdata(0x5cb560);
         }
         const char* n = Num_Format(num, 1, (double)i, 10, 1, 0, 0);
         FormatText(part, fmt, F<const char*>(o, 0x23e), n, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr);
@@ -3686,8 +3686,8 @@ void __fastcall SceneObj_AmbientSound(uint8_t* o) {
                         const float far = (float)(range * D(0x5cb548));
                         uint32_t x, y, z;
                         SceneObj_GetPos(o, 0, &x, &y, &z);
-                        crt::sprintf(num, (const char*)0x5c9aec, Rand(1, count));
-                        FormatText(file, (const char*)0x5cb5b0, name, num, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr);
+                        crt::sprintf(num, (const char*)rt3::Rdata(0x5c9aec), Rand(1, count));
+                        FormatText(file, (const char*)rt3::Rdata(0x5cb5b0), name, num, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr);
                         float vol = (float)(far * D(0x5c8750));
                         vol = (double)vol < D(0x5c8770) ? vol : 1.0f;
                         float fx, fy, fz;
@@ -3830,7 +3830,7 @@ RT3_REPLACE(0x45c150, Building_Load);
 // (0x6acd3c).
 RT3_NOINLINE void __fastcall Building_AddUpgradeModel(uint8_t* o) {
     char path[0x12c];
-    FormatText(path, (const char*)0x5cb5d4, F<const char*>(o, 0x23e), nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr);
+    FormatText(path, (const char*)rt3::Rdata(0x5cb5d4), F<const char*>(o, 0x23e), nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr);
     uint8_t* p = (uint8_t*)crt::operator_new(0x23a);
     uint8_t* w = p ? WorldModel_Construct(p, 0, F<const char*>(o, 0x23e), path, F<const char*>(o, 0x242), 0xbf800000, 0xbf800000, 1) : nullptr;
     F<uint8_t*>(o, 0x246) = w;
@@ -4158,8 +4158,8 @@ RT3_NOINLINE void __fastcall Vehicle_SelectSound(uint8_t* v, int, int32_t kind) 
     uint8_t* ch = F<uint8_t*>(v, 0x336);
     if (!ch) return;
     if (kind == 0) Channel_SetName(ch, 0, ((const char* const*)0x5f3a60)[F<int32_t>(t, 0x83)]);
-    else if (kind == 1) Channel_SetName(ch, 0, (const char*)0x5cb680);
-    else if (kind == 2) Channel_SetName(ch, 0, (const char*)0x5cb664);
+    else if (kind == 1) Channel_SetName(ch, 0, (const char*)rt3::Rdata(0x5cb680));
+    else if (kind == 2) Channel_SetName(ch, 0, (const char*)rt3::Rdata(0x5cb664));
 }
 RT3_REPLACE(0x45d1e0, Vehicle_SelectSound);
 
@@ -4205,10 +4205,10 @@ void __fastcall Vehicle_UpdateHorn(uint8_t* v, int, int32_t) {
                 char name[0x100];
                 float scale;
                 if (F<int32_t>(v, 0x33e)) {
-                    memcpy(name, (const void*)0x5cb6b4, 16);
+                    memcpy(name, (const void*)rt3::Rdata(0x5cb6b4), 16);
                     scale = 2.0f;
                 } else if (F<int32_t>(v, 0x342)) {
-                    memcpy(name, (const void*)0x5cb6a0, 20);
+                    memcpy(name, (const void*)rt3::Rdata(0x5cb6a0), 20);
                     scale = 1.5f;
                 } else {
                     scale = 1.0f;
@@ -4263,12 +4263,12 @@ RT3_NOINLINE void __fastcall Car_LoadModel(uint8_t* c, int, const char* name, co
     strcpy(texName, F<const char*>(c, 0x332));
     if (!CarHas(texName)) {
         strcpy(texName, name);
-        if (!CarHas(texName) && !CarHas(texName, (const char*)0x5cb7e8)) {
+        if (!CarHas(texName) && !CarHas(texName, (const char*)rt3::Rdata(0x5cb7e8))) {
             char* last = texName + strlen(texName) - 1;
             *last = 'l';
-            if (!CarHas(texName, (const char*)0x5cb7e8)) {
+            if (!CarHas(texName, (const char*)rt3::Rdata(0x5cb7e8))) {
                 *last = 0;
-                if (!CarHas(texName, (const char*)0x5cb7e8)) strcpy(texName, tex);
+                if (!CarHas(texName, (const char*)rt3::Rdata(0x5cb7e8))) strcpy(texName, tex);
             }
         }
     }
@@ -4317,14 +4317,14 @@ RT3_NOINLINE void __fastcall Car_LoadModel(uint8_t* c, int, const char* name, co
                     continue;
                 }
                 slot[0] = 1;
-                uint8_t* w = CarModel(nullptr, path, (const char*)0x5cb784);
+                uint8_t* w = CarModel(nullptr, path, (const char*)rt3::Rdata(0x5cb784));
                 F<uint8_t*>(slot, 1) = w;
                 ((void(__thiscall*)(uint8_t*))(*(void***)w)[4])(w);
                 SceneObj_AddChild(F<uint8_t*>(F<uint8_t*>(c, 0x316), 0xc), 0, F<uint8_t*>(slot, 1));
             }
             for (int32_t k = 2; k <= 0x20; ++k) {
                 uint8_t* slot = c + 0x276 + (k - 1) * 5;
-                crt::sprintf(num, (const char*)0x5c9aec, k);
+                crt::sprintf(num, (const char*)rt3::Rdata(0x5c9aec), k);
                 CarFormat(path, 0x5cb770, name, num);
                 if (!CarHas(path)) continue;
                 if (uint8_t* old = F<uint8_t*>(slot, 1)) {
@@ -4332,7 +4332,7 @@ RT3_NOINLINE void __fastcall Car_LoadModel(uint8_t* c, int, const char* name, co
                     crt::operator_delete(old);
                 }
                 slot[0] = 0;
-                uint8_t* w = CarModel(nullptr, path, (const char*)0x5cb764);
+                uint8_t* w = CarModel(nullptr, path, (const char*)rt3::Rdata(0x5cb764));
                 F<uint8_t*>(slot, 1) = w;
                 ((void(__thiscall*)(uint8_t*))(*(void***)w)[4])(w);
                 SceneObj_AddChild(F<uint8_t*>(F<uint8_t*>(c, 0x316), 0xc), 0, F<uint8_t*>(slot, 1));

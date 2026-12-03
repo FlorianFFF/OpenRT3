@@ -436,10 +436,10 @@ uint8_t* __fastcall SetupScreen_Construct(uint8_t* s) {
     F<int32_t>(s, 0x7b) = 0;
     g_6d14b8 = nullptr;
     g_6d14c0 = s;
-    Window_Load(s, 0, 0.0f, 0.0f, (const char*)0x5d16d4);
+    Window_Load(s, 0, 0.0f, 0.0f, (const char*)rt3::Rdata(0x5d16d4));
     int32_t r = Rand(0x64, 0x7a120);
     SetSeed(r + (int32_t)(imp::GetTickCount)());
-    g_6d14b0 = Pack_AcquireNamed(g_pack, 0, (const char*)0x5d1210);
+    g_6d14b0 = Pack_AcquireNamed(g_pack, 0, (const char*)rt3::Rdata(0x5d1210));
     g_6d14b4 = Pack_AcquireFont(g_pack, 0, 3);
     hook::As<void*>(g_6d14bc) = crt::malloc(0x403c2);
     NewGameConfig_Reset(g_newGame);
@@ -469,7 +469,7 @@ uint8_t* __fastcall SetupScreen_Construct(uint8_t* s) {
         if (g_language == 2) Window_SendEvent5(s, 0, 0x78, 0xddf, 0xb, 0, 0);
         if (!(uint8_t)IsEnglish()) Window_SendEvent5(s, 0, 0x78, 0xd4c, 1, 0, 0);
     }
-    if (NameTable_ContainsName(g_pack, 0, (const char*)0x5d16b4, 0, nullptr)) {
+    if (NameTable_ContainsName(g_pack, 0, (const char*)rt3::Rdata(0x5d16b4), 0, nullptr)) {
         uint8_t def[0x89] = {};
         F<uint16_t>(def, 0) = 0xd5e;
         F<uint32_t>(def, 7) = 0x3eae147b;
@@ -477,7 +477,7 @@ uint8_t* __fastcall SetupScreen_Construct(uint8_t* s) {
         F<uint32_t>(def, 0xf) = 0x3ea3d70a;
         F<uint32_t>(def, 0x13) = 0x3dda740e;
         F<uint16_t>(def, 0x5f) = 0;
-        String_Assign(&F<char*>(def, 0x43), (const char*)0x5d16b4);
+        String_Assign(&F<char*>(def, 0x43), (const char*)rt3::Rdata(0x5d16b4));
         uint8_t* w = (uint8_t*)crt::operator_new(0x111);
         w = w ? Scrollbar_Construct(w, 0, def) : nullptr;
         Window_AddChild(s, 0, w, 0xbd0);
@@ -522,7 +522,7 @@ RT3_NOINLINE void Station_ShowOwnerMessage() {
     uint8_t* view = g_gameWindow;
     if (!Collection_IsValid(g_stations, 0, F<uint32_t>(view, 0x90))) return;
     uint8_t* st = (uint8_t*)Collection_Get(g_stations, 0, F<uint32_t>(g_gameWindow, 0x90));
-    const char* owner = (const char*)0x5c87a8;
+    const char* owner = (const char*)rt3::Rdata(0x5c87a8);
     if (st)
         if (uint8_t* o = (uint8_t*)Obj_TrainOwner(st)) owner = (const char*)o + 4;
     char text[0x1f4];
@@ -565,13 +565,13 @@ RT3_NOINLINE void __stdcall StationDetail_DrawRows(float x, float y, float w, in
         if (!Collection_IsValid(g_stations, 0, (uint32_t)i)) continue;
         if (i == F<int32_t>(st, 0)) continue;
         const char* name = (const char*)Collection_Get(g_stations, 0, (uint32_t)i) + 0x46b;
-        FormatText(line, (const char*)0x5d16f0, name, 0, 0, 0, 0, 0, 0, 0);
+        FormatText(line, (const char*)rt3::Rdata(0x5d16f0), name, 0, 0, 0, 0, 0, 0, 0);
         for (int k = 0; k < 3; ++k) {
             const uint8_t* e = F<uint8_t*>(st, 0x24 + k * 4) + i * 5;
             if (e[4])
-                crt::sprintf(cell, (const char*)0x5d16e8, (double)F<float>((void*)e, 0) / Fl(0x5c9f18));
+                crt::sprintf(cell, (const char*)rt3::Rdata(0x5d16e8), (double)F<float>((void*)e, 0) / Fl(0x5c9f18));
             else
-                FormatText(cell, (const char*)0x5d16e0, 0, 0, 0, 0, 0, 0, 0, 0);
+                FormatText(cell, (const char*)rt3::Rdata(0x5d16e0), 0, 0, 0, 0, 0, 0, 0, 0);
             strcat(line, cell);
         }
         Font_DrawTextBox(g_6d16e8, 0, line, lx, rowY, w, BitsF(0x3ccccccd), 0xffffffff, 2, 0, 0, 1.0f);
@@ -699,7 +699,7 @@ void __fastcall StationWindow_CargoHover(int32_t id, int, int32_t entered, int32
                 FormatText(text, GetString(0xafd), a, (const char*)st + 0x46b, b, (const char*)st + 0x46b, 0, 0, 0, 0);
             } else {
                 char amount[0x64];
-                crt::sprintf(amount, (const char*)0x5d05ec, (double)stock);
+                crt::sprintf(amount, (const char*)rt3::Rdata(0x5d05ec), (double)stock);
                 const char* name = LocalizeName((const char*)cargo + 4);
                 FormatText(text, GetString(0x2a9), name, amount, 0, 0, 0, 0, 0, 0);
                 char part[0xc8];
@@ -824,8 +824,8 @@ RT3_NOINLINE void __fastcall StationDetail_AddKindButtons(void*, int, float x, f
             F<uint16_t>(def, 0x5f) = (uint16_t)i;
             F<uint16_t>(def, 0) = (uint16_t)(i + 0xb40a);
             F<float>(def, 0xb) = by;
-            String_Assign(&F<char*>(def, 0x43), (const char*)0x5d1700);
-            const char* plural = count > 1 ? GetString(0x2b1) : (const char*)0x5c87a8;
+            String_Assign(&F<char*>(def, 0x43), (const char*)rt3::Rdata(0x5d1700));
+            const char* plural = count > 1 ? GetString(0x2b1) : (const char*)rt3::Rdata(0x5c87a8);
             double countD = (double)count;
             const char* name1 = GetString(((const int32_t*)0x620dc4)[i]);
             const char* name2 = GetString(((const int32_t*)0x620dc4)[i]);
@@ -893,10 +893,10 @@ RT3_NOINLINE void __fastcall StationView_DrawCargoGrid(void*, int, float x, floa
             uint8_t* cargo = (uint8_t*)Collection_Get(g_cargoTypes, 0, id);
             uint32_t color = stock < D(0x5c9ba0) ? 0xff9f9f9f : 0xffffffff;
             if (hook::As<uint32_t>(g_6d16f4) == id) color = stock < D(0x5c9ba0) ? 0xff9f9f3f : 0xfffff799;
-            crt::sprintf(text, (const char*)0x5d0eb0, (double)stock);
+            crt::sprintf(text, (const char*)rt3::Rdata(0x5d0eb0), (double)stock);
             float tx = (float)((double)cx - Fl(0x5ce838));
             Font_DrawTextBox(g_6d16ec, 0, text, tx, rowY, BitsF(0x3d225700), rowH, color, 3, 0, 0, 1.0f);
-            if (cargo[0x46]) crt::sprintf(text, (const char*)0x5d1738);
+            if (cargo[0x46]) crt::sprintf(text, (const char*)rt3::Rdata(0x5d1738));
             else Num_FormatSimple(text, 9, (double)Ftol((double)quota / D(0x5c87f8)), 0xb);
             float px = (float)((double)tx + D(0x5d1730));
             Font_DrawTextBox(g_6d16ec, 0, text, px, rowY, BitsF(0x3d11b08a), rowH, color, 3, 0, 0, 1.0f);
@@ -908,9 +908,9 @@ RT3_NOINLINE void __fastcall StationView_DrawCargoGrid(void*, int, float x, floa
                 F<float>(d, 0x13) = rowH;
                 F<float>(d, 0xb) = (float)(((double)rowH - D(0x5d1720)) * D(0x5c8628) + rowY);
                 F<uint16_t>(d, 0) = (uint16_t)(id + 0xb414);
-                if (!id) FormatText(name, (const char*)0x5d01bc, (const char*)0x5d05d4, 0, 0, 0, 0, 0, 0, 0);
-                else FormatText(name, (const char*)0x5d01bc, (const char*)Collection_Get(g_cargoTypes, 0, id) + 4, 0, 0, 0, 0, 0, 0, 0);
-                String_Assign(&F<char*>(d, 0x43), NameTable_ContainsName(g_pack, 0, name, 0, 0) ? name : (const char*)0x5d0194);
+                if (!id) FormatText(name, (const char*)rt3::Rdata(0x5d01bc), (const char*)rt3::Rdata(0x5d05d4), 0, 0, 0, 0, 0, 0, 0);
+                else FormatText(name, (const char*)rt3::Rdata(0x5d01bc), (const char*)Collection_Get(g_cargoTypes, 0, id) + 4, 0, 0, 0, 0, 0, 0, 0);
+                String_Assign(&F<char*>(d, 0x43), NameTable_ContainsName(g_pack, 0, name, 0, 0) ? name : (const char*)rt3::Rdata(0x5d0194));
                 uint8_t* icon = (uint8_t*)crt::operator_new(0x111);
                 icon = icon ? Scrollbar_Construct(icon, 0, d) : nullptr;
                 Window_AddChild(g_stationWindow, 0, icon, 0);
@@ -1227,13 +1227,13 @@ uint8_t* __fastcall StationDetail_Construct(uint8_t* w) {
     F<int32_t>(w, 0x78) = -1;
     F<int32_t>(w, 0x7c) = 0;
     uint8_t* pack = g_pack;
-    g_6d16dc = Pack_AcquireNamed(pack, 0, (const char*)0x5c9f98);
-    g_6d16e0 = Pack_AcquireNamed(g_pack, 0, (const char*)0x5d1700);
+    g_6d16dc = Pack_AcquireNamed(pack, 0, (const char*)rt3::Rdata(0x5c9f98));
+    g_6d16e0 = Pack_AcquireNamed(g_pack, 0, (const char*)rt3::Rdata(0x5d1700));
     g_6d16e4 = Pack_AcquireFont(g_pack, 0, 3);
     g_6d16e8 = Pack_AcquireFont(g_pack, 0, 2);
     g_6d16ec = Pack_AcquireFont(g_pack, 0, 1);
     g_6d16f0 = 0;
-    Window_Load(w, 0, 0.0f, 0.0f, (const char*)0x5d1768);
+    Window_Load(w, 0, 0.0f, 0.0f, (const char*)rt3::Rdata(0x5d1768));
     Window_SendEvent5(w, 0, 0x7a, 0xb3b7, 0x506610, 0, 0);
     Window_SendEvent5(w, 0, 0x7a, 0xb3b8, 0x506610, 0, 0);
     Window_SendEvent5(w, 0, 0x6d, 0xb3b3, 3, 0, 0);
@@ -1433,8 +1433,8 @@ uint8_t* __fastcall StationListDialog_Construct(uint8_t* w) {
     g_6d1708 = w;
     F<int32_t>(w, 0x78) = -1;
     g_6d1704 = Pack_AcquireFont(g_pack, 0, 3);
-    g_6d170c = Pack_AcquireNamed(g_pack, 0, (const char*)0x5d0258);
-    Window_Load(w, 0, 0.0f, 0.0f, (const char*)0x5d1790);
+    g_6d170c = Pack_AcquireNamed(g_pack, 0, (const char*)rt3::Rdata(0x5d0258));
+    Window_Load(w, 0, 0.0f, 0.0f, (const char*)rt3::Rdata(0x5d1790));
     PickerDialog_Setup(w, 0x61a9, 0x61aa, 0x61ab, 0x61ac, g_6d1710);
     StationPicker_Fill(w);
     return w;
@@ -1471,7 +1471,7 @@ RT3_REPLACE(0x5075c0, Dialog_Filter80e8);
 RT3_NOINLINE uint8_t* __fastcall StationPick_Construct(uint8_t* w) {
     Widget_SetVtblRet(w);
     F<uint32_t>(w, 0) = 0x5d17a0;
-    Window_Load(w, 0, 0.0f, 0.0f, (const char*)0x5d17ac);
+    Window_Load(w, 0, 0.0f, 0.0f, (const char*)rt3::Rdata(0x5d17ac));
     Window_SendEvent5(w, 0, 0x79, 0x80ea, 0x5075b0, 0, 0);
     Window_SendEvent5(w, 0, 0xab, 0x80ea, 0x622ae8, 0, 0);
     if (!(uint8_t)IsEnglish()) {
@@ -1794,8 +1794,8 @@ RT3_NOINLINE float __fastcall Building_RoundedValue(uint32_t id, int, float a) {
     if (a > *(const float*)rt3::Rdata(0x5c8d10)) {
         __asm {
             fld v
-            fadd dword ptr ds:[0x5c8db0]
-            fdiv dword ptr ds:[0x5c8d00]
+            fadd dword ptr g_rt3Rdata[0xdb0]
+            fdiv dword ptr g_rt3Rdata[0xd00]
             call Rt3_Ftol
             mov n, eax
         }
@@ -1803,8 +1803,8 @@ RT3_NOINLINE float __fastcall Building_RoundedValue(uint32_t id, int, float a) {
     }
     __asm {
         fld v
-        fadd dword ptr ds:[0x5d1808]
-        fdiv dword ptr ds:[0x5c8db0]
+        fadd dword ptr g_rt3Rdata[0x9808]
+        fdiv dword ptr g_rt3Rdata[0xdb0]
         call Rt3_Ftol
         mov n, eax
     }
@@ -1858,9 +1858,9 @@ RT3_REPLACE(0x508700, Obj_Train2a8);
 // (0x6984, event 0x75). Ids <= 0 are special pages: blank texts and one of the
 // fixed model names (|id + 11| into a 12-entry table; other ids read past it).
 RT3_NOINLINE void __fastcall BuildingDialog_Select(uint8_t* w, int, int32_t id) {
-    const char* models[12] = { (const char*)0x5d1848, (const char*)0x5d1848, (const char*)0x5d1848, (const char*)0x5d1848,
-                               (const char*)0x5d1848, (const char*)0x5d1848, (const char*)0x5d1848, (const char*)0x5d1830,
-                               (const char*)0x5d1824, (const char*)0x5d183c, (const char*)0x5d183c, (const char*)0x5d1818 };
+    const char* models[12] = { (const char*)rt3::Rdata(0x5d1848), (const char*)rt3::Rdata(0x5d1848), (const char*)rt3::Rdata(0x5d1848), (const char*)rt3::Rdata(0x5d1848),
+                               (const char*)rt3::Rdata(0x5d1848), (const char*)rt3::Rdata(0x5d1848), (const char*)rt3::Rdata(0x5d1848), (const char*)rt3::Rdata(0x5d1830),
+                               (const char*)rt3::Rdata(0x5d1824), (const char*)rt3::Rdata(0x5d183c), (const char*)rt3::Rdata(0x5d183c), (const char*)rt3::Rdata(0x5d1818) };
     F<int32_t>(w, 0x8c) = id;
     if (id <= 0) {
         Window_SendEvent5(w, 0, 0x6f, 0x6982, 0x5c87a8, 0, 0);
@@ -1911,7 +1911,7 @@ RT3_NOINLINE void __fastcall BuildingDialog_SetPage(uint8_t* w, int, int32_t pag
     FormatText(name, ((const char**)0x5f3c6c)[m], 0, 0, 0, 0, 0, 0, 0, 0);
     if (g_622af4 < 3) {
         int32_t size = g_622af0;
-        FormatText(caption, (const char*)0x5c8730, ((const char**)0x5f3c80)[size], name, 0, 0, 0, 0, 0, 0);
+        FormatText(caption, (const char*)rt3::Rdata(0x5c8730), ((const char**)0x5f3c80)[size], name, 0, 0, 0, 0, 0, 0);
         FormatText(name, caption, 0, 0, 0, 0, 0, 0, 0, 0);
         if (g_622aec == -1) {
             const char* sizeName = GetString(((const int32_t*)0x620ce8)[g_622af0]);
@@ -2305,8 +2305,8 @@ uint8_t* __fastcall BuildingDialog_Construct(uint8_t* w) {
     F<uint32_t>(w, 0) = 0x5d17c0;
     World_SetFollow(g_world, 0, 0, nullptr);
     g_buildingDialog = w;
-    g_6d1724 = Pack_AcquireNamed(g_pack, 0, (const char*)0x5d1870);
-    Window_Load(w, 0, 0.0f, 0.0f, (const char*)0x5d185c);
+    g_6d1724 = Pack_AcquireNamed(g_pack, 0, (const char*)rt3::Rdata(0x5d1870));
+    Window_Load(w, 0, 0.0f, 0.0f, (const char*)rt3::Rdata(0x5d185c));
     F<int32_t>(w, 0x7c) = -1;
     F<int32_t>(w, 0x80) = -1;
     F<int32_t>(w, 0x88) = -1;
@@ -2351,7 +2351,7 @@ uint8_t* __fastcall BuildingDialog_Construct(uint8_t* w) {
             String_Assign((char**)&entry[0], name);
             entry[2] = Collection_IdAt(g_buildingTypes, 0, (uint32_t)i, 0);
             entry[3] = pass ? (uint32_t)-1 : (uint32_t)-0x967;
-            const char* size = (const char*)0x5d1858;
+            const char* size = (const char*)rt3::Rdata(0x5d1858);
             list = g_buildingTypes;
             uint8_t* t2 = (uint8_t*)Collection_Get(g_62b268, 0,
                                                    F<uint32_t>(Collection_Get(list, 0, Collection_IdAt(list, 0, (uint32_t)i, 0)), 0x173));

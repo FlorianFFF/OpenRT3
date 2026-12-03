@@ -304,15 +304,15 @@ uint8_t* EffectGroup(uint8_t* parent, float scale, uint32_t flags, const char* c
 
 // 0x475650 (flags in EAX). A service tower's three water jets.
 static uint8_t* __stdcall EffectGroup_ServiceTowerImpl(uint32_t flags, uint8_t* parent, float scale) {
-    static const char* const defs[] = { (const char*)0x5ce69c, (const char*)0x5ce668, (const char*)0x5ce634 };
-    static const char* const names[] = { (const char*)0x5ce67c, (const char*)0x5ce648, (const char*)0x5ce614 };
+    static const char* const defs[] = { (const char*)rt3::Rdata(0x5ce69c), (const char*)rt3::Rdata(0x5ce668), (const char*)rt3::Rdata(0x5ce634) };
+    static const char* const names[] = { (const char*)rt3::Rdata(0x5ce67c), (const char*)rt3::Rdata(0x5ce648), (const char*)rt3::Rdata(0x5ce614) };
     return EffectGroup(parent, scale, flags | 0x1000000, defs, names, 3);
 }
 
 // 0x4757b0 (flags in EAX). A rocket's flame, smoke and sparkle.
 static uint8_t* __stdcall EffectGroup_RocketImpl(uint32_t flags, uint8_t* parent, float scale) {
-    static const char* const defs[] = { (const char*)0x5ce724, (const char*)0x5ce6f8, (const char*)0x5ce6cc };
-    static const char* const names[] = { (const char*)0x5ce708, (const char*)0x5ce6dc, (const char*)0x5ce6b0 };
+    static const char* const defs[] = { (const char*)rt3::Rdata(0x5ce724), (const char*)rt3::Rdata(0x5ce6f8), (const char*)rt3::Rdata(0x5ce6cc) };
+    static const char* const names[] = { (const char*)rt3::Rdata(0x5ce708), (const char*)rt3::Rdata(0x5ce6dc), (const char*)rt3::Rdata(0x5ce6b0) };
     return EffectGroup(parent, scale, flags | 0x1000000, defs, names, 3);
 }
 
@@ -328,8 +328,8 @@ static uint8_t* __stdcall EffectGroup_FireworksImpl(uint32_t flags, uint8_t* par
     } while (pick == g_5f2c2c);
     g_lcg = s;
     g_5f2c2c = pick;
-    static const char* const defs[] = { (const char*)0x5ce768, (const char*)0x5ce75c, (const char*)0x5ce750 };
-    uint8_t* e = Effect_Spawn((const char*)0x5ce734, parent, (uint8_t*)FindRecordByCrc(defs[pick]), flags | 0x1000000, scale);
+    static const char* const defs[] = { (const char*)rt3::Rdata(0x5ce768), (const char*)rt3::Rdata(0x5ce75c), (const char*)rt3::Rdata(0x5ce750) };
+    uint8_t* e = Effect_Spawn((const char*)rt3::Rdata(0x5ce734), parent, (uint8_t*)FindRecordByCrc(defs[pick]), flags | 0x1000000, scale);
     F<uint8_t*>(node, 0xc) = e;
     F<uint32_t>(e, 0xbc) = 0x3c;
     F<int32_t>(node, 8) = 1;
@@ -338,13 +338,13 @@ static uint8_t* __stdcall EffectGroup_FireworksImpl(uint32_t flags, uint8_t* par
 
 // 0x4759f0 (flags in EAX). The dollar sign over a cargo delivery.
 static uint8_t* __stdcall EffectGroup_CargoMoneyImpl(uint32_t flags, uint8_t* parent, float scale) {
-    static const char* const defs[] = { (const char*)0x5ce504 };
+    static const char* const defs[] = { (const char*)rt3::Rdata(0x5ce504) };
     return EffectGroup(parent, scale, flags | 0xc000, defs, nullptr, 1);
 }
 
 // 0x475b30 (flags in EAX). The dollar sign over money spent.
 static uint8_t* __stdcall EffectGroup_SpendMoneyImpl(uint32_t flags, uint8_t* parent, float scale) {
-    static const char* const defs[] = { (const char*)0x5ce784 };
+    static const char* const defs[] = { (const char*)rt3::Rdata(0x5ce784) };
     return EffectGroup(parent, scale, flags | 0xc000, defs, nullptr, 1);
 }
 
@@ -352,7 +352,7 @@ static uint8_t* __stdcall EffectGroup_SpendMoneyImpl(uint32_t flags, uint8_t* pa
 // scale is 1.
 static uint8_t* __stdcall EffectGroup_MistImpl(uint32_t flags, uint8_t* parent, float scale) {
     uint8_t* node = EffectNode();
-    const char* def = *(uint32_t*)&scale == 0x3f800000 ? (const char*)0x5ce7fc : (const char*)0x5ce7f0;
+    const char* def = *(uint32_t*)&scale == 0x3f800000 ? (const char*)rt3::Rdata(0x5ce7fc) : (const char*)rt3::Rdata(0x5ce7f0);
     F<uint8_t*>(node, 0xc) = Effect_Spawn(nullptr, parent, (uint8_t*)FindRecordByCrc(def), flags, scale);
     F<int32_t>(node, 8) = 1;
     return node;
@@ -444,7 +444,7 @@ RT3_NOINLINE void __fastcall SceneryEffect_Init(uint8_t* o, int, uint32_t id, fl
     float px = (float)((double)x * Fl(0x5c8700));
     F<uint8_t*>(o, 0x23a) = Effect_PlaceSceneryImpl(kind, px, h, pz);
     char name[9];
-    memcpy(name, (const char*)0x5ce49c, sizeof name);
+    memcpy(name, (const char*)rt3::Rdata(0x5ce49c), sizeof name);
     WorldModel_Init(o, 0, name, nullptr, nullptr, *(uint32_t*)&x, *(uint32_t*)&z, 0);
 }
 RT3_REPLACE(0x474130, SceneryEffect_Init);
@@ -600,8 +600,8 @@ RT3_NOINLINE void Particles_LoadTable() {
         crt::free(old);
         g_6cea5c = nullptr;
     }
-    if (NameTable_ContainsName(g_pack, 0, (const char*)0x5ce4c8, 0, nullptr)) {
-        int32_t id = NameTable_Hash(g_pack, 0, (const char*)0x5ce4c8);
+    if (NameTable_ContainsName(g_pack, 0, (const char*)rt3::Rdata(0x5ce4c8), 0, nullptr)) {
+        int32_t id = NameTable_Hash(g_pack, 0, (const char*)rt3::Rdata(0x5ce4c8));
         int32_t n = NameTable_EntrySize(g_pack, 0, id);
         if (n > 0) {
             NameTable_Seek(g_pack, 0, id, 0);
@@ -610,7 +610,7 @@ RT3_NOINLINE void Particles_LoadTable() {
             NameTable_Read(g_pack, 0, buf, n);
         }
     }
-    Texture_SetD9399c((const char*)0x5ce4b4);
+    Texture_SetD9399c((const char*)rt3::Rdata(0x5ce4b4));
 }
 RT3_REPLACE(0x474700, Particles_LoadTable);
 
@@ -620,8 +620,8 @@ RT3_NOINLINE void __cdecl Emitters_Load() {
         crt::free(hook::As<void*>(g_effects));
         hook::As<void*>(g_effects) = nullptr;
     }
-    if (!NameTable_ContainsName(Packs(), 0, (const char*)0x5ce4d8, 0, nullptr)) return;
-    int32_t id = NameTable_Hash(Packs(), 0, (const char*)0x5ce4d8);
+    if (!NameTable_ContainsName(Packs(), 0, (const char*)rt3::Rdata(0x5ce4d8), 0, nullptr)) return;
+    int32_t id = NameTable_Hash(Packs(), 0, (const char*)rt3::Rdata(0x5ce4d8));
     int32_t size = NameTable_EntrySize(Packs(), 0, id);
     if (size <= 0) return;
     NameTable_Seek(Packs(), 0, id, 0);
@@ -659,7 +659,7 @@ uint8_t* __fastcall Emitters_NextFile(const char* prefix, int32_t restart) {
     char buf[0x100];
     for (; idx < F<int32_t>(data, 8); ++idx, e += 0x140) {
         if (n >= 0xff) continue;
-        crt::sprintf(buf, (const char*)0x5ce4e8, prefix, (const char*)e + 4, n);
+        crt::sprintf(buf, (const char*)rt3::Rdata(0x5ce4e8), prefix, (const char*)e + 4, n);
         int32_t r = NameTable_ContainsName(Packs(), 0, buf, 0, nullptr);
         if ((!g_6cea64 || r == 2) && r) {
             g_6ceb94 = idx;
@@ -685,7 +685,7 @@ void __fastcall Group_ResetLists(uint8_t* g) {
 RT3_REPLACE(0x474970, Group_ResetLists);
 
 // 0x4749a0. Name +0x44 equals the string 0x5ce4f4 (case-insensitive).
-int32_t __fastcall Obj_NameIs5ce4f4(uint8_t* o) { return crt::stricmp((const char*)o + 0x44, (const char*)0x5ce4f4) == 0 ? 1 : 0; }
+int32_t __fastcall Obj_NameIs5ce4f4(uint8_t* o) { return crt::stricmp((const char*)o + 0x44, (const char*)rt3::Rdata(0x5ce4f4)) == 0 ? 1 : 0; }
 RT3_REPLACE(0x4749a0, Obj_NameIs5ce4f4);
 
 // 0x4749d0. Settings in EAX; effect, flags and scale on the stack.
@@ -794,7 +794,7 @@ RT3_NOINLINE uint8_t* __fastcall Effect_Spawn(const char* name, uint8_t* parent,
         uint8_t* p = (uint8_t*)crt::operator_new(0x206);
         parent = p ? SceneObj_Construct(p, 0, (uint32_t)(uintptr_t)Engine_Get1C(hook::As<void*>(g_engine)), nullptr, nullptr) : nullptr;
     }
-    if (((const char*)crt::strstr((const char*)def + 4, (const char*)0x5ce504))) F<uint32_t>(def, 0xbc) &= 0xffffff1f;
+    if (((const char*)crt::strstr((const char*)def + 4, (const char*)rt3::Rdata(0x5ce504)))) F<uint32_t>(def, 0xbc) &= 0xffffff1f;
     if (!F<int32_t>(def, 0xb8)) flags &= 0xfffffbff;
     uint8_t* e;
     if (flags & 0x400) {
@@ -920,7 +920,7 @@ RT3_REPLACE(0x4752b0, Obj_EntryClear1d8);
 
 // 0x4752d0. A broken-down train: steam, flames and smoke.
 uint8_t* __stdcall EffectGroup_BrokenDownCrash(uint8_t* parent, float scale, uint32_t flags, int32_t) {
-    static const char* const defs[] = { (const char*)0x5ce538, (const char*)0x5ce52c, (const char*)0x5ce51c };
+    static const char* const defs[] = { (const char*)rt3::Rdata(0x5ce538), (const char*)rt3::Rdata(0x5ce52c), (const char*)rt3::Rdata(0x5ce51c) };
     return EffectGroup(parent, scale, flags | 0x8000, defs, nullptr, 3);
 }
 RT3_REPLACE(0x4752d0, EffectGroup_BrokenDownCrash);
@@ -934,8 +934,8 @@ uint8_t* __stdcall EffectGroup_Volcano(uint8_t* parent, float scale, uint32_t fl
     uint8_t* lava = nullptr;
     uint32_t bits = *(uint32_t*)&scale;
     static const uint32_t sizes[] = { 0x3f000000, 0x3f400000, 0x3f800000, 0x3fc00000, 0x40000000 };
-    static const char* const smokes[] = { (const char*)0x5ce5ec, (const char*)0x5ce5c8, (const char*)0x5ce5a4, (const char*)0x5ce580, (const char*)0x5ce55c };
-    static const char* const lavas[] = { (const char*)0x5ce5dc, (const char*)0x5ce5b8, (const char*)0x5ce594, (const char*)0x5ce570, (const char*)0x5ce54c };
+    static const char* const smokes[] = { (const char*)rt3::Rdata(0x5ce5ec), (const char*)rt3::Rdata(0x5ce5c8), (const char*)rt3::Rdata(0x5ce5a4), (const char*)rt3::Rdata(0x5ce580), (const char*)rt3::Rdata(0x5ce55c) };
+    static const char* const lavas[] = { (const char*)rt3::Rdata(0x5ce5dc), (const char*)rt3::Rdata(0x5ce5b8), (const char*)rt3::Rdata(0x5ce594), (const char*)rt3::Rdata(0x5ce570), (const char*)rt3::Rdata(0x5ce54c) };
     for (int k = 0; k < 5; ++k)
         if (bits == sizes[k]) {
             smoke = (uint8_t*)FindRecordByCrc(smokes[k]);
@@ -955,7 +955,7 @@ RT3_REPLACE(0x475420, EffectGroup_Volcano);
 
 // 0x475550. A broken-down train: steam and smoke.
 uint8_t* __stdcall EffectGroup_BrokenDown(uint8_t* parent, float scale, uint32_t flags) {
-    static const char* const defs[] = { (const char*)0x5ce538, (const char*)0x5ce600 };
+    static const char* const defs[] = { (const char*)rt3::Rdata(0x5ce538), (const char*)rt3::Rdata(0x5ce600) };
     return EffectGroup(parent, scale, flags | 0x8000, defs, nullptr, 2);
 }
 RT3_REPLACE(0x475550, EffectGroup_BrokenDown);
@@ -1006,7 +1006,7 @@ RT3_REPLACE(0x4759f0, EffectGroup_CargoMoney);
 
 // 0x475a90. The selection marker.
 uint8_t* __stdcall EffectGroup_SelectObject(uint8_t* parent, float scale, uint32_t flags) {
-    static const char* const defs[] = { (const char*)0x5ce774 };
+    static const char* const defs[] = { (const char*)rt3::Rdata(0x5ce774) };
     return EffectGroup(parent, scale, flags, defs, nullptr, 1);
 }
 RT3_REPLACE(0x475a90, EffectGroup_SelectObject);
@@ -1024,7 +1024,7 @@ RT3_REPLACE(0x475b30, EffectGroup_SpendMoney);
 
 // 0x475bd0. The construction cursor: centre and the four directions.
 uint8_t* __stdcall EffectGroup_Construct(uint8_t* parent, float scale, uint32_t flags) {
-    static const char* const defs[] = { (const char*)0x5ce7e0, (const char*)0x5ce7d0, (const char*)0x5ce7c0, (const char*)0x5ce7ac, (const char*)0x5ce79c };
+    static const char* const defs[] = { (const char*)rt3::Rdata(0x5ce7e0), (const char*)rt3::Rdata(0x5ce7d0), (const char*)rt3::Rdata(0x5ce7c0), (const char*)rt3::Rdata(0x5ce7ac), (const char*)rt3::Rdata(0x5ce79c) };
     return EffectGroup(parent, scale, flags | 0xc000, defs, nullptr, 5);
 }
 RT3_REPLACE(0x475bd0, EffectGroup_Construct);
@@ -1042,7 +1042,7 @@ RT3_REPLACE(0x475dc0, EffectGroup_Mist);
 
 // 0x475e30. A vent.
 uint8_t* __stdcall EffectGroup_Vent(uint8_t* parent, float scale, uint32_t flags) {
-    static const char* const defs[] = { (const char*)0x5ce804 };
+    static const char* const defs[] = { (const char*)rt3::Rdata(0x5ce804) };
     return EffectGroup(parent, scale, flags, defs, nullptr, 1);
 }
 RT3_REPLACE(0x475e30, EffectGroup_Vent);

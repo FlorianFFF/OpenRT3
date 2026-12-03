@@ -465,7 +465,7 @@ static int32_t TerrainTools_Round(float v) {
     int32_t n;
     __asm {
         fld v
-        fadd qword ptr ds:[0x5c8628]
+        fadd qword ptr g_rt3Rdata[0x628]
         call Rt3_Ftol
         mov n, eax
     }
@@ -576,11 +576,11 @@ void CampaignVoice462(uint8_t* d, const char* file) {
 }
 // One of the narration clips table[Rand(0, n)] in pattern 0x5d05a8.
 void CampaignClip462(char* buf, uint32_t table, int32_t n) {
-    FormatText(buf, (const char*)0x5d05a8, *(const char* const*)(table + Rand(0, n) * 4), 0, 0, 0, 0, 0, 0, 0);
+    FormatText(buf, (const char*)rt3::Rdata(0x5d05a8), *(const char* const*)(table + Rand(0, n) * 4), 0, 0, 0, 0, 0, 0, 0);
 }
 // The next idle tip (0x621d80 by +0x81, pattern 0x5d04ec), cycling 0..3.
 void CampaignTip462(uint8_t* d, char* buf) {
-    crt::sprintf(buf, (const char*)0x5d04ec, *(const char* const*)(0x621d80 + F<int32_t>(d, 0x81) * 4));
+    crt::sprintf(buf, (const char*)rt3::Rdata(0x5d04ec), *(const char* const*)(0x621d80 + F<int32_t>(d, 0x81) * 4));
     CampaignVoice462(d, buf);
     if (++F<int32_t>(d, 0x81) > 3) F<int32_t>(d, 0x81) = 0;
 }
@@ -637,7 +637,7 @@ RT3_NOINLINE void __fastcall IndustryFinance_Draw(uint8_t* ind, int, float x, fl
             F<uint32_t>(def, 0x13) = 0x3d3851ec;
             def[0x29] = 0x20;
             F<uint16_t>(def, 0) = (uint16_t)(n + 0xbd24);
-            String_Assign(&F<char*>(def, 0x43), (const char*)0x5d0258);
+            String_Assign(&F<char*>(def, 0x43), (const char*)rt3::Rdata(0x5d0258));
             FormatText(buf, GetString(0x371), (const char*)(st + 0x46b), 0, 0, 0, 0, 0, 0, 0);
             String_Assign(&F<char*>(def, 0x3f), buf);
             uint8_t* s = (uint8_t*)crt::operator_new(0x111);
@@ -1249,7 +1249,7 @@ int32_t __fastcall IndustryWindow_HandleEvent(uint8_t* w, int, uint32_t* ev) {
     case 0xbd2e:
         if (ind) {
             char buf[0x60];
-            crt::sprintf(buf, (const char*)0x5c9cd0, ind[0x391]);
+            crt::sprintf(buf, (const char*)rt3::Rdata(0x5c9cd0), ind[0x391]);
             Dialog_RunMessage(GetString(0xf2d), 9, 0xbf800000, 0xbf800000, 0, nullptr, 0, 0.0f, (uint32_t)(uintptr_t)buf, 0x1e, 0, nullptr, nullptr, 0, 0,
                               nullptr, 0);
             ind[0x391] = (uint8_t)crt::atoi(buf);
@@ -1385,14 +1385,14 @@ uint8_t* __fastcall IndustryWindow_Construct(uint8_t* w) {
     F<uint32_t>(w, 0) = 0x5d00dc;
     g_industryWindow = w;
     F<uint32_t>(w, 0x78) = 0;
-    g_6cfcf4 = Pack_AcquireNamed(g_pack, 0, (const char*)0x5c9f98);
-    g_6cfd18 = Pack_AcquireNamed(g_pack, 0, (const char*)0x5d0258);
+    g_6cfcf4 = Pack_AcquireNamed(g_pack, 0, (const char*)rt3::Rdata(0x5c9f98));
+    g_6cfd18 = Pack_AcquireNamed(g_pack, 0, (const char*)rt3::Rdata(0x5d0258));
     g_6cfcf8 = Pack_AcquireFont(g_pack, 0, 3);
     g_6cfcfc = Pack_AcquireFont(g_pack, 0, 2);
     g_6cfd00 = Pack_AcquireFont(g_pack, 0, 1);
     g_6cfd08 = 0;
     g_6cfd09 = 0;
-    Window_Load(w, 0, 0.0f, 0.0f, (const char*)0x5d02a0);
+    Window_Load(w, 0, 0.0f, 0.0f, (const char*)rt3::Rdata(0x5d02a0));
     if (g_language == 1) {
         Window_SendEvent5(w, 0, 0x78, 0xbd19, 0x12, 0, 0);
         Window_SendEvent5(w, 0, 0x78, 0xbd1a, 0x12, 0, 0);
@@ -1513,7 +1513,7 @@ int32_t __fastcall Bulldozer_HandleEvent(uint8_t* d, int, uint32_t* msg) {
             const char* price = Num_FormatSimple(num, 9, cost, 0xb);
             FormatText(text, GetString(0xd8), price, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr);
         } else {
-            FormatText(text, (const char*)0x5c87a8, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr);
+            FormatText(text, (const char*)rt3::Rdata(0x5c87a8), nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr);
         }
     }
     Ui_ShowTooltip(g_windowManager, 0, text, 1, 0, -1);
@@ -1532,7 +1532,7 @@ uint8_t* __fastcall Bulldoze_Construct(uint8_t* w) {
     float radius = (float)((double)((const float*)0x621cc8)[size] + D(0x5c8628));
     Scene_SetBrushRadius((uint8_t*)Engine_Renderer(hook::As<void*>(g_engine)), 0, radius);
     F<int32_t>(w, 0x7c) = 0;
-    Window_Load(w, 0, BitsF(0x3ecf5c29), BitsF(0x3f34e81b), (const char*)0x5d02c0);
+    Window_Load(w, 0, BitsF(0x3ecf5c29), BitsF(0x3f34e81b), (const char*)rt3::Rdata(0x5d02c0));
     Window_HighlightTab7(w);
     Scene_PushBusy((uint8_t*)Engine_Renderer(hook::As<void*>(g_engine)));
     return w;
@@ -1579,7 +1579,7 @@ void __fastcall Campaign_ScenarioHoverCb(int32_t id, int, int32_t on, int32_t, i
     const uint32_t state = on ? (i == sel ? 3 : 1) : (sel == i ? 2 : 0);
     Window_SendEvent5(g_6cfd1c, 0, 0x6c, (uint32_t)(i + 0xc372), state, 0, 0);
     char medal[0x100], text[0x200];
-    FormatText(medal, (const char*)0x5c87a8, 0, 0, 0, 0, 0, 0, 0, 0);
+    FormatText(medal, (const char*)rt3::Rdata(0x5c87a8), 0, 0, 0, 0, 0, 0, 0, 0);
     if (const uint8_t b = g_newGame[0xc6 + i]) FormatText(medal, GetString(((const int32_t*)0x621d6c)[b]), 0, 0, 0, 0, 0, 0, 0, 0);
     const int32_t name = ((const int32_t*)0x621d30)[i];
     if (i == g_newGame[0xc4]) {
@@ -1610,13 +1610,13 @@ RT3_NOINLINE void __fastcall Campaign_Refresh(uint8_t* d) {
         int32_t n = -2;
         for (;;) {
             const char* camp = hook::Global<const char*>(0x621cf0 + g_newGame[0xc4] * 4);
-            if (n == -2) crt::sprintf(name, (const char*)0x5ca9d8, camp);
-            else if (n == -1) crt::sprintf(name, (const char*)0x5d0564, camp);
-            else crt::sprintf(name, (const char*)0x5d0554, camp, 100 - n);
-            crt::sprintf(path, (const char*)0x5d054c, (const char*)0x5ced78, name);
+            if (n == -2) crt::sprintf(name, (const char*)rt3::Rdata(0x5ca9d8), camp);
+            else if (n == -1) crt::sprintf(name, (const char*)rt3::Rdata(0x5d0564), camp);
+            else crt::sprintf(name, (const char*)rt3::Rdata(0x5d0554), camp, 100 - n);
+            crt::sprintf(path, (const char*)rt3::Rdata(0x5d054c), (const char*)rt3::Rdata(0x5ced78), name);
             if (File_Exists(path)) break;
             if (++n >= 100) {
-                crt::sprintf(name, (const char*)0x5d0540);
+                crt::sprintf(name, (const char*)rt3::Rdata(0x5d0540));
                 break;
             }
         }
@@ -1630,13 +1630,13 @@ RT3_NOINLINE void __fastcall Campaign_Refresh(uint8_t* d) {
     if (d[0x7c]) {
         Window_SendEvent5(d, 0, 0x8c, 0xc351, F<int32_t>(d, 0x78) + 0x1c, 0, 0);
         if (d[0x7d]) {
-            if (g_6cfd34) Campaign_Speak(d, (const char*)0x5d051c);
+            if (g_6cfd34) Campaign_Speak(d, (const char*)rt3::Rdata(0x5d051c));
             d[0x7d] = 0;
         } else if (int32_t k = g_6cfd24) {
             if (g_newGame[k + 0xc5] > 1)
-                crt::sprintf(path, (const char*)0x5d0500, k, hook::Global<const char*>(0x5f3d14 + k * 4));
+                crt::sprintf(path, (const char*)rt3::Rdata(0x5d0500), k, hook::Global<const char*>(0x5f3d14 + k * 4));
             else
-                FormatText(path, (const char*)0x5d04ec, hook::Global<const char*>(0x621de4 + Rand(0, 3) * 4), nullptr, nullptr, nullptr, nullptr, nullptr,
+                FormatText(path, (const char*)rt3::Rdata(0x5d04ec), hook::Global<const char*>(0x621de4 + Rand(0, 3) * 4), nullptr, nullptr, nullptr, nullptr, nullptr,
                            nullptr, nullptr);
             if (g_6cfd34) Campaign_Speak(d, path);
             g_6cfd24 = 0;
@@ -1648,13 +1648,13 @@ RT3_NOINLINE void __fastcall Campaign_Refresh(uint8_t* d) {
             const char* nag = nullptr;
             bool due = ClockMs() - last > 90000 || !last;
             if (due && ((ch > 4 && sel == 0) || (ch > 9 && sel == 1) || (ch > 12 && sel == 2))) {
-                nag = (const char*)0x5d04cc;
+                nag = (const char*)rt3::Rdata(0x5d04cc);
             } else {
                 if (ch != F<int32_t>(d, 0x9d)) goto done;
                 last = F<int32_t>(d, 0x85);
                 if (!(ClockMs() - last > 90000 || !last)) goto done;
                 if (!((ch < 13 && sel == 3) || (ch < 10 && sel == 2) || (ch < 5 && sel == 1))) goto done;
-                nag = (const char*)0x5d04ac;
+                nag = (const char*)rt3::Rdata(0x5d04ac);
             }
             if (g_6cfd34) Campaign_Speak(d, nag);
             F<int32_t>(d, 0x85) = ClockMs();
@@ -1705,7 +1705,7 @@ uint8_t* __fastcall CampaignWindow_Construct(uint8_t* w) {
     F<uint32_t>(F<uint8_t*>(g_app, 0x14), 0x110) = 0;
     Sound_StopMusic(g_sound, 0, 1);
     g_6cfd28 = 0;
-    Window_Load(w, 0, 0.0f, 0.0f, (const char*)0x5d057c);
+    Window_Load(w, 0, 0.0f, 0.0f, (const char*)rt3::Rdata(0x5d057c));
     g_6cfd1c = w;
     Window_SendEvent5(w, 0, 0x80, 0xc351, 0x4b8db0, 0, 0);
     for (uint32_t id = 0xc36c; id < 0xc372; ++id) {
@@ -1822,12 +1822,12 @@ int32_t __fastcall CampaignScreen_HandleEvent(uint8_t* d, int, uint32_t* msg) {
                 Window_SendEvent5(d, 0, 0x8c, 0xc351, msg[1] - 0xc347, 0, 0);
                 d[0x7f] = 1;
                 const uint8_t sc = g_newGame[0xc4];
-                crt::sprintf(buf, (const char*)0x5d058c, sc + 1, *(const char* const*)(0x5f3d18 + sc * 4));
+                crt::sprintf(buf, (const char*)rt3::Rdata(0x5d058c), sc + 1, *(const char* const*)(0x5f3d18 + sc * 4));
                 CampaignVoice462(d, buf);
                 g_624308 = -1;
                 F<int32_t>(d, 0x89) = ClockMs();
             } else {
-                FormatText(buf, (const char*)0x5c87a8, 0, 0, 0, 0, 0, 0, 0, 0);
+                FormatText(buf, (const char*)rt3::Rdata(0x5c87a8), 0, 0, 0, 0, 0, 0, 0, 0);
                 if (const uint8_t state = g_newGame[0xc6 + k])
                     FormatText(buf, GetString(*(const int32_t*)(0x621d6c + state * 4)), 0, 0, 0, 0, 0, 0, 0, 0);
                 const char* title = GetString(*(const int32_t*)(0x621d30 + k * 4));
@@ -1893,7 +1893,7 @@ int32_t __fastcall CampaignScreen_HandleEvent(uint8_t* d, int, uint32_t* msg) {
         } else if (stage == 2) {
             const int32_t r = Rand(0, 3);
             if (r == 1) d[0x80] = 1;
-            FormatText(buf, (const char*)0x5d05a8, *(const char* const*)(0x621da8 + r * 4), 0, 0, 0, 0, 0, 0, 0);
+            FormatText(buf, (const char*)rt3::Rdata(0x5d05a8), *(const char* const*)(0x621da8 + r * 4), 0, 0, 0, 0, 0, 0, 0);
         } else {
             if (d[0x80])
                 F<int32_t>(d, 0x99) = 1;
@@ -2058,7 +2058,7 @@ void __fastcall TrainOrders_CargoTooltip(int32_t id, int, int32_t, int32_t) {
             int32_t demand = Ftol((double)quota / *(const double*)rt3::Rdata(0x5c87f8));
             char sd[0x1a0], ss[0x190];
             Num_FormatSimple(sd, 9, (double)demand, 0xb);
-            crt::sprintf(ss, (const char*)0x5d05ec, (double)stock);
+            crt::sprintf(ss, (const char*)rt3::Rdata(0x5d05ec), (double)stock);
             const char* name = (const char*)st + 0x46b;
             if (rec[0x46]) FormatText(text, GetString(0xf52), LocalizeName((const char*)rec + 4), name, ss, 0, 0, 0, 0, 0);
             else FormatText(text, GetString(0xba5), LocalizeName((const char*)rec + 4), name, ss, sd, 0, 0, 0, 0);
@@ -2066,7 +2066,7 @@ void __fastcall TrainOrders_CargoTooltip(int32_t id, int, int32_t, int32_t) {
             if (next && !rec[0x46]) {
                 int32_t there = Ftol((double)City_CargoQuota(Obj_BuildingRegion(next), 0, (int32_t)cargo) / *(const double*)rt3::Rdata(0x5c87f8));
                 int32_t diff = there - demand;
-                const char* sign = diff < 0 ? (const char*)0x5ca2b4 : diff > 0 ? (const char*)0x5ca2b8 : (const char*)0x5c87a8;
+                const char* sign = diff < 0 ? (const char*)rt3::Rdata(0x5ca2b4) : diff > 0 ? (const char*)rt3::Rdata(0x5ca2b8) : (const char*)rt3::Rdata(0x5c87a8);
                 char sa[0x1a0], sv[0x1a0], line[0x1e0];
                 char* pa = Num_FormatSimple(sa, 9, (double)(diff < 0 ? -diff : diff), 0xb);
                 char* pv = Num_FormatSimple(sv, 9, (double)there, 0xb);
@@ -2253,7 +2253,7 @@ RT3_NOINLINE void __fastcall IndustryEditor_BuildCargoPanel(uint8_t* w) {
             F<uint16_t>(def, 5) = 0x7d06;
             F<uint16_t>(def, 0x5f) = 9;
             F<uint32_t>(def, 7) = x;
-            String_Assign(&F<char*>(def, 0x43), (const char*)0x5d0658);
+            String_Assign(&F<char*>(def, 0x43), (const char*)rt3::Rdata(0x5d0658));
             scrollbar(def);
             crt::free(F<void*>(def, 0x43));
             clear(id);
@@ -2266,14 +2266,14 @@ RT3_NOINLINE void __fastcall IndustryEditor_BuildCargoPanel(uint8_t* w) {
             int32_t cargo = F<int32_t>(g_6cfe04, off + 1);
             if (Collection_IsValid(g_cargoTypes, 0, (uint32_t)cargo))
                 crt::sprintf(
-                    buf, (const char*)0x5d0650,
+                    buf, (const char*)rt3::Rdata(0x5d0650),
                     (const char*)Collection_Get(g_cargoTypes, 0, F<uint32_t>(g_6cfe04, off + 1)) + 4);
             else {
                 cargo = F<int32_t>(g_6cfe04, off + 1);
-                const char* fmt = cargo == 0x384 ? (const char*)0x5d0640 : cargo == 0x385 ? (const char*)0x5d0630 : (const char*)0x5d0620;
+                const char* fmt = cargo == 0x384 ? (const char*)rt3::Rdata(0x5d0640) : cargo == 0x385 ? (const char*)rt3::Rdata(0x5d0630) : (const char*)rt3::Rdata(0x5d0620);
                 FormatText(buf, fmt, 0, 0, 0, 0, 0, 0, 0, 0);
             }
-            String_Assign(&F<char*>(def, 0x43), NameTable_ContainsName(g_pack, 0, buf, 0, 0) ? buf : (const char*)0x5d0194);
+            String_Assign(&F<char*>(def, 0x43), NameTable_ContainsName(g_pack, 0, buf, 0, 0) ? buf : (const char*)rt3::Rdata(0x5d0194));
             F<uint16_t>(def, 0) = (uint16_t)id;
             F<uint16_t>(def, 5) = 0x7d06;
             F<uint32_t>(def, 0x2f) = 0x800;
@@ -2342,7 +2342,7 @@ RT3_NOINLINE void __fastcall IndustryEditor_BuildCargoPanel(uint8_t* w) {
     F<uint32_t>(def, 0xbb) = 0;
     F<uint16_t>(def, 0x3c) = 0xb07;
     F<uint32_t>(def, 0x2f) = 8;
-    String_Assign(&F<char*>(def, 0x43), (const char*)0x5d0658);
+    String_Assign(&F<char*>(def, 0x43), (const char*)rt3::Rdata(0x5d0658));
     F<uint16_t>(def, 0) = 0x7d0e;
     F<uint16_t>(def, 5) = 0x7d06;
     uint8_t* l = (uint8_t*)crt::operator_new(0x1b9);
@@ -2466,8 +2466,8 @@ RT3_NOINLINE void __fastcall IndustryEditor_Build(uint8_t* w) {
         F<uint32_t>(def, 0x2f) = 0x800;
         F<uint16_t>(def, 0x5f) = 0;
         F<uint32_t>(def, 7) = x;
-        FormatText(buf, (const char*)0x5d01bc, fmtArg, 0, 0, 0, 0, 0, 0, 0);
-        String_Assign(&F<char*>(def, 0x43), NameTable_ContainsName(g_pack, 0, buf, 0, 0) ? buf : (const char*)0x5d0194);
+        FormatText(buf, (const char*)rt3::Rdata(0x5d01bc), fmtArg, 0, 0, 0, 0, 0, 0, 0);
+        String_Assign(&F<char*>(def, 0x43), NameTable_ContainsName(g_pack, 0, buf, 0, 0) ? buf : (const char*)rt3::Rdata(0x5d0194));
         uint8_t* s = (uint8_t*)crt::operator_new(0x111);
         s = s ? Scrollbar_Construct(s, 0, def) : nullptr;
         Window_AddChild(w, 0, s, 0);
@@ -2746,7 +2746,7 @@ RT3_REPLACE(0x4bb9e0, TrainOrders_HandleEvent);
 RT3_NOINLINE uint8_t* __fastcall IndustryEditor_Construct(uint8_t* w) {
     Widget_SetVtblRet(w);
     F<uint32_t>(w, 0) = 0x5d05e0;
-    Window_Load(w, 0, g_6d3b4c ? BitsF(0x3e200000) : 0.0f, 0.0f, (const char*)0x5d0684);
+    Window_Load(w, 0, g_6d3b4c ? BitsF(0x3e200000) : 0.0f, 0.0f, (const char*)rt3::Rdata(0x5d0684));
     IndustryEditor_Build(w);
     return w;
 }
@@ -2954,7 +2954,7 @@ uint8_t* __fastcall ChangeHeight_Construct(uint8_t* w) {
     float radius = (float)((double)((const int32_t*)0x621e24)[size] + D(0x5c8628));
     Scene_SetBrushRadius((uint8_t*)Engine_Renderer(hook::As<void*>(g_engine)), 0, radius);
     F<int32_t>(w, 0x7c) = 0;
-    Window_Load(w, 0, BitsF(0x3ecf5c29), BitsF(0x3f34e81b), (const char*)0x5d06a8);
+    Window_Load(w, 0, BitsF(0x3ecf5c29), BitsF(0x3f34e81b), (const char*)rt3::Rdata(0x5d06a8));
     g_6cfe18 = w;
     Window_HighlightViewTabs(w);
     Scene_PushBusy((uint8_t*)Engine_Renderer(hook::As<void*>(g_engine)));
@@ -3023,14 +3023,14 @@ uint8_t* __fastcall ChangeTrees_Construct(uint8_t* w) {
     F<uint32_t>(w, 0x7c) = g_621ec8;
     F<uint32_t>(w, 0x80) = g_621ec4;
     F<int32_t>(w, 0x88) = 0;
-    Window_Load(w, 0, BitsF(0x3ecf5c29), BitsF(0x3f34e81b), (const char*)0x5d06c8);
+    Window_Load(w, 0, BitsF(0x3ecf5c29), BitsF(0x3f34e81b), (const char*)rt3::Rdata(0x5d06c8));
     Window_HighlightGridTabs(w);
     Scene_PushBusy((uint8_t*)Engine_Renderer(hook::As<void*>(g_engine)));
     char buf[0x12c];
     int32_t i = 0;
     for (const uint8_t* rec = (const uint8_t*)0x5ef3ec; rec < (const uint8_t*)0x5f072c; rec += 0xb0, ++i) {
         crt::sprintf(buf, GetString(F<int32_t>((void*)rec, -4 + 0)));
-        memcpy(buf + strlen(buf), (const void*)0x5c9ce8, 2);
+        memcpy(buf + strlen(buf), (const void*)rt3::Rdata(0x5c9ce8), 2);
         strcat(buf, GetString(F<int32_t>((void*)rec, 0)));
         Window_SendEvent5(w, 0, 0x6e, 0x139c + i, (uint32_t)(uintptr_t)buf, 0, 0);
     }
@@ -3315,14 +3315,14 @@ RT3_NOINLINE void __fastcall TrainList_DrawEntry(uint8_t* t, uint8_t highlight, 
     Train_DestinationText(t, 0, dest, 0x12b);
     if (!t[0x1a1] && !(t[0x1ce] & 1)) {
         if (((int32_t(__fastcall*)(void*))&Obj_KindE8Special)(t) && (t[0x1ce] & 2)) {
-            FormatText(label, (const char*)0x5d06f0, dest, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr);
+            FormatText(label, (const char*)rt3::Rdata(0x5d06f0), dest, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr);
         } else {
             char num[0x20];
             const char* r = Num_Format(num, 1, (double)(Train_Rank(t) + 1), 0xa, 1, 0, 0);
-            FormatText(label, (const char*)0x5d06e8, r, dest, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr);
+            FormatText(label, (const char*)rt3::Rdata(0x5d06e8), r, dest, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr);
         }
     } else {
-        FormatText(label, (const char*)0x5d06e0, dest, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr);
+        FormatText(label, (const char*)rt3::Rdata(0x5d06e0), dest, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr);
     }
     switch (F<int32_t>(t, 0xe8)) {
     case 1:

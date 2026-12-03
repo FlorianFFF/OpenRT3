@@ -289,8 +289,35 @@ struct StallWatch {
     }
 };
 
+// A log's hex numbers that point into the rewrite's copy of .rdata (rt3::Rdata) are
+// written as the exe address they stand for, which the original logs.
+static std::string ExeAddresses(const std::string& s) {
+    std::string out;
+    out.reserve(s.size());
+    for (size_t i = 0; i < s.size();) {
+        size_t j = i;
+        while (j < s.size() && isxdigit((unsigned char)s[j])) ++j;
+        bool word = j > i && (i == 0 || !isalnum((unsigned char)s[i - 1])) && (j == s.size() || !isalnum((unsigned char)s[j]));
+        if (word && j - i >= 6 && j - i <= 8) {
+            // (both logs alike: the value, without leading zeros, so "%x" and "%08x" fields of
+            // the same address compare equal)
+            const uint32_t v = strtoul(s.substr(i, j - i).c_str(), nullptr, 16);
+            char buf[16];
+            sprintf(buf, "%x", rt3::ExeOf((const void*)(uintptr_t)v));
+            out += buf;
+            i = j;
+            continue;
+        }
+        if (j == i) j = i + 1;
+        out.append(s, i, j - i);
+        i = j;
+    }
+    return out;
+}
+
 // Reports where two logs first differ.
-void CompareLogs(const std::string& a, const std::string& b, const char* what, int it) {
+void CompareLogs(const std::string& a0, const std::string& b0, const char* what, int it) {
+    const std::string a = ExeAddresses(a0), b = ExeAddresses(b0);
     if (a == b) {
         EXPECT_EQ(0, 0, "");
         return;
@@ -36627,6 +36654,8 @@ const char* B268Str(const char* s) {
     static int k;
     char* p = buf[k++ & 3];
     if (!s) return "null";
+    // (a text in the rewrite's copy of .rdata counts as at its exe address)
+    s = (const char*)(uintptr_t)rt3::ExeOf(s);
     if ((uintptr_t)s >= 0x5c0000 && (uintptr_t)s < 0x630000) sprintf(p, "%x", (unsigned)(uintptr_t)s);
     else sprintf(p, "?");
     return p;
@@ -60328,6 +60357,9 @@ const char* GenName(uint32_t v) {
     for (int i = 0; i < 24; ++i)
         if (v - (uint32_t)(uintptr_t)g_genBuf[i] < 0x10000) return sprintf(p, "buf%d+%x", i, v - (uint32_t)(uintptr_t)g_genBuf[i]), p;
     if (v - (uint32_t)(uintptr_t)g_genBig < sizeof g_genBig) return sprintf(p, "big+%x", v - (uint32_t)(uintptr_t)g_genBig), p;
+    // A pointer into the rewrite's own copy of .rdata (rt3::Rdata) stands for the same
+    // constant or string at its exe address, which the original passes.
+    v = rt3::ExeOf((const void*)(uintptr_t)v);
     return sprintf(p, "%08x", v), p;
 }
 uint32_t g_genRet;

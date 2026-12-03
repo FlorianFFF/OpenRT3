@@ -408,8 +408,8 @@ RT3_NOINLINE void __fastcall Obj_NumberPorts(void* o, int, int32_t n) {
         char* name = (char*)Collection_Get(t, 0, Collection_IdAt(t, 0, i, 0));
         uint8_t* r = (uint8_t*)Table_GetByName(g_62b268, 0, name);
         if (!r) continue;
-        if (F<uint8_t>(r, 0xba)) crt::sprintf(name, (const char*)0x5c93e8, n);      // "Port%02d"
-        else if (F<uint8_t>(r, 0xbb)) crt::sprintf(name, (const char*)0x5c93d8, n); // "Warehouse%02d"
+        if (F<uint8_t>(r, 0xba)) crt::sprintf(name, (const char*)rt3::Rdata(0x5c93e8), n);      // "Port%02d"
+        else if (F<uint8_t>(r, 0xbb)) crt::sprintf(name, (const char*)rt3::Rdata(0x5c93d8), n); // "Warehouse%02d"
     }
     F<int32_t>(o, 0x2f2) = n;
 }
@@ -555,7 +555,7 @@ int32_t __fastcall City_Tooltip(uint8_t* c, int, char* dst, int32_t n, uint32_t*
     const int32_t pop = F<int32_t>(c, 0x276);
     if (pop) {
         Num_FormatSimple2(popNum, 0xb, (double)pop, 0xb);
-        FormatText(popText, (const char*)0x5c9acc, popNum, 0, 0, 0, 0, 0, 0, 0);
+        FormatText(popText, (const char*)rt3::Rdata(0x5c9acc), popNum, 0, 0, 0, 0, 0, 0, 0);
         strcat(text, popText);
     }
     *scale = 0xbfc00000;
@@ -682,7 +682,7 @@ RT3_NOINLINE void __fastcall City_ResetBuildingMix(uint8_t* c) {
         for (uint32_t n : rural) Obj_SetNamedAmount(c, 0, (const char*)n, fifth);
         return;
     }
-    Obj_SetNamedAmount(c, 0, (const char*)0x5c92e8, third);
+    Obj_SetNamedAmount(c, 0, (const char*)rt3::Rdata(0x5c92e8), third);
     for (uint32_t n : town) Obj_SetNamedAmount(c, 0, (const char*)n, fifth);
 }
 RT3_REPLACE(0x420ed0, City_ResetBuildingMix);
@@ -712,7 +712,7 @@ RT3_NOINLINE void __fastcall City_Init(uint8_t* c, int, uint32_t id, uint32_t x,
     F<int32_t>(c, 0x385) = F<int32_t>(g_app, 0x174) != 0;
     memset(c + 0x31f, 0, 0xd * 4 + 3);
     strcpy((char*)c + 0x356, GetString(0xcd));
-    WorldModel_Init(c, 0, (const char*)0x5c9ad4, nullptr, nullptr, x, y, 0);
+    WorldModel_Init(c, 0, (const char*)rt3::Rdata(0x5c9ad4), nullptr, nullptr, x, y, 0);
     SceneObj_Register(c);
     City_ResetBuildingMix(c);
 }
@@ -864,7 +864,7 @@ RT3_NOINLINE void __fastcall Cities_AddTestRow(Collection* t) {
     for (int32_t i = 0, y = 1; y < 0x31; ++i, y += 2) {
         Loading_Pump(g_app, 0, 0, 0);
         char num[0x20], name[0x120];
-        crt::sprintf(num, (const char*)0x5c9aec, i);
+        crt::sprintf(num, (const char*)rt3::Rdata(0x5c9aec), i);
         FormatText(name, GetString(0xb5c), num, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr);
         float fy = (float)y;
         uint32_t id = Cities_Add(t, 0, 0x40800000, *(uint32_t*)&fy, name, 1);
@@ -994,7 +994,7 @@ void __fastcall Cities_RandomBoom(Collection* c) {
         else r = SimRand(1, 3);
         int32_t v = r * 100000;
         F<int32_t>(e, 0x276) = v;
-        World_AddNamedEntry(hook::As<void*>(g_world), 0, (const char*)0x5c87a8, 7, 0, F<int32_t>(e, 0x23a), v, -1, -1);
+        World_AddNamedEntry(hook::As<void*>(g_world), 0, (const char*)rt3::Rdata(0x5c87a8), 7, 0, F<int32_t>(e, 0x23a), v, -1, -1);
         return;
     }
 }
@@ -1424,7 +1424,7 @@ void __fastcall City_Grow(uint8_t* c, int, float dt, int32_t fast) {
                     limit = 4;
                     Types_PickName(g_62b268, 0, name, Ftol((double)F<float>(c, 0x25e)));
                 } else if (cls == 0) {
-                    memcpy(name, (const void*)0x5c9114, 6);
+                    memcpy(name, (const void*)rt3::Rdata(0x5c9114), 6);
                 } else if (cls == 2) {
                     limit = 0x32;
                     float weight;
@@ -1454,7 +1454,7 @@ void __fastcall City_Grow(uint8_t* c, int, float dt, int32_t fast) {
             uint8_t* t2 = (uint8_t*)Table_GetByName(g_62b268, 0, name);
             if (r > 0 && t2[0x32] == 2 && !F<int32_t>(t2, 0x7b0) && !t2[0xba] && !t2[0xbb]) {
                 if (!F<int32_t>(g_world, 0x46c3c) && !IsMultiplayer())
-                    World_AddNamedEntry(hook::As<void*>(g_world), 0, (const char*)0x5c87a8, 8, 0, F<int32_t>(t2, 0xe4), (int32_t)newId, -1, -1);
+                    World_AddNamedEntry(hook::As<void*>(g_world), 0, (const char*)rt3::Rdata(0x5c87a8), 8, 0, F<int32_t>(t2, 0xe4), (int32_t)newId, -1, -1);
                 F<int32_t>(t2, 0x7b0) = 1;
             }
         }

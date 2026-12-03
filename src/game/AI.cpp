@@ -1283,7 +1283,7 @@ RT3_NOINLINE int32_t __fastcall AI_BuildRoute(Collection* net, int, int32_t city
                 if (type == -1) continue;
                 const int32_t style = Map_TerrainKindAt(RtMap(), 0, fr.f(0x88 + o), fr.f(0x88 + o));
                 char* name = (char*)fr.b + 0xc8;
-                FormatText(name, (const char*)0x5c8730, hook::Global<const char*>(0x5f3c80 + 4 * style), hook::Global<const char*>(0x5f3c6c + 4 * type), 0, 0, 0, 0,
+                FormatText(name, (const char*)rt3::Rdata(0x5c8730), hook::Global<const char*>(0x5f3c80 + 4 * style), hook::Global<const char*>(0x5f3c6c + 4 * type), 0, 0, 0, 0,
                            0, 0);
                 int32_t id = -1;
                 for (int32_t i = 0; i < Collection_Count(g_buildingTypes); ++i) {
@@ -1342,8 +1342,8 @@ RT3_NOINLINE int32_t __fastcall AI_BuildRoute(Collection* net, int, int32_t city
             Collection* types = g_buildingTypes;
             const char* name = (const char*)Collection_Get(types, 0, Collection_IdAt(types, 0, (uint32_t)i, 0)) + 4;
             if ((uint8_t)ToUpper(*name) != 'S' && (uint8_t)ToUpper(*name) != 'M') continue;
-            if (!crt::stricmp((const char*)0x5c871c, name)) fr.i(0x48) = (int32_t)Collection_IdAt(g_buildingTypes, 0, (uint32_t)i, 0);
-            if (!crt::stricmp((const char*)0x5c8710, name)) fr.i(0x34) = (int32_t)Collection_IdAt(g_buildingTypes, 0, (uint32_t)i, 0);
+            if (!crt::stricmp((const char*)rt3::Rdata(0x5c871c), name)) fr.i(0x48) = (int32_t)Collection_IdAt(g_buildingTypes, 0, (uint32_t)i, 0);
+            if (!crt::stricmp((const char*)rt3::Rdata(0x5c8710), name)) fr.i(0x34) = (int32_t)Collection_IdAt(g_buildingTypes, 0, (uint32_t)i, 0);
         }
         if (!fr.i(0x48) || !fr.i(0x34)) return fr.i(0x0c) = 0, 0;
         // Each end moves on to a neighbour laid by this route.
@@ -1733,7 +1733,7 @@ RT3_NOINLINE int32_t __fastcall AI_PlanFirstRoute(int32_t test, int32_t rival, i
         if (co && co[0xd39]) {
             co[0xd39] = 0;
             if (result) Company_AutoName(co, 0, (uint32_t)idA, (uint32_t)idB);
-            const char* name = rival ? (const char*)Collection_Get(g_players, 0, (uint32_t)rival) + 8 : (const char*)0x5c87a8;
+            const char* name = rival ? (const char*)Collection_Get(g_players, 0, (uint32_t)rival) + 8 : (const char*)rt3::Rdata(0x5c87a8);
             const char* fmt = GetString(0xb49);
             FormatText(text, fmt, name, coName, 0, 0, 0, 0, 0, 0);
         } else {
@@ -2280,7 +2280,7 @@ RT3_NOINLINE uint32_t __fastcall AI_PickEngineType(uint32_t company) {
             if (!(maxSpeed > F<float>(e, 0x20))) maxSpeed = F<float>(e, 0x20);
             if (!pass) continue;
             float s = F<float>(e, 0x20);
-            if (!crt::strnicmp((const char*)e + 0x34, (const char*)0x5c88d0, 4) && Game_EffectiveVersion() >= 0x68)
+            if (!crt::strnicmp((const char*)e + 0x34, (const char*)rt3::Rdata(0x5c88d0), 4) && Game_EffectiveVersion() >= 0x68)
                 s = (float)(s * D(0x5c88c8));
             float rel = F<float>(e, 0x28) > Fl(0x5c85b4) ? F<float>(e, 0x28) : 1.0f;
             float q = (float)crt::sqrt((double)rel + Fl(0x5c8568));

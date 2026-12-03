@@ -349,14 +349,14 @@ RT3_REPLACE(0x51e720, DebugLog_SetFile);
 RT3_NOINLINE void DebugLog_WriteHeader() {
     if (!g_6d3ca0 || g_6d3d10) return;
     char line[0x14];
-    for (int k = 0; k < 0x14; ++k) line[k] = ((const char*)0x5dce90)[k];
+    for (int k = 0; k < 0x14; ++k) line[k] = ((const char*)rt3::Rdata(0x5dce90))[k];
     g_6d3d10 = 1;
     if (!g_6d3ca8) {
-        crt::strncpy((char*)0x6d3ca8, (const char*)0x5dcddc, 100);
+        crt::strncpy((char*)0x6d3ca8, (const char*)rt3::Rdata(0x5dcddc), 100);
         g_6d3d0c = 0;
     }
     char path[0x1f0];
-    crt::sprintf(path, (const char*)0x5dce44, (const char*)0x6d3ca8);
+    crt::sprintf(path, (const char*)rt3::Rdata(0x5dce44), (const char*)0x6d3ca8);
     int32_t fd = crt::open(path, 0x4301, 0x80);
     if (fd == -1) return;
     size_t len = 0;
@@ -589,7 +589,7 @@ RT3_REPLACE(0x51ebc0, Renderer_ResetSettings);
 // 0x51eea0. Saves the engine configuration (version 0x41b, 0x1e4 bytes from
 // +0x11468a, 0x1ec bytes of padding) to data\configuration\engine.cfg.
 RT3_NOINLINE void __fastcall Engine_SaveConfig(uint8_t* e) {
-    Stream s = StreamOpen((const char*)0x5dcec8, 0, 0x30d40, 1);
+    Stream s = StreamOpen((const char*)rt3::Rdata(0x5dcec8), 0, 0x30d40, 1);
     if (s == (Stream)-1) return;
     uint32_t version = 0x41b;
     StreamWrite(s, &version, 4, 0);
@@ -603,7 +603,7 @@ RT3_REPLACE(0x51eea0, Engine_SaveConfig);
 // 0x51ef20. Loads the renderer settings from data\configuration\engine.cfg (version
 // 0x41b; not in a forced screen mode), else resets them to defaults and saves.
 void __fastcall Engine_LoadConfig(uint8_t* o) {
-    const char* path = (const char*)0x5dcec8;
+    const char* path = (const char*)rt3::Rdata(0x5dcec8);
     if (FileExists(path) && !g_6d4028) {
         Stream s = StreamOpen(path, 1, 0x30d40, 1);
         int32_t version;
@@ -1035,8 +1035,8 @@ void __fastcall Engine_BuildTrigTables(void* e) {
         float s, c;
         __asm {
             fild  i
-            fmul  qword ptr ds:[0x5d0c70]
-            fmul  qword ptr ds:[0x5cb4a0]
+            fmul  qword ptr g_rt3Rdata[0x8c70]
+            fmul  qword ptr g_rt3Rdata[0x34a0]
             fld   st(0)
             fsin
             fstp  s
@@ -1189,7 +1189,7 @@ RT3_NOINLINE void __fastcall Engine_Shutdown(uint8_t* e, int, uint8_t full) {
     if (void (*hookFn)() = hook::Global<void (*)()>(0x6d4010)) hookFn();
     e[0x55] = 0;
     (((BOOL(__stdcall*)(HWND))imp::DestroyWindow))(F<HWND>(e, 0));
-    (((BOOL(__stdcall*)(const char*, HINSTANCE))imp::UnregisterClassA))((const char*)0x5dcee8, F<HINSTANCE>(e, 4));
+    (((BOOL(__stdcall*)(const char*, HINSTANCE))imp::UnregisterClassA))((const char*)rt3::Rdata(0x5dcee8), F<HINSTANCE>(e, 4));
     F<HWND>(e, 0) = nullptr;
 }
 RT3_REPLACE(0x51ffb0, Engine_Shutdown);

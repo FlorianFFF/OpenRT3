@@ -77,11 +77,17 @@ extern "C" void Rt3_Ftol();
 // The game's read-only data (.rdata: constants, tables, strings) as the
 // rewrite's own copy (src/core/rdata.cpp, generated from RT3.exe at build
 // time): Rdata(a) is where the value at exe address a is, in the copy when a
-// lies in .rdata, else a itself. Reads only: pointers the game keeps or
-// compares (vtables, string pointers) stay exe addresses.
+// lies in .rdata, else a itself. Constants, tables and strings come from the
+// copy (no code compares those pointers or keeps them in a saved game; the
+// game checks match); vtables still are exe addresses.
 extern "C" const unsigned char g_rt3Rdata[];
 namespace rt3 {
 constexpr uint32_t kRdataStart = 0x5c8000u, kRdataSize = 0x24adcu;
+// The exe address a pointer into the copy stands for (other pointers unchanged).
+inline uint32_t ExeOf(const void* p) {
+    uint32_t d = (uint32_t)(uintptr_t)p - (uint32_t)(uintptr_t)g_rt3Rdata;
+    return d < kRdataSize ? kRdataStart + d : (uint32_t)(uintptr_t)p;
+}
 inline const void* Rdata(uint32_t a) {
     return a - kRdataStart < kRdataSize ? (const void*)(g_rt3Rdata + (a - kRdataStart)) : (const void*)(uintptr_t)a;
 }

@@ -40,6 +40,24 @@ Tried and undone: moving 468 string reads from the exe image to the rewrite's ow
 copy. The difftests compare string pointers by address, and some drawing code
 depends on them too. String pointers stay exe addresses for now.
 
+## Game data in our own code (goal 5)
+
+`python tools/imagedeps.py` counts what the rewrite still takes from the exe image (docs/imagedeps.md).
+
+1. **Constants, tables and strings of `.rdata`** (done 2026-12-03): every cast of a `.rdata` address
+   (`(const char*)0x5c87a8` and the like, 1,088 places) reads the rewrite's own copy (`rt3::Rdata`,
+   made from your RT3.exe at build time). No code compares those pointers or keeps them in a saved
+   game: the 34 checks of the standard suite match. The difftests compare such pointers as the exe
+   address they stand for (`rt3::ExeOf`).
+2. **Vtables** (next): objects get exe vtable addresses (`F<uint32_t>(o, 0) = 0x5cb250`), and some
+   code tells objects apart by them. The stores and the comparisons have to change together, and a
+   saved game must not hold one.
+3. **Writable data: the 968 globals (`src/core/globals.h`), about 213 raw casts and 227 tables of
+   `.data`**: into memory of our own, a copy of the exe's initial data. Only the game's own
+   addresses move (the C runtime, D3DX and GameSpy keep theirs). A check that switches single
+   rewrites off runs original game code, which needs the exe addresses, so this is a switch that is
+   on only when every function is our own; the harness reads globals too and needs the same mapping.
+
 ## The multiplayer functions no check had run
 
 Status on 2026-11-30: all 139 message handlers have run in a real game. The last

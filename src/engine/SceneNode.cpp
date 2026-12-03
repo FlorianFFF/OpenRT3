@@ -384,12 +384,12 @@ RT3_NOINLINE double __fastcall SceneObj_GroundHeight(uint8_t* o) {
     __asm {
         mov ecx, o
         fld dword ptr [ecx + 0x1c]
-        fmul dword ptr ds:[0x5dcfe8]
+        fmul dword ptr g_rt3Rdata[0x14fe8]
         fld dword ptr [ecx + 0x24]
-        fmul dword ptr ds:[0x5dcfe8]
-        fmul dword ptr ds:[0x5c8700]
+        fmul dword ptr g_rt3Rdata[0x14fe8]
+        fmul dword ptr g_rt3Rdata[0x700]
         fstp z
-        fmul dword ptr ds:[0x5c8700]
+        fmul dword ptr g_rt3Rdata[0x700]
         fstp x
     }
     return Terrain_HeightAt(F<uint8_t*>(o, 0x6e), 0, x, z);

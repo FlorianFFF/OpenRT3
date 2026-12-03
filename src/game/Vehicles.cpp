@@ -544,16 +544,16 @@ RT3_REPLACE(0x40ab50, World_Advance);
 // the types without flag +0x20.
 RT3_NOINLINE void __fastcall Airplanes_LoadTypes(uint8_t* o) {
     char path[0x100];
-    FormatText(path, (const char*)0x5c89ec, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr);
+    FormatText(path, (const char*)rt3::Rdata(0x5c89ec), nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr);
     auto fgetc_ = (int(__cdecl*)(FILE*))0x5a1791;
-    FILE* f = ((FILE*)crt::fopen(path, (const char*)0x5c89e8));
+    FILE* f = ((FILE*)crt::fopen(path, (const char*)rt3::Rdata(0x5c89e8)));
     if (!f) FatalFormat(0xac, path);
     F<int32_t>(o, 0x8c) = 9999;
     F<int32_t>(o, 0x88) = 0;
     auto eof = [&]() { return (F<uint8_t>(f, 0xc) & 0x10) != 0; };
     while (!eof()) {
         char line[0x400];
-        crt::fscanf(f, (const char*)0x5c89e4, line);
+        crt::fscanf(f, (const char*)rt3::Rdata(0x5c89e4), line);
         if (line[0] == ';') {
             if (fgetc_(f) != '\n')
                 while (!eof() && fgetc_(f) != '\n') {}
@@ -562,7 +562,7 @@ RT3_NOINLINE void __fastcall Airplanes_LoadTypes(uint8_t* o) {
         PlaneRec r;
         char* d = r.name;
         for (const char* s = line; (*d++ = *s++) != 0;) {}
-        crt::fscanf(f, (const char*)0x5c89b8, &r.i[0], &r.i[1], &r.i[2], &r.f[0], &r.f[1], &r.f[2], &r.f[7], &r.f[5],
+        crt::fscanf(f, (const char*)rt3::Rdata(0x5c89b8), &r.i[0], &r.i[1], &r.i[2], &r.f[0], &r.f[1], &r.f[2], &r.f[7], &r.f[5],
                 &r.f[6], &r.f[3], &r.f[8], &r.f[9], &r.f[10], &r.f[11]);
         if ((double)r.f[3] < D(0x5c86b8)) *(uint32_t*)&r.f[3] = 0x3dcccccd;
         r.f[4] = (float)(D(0x5c8770) / r.f[3]);
@@ -693,7 +693,7 @@ RT3_NOINLINE uint32_t __fastcall Vehicles_MaybeSpawnFlight(Collection* t, int, f
         float r = (float)Rand(0, 0x2f400);
         if (r > chance) return 0;
     }
-    uint8_t* lead = Vehicles_AddNamed(t, 0, (const char*)0x5c8a2c);
+    uint8_t* lead = Vehicles_AddNamed(t, 0, (const char*)rt3::Rdata(0x5c8a2c));
     F<int32_t>(g_world, 0x4c9e) += 1;
     float heading = SceneObj_Angle2(lead);
     float x, y, z;
@@ -716,7 +716,7 @@ RT3_NOINLINE uint32_t __fastcall Vehicles_MaybeSpawnFlight(Collection* t, int, f
         float dx = (float)((double)j1 / jitter + (double)row * c[side]);
         float j2 = (float)Rand(-30, 30);
         float dz = (float)((double)j2 / jitter + (double)row * s[side]);
-        uint8_t* v = Vehicles_AddNamed(t, 0, (const char*)0x5c8a2c);
+        uint8_t* v = Vehicles_AddNamed(t, 0, (const char*)rt3::Rdata(0x5c8a2c));
         Obj_MoveTo(v, 0, (float)((double)dx + x), (float)((double)y - row), (float)((double)dz + z));
         F<float>(v, 0x2a1) = heading;
         SceneObj_SetAngles(v, 0, 0, *(uint32_t*)&heading, 0);
@@ -799,8 +799,8 @@ RT3_NOINLINE void __fastcall Ambient_Start(void*) {
         __asm {
             fild r
             fimul max
-            fmul qword ptr ds:[0x5c8628]
-            fdiv qword ptr ds:[0x5c87f8]
+            fmul qword ptr g_rt3Rdata[0x628]
+            fdiv qword ptr g_rt3Rdata[0x7f8]
             call Rt3_Ftol
             mov v, eax
         }

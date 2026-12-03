@@ -642,15 +642,15 @@ RT3_REPLACE(0x45e8c0, Model_ShowOnlyPart);
 // Returns what the original leaves in EAX.
 RT3_NOINLINE uint32_t __fastcall Effects_SpawnForModel(uint8_t* parent, int, const char* prefix, uint8_t** out, int32_t count, uint32_t flags, float scale) {
     typedef const char*(__cdecl * StrstrFn)(const char*, const char*);
-    if (const char* p = ((const char*)crt::strstr(prefix, (const char*)0x5c8f14))) return (uint32_t)(uintptr_t)p;
-    if (((const char*)crt::strstr(prefix, (const char*)0x5cb7f8))) flags &= 0xffffffef;
+    if (const char* p = ((const char*)crt::strstr(prefix, (const char*)rt3::Rdata(0x5c8f14)))) return (uint32_t)(uintptr_t)p;
+    if (((const char*)crt::strstr(prefix, (const char*)rt3::Rdata(0x5cb7f8)))) flags &= 0xffffffef;
     uint8_t* rec = Emitters_NextFile(prefix, 1);
     while (rec && count) {
         if (F<int32_t>(g_world, 0x46c3c)) flags |= 0x10000;
         uint8_t* e = Effect_Spawn((const char*)rec + 4, parent, F<uint8_t*>(rec, 0), flags, scale);
         if (e) {
             --count;
-            if (((const char*)crt::strstr(prefix, (const char*)0x5cb7f0))) F<uint32_t>(e, 0xb0) |= 2;
+            if (((const char*)crt::strstr(prefix, (const char*)rt3::Rdata(0x5cb7f0)))) F<uint32_t>(e, 0xb0) |= 2;
             if (out) *out++ = e;
         }
         rec = Emitters_NextFile(prefix, 0);
@@ -747,7 +747,7 @@ RT3_NOINLINE int32_t __cdecl TeamName_KindImpl(char* name) {
     crt::strlwr(name);
     typedef int(__cdecl * StrnicmpFn)(const char*, const char*, size_t);
     if (!crt::stricmp(name, GetString(0xdf3))) return 1;
-    if (!crt::strnicmp(name, (const char*)0x5cbc64, 3) && !crt::strnicmp(name, GetString(0xdf3), 3)) return 1;
+    if (!crt::strnicmp(name, (const char*)rt3::Rdata(0x5cbc64), 3) && !crt::strnicmp(name, GetString(0xdf3), 3)) return 1;
     if (!crt::stricmp(name, GetString(0xdf4))) return 4;
     if (!crt::stricmp(name, GetString(0xdf5))) return 2;
     return 0;
@@ -1002,18 +1002,18 @@ RT3_REPLACE(0x45f420, Hotkeys_LoadFile);
 // "!Hotkeys~", then "file = name" for every shown model in list order, the file
 // name padded to 32 columns. 0 when the file cannot be created.
 RT3_NOINLINE int32_t __fastcall Hotkeys_Save(const char* path) {
-    void* f = crt::fopen(path, (const char*)0x5cbc80);
+    void* f = crt::fopen(path, (const char*)rt3::Rdata(0x5cbc80));
     if (!f) return 0;
     int(__cdecl* const print)(void*, const char*, ...) = (int(__cdecl*)(void*, const char*, ...))0x5a2bd2;
     for (int32_t id = 0xdf6; id <= 0xdfc; ++id) print(f, GetString(id));
-    print(f, (const char*)0x5cbc74);
+    print(f, (const char*)rt3::Rdata(0x5cbc74));
     for (uint8_t* r = Models_NextInOrder(); r; r = Models_NextInOrder()) {
         char line[0x100];
         memset(line, 0, sizeof line);
         strcpy(line, (const char*)r + 0x88);
         int32_t n = (int32_t)strlen(line);
         if (n < 0x20) memset(line + n, ' ', 0x20 - n);
-        if (F<int32_t>(r, 0) == 0) print(f, (const char*)0x5cbc68, line, (const char*)r + 8);
+        if (F<int32_t>(r, 0) == 0) print(f, (const char*)rt3::Rdata(0x5cbc68), line, (const char*)r + 8);
     }
     crt::fclose(f);
     return 1;
@@ -1142,7 +1142,7 @@ RT3_REPLACE(0x45f9e0, Hotkeys_RegisterDefaults);
 // the buckets 0x6acd78..0x6ad977 and the list-order heap 0x6acd74 are released.
 RT3_NOINLINE void Models_Shutdown() {
     if (g_6acd6c) {
-        Hotkeys_Save((const char*)0x5cbc84);
+        Hotkeys_Save((const char*)rt3::Rdata(0x5cbc84));
         if (uint8_t* pool = g_6acd6c) {
             if (void* b = F<void*>(pool, 4)) crt::free(b);
             pool = g_6acd6c;
@@ -1184,7 +1184,7 @@ RT3_NOINLINE void __fastcall Hotkeys_Init(int32_t load) {
     hook::As<uint8_t*>(g_6acd70) = h;
     Hash_Init((HashMap*)h, 0, 0x65, 0x400);
     Hotkeys_RegisterDefaults();
-    if (load == 1) Hotkeys_LoadFile((const char*)0x5cbc84);
+    if (load == 1) Hotkeys_LoadFile((const char*)rt3::Rdata(0x5cbc84));
 }
 RT3_REPLACE(0x461120, Hotkeys_Init);
 
@@ -1217,8 +1217,8 @@ RT3_NOINLINE void __fastcall Marker_Init(uint8_t* o, int, uint32_t id, uint32_t 
     else o[0x2a2] = 0;
     o[0x23e] = (uint8_t)bodied;
     char name[9];
-    const uint8_t* src = (const uint8_t*)0x5cbd0c;
-    if (bodied && NameTable_ContainsName(g_pack, 0, (const char*)0x5cbd24, 0, nullptr)) src = (const uint8_t*)0x5cbd18;
+    const uint8_t* src = (const uint8_t*)rt3::Rdata(0x5cbd0c);
+    if (bodied && NameTable_ContainsName(g_pack, 0, (const char*)rt3::Rdata(0x5cbd24), 0, nullptr)) src = (const uint8_t*)rt3::Rdata(0x5cbd18);
     memcpy(name, src, 9);
     WorldModel_Init(o, 0, name, nullptr, nullptr, x, y, 0);
     SceneObj_Register(o);
@@ -1353,8 +1353,8 @@ RT3_NOINLINE void __fastcall Names_ApplyRegionVariants(Collection* c, int, char*
     char key[0x1fc];
     StripExtension(mapName);
     StrCopy(key, mapName);
-    if (!crt::stricmp(key, (const char*)0x5ce05c) || !crt::stricmp(key, (const char*)0x5ce050))
-        memcpy(key, (const void*)0x5cc9d8, 6);
+    if (!crt::stricmp(key, (const char*)rt3::Rdata(0x5ce05c)) || !crt::stricmp(key, (const char*)rt3::Rdata(0x5ce050)))
+        memcpy(key, (const void*)rt3::Rdata(0x5cc9d8), 6);
     int32_t col;
     switch (g_language) {
     case 2: col = 2; break;
@@ -1552,7 +1552,7 @@ RT3_NOINLINE void __fastcall EngineTypes_Load(Collection* t) {
     char fd[0x140];
     const char* file = fd + 0x2c;
     for (int32_t pass = 0; pass < 2; ++pass) {
-        void* h = findFirst((const char*)0x5ce0ec, fd);
+        void* h = findFirst((const char*)rt3::Rdata(0x5ce0ec), fd);
         if (h == (void*)-1) continue;
         do {
             int32_t special = 0;
@@ -1563,8 +1563,8 @@ RT3_NOINLINE void __fastcall EngineTypes_Load(Collection* t) {
                 }
             if (special != pass) continue;
             char path[0x68];
-            FormatText(path, (const char*)0x5c9870, file, 0, 0, 0, 0, 0, 0, 0);
-            void* f = crt::fopen(path, (const char*)0x5c9678);
+            FormatText(path, (const char*)rt3::Rdata(0x5c9870), file, 0, 0, 0, 0, 0, 0, 0);
+            void* f = crt::fopen(path, (const char*)rt3::Rdata(0x5c9678));
             if (!f) continue;
             uint8_t r[0xad];
             memset(r, 0, sizeof r);

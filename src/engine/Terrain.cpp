@@ -295,7 +295,7 @@ static inline int32_t CellOf(float v) {
     int32_t r;
     __asm {
         fld v
-        fmul dword ptr ds:[0x5dcfe8]
+        fmul dword ptr g_rt3Rdata[0x14fe8]
         call Rt3_Ftol
         mov r, eax
     }
@@ -712,9 +712,9 @@ uint32_t __fastcall Render_AnimFrameA(uint8_t* r) {
         mov eax, t
         test eax, eax
         jge positive
-        fadd dword ptr ds:[0x5c872c]
+        fadd dword ptr g_rt3Rdata[0x72c]
     positive:
-        fmul dword ptr ds:[0x5dd258]
+        fmul dword ptr g_rt3Rdata[0x15258]
         fild n
         mov eax, 0x5a139a
         call eax
@@ -863,7 +863,7 @@ void __fastcall Terrain_ApplyHeightCurve(uint8_t* t, int, float k) {
                 fld invMx
                 mov eax, h
                 fmul dword ptr [eax]
-                fmul dword ptr ds:[0x5c8c28]
+                fmul dword ptr g_rt3Rdata[0xc28]
                 call Rt3_Ftol
                 mov idx, eax
             }
@@ -1417,11 +1417,11 @@ RT3_NOINLINE float* __fastcall Terrain_NormalAt(uint8_t* t, int, float* out, flo
     int32_t ix, iz;
     __asm {
         fld x
-        fmul dword ptr ds:[0x5dcfe8]
+        fmul dword ptr g_rt3Rdata[0x14fe8]
         call Rt3_Ftol
         mov ix, eax
         fld z
-        fmul dword ptr ds:[0x5dcfe8]
+        fmul dword ptr g_rt3Rdata[0x14fe8]
         call Rt3_Ftol
         mov iz, eax
     }
@@ -1678,7 +1678,7 @@ RT3_REPLACE(0x534fc0, Render_CreateOverviewTarget);
 RT3_NOINLINE int32_t __fastcall TextureSlots_Reset(uint8_t* t) {
     memset(t + 8, 0, 0x400);
     F<int32_t>(t, 4) = 0;
-    if (!g_engine[0x11422e]) return TextureSlots_Add(t, 0, (const char*)0x5dd26c);
+    if (!g_engine[0x11422e]) return TextureSlots_Add(t, 0, (const char*)rt3::Rdata(0x5dd26c));
     uint8_t* tex = (uint8_t*)crt::operator_new(0xec);
     if (tex) tex = Texture_ConstructDefault(tex);
     F<uint8_t*>(t, 8) = tex;
@@ -1777,12 +1777,12 @@ RT3_NOINLINE int32_t __fastcall Terrain_LoadTexture(uint8_t* t, int, const char*
     int32_t used = 0;
     if (name) {
         char alt[0x100];
-        FormatText(alt, (const char*)0x5dd284, name, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr);
+        FormatText(alt, (const char*)rt3::Rdata(0x5dd284), name, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr);
         uint8_t* packs = g_pack;
-        if (NameTable_ContainsName(packs, 0, name, 0, (const char*)0x5dd27c) ||
-            NameTable_ContainsName(g_pack, 0, name, 0, (const char*)0x5dd274) ||
-            NameTable_ContainsName(g_pack, 0, alt, 0, (const char*)0x5dd27c) ||
-            NameTable_ContainsName(g_pack, 0, alt, 0, (const char*)0x5dd274)) {
+        if (NameTable_ContainsName(packs, 0, name, 0, (const char*)rt3::Rdata(0x5dd27c)) ||
+            NameTable_ContainsName(g_pack, 0, name, 0, (const char*)rt3::Rdata(0x5dd274)) ||
+            NameTable_ContainsName(g_pack, 0, alt, 0, (const char*)rt3::Rdata(0x5dd27c)) ||
+            NameTable_ContainsName(g_pack, 0, alt, 0, (const char*)rt3::Rdata(0x5dd274))) {
             uint8_t* e = g_engine;
             int32_t savedA = F<int32_t>(e, 0x11423b), savedB = F<int32_t>(e, 0x11423f);
             F<int32_t>(e, 0x11423b) = 0x800;
@@ -1833,11 +1833,11 @@ RT3_NOINLINE void __fastcall Water_LoadTextures(uint8_t* t) {
     if (F<int32_t>(t, 0x1568)) return;
     typedef void (*HookFn)();
     if (HookFn f = hook::As<HookFn>(g_6d4014)) f();
-    F<int32_t>(t, 0x1568) = TextureSlots_Add(t, 0, (const char*)0x5dd2b0);
+    F<int32_t>(t, 0x1568) = TextureSlots_Add(t, 0, (const char*)rt3::Rdata(0x5dd2b0));
     F<int32_t>(t, 0x156c) = 1;
     for (int32_t i = 0x66; i <= 0x84; ++i) {
         char name[0x12c];
-        crt::sprintf(name, (const char*)0x5dd2a4, i);
+        crt::sprintf(name, (const char*)rt3::Rdata(0x5dd2a4), i);
         int32_t slot = TextureSlots_AddInline(t, name);
         F<uint8_t*>(t, 8 + slot * 4)[5] = 0;
         if (HookFn f = hook::As<HookFn>(g_6d4014)) f();
@@ -1850,8 +1850,8 @@ RT3_NOINLINE void __fastcall Water_LoadTextures(uint8_t* t) {
         Texture_MakeBumpMaps(F<uint8_t*>(t, 8 + i * 4));
         if (i % 3 == 0) ++g_skipCount;
     }
-    F<int32_t>(t, 0x1574) = TextureSlots_AddInline(t, (const char*)0x5dd298);
-    F<int32_t>(t, 0x1578) = TextureSlots_AddInline(t, (const char*)0x5dd28c);
+    F<int32_t>(t, 0x1574) = TextureSlots_AddInline(t, (const char*)rt3::Rdata(0x5dd298));
+    F<int32_t>(t, 0x1578) = TextureSlots_AddInline(t, (const char*)rt3::Rdata(0x5dd28c));
 }
 RT3_REPLACE(0x5356e0, Water_LoadTextures);
 
@@ -1862,10 +1862,10 @@ RT3_NOINLINE void __fastcall Rain_LoadFrames(uint8_t* t) {
     if (F<int32_t>(t, 0x1560)) return;
     typedef void (*HookFn)();
     if (HookFn f = hook::As<HookFn>(g_6d4014)) f();
-    F<int32_t>(t, 0x1560) = TextureSlots_Add(t, 0, (const char*)0x5dd2d0);
+    F<int32_t>(t, 0x1560) = TextureSlots_Add(t, 0, (const char*)rt3::Rdata(0x5dd2d0));
     for (int32_t i = 2; i <= 0x20; ++i) {
         char name[0x12c];
-        crt::sprintf(name, (const char*)0x5dd2bc, i);
+        crt::sprintf(name, (const char*)rt3::Rdata(0x5dd2bc), i);
         int32_t slot = 0;
         while (slot < 0x100 && F<void*>(t, 8 + slot * 4)) ++slot;
         if (slot < 0x100) {
@@ -2691,11 +2691,11 @@ RT3_NOINLINE void __fastcall Terrain_Create(uint8_t* t, int, int32_t w, int32_t 
     progress();
     Terrain_LoadTexture(t, 0, tex, 0);
     progress();
-    F<int32_t>(t, 0x1554) = TextureSlots_Add(t, 0, (const char*)0x5dd3b8);
-    TextureSlots_Add(t, 0, (const char*)0x5dd3ac);
-    TextureSlots_Add(t, 0, (const char*)0x5dd3a0);
-    TextureSlots_Add(t, 0, (const char*)0x5dd394);
-    TextureSlots_Add(t, 0, (const char*)0x5dd388);
+    F<int32_t>(t, 0x1554) = TextureSlots_Add(t, 0, (const char*)rt3::Rdata(0x5dd3b8));
+    TextureSlots_Add(t, 0, (const char*)rt3::Rdata(0x5dd3ac));
+    TextureSlots_Add(t, 0, (const char*)rt3::Rdata(0x5dd3a0));
+    TextureSlots_Add(t, 0, (const char*)rt3::Rdata(0x5dd394));
+    TextureSlots_Add(t, 0, (const char*)rt3::Rdata(0x5dd388));
     F<uint32_t>(t, 0x1641) = 0x3e99999a;
     F<uint32_t>(t, 0x1645) = 0x3ecccccd;
     F<uint32_t>(t, 0x1649) = 0x3edc28f6;

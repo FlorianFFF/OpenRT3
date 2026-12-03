@@ -370,23 +370,23 @@ uint32_t Message478(uint32_t text, int32_t type) {
 // appended). Null when no handler is registered.
 static char* __cdecl Shell_OpenCommandImpl(int32_t kind, const char* target) {
     char* out = (char*)0x6d14d8;
-    const char* key = kind == 0 ? (const char*)0x5d1634 : kind == 1 ? (const char*)0x5d1650 : nullptr;
+    const char* key = kind == 0 ? (const char*)rt3::Rdata(0x5d1634) : kind == 1 ? (const char*)rt3::Rdata(0x5d1650) : nullptr;
     if (!key) return nullptr;
     uint32_t reg[3];
     RegKey_Construct(reg, 0, key, (void*)0x80000000);
-    char* cmd = (char*)RegKey_GetString(reg, 0, (const char*)0x5d1648, (const char*)0x5c87a8, nullptr);
+    char* cmd = (char*)RegKey_GetString(reg, 0, (const char*)rt3::Rdata(0x5d1648), (const char*)rt3::Rdata(0x5c87a8), nullptr);
     if (!cmd) {
         HandleObj_Destruct(reg);
         return nullptr;
     }
-    if (kind == 0 && StrFind(cmd, (const char*)0x5d162c, 0) && StrFind(cmd, (const char*)0x5ce074, 0)) {
+    if (kind == 0 && StrFind(cmd, (const char*)rt3::Rdata(0x5d162c), 0) && StrFind(cmd, (const char*)rt3::Rdata(0x5ce074), 0)) {
         FormatText(out, cmd, target, 0, 0, 0, 0, 0, 0, 0);
     } else {
         if (kind == 1) {
-            char* q = crt::strstr(cmd, (const char*)0x5d1644);
+            char* q = crt::strstr(cmd, (const char*)rt3::Rdata(0x5d1644));
             if (q) *q = 0;
         }
-        crt::sprintf(out, (const char*)0x5ce184, cmd, target);
+        crt::sprintf(out, (const char*)rt3::Rdata(0x5ce184), cmd, target);
     }
     HandleObj_Destruct(reg);
     return out;
@@ -642,7 +642,7 @@ uint8_t* __fastcall TerritoryToolWindow_Construct(uint8_t* w) {
     F<uint32_t>(w, 0x80) = hook::As<uint32_t>(g_62284c);
     EditorToolWindow_Open(w, 0x5d1480, 0x622850, 0x622854);
     F<uint32_t>(w, 0x7c) = 0;
-    Window_Load(w, 0, Prod_Bits(0x3ecf5c29), Prod_Bits(0x3f34e81b), (const char*)0x5d148c);
+    Window_Load(w, 0, Prod_Bits(0x3ecf5c29), Prod_Bits(0x3f34e81b), (const char*)rt3::Rdata(0x5d148c));
     TerritoryDialog_Show(w);
     Scene_PushBusy((uint8_t*)Engine_Renderer(g_engine));
     uint8_t* map = g_map;
@@ -1102,7 +1102,7 @@ RT3_NOINLINE void __fastcall OptionsDialog_FillResolutions(uint8_t* w) {
         char a[0x20], b[0x20], text[0x200];
         char* sh = Num_Format(b, 8, (double)mh, 10, 1, 0, 0);
         char* sw = Num_Format(a, 8, (double)mw, 10, 1, 0, 0);
-        FormatText(text, (const char*)0x5d14b0, sw, sh, 0, 0, 0, 0, 0, 0);
+        FormatText(text, (const char*)rt3::Rdata(0x5d14b0), sw, sh, 0, 0, 0, 0, 0, 0);
         Window_SendEvent5(w, 0, 0x88, 0x7553, (uint32_t)(uintptr_t)text, (uint32_t)(mw << 16 | mh), 0);
         if (mw == curW && mh == curH) sel = listed;
         ++listed;
@@ -1246,10 +1246,10 @@ void __fastcall OptionsDialog_OnSlider(uint8_t* sl, int32_t v) {
     char text[0x1ec];
     typedef int(__cdecl * Sprintf)(char*, const char*, ...);
     auto percent = [&]() {
-        if (v > 0) crt::sprintf(text, (const char*)0x5d0b18, v * 10);
+        if (v > 0) crt::sprintf(text, (const char*)rt3::Rdata(0x5d0b18), v * 10);
         else FormatText(text, GetString(8), 0, 0, 0, 0, 0, 0, 0, 0);
     };
-    auto speedText = [&]() { crt::sprintf(text, (const char*)0x5d0b18, Ftol((double)((const float*)0x5f34b0)[v] * Fl(0x5c8c28) + D(0x5c85b8))); };
+    auto speedText = [&]() { crt::sprintf(text, (const char*)rt3::Rdata(0x5d0b18), Ftol((double)((const float*)0x5f34b0)[v] * Fl(0x5c8c28) + D(0x5c85b8))); };
     auto number = [&]() { Num_Format(text, 1, (double)v, 10, 1, 0, 0); };
     auto detail = [&](int32_t which, int32_t level, bool list755f) {
         Options_SetDetail(g_app, 0, which, level, 1);
@@ -1282,7 +1282,7 @@ void __fastcall OptionsDialog_OnSlider(uint8_t* sl, int32_t v) {
     case 0x7558: {
         float fv = (float)v;
         float off = (float)((double)fv / Fl(0x5c8784) + Fl(0x5c8d48));
-        crt::sprintf(text, (const char*)0x5d14d0, (double)off);
+        crt::sprintf(text, (const char*)rt3::Rdata(0x5d14d0), (double)off);
         uint32_t bits;
         memcpy(&bits, &off, 4);
         if (!g_6d135d) Engine_SetCursorObject(hook::As<void*>(g_engine), 0, bits);
@@ -1413,7 +1413,7 @@ int32_t __fastcall OptionsDialog_HandleEvent(uint8_t* d, int, uint32_t* msg) {
             const uint32_t flags = RepackFlags(msg[8]);
             if (!((int32_t(__fastcall*)(int32_t, uint32_t, const char*))(void*)&Models_AddCopy)((int32_t)msg[2], flags, (const char*)model + 0x88))
                 return 0;
-            Hotkeys_Save((const char*)0x5cbc84);
+            Hotkeys_Save((const char*)rt3::Rdata(0x5cbc84));
         }
         OptionsDialog_FillModels(d, 0, 1);
         return 0;
@@ -1428,7 +1428,7 @@ int32_t __fastcall OptionsDialog_HandleEvent(uint8_t* d, int, uint32_t* msg) {
             return 0;
         case 0x757b:
             Hotkeys_Init(0);
-            Hotkeys_Save((const char*)0x5cbc84);
+            Hotkeys_Save((const char*)rt3::Rdata(0x5cbc84));
             OptionsDialog_FillModels(d, 0, 1);
             return 0;
         }
@@ -1446,7 +1446,7 @@ int32_t __fastcall OptionsDialog_HandleEvent(uint8_t* d, int, uint32_t* msg) {
     case 0x7550: {
         uint8_t* snd = g_sound;
         const uint32_t fl = Sound_ProviderFlagsAt(snd, 0, Sound_ActiveProviderIndex(snd));
-        Sound_Restart(g_sound, 0, fl ? (const char*)0x5d14f8 : (const char*)0x5d14d8);
+        Sound_Restart(g_sound, 0, fl ? (const char*)rt3::Rdata(0x5d14f8) : (const char*)rt3::Rdata(0x5d14d8));
         send(0x66, 0x7551, (uint32_t)Sound_ActiveProviderIndex(g_sound));
         Game_RestartSounds();
         return save();
@@ -1650,7 +1650,7 @@ RT3_REPLACE(0x500620, Options_ShowPageCb);
 RT3_NOINLINE uint8_t* __fastcall SettingsWindow_Construct(uint8_t* w) {
     Widget_SetVtblRet(w);
     F<uint32_t>(w, 0) = 0x5d14a4;
-    Window_Load(w, 0, 0.0f, 0.0f, (const char*)0x5d1530);
+    Window_Load(w, 0, 0.0f, 0.0f, (const char*)rt3::Rdata(0x5d1530));
     g_6d1358 = Pack_AcquireFont(g_pack, 0, 1);
     int32_t prev = 0;
     for (int32_t i = 0; i < 0xd; ++i) {
@@ -1705,7 +1705,7 @@ RT3_NOINLINE uint8_t* __fastcall SettingsWindow_Construct(uint8_t* w) {
         F<uint16_t>(b, 0) = 0x759d;
         F<uint16_t>(b, 5) = 0x7535;
         F<uint32_t>(b, 0x63) = 0x3c4ccccd;
-        String_Assign(&F<char*>(b, 0x43), (const char*)0x5d0ae0);
+        String_Assign(&F<char*>(b, 0x43), (const char*)rt3::Rdata(0x5d0ae0));
         F<int32_t>(b, 0x6b) = 5;
         F<int32_t>(b, 0x67) = 6;
         String_Assign(&F<char*>(b, 0x6f), GetString(0xfb7));
@@ -1767,7 +1767,7 @@ RT3_NOINLINE uint8_t* __fastcall SettingsWindow_Construct(uint8_t* w) {
         F<uint16_t>(t, 5) = parent;
         t[0x3e] = 1;
         String_Assign(&F<char*>(t, 0x3f), GetString(tip));
-        String_Assign(&F<char*>(t, 0x43), (const char*)0x5d1514);
+        String_Assign(&F<char*>(t, 0x43), (const char*)rt3::Rdata(0x5d1514));
         uint8_t* c = (uint8_t*)crt::operator_new(0x1ea);
         c = c ? TreeView_Construct(c, 0, t) : nullptr;
         Window_AddChild(w, 0, c, 0);

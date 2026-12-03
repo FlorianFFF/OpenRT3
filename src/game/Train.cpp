@@ -784,7 +784,7 @@ static uint32_t Coordinate(uint8_t* car, uint32_t target) {
     return bits;
 }
 
-static inline float Fl_train_station(uint32_t a) { return *(float*)a; }
+static inline float Fl_train_station(uint32_t a) { return *(const float*)rt3::Rdata(a); }
 
 static int32_t Valid(uint32_t id) {
     return Collection_IsValid((Collection*)(hook::As<void*>(g_stations)), 0, id);
@@ -1955,14 +1955,14 @@ void __fastcall Train_DefaultName(uint8_t* t) {
     int32_t yi = (int32_t)y;
     int32_t xi = (int32_t)x;
     uint16_t r = Regions_NearestValue(xi, yi);
-    const char* name = (const char*)0x5c87a8;
+    const char* name = (const char*)rt3::Rdata(0x5c87a8);
     if (r) {
         uint8_t* reg = (uint8_t*)Collection_Get(g_cities, 0, r);
         if (reg) name = (const char*)reg + 0x356;
     }
     const char* suffix = GetString(((const int32_t*)0x621aa8)[Rand(0, 4)]);
     char buf[0x7c];
-    FormatText(buf, (const char*)0x5d0070, name, suffix, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr);
+    FormatText(buf, (const char*)rt3::Rdata(0x5d0070), name, suffix, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr);
     StrCopyN((char*)t + 0x69, buf, 0x1e);
 }
 RT3_REPLACE(0x4a90d0, Train_DefaultName);
@@ -3161,7 +3161,7 @@ RT3_NOINLINE int32_t __fastcall Train_LoadConsist(uint8_t* train, int, uint8_t* 
         if (F_train_loading<int32_t>(hook::As<void*>(g_app), 0x24f)) {
             __asm {
                 fld cost
-                fmul qword ptr ds:[0x5c9ba0]
+                fmul qword ptr g_rt3Rdata[0x1ba0]
                 fstp cost
             }
         }
@@ -3707,7 +3707,7 @@ RT3_NOINLINE int32_t __fastcall Train_ProcessStop(uint8_t* t, int, int32_t force
                             call Rt3_Ftol
                             mov amount, eax
                         }
-                        World_AddNamedEntry(hook::As<void*>(g_world), 0, (const char*)0x5c87a8, 3, 1, (int32_t)(F_train_station<uint32_t>(t, 0x25)), amount, -1, -1);
+                        World_AddNamedEntry(hook::As<void*>(g_world), 0, (const char*)rt3::Rdata(0x5c87a8), 3, 1, (int32_t)(F_train_station<uint32_t>(t, 0x25)), amount, -1, -1);
                     }
                     company = Get(0x62be10, F_train_station<uint32_t>(t, 0x51));
                     F_train_station<uint32_t>(company, 0x347) = F_train_station<uint32_t>(t, 0x199);
@@ -3749,13 +3749,13 @@ RT3_NOINLINE int32_t __fastcall Train_ProcessStop(uint8_t* t, int, int32_t force
                     fdiv dword ptr denominator
                     fstp ratio
                     fld ratio
-                    mov eax, 0x5c8770
+                    lea eax, g_rt3Rdata[0x770]
                     fsubr qword ptr [eax]
                     fmul fare
                     fstp net
                 }
                 Num_FormatSimple2(money, 11, net, 11);
-                Format(line, (const char*)0x5d0090, money);
+                Format(line, (const char*)rt3::Rdata(0x5d0090), money);
                 float tax;
                 __asm {
                     fld ratio

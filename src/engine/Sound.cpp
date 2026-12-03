@@ -939,7 +939,7 @@ RT3_REPLACE(0x5318c0, Sound_Command);
 // (0xccb9fc, provider `name`) and music (0xccba00, volume 1) systems; +4 = 1 when
 // all came up (the failed ones are torn down again).
 RT3_NOINLINE int32_t __fastcall Sound_Startup(uint8_t* snd, int, const char* name) {
-    imp::AIL_set_redist_directory((const char*)0x5dd240);
+    imp::AIL_set_redist_directory((const char*)rt3::Rdata(0x5dd240));
     Module_RegisterCleanup();
     imp::AIL_startup();
     uint8_t* m = (uint8_t*)crt::operator_new(0x30);

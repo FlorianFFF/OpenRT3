@@ -1320,7 +1320,7 @@ void __fastcall Company_AutoName(uint8_t* t, int, uint32_t a, uint32_t b) {
     char buf[0xc8];
     const char* name = (const char*)big + 0x356;
     if (SimRand(0, 100) >= 0x23) {
-        FormatText(buf, (const char*)0x5c9ba8, name, (const char*)lesser + 0x356, 0, 0, 0, 0, 0, 0);
+        FormatText(buf, (const char*)rt3::Rdata(0x5c9ba8), name, (const char*)lesser + 0x356, 0, 0, 0, 0, 0, 0);
         if (strlen(buf) <= 0x32) goto done;
     }
     {
@@ -1352,7 +1352,7 @@ void __fastcall Company_AutoName(uint8_t* t, int, uint32_t a, uint32_t b) {
             fild halfW
             fstp tmp
             fsub tmp
-            fdiv dword ptr ds:[0x5c85f8]
+            fdiv dword ptr g_rt3Rdata[0x5f8]
             fild stepX
             fstp tmp
             fadd tmp
@@ -1363,7 +1363,7 @@ void __fastcall Company_AutoName(uint8_t* t, int, uint32_t a, uint32_t b) {
             fild halfH
             fstp tmp
             fsub tmp
-            fdiv dword ptr ds:[0x5c85f8]
+            fdiv dword ptr g_rt3Rdata[0x5f8]
             fild stepY
             fstp tmp
             fadd tmp
@@ -1661,7 +1661,7 @@ RT3_NOINLINE void __fastcall Company_Absorb(uint8_t* c, int, uint32_t id, int32_
             const char* fmt = GetString(0xfd6);
             FormatText(title, fmt, (const char*)c + 4, (const char*)o + 4, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr);
         }
-        const char* chair = (const char*)0x5c87a8;
+        const char* chair = (const char*)rt3::Rdata(0x5c87a8);
         if (Collection_IsValid(g_players, 0, F<uint32_t>(c, 0x3b)) &&
             Collection_Get(g_players, 0, F<uint32_t>(c, 0x3b)))
             chair = (const char*)Company_Owner(c) + 8;
@@ -2466,9 +2466,9 @@ RT3_NOINLINE void Debug_DropModel() {
     Cursor_UseSystem(g_cursorManager);
     uint8_t* scene = (uint8_t*)Engine_Get1C(hook::As<void*>(g_engine));
     char file[0x104], name[0x100], path[0x80];
-    if (OpenFileDialog(file, (const char*)0x5c9c18, (const char*)0x5c9c34)) {
+    if (OpenFileDialog(file, (const char*)rt3::Rdata(0x5c9c18), (const char*)rt3::Rdata(0x5c9c34))) {
         PathToBaseName(name, file);
-        crt::sprintf(path, (const char*)0x5c9c10, name);
+        crt::sprintf(path, (const char*)rt3::Rdata(0x5c9c10), name);
         if (StrLen(name)) {
             uint32_t i = 0;
             do {
@@ -2499,7 +2499,7 @@ RT3_NOINLINE void Debug_PlaceTestCar() {
     Cursor_UseSystem(g_cursorManager);
     Engine_Get1C(hook::As<void*>(g_engine));
     char file[0x80], name[0x100];
-    if (OpenFileDialog(file, (const char*)0x5c9c18, (const char*)0x5c9c34)) {
+    if (OpenFileDialog(file, (const char*)rt3::Rdata(0x5c9c18), (const char*)rt3::Rdata(0x5c9c34))) {
         BaseNameNoSuffix(name, file);
         uint32_t x, y, z;
         Obj_GetXYZ4(F<uint8_t*>(g_engine, 0x28), 0, &x, &y, &z);
@@ -2531,7 +2531,7 @@ RT3_NOINLINE void Debug_PlaceTestModel() {
     Cursor_UseSystem(g_cursorManager);
     Engine_Get1C(hook::As<void*>(g_engine));
     char file[0x104], name[0x104];
-    int32_t ok = OpenFileDialog(file, (const char*)0x5c9c18, (const char*)0x5c9c34);
+    int32_t ok = OpenFileDialog(file, (const char*)rt3::Rdata(0x5c9c18), (const char*)rt3::Rdata(0x5c9c34));
     Cursor_PopWindowsMode(g_cursorManager);
     if (!ok) return;
     BaseNameNoSuffix(name, file);

@@ -652,23 +652,23 @@ void __fastcall DevMenu_Command(HMENU* m, int, uint32_t cmd) {
         if (vehicles() && game())
             if (const uint32_t id = Vehicles_MaybeSpawnFlight(vehicles(), 0, 0.0f, 1)) World_FollowEntity(game(), 0, 1, 3, (int32_t)id);
     } else if (cmd == 0x753e) {
-        follow((const char*)0x5ce128);
+        follow((const char*)rt3::Rdata(0x5ce128));
     } else if (cmd == 0x7539) {
-        follow((const char*)0x5ce120);
+        follow((const char*)rt3::Rdata(0x5ce120));
     } else if (cmd == 0x753a) {
-        follow((const char*)0x5ce110);
+        follow((const char*)rt3::Rdata(0x5ce110));
     } else if (cmd == 0x753b) {
-        follow((const char*)0x5ca310);
+        follow((const char*)rt3::Rdata(0x5ca310));
     } else if (cmd == 0x753c) {
-        follow((const char*)0x5ce104);
+        follow((const char*)rt3::Rdata(0x5ce104));
     } else if (cmd == 0x7535) {
-        spawn((const char*)0x5ce120);
+        spawn((const char*)rt3::Rdata(0x5ce120));
     } else if (cmd == 0x7536) {
-        spawn((const char*)0x5ce110);
+        spawn((const char*)rt3::Rdata(0x5ce110));
     } else if (cmd == 0x7537) {
-        spawn((const char*)0x5ca310);
+        spawn((const char*)rt3::Rdata(0x5ca310));
     } else if (cmd == 0x7538) {
-        spawn((const char*)0x5ce104);
+        spawn((const char*)rt3::Rdata(0x5ce104));
     } else if (cmd >= 0x9e02 && cmd <= 0x9e05) {
         if (game()) World_SetEndMode(game(), 0, 0x9e06 - (int32_t)cmd);
     } else if (cmd >= 0x9e99 && cmd <= 0x9ea9) {

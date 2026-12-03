@@ -749,11 +749,11 @@ RT3_NOINLINE void __fastcall World_Startup(uint8_t* w, int, int32_t setup, int32
     status(0x137);
     Loading_Pump(ed(), 0, 0, 1);
     Clear6acd60();
-    F<uint8_t*>(w, 0x46a90) = Pack_AcquireNamed(pack(), 0, (const char*)0x5c9fc8);
-    F<uint8_t*>(w, 0x46a88) = Pack_AcquireNamed(pack(), 0, (const char*)0x5c9fb8);
-    F<uint8_t*>(w, 0x46a84) = Pack_AcquireNamed(pack(), 0, (const char*)0x5c9fa8);
-    F<uint8_t*>(w, 0x46a80) = Pack_AcquireNamed(pack(), 0, (const char*)0x5c9f98);
-    F<uint8_t*>(w, 0x46a8c) = Pack_AcquireNamed(pack(), 0, (const char*)0x5c9f88);
+    F<uint8_t*>(w, 0x46a90) = Pack_AcquireNamed(pack(), 0, (const char*)rt3::Rdata(0x5c9fc8));
+    F<uint8_t*>(w, 0x46a88) = Pack_AcquireNamed(pack(), 0, (const char*)rt3::Rdata(0x5c9fb8));
+    F<uint8_t*>(w, 0x46a84) = Pack_AcquireNamed(pack(), 0, (const char*)rt3::Rdata(0x5c9fa8));
+    F<uint8_t*>(w, 0x46a80) = Pack_AcquireNamed(pack(), 0, (const char*)rt3::Rdata(0x5c9f98));
+    F<uint8_t*>(w, 0x46a8c) = Pack_AcquireNamed(pack(), 0, (const char*)rt3::Rdata(0x5c9f88));
     for (int32_t i = 0; i < Collection_Count(F<Collection*>(pack(), 0x429b0)); ++i) {
         Collection* names = F<Collection*>(pack(), 0x429b0);
         const char* name = (const char*)Collection_Get(names, 0, Collection_IdAt(names, 0, (uint32_t)i, 0));
@@ -1016,7 +1016,7 @@ RT3_NOINLINE int32_t __fastcall World_Frame(uint8_t* w) {
                 for (;;) {
                     if (!g_6d40dc && (uint32_t)(g_5f2b38 + F<int32_t>(w, 0x15)) > host) {
                         char note[0x100];
-                        crt::sprintf(note, (const char*)0x5c9fdc, F<int32_t>(w, 0x15), host,
+                        crt::sprintf(note, (const char*)rt3::Rdata(0x5c9fdc), F<int32_t>(w, 0x15), host,
                                                                            g_5f2b38);
                         g_6cd8fc = ClockMs();
                         F<int32_t>(w, 0x4c80) = 0;
@@ -1485,9 +1485,9 @@ RT3_NOINLINE int32_t __fastcall Camera_FogAlpha(uint8_t* c, int, int32_t x, int3
     if ((double)v > D(0x5ca118)) {
         __asm {
             fld v
-            fsub qword ptr ds:[0x5ca118]
-            fmul qword ptr ds:[0x5ca110]
-            fdiv qword ptr ds:[0x5c8668]
+            fsub qword ptr g_rt3Rdata[0x2118]
+            fmul qword ptr g_rt3Rdata[0x2110]
+            fdiv qword ptr g_rt3Rdata[0x668]
             call Rt3_Ftol
             mov base, eax
         }
@@ -1496,9 +1496,9 @@ RT3_NOINLINE int32_t __fastcall Camera_FogAlpha(uint8_t* c, int, int32_t x, int3
         if ((double)v < D(0x5ca100)) {
             __asm {
                 fld v
-                fsubr qword ptr ds:[0x5ca100]
-                fmul qword ptr ds:[0x5ca0f8]
-                fdiv qword ptr ds:[0x5c8668]
+                fsubr qword ptr g_rt3Rdata[0x2100]
+                fmul qword ptr g_rt3Rdata[0x20f8]
+                fdiv qword ptr g_rt3Rdata[0x668]
                 call Rt3_Ftol
                 mov base, eax
             }
@@ -1510,11 +1510,11 @@ RT3_NOINLINE int32_t __fastcall Camera_FogAlpha(uint8_t* c, int, int32_t x, int3
     int32_t cellZ, cellX;
     __asm {
         fld tz
-        fdiv dword ptr ds:[0x5c8700]
+        fdiv dword ptr g_rt3Rdata[0x700]
         call Rt3_Ftol
         mov cellZ, eax
         fld tx
-        fdiv dword ptr ds:[0x5c8700]
+        fdiv dword ptr g_rt3Rdata[0x700]
         call Rt3_Ftol
         mov cellX, eax
     }
@@ -1526,10 +1526,10 @@ RT3_NOINLINE int32_t __fastcall Camera_FogAlpha(uint8_t* c, int, int32_t x, int3
         a = 0;
     } else if ((double)q > Fl(0x5c8598)) {
         __asm {
-            fld dword ptr ds:[0x5c873c]
+            fld dword ptr g_rt3Rdata[0x73c]
             fsub q
-            fmul dword ptr ds:[0x5ca0ec]
-            fdiv dword ptr ds:[0x5c873c]
+            fmul dword ptr g_rt3Rdata[0x20ec]
+            fdiv dword ptr g_rt3Rdata[0x73c]
             call Rt3_Ftol
             mov a, eax
         }
@@ -3043,7 +3043,7 @@ RT3_NOINLINE void __fastcall StationCargo_DrawCompare(void*, int, float, float, 
                                 break;
                             }
                             if (cargo) crt::sprintf(text, LocalizeName((const char*)cargo + 4));
-                            else crt::sprintf(text, (const char*)0x5ca2bc);
+                            else crt::sprintf(text, (const char*)rt3::Rdata(0x5ca2bc));
                         } else if (row == -2) {
                             const char* a1;
                             uint32_t fmt;
@@ -3090,14 +3090,14 @@ RT3_NOINLINE void __fastcall StationCargo_DrawCompare(void*, int, float, float, 
                                 int32_t a = Ftol(price[idx]);
                                 diff = a - Ftol(refPrice);
                             }
-                            const char* sign = diff < 0 ? (const char*)0x5ca2b4 : (const char*)0x5ca2b8;
+                            const char* sign = diff < 0 ? (const char*)rt3::Rdata(0x5ca2b4) : (const char*)rt3::Rdata(0x5ca2b8);
                             int32_t mag = diff < 0 ? -diff : diff;
-                            FormatText(text, (const char*)0x5c8730, sign, Num_FormatSimple(num, 9, (double)mag, 0xb), 0, 0, 0, 0, 0, 0);
+                            FormatText(text, (const char*)rt3::Rdata(0x5c8730), sign, Num_FormatSimple(num, 9, (double)mag, 0xb), 0, 0, 0, 0, 0, 0);
                             break;
                         }
                         case 3: {
                             float v = carried && sec == 1 ? backAmount[idx] : amount[idx];
-                            crt::sprintf(text, (const char*)0x5ca2ac, (double)v);
+                            crt::sprintf(text, (const char*)rt3::Rdata(0x5ca2ac), (double)v);
                             break;
                         }
                         }

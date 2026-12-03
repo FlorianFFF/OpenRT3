@@ -1266,7 +1266,7 @@ RT3_NOINLINE void __fastcall Map_Save(uint8_t* w, int, Stream s, const char* nam
     uint32_t tag = 0x2ee2;
     StreamWrite(s, &tag, 4, 0);
     Terrain_Save(w, 0, s, name, 0xc8);
-    Save_LogProgress(s, (const char*)0x5caa50);
+    Save_LogProgress(s, (const char*)rt3::Rdata(0x5caa50));
     StreamWriteU32(s, 0x2ee2);
     static const uint32_t sizes[] = { 0x2145, 0x2149, 0x214d, 0x2151, 0x2155, 0x2159, 0x215d, 0x2161, 0x2201 };
     for (uint32_t off : sizes) StreamWrite(s, w + off, 4, 0);
@@ -1282,18 +1282,18 @@ RT3_NOINLINE void __fastcall Map_Save(uint8_t* w, int, Stream s, const char* nam
     StreamWrite(s, F<void*>(w, 0x2131), (uint32_t)cells, 0);
     StreamWrite(s, F<void*>(w, 0x2135), (uint32_t)corners, 0);
     StreamWriteU32(s, 0x2ee4);
-    Save_LogProgress(s, (const char*)0x5caa40);
+    Save_LogProgress(s, (const char*)rt3::Rdata(0x5caa40));
     StreamWrite(s, F<void*>(w, 0x2141), (uint32_t)bits, 0);
     StreamWriteU32(s, 0x2ee5);
     StreamWrite(s, F<void*>(w, 0x212d), regions, 0);
-    Save_LogProgress(s, (const char*)0x5caa34);
+    Save_LogProgress(s, (const char*)rt3::Rdata(0x5caa34));
     StreamWriteU32(s, 0x2f43);
     Terrain_SaveLayers(w, 0, s);
-    Save_LogProgress(s, (const char*)0x5caa18);
+    Save_LogProgress(s, (const char*)rt3::Rdata(0x5caa18));
     StreamWriteU32(s, 0x2f44);
     for (int32_t y = 0; y < F<int32_t>(w, 0x2149); ++y)
         for (int32_t x = 0; x < F<int32_t>(w, 0x2145); ++x) Region_SaveCargo(F<uint8_t*>(w, 0x2129) + (F<int32_t>(w, 0x2145) * y + x) * 0x1d7, 0, s);
-    Save_LogProgress(s, (const char*)0x5caa0c);
+    Save_LogProgress(s, (const char*)rt3::Rdata(0x5caa0c));
     StreamWriteU32(s, 0x2ee5);
 }
 RT3_REPLACE(0x449520, Map_Save);
@@ -1681,11 +1681,11 @@ int32_t __stdcall Map_FogEnd(int32_t x, int32_t y) {
     int32_t cellZ, cellX;
     __asm {
         fld tz
-        fdiv dword ptr ds:[0x5c8700]
+        fdiv dword ptr g_rt3Rdata[0x700]
         call Rt3_Ftol
         mov cellZ, eax
         fld tx
-        fdiv dword ptr ds:[0x5c8700]
+        fdiv dword ptr g_rt3Rdata[0x700]
         call Rt3_Ftol
         mov cellX, eax
     }
@@ -1695,7 +1695,7 @@ int32_t __stdcall Map_FogEnd(int32_t x, int32_t y) {
         int32_t d = (dist >= 0xc8 ? 0xc8 : dist) - 0x32;
         __asm {
             fild d
-            fmul qword ptr ds:[0x5c8880]
+            fmul qword ptr g_rt3Rdata[0x880]
             call Rt3_Ftol
             mov fog, eax
         }
@@ -1719,8 +1719,8 @@ int32_t __stdcall Map_FogEnd(int32_t x, int32_t y) {
         // stack slot (0x44b107) and reloads that slot here.
         __asm {
             fld zoom
-            fsub dword ptr ds:[0x5ca190]
-            fmul qword ptr ds:[0x5c86b0]
+            fsub dword ptr g_rt3Rdata[0x2190]
+            fmul qword ptr g_rt3Rdata[0x6b0]
             fiadd r
             call Rt3_Ftol
             mov r, eax
@@ -2783,19 +2783,19 @@ void __fastcall Map_MarkDirtyAround(uint8_t* m, int, float x, float y) {
     int32_t x0, x1, y0, y1;
     __asm {
         fld x
-        fsub qword ptr ds:[0x5c8dc0]
+        fsub qword ptr g_rt3Rdata[0xdc0]
         call Rt3_Ftol
         mov x0, eax
         fld x
-        fadd qword ptr ds:[0x5c8c30]
+        fadd qword ptr g_rt3Rdata[0xc30]
         call Rt3_Ftol
         mov x1, eax
         fld y
-        fsub qword ptr ds:[0x5c8dc0]
+        fsub qword ptr g_rt3Rdata[0xdc0]
         call Rt3_Ftol
         mov y0, eax
         fld y
-        fadd qword ptr ds:[0x5c8c30]
+        fadd qword ptr g_rt3Rdata[0xc30]
         call Rt3_Ftol
         mov y1, eax
     }
@@ -3633,10 +3633,10 @@ void __fastcall Map_DrawCellLabel(uint8_t* m, int, float x, float y, float fade,
                 FormatText(text, buf, 0, 0, 0, 0, 0, 0, 0, 0);
                 color |= 0xdfdfdf;
             } else if (diff > 0) {
-                FormatText(text, (const char*)0x5cab3c, buf, 0, 0, 0, 0, 0, 0, 0);
+                FormatText(text, (const char*)rt3::Rdata(0x5cab3c), buf, 0, 0, 0, 0, 0, 0, 0);
                 color |= 0xbfffbf;
             } else {
-                FormatText(text, (const char*)0x5cab38, buf, 0, 0, 0, 0, 0, 0, 0);
+                FormatText(text, (const char*)rt3::Rdata(0x5cab38), buf, 0, 0, 0, 0, 0, 0, 0);
                 color |= 0xffbfbf;
             }
         } else {
@@ -3652,7 +3652,7 @@ void __fastcall Map_DrawCellLabel(uint8_t* m, int, float x, float y, float fade,
             else {
                 char count[0x40];
                 Num_Format(count, 4, (double)cnt, 10, 1, 0, 0);
-                FormatText(text, (const char*)0x5cab44, Num_FormatSimple(buf, 9, (double)rate, 0xb), count, 0, 0, 0, 0, 0, 0);
+                FormatText(text, (const char*)rt3::Rdata(0x5cab44), Num_FormatSimple(buf, 9, (double)rate, 0xb), count, 0, 0, 0, 0, 0, 0);
             }
             color &= 0xff000000;
             color |= !(rate >= Fl_205(0x5c85b4)) ? 0xdfdfdf : 0xbfffbf;
@@ -3665,7 +3665,7 @@ void __fastcall Map_DrawCellLabel(uint8_t* m, int, float x, float y, float fade,
         uint8_t* r = Grid_RegionAt(m, 0, cx / 4, cy / 4);
         float v = (float)F<uint16_t>(r, 0xf3 + F<int32_t>(m, 0x2179) % 8 * 2);
         v = v / Fl_205(0x5caacc);
-        crt::sprintf(text, (const char*)0x5cab54, (double)v);
+        crt::sprintf(text, (const char*)rt3::Rdata(0x5cab54), (double)v);
         break;
     }
     case 3: {
@@ -3674,20 +3674,20 @@ void __fastcall Map_DrawCellLabel(uint8_t* m, int, float x, float y, float fade,
         Num_FormatSimple(text, 9, (double)qf, 0xb);
         uint8_t* r = Grid_RegionAt(m, 0, cx / 4, cy / 4);
         float v = F<float>(r, 0x103 + F<int32_t>(m, 0x2179) % 0x35 * 4);
-        crt::sprintf(buf, (const char*)0x5cab30, (double)v);
+        crt::sprintf(buf, (const char*)rt3::Rdata(0x5cab30), (double)v);
         strcat(text, buf);
         break;
     }
     case 4: {
         uint8_t* r = Grid_RegionAt(m, 0, cx / 4, cy / 4);
         float v = F<float>(r, 0x103 + F<int32_t>(m, 0x2179) % 0x35 * 4);
-        crt::sprintf(text, (const char*)0x5cab54, (double)v);
+        crt::sprintf(text, (const char*)rt3::Rdata(0x5cab54), (double)v);
         break;
     }
     case 5: {
         int32_t k = F<int32_t>(m, 0x2179) % 0x35;
         float v = Obj_Level(Grid_RegionAt(m, 0, cx / 4, cy / 4), 0, k);
-        crt::sprintf(text, (const char*)0x5cab20, (double)v);
+        crt::sprintf(text, (const char*)rt3::Rdata(0x5cab20), (double)v);
         break;
     }
     case 6: {

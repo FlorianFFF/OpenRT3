@@ -452,7 +452,7 @@ RT3_NOINLINE void __fastcall TrainList_DrawRow(int32_t, uint32_t id, float x, fl
     char dest[0x12c], num[0x40], text[0x1ec];
     Train_DestinationText(train, 0, dest, 0x12b);
     const char* n = Num_Format(num, 1, (double)(Train_Rank(train) + 1), 10, 1, 0, 0);
-    FormatText(text, (const char*)0x5d06e8, n, dest, 0, 0, 0, 0, 0, 0);
+    FormatText(text, (const char*)rt3::Rdata(0x5d06e8), n, dest, 0, 0, 0, 0, 0, 0);
     float lx = (float)((double)x + D(0x5d1968));
     float lh = (float)(h * D(0x5c8628));
     float lw = (float)((double)w - D(0x5d1960));
@@ -474,7 +474,7 @@ void __fastcall Dialog_AddFilterToggle(uint8_t* d, int, int32_t idx, float x, fl
     F<float>(def, 0x13) = h;
     F<uint16_t>(def, 5) = 0x2b3f;
     F<uint8_t*>(def, 0x47) = d;
-    String_Assign(&F<char*>(def, 0x43), (const char*)0x5d0ae0);
+    String_Assign(&F<char*>(def, 0x43), (const char*)rt3::Rdata(0x5d0ae0));
     F<int32_t>(def, 0x6b) = 5;
     F<int32_t>(def, 0x67) = 6;
     uint8_t* b = (uint8_t*)crt::operator_new(0xe8);
@@ -587,7 +587,7 @@ RT3_REPLACE(0x5114f0, TrainList_UpdateOpenButtons);
 // 0x2aff. Finally the era's speed steps (0x6d3aac, mph / km/h / ...) go to
 // the unit buttons' tooltips.
 RT3_NOINLINE void __fastcall TrainBuy_Init(uint8_t* w) {
-    Window_Load(w, 0, g_6d3b4c ? BitsF(0x3e875c29) : BitsF(0x3dfd70a4), BitsF(0x3d64b17e), (const char*)0x5d1978);
+    Window_Load(w, 0, g_6d3b4c ? BitsF(0x3e875c29) : BitsF(0x3dfd70a4), BitsF(0x3d64b17e), (const char*)rt3::Rdata(0x5d1978));
     int32_t lang = g_language;
     if (lang == 4 || lang == 1) {
         Window_SendEvent5(w, 0, 0x78, 0x2afa, 0x12, 0, 0);
@@ -968,11 +968,11 @@ int32_t __fastcall ConsistDialog_HandleEvent(uint8_t* d, int, uint32_t* msg) {
         char text[0x1e4];
         if (!Orders_Drivable((uint32_t*)kOrders497, 0, nullptr, -1, 0, 0, 0)) {
             const char* why = GetString(0xc11);
-            FormatText(text, (const char*)0x5c8730, GetString(0xc0e), why, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr);
+            FormatText(text, (const char*)rt3::Rdata(0x5c8730), GetString(0xc0e), why, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr);
         } else {
             const bool own = Orders_Drivable((uint32_t*)kOrders497, 0, nullptr, -1, 0, 0, Obj_Get21(g_world)) != 0;
             const char* why = GetString(own ? 0xc0f : 0xc10);
-            FormatText(text, (const char*)0x5d1988, GetString(0xc0e), why, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr);
+            FormatText(text, (const char*)rt3::Rdata(0x5d1988), GetString(0xc0e), why, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr);
         }
         Message497(text);
         return 0;
@@ -1165,7 +1165,7 @@ RT3_NOINLINE void TrainWindow_ShowOwnerMessage() {
         return v && F<int32_t>(v, 0x90) > 0 && Collection_IsValid(g_trains, 0, F<uint32_t>(v, 0x90));
     };
     if (!selected()) return;
-    const char* name = (const char*)0x5c87a8;
+    const char* name = (const char*)rt3::Rdata(0x5c87a8);
     if (selected()) {
         if (void* t = Collection_Get(g_trains, 0, F<uint32_t>(g_gameWindow, 0x90)))
             if (uint8_t* c = (uint8_t*)Train_Company(t)) name = (const char*)c + 4;
@@ -1477,8 +1477,8 @@ RT3_NOINLINE uint8_t* __fastcall TrainWindow_Construct(uint8_t* w) {
     g_trainWindow = w;
     g_6d3b14 = Pack_AcquireFont(g_pack, 0, 2);
     hook::As<uint8_t*>(g_6d3b18) = Pack_AcquireFont(g_pack, 0, 1);
-    hook::As<uint8_t*>(g_6d3b1c) = Pack_AcquireNamed(g_pack, 0, (const char*)0x5c9ee8);
-    Window_Load(w, 0, 0.0f, 0.0f, (const char*)0x5d19c0);
+    hook::As<uint8_t*>(g_6d3b1c) = Pack_AcquireNamed(g_pack, 0, (const char*)rt3::Rdata(0x5c9ee8));
+    Window_Load(w, 0, 0.0f, 0.0f, (const char*)rt3::Rdata(0x5d19c0));
     static const uint32_t events[][3] = { { 0xba, 0x659d, 0 },        { 0x7e, 0x65a3, 0x5134a0 }, { 0x7f, 0x65a3, 0x513460 }, { 0x7e, 0x65a4, 0x5134a0 },
                                           { 0x7f, 0x65a4, 0x513460 }, { 0x7a, 0x65ab, 0x5137d0 }, { 0x7a, 0x65ac, 0x513b50 }, { 0x7a, 0x659c, 0x513310 },
                                           { 0x7b, 0x659d, 0x514110 } };
@@ -2035,7 +2035,7 @@ uint8_t* __fastcall TrainListDialog_Construct(uint8_t* w) {
     F<uint32_t>(w, 0) = 0x5d19d0;
     g_6d3b34 = w;
     F<int32_t>(w, 0x78) = -1;
-    Window_Load(w, 0, 0.0f, 0.0f, (const char*)0x5d19dc);
+    Window_Load(w, 0, 0.0f, 0.0f, (const char*)rt3::Rdata(0x5d19dc));
     PickerDialog_Setup(w, 0x32c9, 0x32ca, 0x32cb, 0x32cc, g_6d3b30);
     TrainPicker_Fill(w, 0, 0xffffffff);
     return w;

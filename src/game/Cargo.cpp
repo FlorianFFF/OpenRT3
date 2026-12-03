@@ -193,7 +193,7 @@ static void Street(int32_t x, int32_t y) {
 static inline double Fl_202(uint32_t a) { return *(const float*)rt3::Rdata(a); }
 
 namespace {
-int32_t Tooltip_Clear() { return Ui_ShowTooltip(g_windowManager, 0, (const char*)0x5c87a8, 3, 0, -1); }
+int32_t Tooltip_Clear() { return Ui_ShowTooltip(g_windowManager, 0, (const char*)rt3::Rdata(0x5c87a8), 3, 0, -1); }
 // A network message's handler gets the packet (+8) when it has one (+0xc).
 template <typename P, typename Fn> int32_t NetMsg_Forward(uint8_t* m, Fn handler) {
     if (F<int32_t>(m, 0xc) > 0) handler(F<P>(m, 8));
@@ -217,7 +217,7 @@ void __fastcall CarTypes_AnnounceNew(Collection* c) {
         if (F<int32_t>(e, 0x105) != F<uint16_t>(World(), 0xd) || F<int32_t>(e, 0x41) != 2) continue;
         int32_t player = Obj_Get25(World());
         if (!CarType_Available(e, 0, Obj_Get21(World()), player)) continue;
-        World_AddNamedEntry(World(), 0, (const char*)0x5c87a8, 5, 0, F<int32_t>(e, 0x126), -1, -1, -1);
+        World_AddNamedEntry(World(), 0, (const char*)rt3::Rdata(0x5c87a8), 5, 0, F<int32_t>(e, 0x126), -1, -1, -1);
     }
 }
 RT3_REPLACE(0x41e010, CarTypes_AnnounceNew);
@@ -356,8 +356,8 @@ uint32_t __fastcall CarType_ForCargo(uint8_t* o) {
             if (CarType_Available(e, 0, 0, 0) && !strcmp((const char*)e + 0x111, name))
                 return Collection_IdAt(types, 0, i, 0);
         }
-        if (crt::stricmp(name, (const char*)0x5c9974)) return first;
-        memcpy(name, (const void*)0x5c9968, 10);
+        if (crt::stricmp(name, (const char*)rt3::Rdata(0x5c9974))) return first;
+        memcpy(name, (const void*)rt3::Rdata(0x5c9968), 10);
     }
 }
 RT3_REPLACE(0x41e500, CarType_ForCargo);
@@ -504,10 +504,10 @@ RT3_NOINLINE void __fastcall CargoTypes_MarkAvailable(Collection* c) {
             if (!linked) continue;
         }
         const char* name = (const char*)ind + 4;
-        if (!crt::stricmp((const char*)0x5c9378, name)) barracks = 1;
-        if (!crt::stricmp((const char*)0x5c8de0, name)) {
+        if (!crt::stricmp((const char*)rt3::Rdata(0x5c9378), name)) barracks = 1;
+        if (!crt::stricmp((const char*)rt3::Rdata(0x5c8de0), name)) {
             for (int32_t j = 0; j < Collection_Count(c); ++j)
-                if (!crt::stricmp((const char*)Collection_Get(c, 0, Collection_IdAt(c, 0, j, 0)) + 4, (const char*)0x5c99c0))
+                if (!crt::stricmp((const char*)Collection_Get(c, 0, Collection_IdAt(c, 0, j, 0)) + 4, (const char*)rt3::Rdata(0x5c99c0)))
                     flags[Collection_IdAt(c, 0, j, 0)] = 1;
             continue;
         }
@@ -551,7 +551,7 @@ void __fastcall CargoTypes_Load(Collection* c) {
     F<uint16_t>(c, 0x8a) = 0;
     F<uint16_t>(c, 0x8c) = 0;
     char pattern[0x100];
-    FormatText(pattern, (const char*)0x5c9a08, (const char*)0x5c9a10, 0, 0, 0, 0, 0, 0, 0);
+    FormatText(pattern, (const char*)rt3::Rdata(0x5c9a08), (const char*)rt3::Rdata(0x5c9a10), 0, 0, 0, 0, 0, 0, 0);
     int32_t n = 0;
     WIN32_FIND_DATAA fd;
     HANDLE h = (((HANDLE(__stdcall*)(const char*, WIN32_FIND_DATAA*))imp::FindFirstFileA))(pattern, &fd);
@@ -577,8 +577,8 @@ void __fastcall CargoTypes_Load(Collection* c) {
             }
     for (int32_t k = 0; k < n; ++k) {
         char path[0x200];
-        FormatText(path, (const char*)0x5c8730, (const char*)0x5c9a10, names[k], 0, 0, 0, 0, 0, 0);
-        FILE* f = ((FILE*)crt::fopen(path, (const char*)0x5c9678));
+        FormatText(path, (const char*)rt3::Rdata(0x5c8730), (const char*)rt3::Rdata(0x5c9a10), names[k], 0, 0, 0, 0, 0, 0);
+        FILE* f = ((FILE*)crt::fopen(path, (const char*)rt3::Rdata(0x5c9678)));
         if (!f) continue;
         auto rd = [&](void* p, size_t sz) { crt::fread(p, 1, sz, f); };
         uint8_t rec[0xd0] = {};
@@ -604,17 +604,17 @@ void __fastcall CargoTypes_Load(Collection* c) {
         F<uint32_t>(r, 0x3e) = id;
         F<float>(r, 0x52) = (float)((double)F<float>(r, 0x1c) / Fl_202(0x5c99f8) * D(0x5c8570) / D(0x5c99e8) + D(0x5c8770));
         const char* nm = (const char*)rec + 4;
-        if (!crt::stricmp(nm, (const char*)0x5c99f0)) {
+        if (!crt::stricmp(nm, (const char*)rt3::Rdata(0x5c99f0))) {
             F<uint16_t>(c, 0x8a) = (uint16_t)id;
             r[0x48] = 1;
             r[0x46] = 1;
         }
-        if (!crt::stricmp(nm, (const char*)0x5c99d8)) {
+        if (!crt::stricmp(nm, (const char*)rt3::Rdata(0x5c99d8))) {
             F<uint16_t>(c, 0x88) = (uint16_t)id;
             r[0x47] = 1;
             r[0x46] = 1;
         }
-        if (!crt::stricmp(nm, (const char*)0x5c99d0)) {
+        if (!crt::stricmp(nm, (const char*)rt3::Rdata(0x5c99d0))) {
             F<uint16_t>(c, 0x8c) = (uint16_t)id;
             r[0x49] = 1;
             r[0x46] = 1;
@@ -657,15 +657,15 @@ specials:
     for (int32_t k = 0; k < 0x35; ++k) F<int32_t>(c, 0x9a + k * 4) = -1;
     for (int32_t i = 0; i < Collection_Count(c); ++i) {
         auto name = [&]() { return (const char*)Collection_Get(c, 0, Collection_IdAt(c, 0, i, 0)) + 4; };
-        if (!crt::stricmp(name(), (const char*)0x5c99f0)) {
+        if (!crt::stricmp(name(), (const char*)rt3::Rdata(0x5c99f0))) {
             F<uint32_t>(c, 0x92) = Collection_IdAt(c, 0, i, 0);
             F<int32_t>(c, 0x9a + Collection_IdAt(c, 0, i, 0) * 4) = 1;
         }
-        if (!crt::stricmp(name(), (const char*)0x5c99d8)) {
+        if (!crt::stricmp(name(), (const char*)rt3::Rdata(0x5c99d8))) {
             F<uint32_t>(c, 0x8e) = Collection_IdAt(c, 0, i, 0);
             F<int32_t>(c, 0x9a + Collection_IdAt(c, 0, i, 0) * 4) = 0;
         }
-        if (!crt::stricmp(name(), (const char*)0x5c99d0)) {
+        if (!crt::stricmp(name(), (const char*)rt3::Rdata(0x5c99d0))) {
             F<uint32_t>(c, 0x96) = Collection_IdAt(c, 0, i, 0);
             F<int32_t>(c, 0x9a + Collection_IdAt(c, 0, i, 0) * 4) = 2;
         }

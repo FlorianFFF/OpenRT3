@@ -233,7 +233,7 @@ uint32_t Message479(const char* text) {
 // The name prompt (string 0x5c87a8, the colour / portrait picker 0x4e2320 /
 // 0x4e1fa0) editing name in place.
 void NamePrompt479(char* name) {
-    Dialog_RunMessage((const char*)0x5c87a8, 9, 0xbf800000, 0xbf800000, 0x4e2320,
+    Dialog_RunMessage((const char*)rt3::Rdata(0x5c87a8), 9, 0xbf800000, 0xbf800000, 0x4e2320,
                       (void(__fastcall*)(uint8_t*, int, uint32_t, uint32_t, uint32_t, float))0x4e1fa0, 0, BitsF(0x3e2aaaab),
                       (uint32_t)(uintptr_t)name, 0x1e, 0, nullptr, nullptr, 0, 0, nullptr, 0);
 }
@@ -298,7 +298,7 @@ RT3_NOINLINE int32_t __fastcall FacePicker_OnClick(uint8_t* w, uint32_t* ev) {
             const char* name = (const char*)Collection_Get(table(), 0, Collection_IdAt(table(), 0, (uint32_t)(idx - 0x29), 0));
             StrCopyN((char*)p + 0xc47, name, 0x1e);
             crt::sprintf(buf, name + 0x40);
-        } else crt::sprintf(buf, (const char*)0x5d0ab0, idx);
+        } else crt::sprintf(buf, (const char*)rt3::Rdata(0x5d0ab0), idx);
         Window_SendEvent5(w, 0, 0x70, 0x3f1f, (uint32_t)(uintptr_t)buf, 0, 0);
         return 0;
     }
@@ -819,12 +819,12 @@ RT3_NOINLINE void __fastcall Ledger_Init(uint8_t* w, int, int32_t tab, int32_t y
     }
     auto pack = [] { return g_pack; };
     F<uint8_t*>(w, 0xe55) = Pack_AcquireFont(pack(), 0, 8);
-    F<uint8_t*>(w, 0xb29) = Pack_AcquireNamed(pack(), 0, (const char*)0x5c9f98);
-    F<uint8_t*>(w, 0xb31) = Pack_AcquireNamed(pack(), 0, (const char*)0x5d10ac);
-    F<uint8_t*>(w, 0xb25) = Pack_AcquireNamed(pack(), 0, (const char*)0x5d0f04);
+    F<uint8_t*>(w, 0xb29) = Pack_AcquireNamed(pack(), 0, (const char*)rt3::Rdata(0x5c9f98));
+    F<uint8_t*>(w, 0xb31) = Pack_AcquireNamed(pack(), 0, (const char*)rt3::Rdata(0x5d10ac));
+    F<uint8_t*>(w, 0xb25) = Pack_AcquireNamed(pack(), 0, (const char*)rt3::Rdata(0x5d0f04));
     char buf[0x100];
     for (int32_t i = 0; i < 0x29; ++i) {
-        crt::sprintf(buf, (const char*)0x5d0ab0, i);
+        crt::sprintf(buf, (const char*)rt3::Rdata(0x5d0ab0), i);
         F<uint8_t*>(w, 0x761 + i * 4) = Pack_AcquireNamed(pack(), 0, buf);
     }
     for (int32_t j = 0; j < Collection_Count(F<Collection*>(pack(), 0x429b4)); ++j) {
@@ -836,11 +836,11 @@ RT3_NOINLINE void __fastcall Ledger_Init(uint8_t* w, int, int32_t tab, int32_t y
     for (int32_t k = 0; k < Collection_Count(g_cargoTypes); ++k) {
         Collection* cargo = g_cargoTypes;
         uint8_t* rec = (uint8_t*)Collection_Get(cargo, 0, Collection_IdAt(cargo, 0, k, 0));
-        FormatText(buf, (const char*)0x5d01bc, (const char*)rec + 4, 0, 0, 0, 0, 0, 0, 0);
-        if (!NameTable_ContainsName(pack(), 0, buf, 0, 0)) FormatText(buf, (const char*)0x5d10a0, 0, 0, 0, 0, 0, 0, 0, 0);
+        FormatText(buf, (const char*)rt3::Rdata(0x5d01bc), (const char*)rec + 4, 0, 0, 0, 0, 0, 0, 0);
+        if (!NameTable_ContainsName(pack(), 0, buf, 0, 0)) FormatText(buf, (const char*)rt3::Rdata(0x5d10a0), 0, 0, 0, 0, 0, 0, 0, 0);
         F<uint8_t*>(w, 0xb35 + k * 4) = Pack_AcquireNamed(pack(), 0, buf);
     }
-    Window_Load(w, 0, BitsF(0x3deccccd), BitsF(0x3c8f5c29), (const char*)0x5d1094);
+    Window_Load(w, 0, BitsF(0x3deccccd), BitsF(0x3c8f5c29), (const char*)rt3::Rdata(0x5d1094));
     Window_SendEvent5(w, 0, 0x7a, 0x3ee4, 0x4e1cd0, 0, 0);
     Window_SendEvent5(w, 0, 0x7a, 0x3ef4, 0x4e1d00, 0, 0);
     Window_SendEvent5(w, 0, 0x7a, 0x3ee5, 0x4e1d30, 0, 0);
@@ -1083,7 +1083,7 @@ RT3_NOINLINE void __fastcall CompanyOverview_Draw(uint8_t* p, int, float x, floa
         rowY = y;
         for (int32_t i = 0; i < 5; ++i) {
             if (!pass) {
-                FormatText(line, (const char*)0x5d1128, GetString(labels[i]), 0, 0, 0, 0, 0, 0, 0);
+                FormatText(line, (const char*)rt3::Rdata(0x5d1128), GetString(labels[i]), 0, 0, 0, 0, 0, 0, 0);
                 Font_DrawTextBox(F<uint8_t*>(p, 0xe55), 0, line, colX, rowY, colW, BitsF(0x3cd4fdf4), 0xff000000, 2, 1, 2, 1.0f);
             } else {
                 switch (i) {
@@ -1510,7 +1510,7 @@ RT3_NOINLINE void __fastcall CompanyTrains_Draw(uint8_t* p, int, float x, float 
             Font_DrawTextBox(F<uint8_t*>(p, 0xe55), 0, buf, cxv, rowY, BitsF(wd), BitsF(0x3d2c0831), color, 3, 0, 2, 1.0f);
         };
         auto percent = [&](uint32_t off) {
-            crt::sprintf(buf, (const char*)0x5d0b18, Ftol((double)F<float>(t, off) * D(0x5c85d8)));
+            crt::sprintf(buf, (const char*)rt3::Rdata(0x5d0b18), Ftol((double)F<float>(t, off) * D(0x5c85d8)));
         };
         Num_Format(buf, 8, (double)age, 10, 1, 0, 0);
         cell(colX, 0x3d23d70a);
@@ -1661,7 +1661,7 @@ RT3_NOINLINE void __fastcall CompanyIndustries_Draw(uint8_t* p, int, float x, fl
         Font_DrawTextBox(F<uint8_t*>(p, 0xe55), 0, buf, colX, rowY, BitsF(widths[3]), BitsF(0x3d2c0831), color, 3, 0, 2, 1.0f);
         auto figure = [&](double(__fastcall * get)(void*, int, int32_t)) {
             if (Obj_StateKindIs4(b))
-                FormatText(buf, g_language == 1 ? (const char*)0x5ca2b4 : GetString(0xe4), 0, 0, 0, 0, 0, 0, 0, 0);
+                FormatText(buf, g_language == 1 ? (const char*)rt3::Rdata(0x5ca2b4) : GetString(0xe4), 0, 0, 0, 0, 0, 0, 0, 0);
             else
                 Num_Format(buf, 1, (double)Ftol(get(b, 0, 1)), 10, 1, 0, 0);
         };
@@ -1963,7 +1963,7 @@ RT3_NOINLINE void __fastcall CompanyReport_Draw(uint8_t* w, int, float x, float 
             } else {
                 int32_t kind = ReportRowInt(row, 0xa);
                 if (kind == -1) text[0] = 0;
-                else if (yr == 0x232a && !ReportRowByte(row, 0x13)) strcpy(text, g_language == 1 ? (const char*)0x5ca2b4 : GetString(0xe4));
+                else if (yr == 0x232a && !ReportRowByte(row, 0x13)) strcpy(text, g_language == 1 ? (const char*)rt3::Rdata(0x5ca2b4) : GetString(0xe4));
                 else {
                     float v = (float)Company_Stat(co, 0, kind, yr);
                     Num_Format(text, ReportRowInt(row, 0x18), (double)v, 10, 1, 0, 0);

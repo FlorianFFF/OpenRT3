@@ -683,13 +683,13 @@ RT3_NOINLINE void Language_Select() {
         { 0x411, 0x5d21fc }, { 0x415, 0x5d2204 }, { 0x419, 0x5d21f4 }, { 0x40e, 0x5d220c },
     };
     uint16_t id = (imp::GetUserDefaultLangID)();
-    const char* name = (const char*)0x5d21c4;
-    if ((id & 0x3ff) == 0xa && id >= 0x40a && id <= 0x500a) name = (const char*)0x5d21bc; // all Spanish variants
+    const char* name = (const char*)rt3::Rdata(0x5d21c4);
+    if ((id & 0x3ff) == 0xa && id >= 0x40a && id <= 0x500a) name = (const char*)rt3::Rdata(0x5d21bc); // all Spanish variants
     for (const Entry& e : table)
         if (e.id == id) name = (const char*)e.name;
     strcpy(f.lang, name);
     char path[0x17];
-    memcpy(path, (const void*)0x5d21a4, sizeof path);
+    memcpy(path, (const void*)rt3::Rdata(0x5d21a4), sizeof path);
     if (FileExists(path)) {
         int fd = crt::open(path, 0x8000, 0);
         int n = crt::read(fd, f.buf, 0x12c);
@@ -700,7 +700,7 @@ RT3_NOINLINE void Language_Select() {
         if (strlen(f.buf) >= 2) strcpy(f.lang, f.buf);
     }
     char lng[0x190];
-    FormatText(lng, (const char*)0x5d2188, f.lang, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr);
+    FormatText(lng, (const char*)rt3::Rdata(0x5d2188), f.lang, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr);
     if (FileExists(lng)) String_Assign((char**)0x6d3c90, f.lang);
 }
 RT3_REPLACE(0x518fa0, Language_Select);
@@ -715,7 +715,7 @@ RT3_NOINLINE void FreeLanguageStrings() {
 RT3_REPLACE(0x5193d0, FreeLanguageStrings);
 
 RT3_NOINLINE const char* __fastcall GetString(int32_t id) {
-    if (id == 1) return (const char*)0x5c9ce8; // "\n"
+    if (id == 1) return (const char*)rt3::Rdata(0x5c9ce8); // "\n"
     int32_t lang = g_language;
     const char* s;
     switch (lang) {

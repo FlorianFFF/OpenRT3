@@ -602,7 +602,7 @@ RT3_REPLACE(0x540de0, Vec_Cross);
 // 0x540e30. Texture constructor: links itself at the head of the global
 // list 0xccbb2c (count 0xccbb30). Returns the previous head.
 RT3_NOINLINE uint32_t __fastcall Texture_Construct(uint8_t* s, int, uint8_t flag) {
-    crt::sprintf((char*)s + 0x13, (const char*)0x5c87a8);
+    crt::sprintf((char*)s + 0x13, (const char*)rt3::Rdata(0x5c87a8));
     uint8_t* e = g_engine;
     s[4] = 0;
     F<uint32_t>(s, 0xd8) = F<uint32_t>(e, 0x114736);
@@ -1066,7 +1066,7 @@ RT3_NOINLINE int32_t __fastcall Texture_LoadTga(uint8_t* tex, int, int32_t id, u
         uint32_t* p = (uint32_t*)((uint8_t*)pix + off);
         uint32_t* end = (uint32_t*)((uint8_t*)p + W * 4);
         if (bpp != 0x20 && bpp != 0x18) {
-            Fatal_Exit((const char*)0x5dd8b0);
+            Fatal_Exit((const char*)rt3::Rdata(0x5dd8b0));
             continue;
         }
         int32_t rest = bytes * left;
@@ -1293,7 +1293,7 @@ RT3_REPLACE(0x5428c0, Texture_SaveJpeg);
 
 // 0x542b30. Writes image 0 as an uncompressed 32-bit TGA (top-down when asked).
 void __fastcall Texture_SaveTga(uint8_t* t, int, const char* path, int32_t topDown) {
-    void* f = crt::fopen(path, (const char*)0x5ca334);
+    void* f = crt::fopen(path, (const char*)rt3::Rdata(0x5ca334));
     if (!f) return;
     uint8_t hdr[0x14] = {};
     hdr[2] = 2;
@@ -1421,7 +1421,7 @@ RT3_REPLACE(0x542d50, Texture_LoadDds);
 // 0x542f50. Appends texture t's first image as a JPEG (Texture_SaveJpeg) to file
 // path; returns where it starts, 0 when the file can't be opened.
 RT3_NOINLINE int32_t __fastcall Texture_AppendJpeg(uint8_t* t, int, const char* path, uint32_t withAlpha, int32_t quality) {
-    void* f = crt::fopen(path, (const char*)0x5dd8f4);
+    void* f = crt::fopen(path, (const char*)rt3::Rdata(0x5dd8f4));
     if (!f) return 0;
     crt::fseek(f, 0, 2);
     int32_t pos = crt::ftell(f);
@@ -1627,11 +1627,19 @@ RT3_NOINLINE int32_t __fastcall Texture_Upload(uint8_t* t, int, void* dev, uint8
     int32_t w = F<int32_t>(img, 8), h = F<int32_t>(img, 0xc);
     for (int32_t i = first, k = 0; i < n; ++i, ++k) {
         uint8_t* e = F<uint8_t*>(t, 0xa0 + i * 4);
+        // BUGFIX, ALTERED FROM THE ORIGINAL (game-breaking bug: crash). Texture_Load removes an
+        // image that fails to load, which empties its slot and lowers the count +4 but leaves
+        // the hole, while these loops walk slots 0 .. count - 1 as if packed: the original reads
+        // through the empty slot (with the dev menu's "no compressed textures" switch and a new
+        // display mode the game crashed, docs/known_bugs.md). An empty slot ends the levels here
+        // and is skipped below. The original has no check:
+        //     if (F<int32_t>(e, 8) != w || F<int32_t>(e, 0xc) != h) break;
+        if (!e) break;
         if (F<int32_t>(e, 8) != w || F<int32_t>(e, 0xc) != h) break;
         h >>= 1;
         w >>= 1;
         void* surf;
-        if (((int32_t(__stdcall*)(void*, uint32_t, void**))(*(void***)*tex)[0xf])(*tex, (uint32_t)k, &surf)) Fatal_Exit((const char*)0x5dd900);
+        if (((int32_t(__stdcall*)(void*, uint32_t, void**))(*(void***)*tex)[0xf])(*tex, (uint32_t)k, &surf)) Fatal_Exit((const char*)rt3::Rdata(0x5dd900));
         struct { int32_t pitch; void* bits; } lr;
         ((int32_t(__stdcall*)(void*, void*, const void*, uint32_t))(*(void***)surf)[9])(surf, &lr, nullptr, 0);
         uint8_t* src = F<uint8_t*>(F<uint8_t*>(t, 0xa0 + i * 4), 0x22);
@@ -1641,6 +1649,9 @@ RT3_NOINLINE int32_t __fastcall Texture_Upload(uint8_t* t, int, void* dev, uint8
     }
     for (int32_t j = 0; j < t[4]; ++j) {
         uint8_t* e = F<uint8_t*>(t, 0xa0 + j * 4);
+        // BUGFIX, ALTERED FROM THE ORIGINAL (game-breaking bug: crash, see above). The original:
+        //     if (!e[0x20]) continue;
+        if (!e) continue;
         if (!e[0x20]) continue;
         if (F<void*>(e, 0x2a)) crt::free(F<void*>(e, 0x2a));
         if (F<void*>(F<uint8_t*>(t, 0xa0 + j * 4), 0x26)) crt::free(F<void*>(F<uint8_t*>(t, 0xa0 + j * 4), 0x26));
@@ -1690,7 +1701,7 @@ RT3_REPLACE(0x5438d0, Texture_SetPixels);
 RT3_NOINLINE uint8_t* __fastcall Texture_InitMemory(uint8_t* t, int, void* pixels, int32_t w, int32_t h, uint8_t flag) {
     if (!pixels) pixels = crt::malloc((uint32_t)(w * h * 4));
     Texture_Construct(t, 0, flag);
-    crt::sprintf((char*)t + 0x13, (const char*)0x5dd924);
+    crt::sprintf((char*)t + 0x13, (const char*)rt3::Rdata(0x5dd924));
     if (!F<void*>(t, 0xa0)) {
         t[0x94] = 1;
         t[0x96] = 0;
@@ -1713,15 +1724,15 @@ uint8_t* __fastcall Mouse_Construct(uint8_t* m, int, void* hwnd, void* inst) {
     F<int32_t>(m, 0x15) = 0;
     F<int32_t>(m, 0x11) = 0;
     F<int32_t>(m, 0x1d) = 0;
-    if (((int32_t(__stdcall*)(void*, uint32_t, const void*, void**, void*))0x58bc30)(inst, 0x800, (const void*)0x5dd974,
+    if (((int32_t(__stdcall*)(void*, uint32_t, const void*, void**, void*))0x58bc30)(inst, 0x800, (const void*)rt3::Rdata(0x5dd974),
                                                                                       (void**)m, nullptr) < 0)
         Fatal_Exit(GetString(0x47));
     void* di = F<void*>(m, 0);
-    if (((int32_t(__stdcall*)(void*, const void*, void**, void*))Vt(di)[0xc / 4])(di, (const void*)0x5dd934,
+    if (((int32_t(__stdcall*)(void*, const void*, void**, void*))Vt(di)[0xc / 4])(di, (const void*)rt3::Rdata(0x5dd934),
                                                                                     (void**)(m + 4), nullptr) < 0)
         Fatal_Exit(GetString(0x48));
     void* dev = F<void*>(m, 4);
-    if (((int32_t(__stdcall*)(void*, const void*))Vt(dev)[0x2c / 4])(dev, (const void*)0x5e1b34) < 0)
+    if (((int32_t(__stdcall*)(void*, const void*))Vt(dev)[0x2c / 4])(dev, (const void*)rt3::Rdata(0x5e1b34)) < 0)
         Fatal_Exit(GetString(0x49));
     dev = F<void*>(m, 4);
     if (((int32_t(__stdcall*)(void*, void*, uint32_t))Vt(dev)[0x34 / 4])(dev, hwnd, 5) < 0) Fatal_Exit(GetString(0x4a));

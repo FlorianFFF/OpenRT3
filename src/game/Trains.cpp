@@ -268,7 +268,7 @@ static void Prod_Image(uint32_t id, float x, float y, const char* imb, const cha
     F<uint32_t>(d, 0x2f) = 0x800;
     F<uint16_t>(d, 0x5f) = 0;
     int32_t found = NameTable_ContainsName(g_pack, 0, imb, 0, nullptr);
-    String_Assign(&F<char*>(d, 0x43), found ? imb : (const char*)0x5d0194);
+    String_Assign(&F<char*>(d, 0x43), found ? imb : (const char*)rt3::Rdata(0x5d0194));
     String_Assign(&F<char*>(d, 0x3f), tip ? tip : GetString(tipId));
     uint8_t* w = (uint8_t*)crt::operator_new(0x111);
     w = w ? Scrollbar_Construct(w, 0, d) : nullptr;
@@ -983,7 +983,7 @@ RT3_NOINLINE void __fastcall BuildingView_DrawIncomeTable(uint8_t* b, int32_t ki
                     case 6: v = (float)Obj_Remaining(b, 0, c - 1); break;
                     }
                 }
-                if (r <= 2) crt::sprintf(text, (const char*)0x5d0104, (double)v);
+                if (r <= 2) crt::sprintf(text, (const char*)rt3::Rdata(0x5d0104), (double)v);
                 else Num_FormatSimple(text, 0xb, (double)v, 0xb);
                 bool red;
                 if (r == 5) {
@@ -1113,7 +1113,7 @@ RT3_NOINLINE void __fastcall Industry_DrawProduction(uint8_t* o, int, float x, f
     }
     bool farm = ((uint8_t*)Obj_Ref3cc(o))[0x123] || Prod_KindIs(o, 0x5d0218) || Prod_KindIs(o, 0x5d020c) || Prod_KindIs(o, 0x5d0200);
     auto fertilized = [] {
-        uint32_t f = Table_FindByName(g_cargoTypes, 0, (const char*)0x5d01e8);
+        uint32_t f = Table_FindByName(g_cargoTypes, 0, (const char*)rt3::Rdata(0x5d01e8));
         return F<int32_t>(hook::As<uint8_t*>(g_cargoTypes), 0x16e + f * 4) != 0;
     };
     if (nA && !farm) {
@@ -1172,7 +1172,7 @@ RT3_NOINLINE void __fastcall Industry_DrawProduction(uint8_t* o, int, float x, f
             lx = colC;
             colC = (float)((double)colC + Fl_207(0x5d01c4));
             ly = rowC;
-            Prod_Format(name, (const char*)0x5d01bc, (const char*)(e + 0x30), nullptr);
+            Prod_Format(name, (const char*)rt3::Rdata(0x5d01bc), (const char*)(e + 0x30), nullptr);
             link = F<uint32_t>(e, 0x44);
             double v = (double)own * F<float>(e, 0x48);
             if (!type[0x32]) {
@@ -1213,7 +1213,7 @@ RT3_NOINLINE void __fastcall Industry_DrawProduction(uint8_t* o, int, float x, f
                 if (nA > 3 && inputs == 5) rowA = (float)((double)rowA - Fl_207(0x5ce500));
             } else if (inputs > 2)
                 rowA = (float)((double)rowA + Fl_207(0x5d0058));
-            Prod_Format(name, (const char*)0x5d01bc, (const char*)(e + 8), nullptr);
+            Prod_Format(name, (const char*)rt3::Rdata(0x5d01bc), (const char*)(e + 8), nullptr);
             link = F<uint32_t>(e, 0x1c);
             Prod_Num(num, 1, (double)own * F<float>(e, 4));
             const char* nm = LocalizeName((const char*)(e + 8));
@@ -1224,7 +1224,7 @@ RT3_NOINLINE void __fastcall Industry_DrawProduction(uint8_t* o, int, float x, f
             lx = colB;
             colB = (float)((double)colB + Fl_207(0x5d01c4));
             ly = rowB;
-            Prod_Format(name, (const char*)0x5d01bc, (const char*)(e + 8), nullptr);
+            Prod_Format(name, (const char*)rt3::Rdata(0x5d01bc), (const char*)(e + 8), nullptr);
             link = F<uint32_t>(e, 0x1c);
             Prod_Num(num, 1, (double)own * F<float>(e, 4));
             uint8_t* recipe = F<uint8_t*>(type, 0x37);
@@ -1278,18 +1278,18 @@ RT3_NOINLINE void __fastcall Industry_DrawProduction(uint8_t* o, int, float x, f
         // The input's own ingredients: "= a + b ..." to its left.
         lx = (float)((double)lx - D(0x5d0180));
         if (mixed && nA > 3) lx = (float)((double)lx + Fl_207(0x5d017c));
-        Prod_Label(id, lx, ly, 0x3d000000, 0, 3, (const char*)0x5d0178);
+        Prod_Label(id, lx, ly, 0x3d000000, 0, 3, (const char*)rt3::Rdata(0x5d0178));
         ++id;
         uint8_t* s = e + 0x30;
         for (int32_t j = 0; j < F<int32_t>(e, 0x2c); ++j, s += 0x1c) {
             if (j > 0) {
                 lx = (float)((double)lx - D(0x5d0170));
-                Prod_Label(id, lx, ly, 0x3d000000, 0, 3, (const char*)0x5ca2b8);
+                Prod_Label(id, lx, ly, 0x3d000000, 0, 3, (const char*)rt3::Rdata(0x5ca2b8));
                 ++id;
             }
             lx = (float)((double)lx - D(0x5c9ba0));
             if (mixed && nA > 3) lx = (float)((double)lx + Fl_207(0x5d0168));
-            Prod_Format(name, (const char*)0x5d01bc, (const char*)s, nullptr);
+            Prod_Format(name, (const char*)rt3::Rdata(0x5d01bc), (const char*)s, nullptr);
             link = F<uint32_t>(s, 0x14);
             Prod_Num(num, 1, (double)own * F<float>(s, 0x18));
             const char* nm = LocalizeName((const char*)s);
@@ -1319,7 +1319,7 @@ RT3_NOINLINE void __fastcall Industry_DrawProduction(uint8_t* o, int, float x, f
             char a[0x100], b[0x100];
             Prod_Num(a, 1, (double)(float)F<int32_t>(kind, 0x141) * F<float>(o, 0x27e + i * 4));
             Prod_Num(b, 1, (double)(float)F<int32_t>(kind, 0x141) * F<float>(o, 0x28a + i * 4));
-            Prod_Format(num, (const char*)0x5cfda8, a, b);
+            Prod_Format(num, (const char*)rt3::Rdata(0x5cfda8), a, b);
             Prod_Label(id, lx, labelY, 0x3d000000, 3, 2, num);
             ++id;
             float iy = py;
@@ -1339,12 +1339,12 @@ RT3_NOINLINE void __fastcall Industry_DrawProduction(uint8_t* o, int, float x, f
         char a[0x100], b[0x100];
         Prod_Num(a, 1, (double)(float)F<int32_t>(kind, 0x141) * F<float>(o, 0x286));
         Prod_Num(b, 1, (double)(float)F<int32_t>(kind, 0x141) * F<float>(o, 0x292));
-        Prod_Format(num, (const char*)0x5cfda8, a, b);
+        Prod_Format(num, (const char*)rt3::Rdata(0x5cfda8), a, b);
         Prod_Label(id, lx, ly, 0x3d000000, 3, 3, num);
         ++id;
         float ix = (float)((double)x + Fl_207(0x5d011c));
         float iy = (float)((double)y + Fl_207(0x5d0118));
-        Prod_Image(id, ix, iy, (const char*)0x5d0138, nullptr, 0xe90, 0x40000000);
+        Prod_Image(id, ix, iy, (const char*)rt3::Rdata(0x5d0138), nullptr, 0xe90, 0x40000000);
         ++id;
         uint32_t link = F<uint16_t>(hook::As<uint8_t*>(g_cargoTypes), 0x8c);
         const char* t = GetString(0xe90);

@@ -494,9 +494,9 @@ uint8_t* __fastcall CompanyListDialog_Construct(uint8_t* w) {
     F<uint32_t>(w, 0) = 0x5d0914;
     g_6cfe70 = w;
     F<int32_t>(w, 0x78) = -1;
-    hook::As<uint8_t*>(g_6cfe74) = Pack_AcquireNamed(g_pack, 0, (const char*)0x5c9f98);
+    hook::As<uint8_t*>(g_6cfe74) = Pack_AcquireNamed(g_pack, 0, (const char*)rt3::Rdata(0x5c9f98));
     hook::As<uint8_t*>(g_6cfe78) = Pack_AcquireFont(g_pack, 0, 3);
-    Window_Load(w, 0, 0.0f, 0.0f, (const char*)0x5d0920);
+    Window_Load(w, 0, 0.0f, 0.0f, (const char*)rt3::Rdata(0x5d0920));
     PickerDialog_Setup(w, 0x2ee1, 0x2ee2, 0x2ee3, 0x2ee4, g_6cfe7c);
     CompanyList_Fill(w);
     return w;
@@ -555,7 +555,7 @@ RT3_NOINLINE void __fastcall Obj_ShowMessageDialog(uint32_t id) {
     if (!F<int32_t>(g_app, 0x277)) return;
     g_6cfe80 = id;
     g_6cfe88 = Pack_AcquireFont(g_pack, 0, 2);
-    uint32_t r = Dialog_RunMessage((const char*)0x5c87a8, 10, 0xbf800000, 0xbf800000, 0,
+    uint32_t r = Dialog_RunMessage((const char*)rt3::Rdata(0x5c87a8), 10, 0xbf800000, 0xbf800000, 0,
                                    (void(__fastcall*)(uint8_t*, int, uint32_t, uint32_t, uint32_t, float))0x4c73c0, 0x4c72f0, 0.5f, 0, 0x1e, 0, nullptr,
                                    nullptr, 0, 0, nullptr, 0);
     Pack_Release(g_pack, 0, hook::As<void*>(g_6cfe88));
@@ -588,7 +588,7 @@ int32_t __fastcall CreditsScreen_HandleEvent(uint8_t* d, int, uint32_t* msg) {
         F<uint32_t>(d, 0x3ed70) |= 1u << (r & 31);
         char frame[0x204];
         char* file = frame + 4;
-        FormatText(file, (const char*)0x5d05a8, *(const char* const*)(0x621f30 + r * 4), 0, 0, 0, 0, 0, 0, 0);
+        FormatText(file, (const char*)rt3::Rdata(0x5d05a8), *(const char* const*)(0x621f30 + r * 4), 0, 0, 0, 0, 0, 0, 0);
         const float vol = (float)((double)F<float>(g_engine, 0x114702) * D(0x5c8640));
         Music_SetVolume(g_6cfea0, 0, vol);
         void* digital = (void*)(uintptr_t)Sound_Get2c(g_sound);
@@ -762,12 +762,12 @@ uint8_t* __fastcall CreditsWindow_Construct(uint8_t* w) {
     F<uint32_t>(w, 0) = 0x5d099c;
     F<int32_t>(w, 0x3ed6c) = 0;
     g_6cfe8c = w;
-    Window_Load(w, 0, 0.0f, 0.0f, (const char*)0x5d09f8);
+    Window_Load(w, 0, 0.0f, 0.0f, (const char*)rt3::Rdata(0x5d09f8));
     Obj_Incc60(g_windowManager);
     typedef int(__cdecl * Sprintf)(char*, const char*, ...);
     char line[0xbb0];
     for (int32_t i = 1; i <= 0x1f; ++i) {
-        crt::sprintf(line, (const char*)0x5d09ec, i);
+        crt::sprintf(line, (const char*)rt3::Rdata(0x5d09ec), i);
         F<uint8_t*>(w, 0x78 + (i - 1) * 8) = Pack_AcquireNamed(g_pack, 0, line);
         F<uint32_t>(w, 0x7c + (i - 1) * 8) = 0;
     }
@@ -779,14 +779,14 @@ uint8_t* __fastcall CreditsWindow_Construct(uint8_t* w) {
     F<int32_t>(w, 0x170) = g_6cfea8;
     F<uint32_t>(w, 0x178) = 0;
     Ticker_PickNext(w);
-    uint8_t* f = ((uint8_t*)crt::fopen((const char*)0x5d09d0, (const char*)0x5c89e8));
+    uint8_t* f = ((uint8_t*)crt::fopen((const char*)rt3::Rdata(0x5d09d0), (const char*)rt3::Rdata(0x5c89e8)));
     if (!f) {
         Message_Show(GetString(0x107), 1, 0);
         return w;
     }
     F<int32_t>(w, 0x3ed6c) = 0;
     while (!(f[0xc] & 0x10) && F<int32_t>(w, 0x3ed6c) < 0xfa) {
-        crt::fscanf(f, (const char*)0x5d09c8, line);
+        crt::fscanf(f, (const char*)rt3::Rdata(0x5d09c8), line);
         uint8_t* rec = w + F<int32_t>(w, 0x3ed6c) * 0x404;
         if (line[0] == '*') {
             char digit[0xc] = {};
@@ -795,7 +795,7 @@ uint8_t* __fastcall CreditsWindow_Construct(uint8_t* w) {
             memmove(line, line + 2, strlen(line + 2) + 1);
         } else
             F<int32_t>(rec, 0x584) = 1;
-        if (line[0] == '-') crt::sprintf((char*)rec + 0x184, (const char*)0x5d09c4);
+        if (line[0] == '-') crt::sprintf((char*)rec + 0x184, (const char*)rt3::Rdata(0x5d09c4));
         else StrCopyN((char*)rec + 0x184, line, 1000);
         ++F<int32_t>(w, 0x3ed6c);
     }
@@ -803,7 +803,7 @@ uint8_t* __fastcall CreditsWindow_Construct(uint8_t* w) {
     g_6cfe90 = Pack_AcquireFont(g_pack, 0, 0x13);
     g_6cfe94 = Pack_AcquireFont(g_pack, 0, 4);
     g_6cfe98 = Pack_AcquireFont(g_pack, 0, 0xf);
-    g_6cfe9c = Pack_AcquireNamed(g_pack, 0, (const char*)0x5d09b8);
+    g_6cfe9c = Pack_AcquireNamed(g_pack, 0, (const char*)rt3::Rdata(0x5d09b8));
     Window_SendEvent5(w, 0, 0x7a, 0xedb, 0x4c7ba0, 0, 0);
     F<uint32_t>(w, 0x3ed70) = 0;
     if (g_sound && Sound_Is3D(g_sound)) {
@@ -1010,7 +1010,7 @@ RT3_NOINLINE void __fastcall Dialog_Setup(uint8_t* w, int, const char* text, int
         py = FBits((float)(D(0x5d0a90) - (double)r1 * Fl(0x5d0a98)));
     }
     if (BitsF(py) <= D(0x5c8918)) py = 0x3ca3d70a;
-    Window_Load(w, 0, BitsF(wx), BitsF(py), (const char*)0x5d0a7c);
+    Window_Load(w, 0, BitsF(wx), BitsF(py), (const char*)rt3::Rdata(0x5d0a7c));
     float r1 = (float)(rows - 1);
     float extra = (float)((double)r1 * Fl(0x5d0a9c));
     Widget_SetRect(w, 0, BitsF(0xbf800000), BitsF(0xbf800000), BitsF(0xbf800000), (float)((double)extra + F<float>(w, 0x11)));
@@ -1052,7 +1052,7 @@ RT3_NOINLINE void __fastcall Dialog_Setup(uint8_t* w, int, const char* text, int
         float fi = (float)(i + 1);
         F<uint32_t>(s, 7) = 0x3c23d70a;
         F<float>(s, 0xb) = (float)((double)fi * Fl(0x5d0a9c) + D(0x5c9cb0) - D(0x5cab60));
-        String_Assign(&F<char*>(s, 0x43), (const char*)0x5d0a68);
+        String_Assign(&F<char*>(s, 0x43), (const char*)rt3::Rdata(0x5d0a68));
         F<uint16_t>(s, 0x5f) = 1;
         uint8_t* b = (uint8_t*)crt::operator_new(0x111);
         b = b ? Scrollbar_Construct(b, 0, s) : nullptr;
@@ -1182,7 +1182,7 @@ RT3_NOINLINE void __fastcall Dialog_Setup(uint8_t* w, int, const char* text, int
                 F<float>(b, 7) = (float)((double)maxW * D(0x5ca180) + D(0x5d0a48));
                 F<float>(b, 0xf) = (float)((double)maxW + Fl(0x5d0a44));
                 if (F<int32_t>(w, 0x88)) F<uint32_t>(b, 0x85) = 0x3f0;
-                String_Assign(&F<char*>(b, 0x43), (const char*)0x5d0a30);
+                String_Assign(&F<char*>(b, 0x43), (const char*)rt3::Rdata(0x5d0a30));
                 b[0x29] = 0x24;
                 F<int32_t>(b, 0x6b) = F<int32_t>(w, 0x8c) ? 2 : 0;
                 F<int32_t>(b, 0x67) = F<int32_t>(w, 0x8c) ? 3 : 1;
@@ -1262,7 +1262,7 @@ RT3_NOINLINE void __fastcall Dialog_Setup(uint8_t* w, int, const char* text, int
         F<float>(tv, 0x6f) = (float)(rowH / D(0x5ca2d0));
         F<float>(tv, 0x7f) = (float)((double)(bump + 0xe3) / D(0x5ca2d0));
         F<float>(tv, 0x97) = (float)((double)(bump + 0xe7) / D(0x5ca2d0));
-        String_Assign(&F<char*>(tv, 0x43), (const char*)0x5d0a10);
+        String_Assign(&F<char*>(tv, 0x43), (const char*)rt3::Rdata(0x5d0a10));
         uint8_t* b = (uint8_t*)crt::operator_new(0x1ea);
         b = b ? TreeView_Construct(b, 0, tv) : nullptr;
         Window_AddChild(w, 0, b, 0);
@@ -1374,13 +1374,13 @@ uint8_t* __fastcall PortraitDialog_Construct(uint8_t* d) {
     Widget_SetVtblRet(d);
     F<uint32_t>(d, 0) = 0x5d0ac4;
     g_cityDialog = d;
-    Status_SetMessage(g_windowManager, 0, (const char*)0x5c87a8);
+    Status_SetMessage(g_windowManager, 0, (const char*)rt3::Rdata(0x5c87a8));
     g_6cff88 = Pack_AcquireFont(g_pack, 0, 3);
     g_6cff8c = Pack_AcquireFont(g_pack, 0, 2);
     g_6cff90 = Pack_AcquireFont(g_pack, 0, 1);
     for (int32_t i = 0; i < 0x29; ++i) {
         char name[0x40];
-        crt::sprintf(name, (const char*)0x5d0ab0, i);
+        crt::sprintf(name, (const char*)rt3::Rdata(0x5d0ab0), i);
         ((uint8_t**)0x6cfed0)[i] = Pack_AcquireNamed(g_pack, 0, name);
     }
     F<int32_t>(d, 0x84) = -1;
@@ -1421,7 +1421,7 @@ void __fastcall PlayerList_DrawRowCb(void*, int32_t slot, float x, float y, floa
     char* text = frame + 8;
     char* num = frame + 0x108;
     Num_Format(num, 1, (double)(slot + 1), 10, 1, 0, 0);
-    FormatText(text, (const char*)0x5d0ad4, GetString(0xe01), num, kind, 0, 0, 0, 0, 0);
+    FormatText(text, (const char*)rt3::Rdata(0x5d0ad4), GetString(0xe01), num, kind, 0, 0, 0, 0, 0);
     row = g_world + 0x69d8 + slot * 9;
     strcat(text, GetString(row[1] ? 0xbb5 : 0xbb6));
     row = g_world + 0x69d8 + slot * 9;

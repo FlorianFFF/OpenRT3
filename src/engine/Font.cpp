@@ -466,7 +466,7 @@ RT3_NOINLINE int32_t __fastcall Text_HitTest(void** font, int, float px, float p
         int32_t tall = r.bottom - r.top;
         if (i == lineStart) {
             HitRect s = { 0, 0, boxW, boxH };
-            HitMeasure(font, (const char*)0x5cbbb8, &s, format);
+            HitMeasure(font, (const char*)rt3::Rdata(0x5cbbb8), &s, format);
             oneLine = s.bottom - s.top;
         }
         uint8_t wrap = 0;
@@ -581,7 +581,7 @@ void __fastcall Font_LoadFromPack(uint8_t* t) {
     char num[0x10], name[0x20];
     const char* numStr = Num_Format(num, 8, (double)width, 10, 1, 0, 0);
     uint8_t* rec = FontRec(F<int32_t>(t, 0xc));
-    FormatText(name, (const char*)0x5ddc68, F<const char*>(rec, 8), numStr, 0, 0, 0, 0, 0, 0);
+    FormatText(name, (const char*)rt3::Rdata(0x5ddc68), F<const char*>(rec, 8), numStr, 0, 0, 0, 0, 0, 0);
     uint8_t* bf = Pack_AcquireNamed(pack, 0, name);
     F<uint8_t*>(t, 0x18) = bf;
     auto glyph = [&](int32_t c) { return (uint8_t*)Table_Entry(F<uint8_t*>(t, 0x18), 0, c); };
@@ -1265,7 +1265,7 @@ RT3_REPLACE(0x552900, Glyph_QueueRotated);
 // bundled libjpeg: *width / *height get its size and the 24-bit pixels come back
 // in a new buffer (null when the file can't be opened).
 uint8_t* __fastcall Jpeg_Load(const char* path, int32_t* width, int32_t* height, int32_t offset) {
-    void* f = crt::fopen(path, (const char*)0x5c9678);
+    void* f = crt::fopen(path, (const char*)rt3::Rdata(0x5c9678));
     if (!f) return nullptr;
     if (offset) crt::fseek(f, offset, 0);
     struct {
@@ -1312,7 +1312,7 @@ int32_t __fastcall PackSrc_Read(uint8_t* buf, int32_t n) {
             fild pos
             mov eax, total
             fidiv dword ptr [eax]
-            mov eax, 0x5c8c28
+            lea eax, g_rt3Rdata[0xc28]
             fmul dword ptr [eax]
             call Rt3_Ftol
             mov pct, eax
@@ -1501,7 +1501,7 @@ void __fastcall Terrain_Save(uint8_t* t, int, int32_t s, const char* name, int32
     char path[0x130];
     strcpy(path, name);
     StripExtension(path);
-    strcat(path, F<int32_t>(g_engine, 0x11471a) ? (const char*)0x5dd274 : (const char*)0x5dd27c);
+    strcat(path, F<int32_t>(g_engine, 0x11471a) ? (const char*)rt3::Rdata(0x5dd274) : (const char*)rt3::Rdata(0x5dd27c));
     Terrain_SaveTexture(t, 0, path, F<int32_t>(g_engine, 0x11471a), quality);
     StreamWriteU32(s, 0x2af9);
     uint32_t version = 0xbba;

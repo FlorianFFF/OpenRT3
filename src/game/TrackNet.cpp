@@ -563,12 +563,12 @@ static void Track_EndModel(uint8_t* t, int32_t kind, const char* model) {
 // Bridge pieces by their span byte +0x252 (10..18, even only).
 static const char* Track_BridgeModel(uint8_t span) {
     switch ((uint32_t)span - 10) {
-    case 0: return (const char*)0x5cb048;
-    case 1: return (const char*)0x5cff00;
-    case 2: return (const char*)0x5d0000;
-    case 4: return (const char*)0x5cffc0;
-    case 6: return (const char*)0x5cff80;
-    case 8: return (const char*)0x5cff40;
+    case 0: return (const char*)rt3::Rdata(0x5cb048);
+    case 1: return (const char*)rt3::Rdata(0x5cff00);
+    case 2: return (const char*)rt3::Rdata(0x5d0000);
+    case 4: return (const char*)rt3::Rdata(0x5cffc0);
+    case 6: return (const char*)rt3::Rdata(0x5cff80);
+    case 8: return (const char*)rt3::Rdata(0x5cff40);
     }
     return nullptr;
 }
@@ -594,12 +594,12 @@ static void TrackNet_FitNeighbour(Collection* net, uint8_t* t, uint32_t id, uint
 // Unpowered bridge pieces by their span byte +0x252 (10..18, even only).
 static const char* Track_BridgeModelOff(uint8_t span) {
     switch ((uint32_t)span - 10) {
-    case 0: return (const char*)0x5cb0e8;
-    case 1: return (const char*)0x5cfee0;
-    case 2: return (const char*)0x5cffe0;
-    case 4: return (const char*)0x5cffa0;
-    case 6: return (const char*)0x5cff60;
-    case 8: return (const char*)0x5cff20;
+    case 0: return (const char*)rt3::Rdata(0x5cb0e8);
+    case 1: return (const char*)rt3::Rdata(0x5cfee0);
+    case 2: return (const char*)rt3::Rdata(0x5cffe0);
+    case 4: return (const char*)rt3::Rdata(0x5cffa0);
+    case 6: return (const char*)rt3::Rdata(0x5cff60);
+    case 8: return (const char*)rt3::Rdata(0x5cff20);
     }
     return nullptr;
 }
@@ -2566,7 +2566,7 @@ RT3_NOINLINE void __fastcall TrackNet_ShowStatus(uint8_t* t, int, uint32_t piece
     }
     if (count > 0) strcpy(crossing, GetString(0x2e8));
     else crossing[0] = 0;
-    if (count > 1) memcpy(crossing + strlen(crossing), (const void*)0x5cfe58, 5);
+    if (count > 1) memcpy(crossing + strlen(crossing), (const void*)rt3::Rdata(0x5cfe58), 5);
     int32_t cost = Ftol(F<float>(t, 0x1d1));
     char note[0x4b0], costText[0x64], line[0x12c], tip[0x7c4], extra[0x190];
     note[0] = 0, costText[0] = 0;
@@ -2576,8 +2576,8 @@ RT3_NOINLINE void __fastcall TrackNet_ShowStatus(uint8_t* t, int, uint32_t piece
         if (!F<uint8_t>(g_newGame, 0x82) && !F<int32_t>(g_world, 0x4aef))
             FormatText(line, GetString(0x2e9), costText, 0, 0, 0, 0, 0, 0, 0);
         else {
-            FormatText(line, (const char*)0x5c87a8, 0, 0, 0, 0, 0, 0, 0, 0);
-            FormatText(costText, (const char*)0x5c87a8, 0, 0, 0, 0, 0, 0, 0, 0);
+            FormatText(line, (const char*)rt3::Rdata(0x5c87a8), 0, 0, 0, 0, 0, 0, 0, 0);
+            FormatText(costText, (const char*)rt3::Rdata(0x5c87a8), 0, 0, 0, 0, 0, 0, 0, 0);
         }
         extra[0] = 0;
         if (t[0xd8]) {
@@ -2603,7 +2603,7 @@ RT3_NOINLINE void __fastcall TrackNet_ShowStatus(uint8_t* t, int, uint32_t piece
         crt::sprintf(line, costText);
     strcat(line, crossing);
     strcat(line, note);
-    const char* text = haveTip ? tip : (const char*)0x5c87a8;
+    const char* text = haveTip ? tip : (const char*)rt3::Rdata(0x5c87a8);
     if (focus && !line[0] && F<int32_t>(g_world, 0x4aab) && !F<int32_t>(t, 0x118) &&
         Collection_IsValid(g_companies, 0, (uint32_t)Obj_Get21(hook::As<void*>(g_world))) &&
         Obj_Company21(hook::As<void*>(g_world))) {
@@ -3826,7 +3826,7 @@ finishRun:
         const int32_t cost = Ftol(Tracks_TotalCost(net, 0, (uint32_t)company));
         fr.i(0xdc) = cost;
         if (build) {
-            DebugLog((const char*)0x5cfe78, cost, -1234, -1234, -1234, -1234, -1234, -1234, -1234, -1234);
+            DebugLog((const char*)rt3::Rdata(0x5cfe78), cost, -1234, -1234, -1234, -1234, -1234, -1234, -1234, -1234);
             Tracks_ApplyUpgrades(net, 0, (uint32_t)company, cost);
         }
         fr.f(0x98) = (float)fr.i(0xdc);
@@ -3869,7 +3869,7 @@ RT3_NOINLINE void __fastcall TrackNet_EndBuild(Collection* net) {
     Obj_FreeList1c9(net);
     F<uint32_t>(b, 0x169) = 0xbf800000;
     F<int32_t>(b, 0x131) = -1;
-    Ui_ShowTooltip(g_windowManager, 0, (const char*)0x5c87a8, 1, 0, -1);
+    Ui_ShowTooltip(g_windowManager, 0, (const char*)rt3::Rdata(0x5c87a8), 1, 0, -1);
 }
 RT3_REPLACE(0x4a00b0, TrackNet_EndBuild);
 
@@ -4637,17 +4637,17 @@ RT3_NOINLINE void __fastcall Track_Propagate(Collection* nodes, int, uint8_t* t,
                 Group_ReplaceModel(t, 0, tA9c[v251]);
             Track_SetProps(t, 0, 2, 0xff, (uint8_t)v251, flag);
         } else if (kind == 3) {
-            Group_ReplaceModel(t, 0, (const char*)0x5cb168);
+            Group_ReplaceModel(t, 0, (const char*)rt3::Rdata(0x5cb168));
             uint8_t* n = (uint8_t*)Obj_Node206(t);
-            if (n && F<int32_t>((uint8_t*)Obj_Node206(t), 0x226) != 3) Group_ReplaceModel((uint8_t*)Obj_Node206(t), 0, (const char*)0x5cb138);
+            if (n && F<int32_t>((uint8_t*)Obj_Node206(t), 0x226) != 3) Group_ReplaceModel((uint8_t*)Obj_Node206(t), 0, (const char*)rt3::Rdata(0x5cb138));
             n = (uint8_t*)Obj_Node20a(t);
-            if (n && F<int32_t>((uint8_t*)Obj_Node20a(t), 0x226) != 3) Group_ReplaceModel((uint8_t*)Obj_Node20a(t), 0, (const char*)0x5cb138);
+            if (n && F<int32_t>((uint8_t*)Obj_Node20a(t), 0x226) != 3) Group_ReplaceModel((uint8_t*)Obj_Node20a(t), 0, (const char*)rt3::Rdata(0x5cb138));
         } else if (kind == 1) {
             if (flag) {
                 if (v219 != 2) Group_ReplaceModel(t, 0, tA74[v219]);
                 else if (const char* m = Track_BridgeModel(t[0x252])) Group_ReplaceModel(t, 0, m);
                 ends = 1;
-                Track_EndModel(t, 1, (const char*)0x5cb138);
+                Track_EndModel(t, 1, (const char*)rt3::Rdata(0x5cb138));
             }
             Track_SetProps(t, 0, 1, (uint8_t)v219, 0xff, flag);
             mark(t);
@@ -4671,16 +4671,16 @@ RT3_NOINLINE void __fastcall Track_Propagate(Collection* nodes, int, uint8_t* t,
                         Track_SetProps(n, 0, kind, 0xff, (uint8_t)v251, flag);
                     }
                 } else if (kind == 3) {
-                    Group_ReplaceModel(n, 0, (const char*)0x5cb168);
+                    Group_ReplaceModel(n, 0, (const char*)rt3::Rdata(0x5cb168));
                     uint8_t* m = (uint8_t*)Obj_Node206(n);
-                    if (m && F<int32_t>((uint8_t*)Obj_Node206(n), 0x226) != 3) Group_ReplaceModel((uint8_t*)Obj_Node206(n), 0, (const char*)0x5cb138);
+                    if (m && F<int32_t>((uint8_t*)Obj_Node206(n), 0x226) != 3) Group_ReplaceModel((uint8_t*)Obj_Node206(n), 0, (const char*)rt3::Rdata(0x5cb138));
                     m = (uint8_t*)Obj_Node20a(n);
-                    if (m && F<int32_t>((uint8_t*)Obj_Node20a(n), 0x226) != 3) Group_ReplaceModel((uint8_t*)Obj_Node20a(n), 0, (const char*)0x5cb138);
+                    if (m && F<int32_t>((uint8_t*)Obj_Node20a(n), 0x226) != 3) Group_ReplaceModel((uint8_t*)Obj_Node20a(n), 0, (const char*)rt3::Rdata(0x5cb138));
                 } else if (kind == 1 && (dir || v219 != -1)) {
                     if (flag) {
                         if (v219 != 2) {
                             Group_ReplaceModel(n, 0, tA74[v219]);
-                            Track_EndModel(n, 1, (const char*)0x5cb138);
+                            Track_EndModel(n, 1, (const char*)rt3::Rdata(0x5cb138));
                         } else {
                             if (const char* m = Track_BridgeModel(n[0x252])) Group_ReplaceModel(n, 0, m);
                             ++ends;
@@ -4715,15 +4715,15 @@ RT3_NOINLINE void __fastcall TrackNet_IdleModels(Collection* net, int, uint8_t* 
     const char* const* tA54 = (const char* const*)0x621a54;
     int32_t kind = F<int32_t>(t, 0x226);
     if (kind == 3) {
-        Group_ReplaceModel(t, 0, (const char*)0x5cb180);
+        Group_ReplaceModel(t, 0, (const char*)rt3::Rdata(0x5cb180));
         uint8_t* n = (uint8_t*)Obj_Node206(t);
         if (n && F<int32_t>((uint8_t*)Obj_Node206(t), 0x226) != 3) {
-            Group_ReplaceModel((uint8_t*)Obj_Node206(t), 0, (const char*)0x5cb150);
+            Group_ReplaceModel((uint8_t*)Obj_Node206(t), 0, (const char*)rt3::Rdata(0x5cb150));
             Track_Resolve((uint8_t*)Obj_Node206(t), 0, 0);
         }
         n = (uint8_t*)Obj_Node20a(t);
         if (n && F<int32_t>((uint8_t*)Obj_Node20a(t), 0x226) != 3) {
-            Group_ReplaceModel((uint8_t*)Obj_Node20a(t), 0, (const char*)0x5cb150);
+            Group_ReplaceModel((uint8_t*)Obj_Node20a(t), 0, (const char*)rt3::Rdata(0x5cb150));
             Track_Resolve((uint8_t*)Obj_Node20a(t), 0, 0);
         }
         return;
@@ -4754,7 +4754,7 @@ RT3_NOINLINE void __fastcall TrackNet_IdleModels(Collection* net, int, uint8_t* 
         if (t[0x219] != 2) {
             uint32_t hb;
             memcpy(&hb, &h, 4);
-            Track_SetMode(t, 0, 0xa, (const char*)0x5cb150, hb, 0, b, 1, -1, -1, 0, 0);
+            Track_SetMode(t, 0, 0xa, (const char*)rt3::Rdata(0x5cb150), hb, 0, b, 1, -1, -1, 0, 0);
         }
         return;
     }

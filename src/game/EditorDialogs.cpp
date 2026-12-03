@@ -283,7 +283,7 @@ static uint8_t* SetupToggle_Add(uint8_t* d, int32_t idx, float x, float y, float
     F<uint16_t>(def, 0) = (uint16_t)(idx + base);
     F<uint16_t>(def, 5) = style;
     F<uint8_t*>(def, 0x47) = d;
-    String_Assign(&F<char*>(def, 0x43), (const char*)0x5d0ae0);
+    String_Assign(&F<char*>(def, 0x43), (const char*)rt3::Rdata(0x5d0ae0));
     F<int32_t>(def, 0x6b) = 5;
     F<int32_t>(def, 0x67) = 6;
     uint8_t* b = (uint8_t*)crt::operator_new(0xe8);
@@ -354,7 +354,7 @@ RT3_NOINLINE void __fastcall NewGameDialog_CountRows(uint8_t* w) {
         char sa[0x20], sb[0x20], text[0x70];
         char* s2 = Num_Format(sb, 1, (double)b, 10, 1, 0, 0);
         char* s1 = Num_Format(sa, 1, (double)a, 10, 1, 0, 0);
-        FormatText(text, (const char*)0x5cfda8, s1, s2, 0, 0, 0, 0, 0, 0);
+        FormatText(text, (const char*)rt3::Rdata(0x5cfda8), s1, s2, 0, 0, 0, 0, 0, 0);
         Window_SendEvent5(w, 0, 0x6f, id, (uint32_t)(uintptr_t)text, 0, 0);
     };
     line(0x5a6f, noHuman, n);
@@ -487,7 +487,7 @@ void __fastcall InflationTable_DrawCb(void*, int, float x, float y, float w, flo
             Num_Format(num, 8, (double)year, 10, 1, 0, 0);
             FormatText(text, GetString(0x419), num, 0, 0, 0, 0, 0, 0, 0);
             Font_DrawTextBox(g_6cff8c, 0, text, (float)((double)x + Fl(0x5d0b20)), row, w, BitsF(0x3ce147ae), 0xffffffff, 2, 0, 0, 1.0f);
-            crt::sprintf(text, (const char*)0x5d0b18, Ftol((double)level * Fl(0x5c8c28) + D(0x5c86b8)));
+            crt::sprintf(text, (const char*)rt3::Rdata(0x5d0b18), Ftol((double)level * Fl(0x5c8c28) + D(0x5c86b8)));
             Font_DrawTextBox(g_6cff8c, 0, text, (float)((double)x - Fl(0x5d0b20) - D(0x5d0b10)), row, w, BitsF(0x3ce147ae), 0xffffffff, 3, 0, 0,
                              1.0f);
             row = (float)((double)row + Fl(0x5d0b08));
@@ -514,10 +514,10 @@ RT3_NOINLINE void __fastcall EditorDialog_ShowEconomy(uint8_t* w) {
         Window_SendEvent5(w, 0, 0x66, 0x5bcd + k * 2, (uint32_t)(Ftol((double)fw(0xbe2 + k * 4) * *(const double*)rt3::Rdata(0x5c87f8) + half) + 0x32), 0, 0);
     const float scale = *(const float*)rt3::Rdata(0x5c8c28);
     char buf[0x130];
-    crt::sprintf(buf, (const char*)0x5d0b18, Ftol((double)fw(0xbe2) * scale + half));
+    crt::sprintf(buf, (const char*)rt3::Rdata(0x5d0b18), Ftol((double)fw(0xbe2) * scale + half));
     Window_SendEvent5(w, 0, 0x6f, 0x5bce, (uint32_t)(uintptr_t)buf, 0, 0);
     for (int32_t k = 1; k <= 5; ++k) {
-        crt::sprintf(buf, (const char*)0x5d0b30, (double)fw(0xbe2 + k * 4) * scale + *(const double*)rt3::Rdata(0x5c85b8));
+        crt::sprintf(buf, (const char*)rt3::Rdata(0x5d0b30), (double)fw(0xbe2 + k * 4) * scale + *(const double*)rt3::Rdata(0x5c85b8));
         Window_SendEvent5(w, 0, 0x6f, 0x5bce + k * 2, (uint32_t)(uintptr_t)buf, 0, 0);
     }
     g_6cff9c = 0;
@@ -700,7 +700,7 @@ void __fastcall BuildingList_DrawRowCb(void*, int32_t id, float x, float y, floa
     const char* name = LocalizeName((const char*)b + 0x4f);
     char num[0x40], text[0x12c];
     Num_Format(num, 8, (double)F<uint16_t>(b, 0x26), 10, 1, 0, 0);
-    FormatText(text, (const char*)0x5d0b40, name, num, 0, 0, 0, 0, 0, 0);
+    FormatText(text, (const char*)rt3::Rdata(0x5d0b40), name, num, 0, 0, 0, 0, 0, 0);
     uint32_t red = 0xff, blue = 0xff;
     if (Obj_AllUnusedSomeUndefined(b))
         blue = 0xbf;
@@ -795,7 +795,7 @@ void __fastcall Setup_AddTypeRow(uint8_t* d, int, int32_t idx, float x, float y,
     F<uint32_t>(ld, 0xc3) = 0x3bf5c28f;
     F<uint32_t>(ld, 0xc7) = 0x3e0369d0;
     F<uint32_t>(ld, 0xcb) = 0x3bf5c28f;
-    String_Assign(&F<char*>(ld, 0x43), (const char*)0x5d0b48);
+    String_Assign(&F<char*>(ld, 0x43), (const char*)rt3::Rdata(0x5d0b48));
     uint8_t* list = (uint8_t*)crt::operator_new(0x1b9);
     if (list) list = ListBox_Construct(list, 0, ld);
     Window_AddChild(F<uint8_t*>(d, 0x86), 0, list, 0);
@@ -909,12 +909,12 @@ void __fastcall CityInfo_DrawCb(void*, int, float x, float y, float w, float h, 
             const int32_t kind = kKind[i];
             if (any) {
                 const int32_t count = kind == 2 ? c2 : kind == 0 ? c0 : kind == 3 ? c3 : 0;
-                crt::sprintf(cell, (const char*)0x5ca2ac, (double)(float)count);
+                crt::sprintf(cell, (const char*)rt3::Rdata(0x5ca2ac), (double)(float)count);
                 Font_DrawTextBox(g_6cff90, 0, cell, (float)((double)x - ((double)colw + colw)), row, w, rh, 0xffffffff, 3, 0, 0, 1.0f);
             }
-            crt::sprintf(cell, (const char*)0x5ca2ac, (double)Obj_ProductionRate(c, 0, kind));
+            crt::sprintf(cell, (const char*)rt3::Rdata(0x5ca2ac), (double)Obj_ProductionRate(c, 0, kind));
             Font_DrawTextBox(g_6cff90, 0, cell, (float)((double)x - colw), row, w, rh, 0xffffffff, 3, 0, 0, 1.0f);
-            crt::sprintf(cell, (const char*)0x5ca2ac, (double)Obj_ProductionRate(c, 0, kind) * level);
+            crt::sprintf(cell, (const char*)rt3::Rdata(0x5ca2ac), (double)Obj_ProductionRate(c, 0, kind) * level);
             Font_DrawTextBox(g_6cff90, 0, cell, x, row, w, rh, 0xffffffff, 3, 0, 0, 1.0f);
         }
         row = (float)((double)row + Fl(0x5d0b08));
@@ -967,7 +967,7 @@ RT3_NOINLINE void __fastcall CityEditor_Fill(uint8_t* w, int, int32_t id, int32_
     float size = *(const float*)rt3::Rdata(0x5c8904) < F<float>(c, 0x25a) ? 400.0f : F<float>(c, 0x25a);
     Window_SendEvent5(w, 0, 0x66, 0x5086, (uint32_t)Ftol((double)size + *(const double*)rt3::Rdata(0x5c86b8)), 0, 0);
     char buf[0x200], num[0x60];
-    crt::sprintf(buf, (const char*)0x5d0b18, Ftol(F<float>(c, 0x25a)));
+    crt::sprintf(buf, (const char*)rt3::Rdata(0x5d0b18), Ftol(F<float>(c, 0x25a)));
     Window_SendEvent5(w, 0, 0x6f, 0x5087, (uint32_t)(uintptr_t)buf, 0, 0);
     FormatText(buf, GetString(0xbba), Num_Format(num, 1, (double)id, 10, 1, 0, 0), 0, 0, 0, 0, 0, 0, 0);
     Window_SendEvent5(w, 0, 0x6f, 0x4a44, (uint32_t)(uintptr_t)buf, 0, 0);
@@ -1174,20 +1174,20 @@ RT3_NOINLINE void __fastcall EditorDialog_FillIndustries(uint8_t* w, int, int32_
             char a[0x60], b[0x60], text[0x700], fl[0x320];
             char* sh = Num_Format(a, 8, (double)hi, 10, 1, 0, 0);
             char* sl = Num_Format(b, 8, (double)lo, 10, 1, 0, 0);
-            FormatText(text, (const char*)0x5d0b80, name, sl, sh, 0, 0, 0, 0, 0);
+            FormatText(text, (const char*)rt3::Rdata(0x5d0b80), name, sl, sh, 0, 0, 0, 0, 0);
             fl[0] = 0;
-            if (e[0x30]) memcpy(fl + strlen(fl), (const void*)0x5d0b7c, 3);
+            if (e[0x30]) memcpy(fl + strlen(fl), (const void*)rt3::Rdata(0x5d0b7c), 3);
             if (e[0x31]) {
-                if (strlen(fl)) memcpy(fl + strlen(fl), (const void*)0x5c9f38, 3);
-                memcpy(fl + strlen(fl), (const void*)0x5cbc30, 2);
+                if (strlen(fl)) memcpy(fl + strlen(fl), (const void*)rt3::Rdata(0x5c9f38), 3);
+                memcpy(fl + strlen(fl), (const void*)rt3::Rdata(0x5cbc30), 2);
             }
             if (e[0x32]) {
-                if (strlen(fl)) memcpy(fl + strlen(fl), (const void*)0x5c9f38, 3);
-                memcpy(fl + strlen(fl), (const void*)0x5cbbe8, 2);
+                if (strlen(fl)) memcpy(fl + strlen(fl), (const void*)rt3::Rdata(0x5c9f38), 3);
+                memcpy(fl + strlen(fl), (const void*)rt3::Rdata(0x5cbbe8), 2);
             }
-            memcpy(text + strlen(text), (const void*)0x5d09c4, 2);
+            memcpy(text + strlen(text), (const void*)rt3::Rdata(0x5d09c4), 2);
             strcat(text, fl);
-            memcpy(text + strlen(text), (const void*)0x5d0b78, 2);
+            memcpy(text + strlen(text), (const void*)rt3::Rdata(0x5d0b78), 2);
             Window_SendEvent5(w, 0, 0x88, 0x5b05, (uint32_t)(uintptr_t)text, Collection_IdAt(list(), 0, (uint32_t)best, 0), 0);
             Window_SendEvent5(w, 0, 0xaf, 0x5b05, (uint32_t)row, 0xffffffff, 0);
             ++row;
@@ -1239,7 +1239,7 @@ RT3_NOINLINE void __fastcall EditorDialog_FillHouses(uint8_t* w, int, int32_t ke
             int32_t cities = Table_CountListing(g_cities, 0, Collection_IdAt(types(), 0, (uint32_t)best, 0));
             const char* name = LocalizeName((const char*)entry(best) + 0x4f);
             char num[0x60], title[0x3e0], line[0x3e8], city[0x110];
-            FormatText(title, (const char*)0x5d0b40, name, Num_Format(num, 1, (double)cities, 10, 1, 0, 0), 0, 0, 0, 0, 0, 0);
+            FormatText(title, (const char*)rt3::Rdata(0x5d0b40), name, Num_Format(num, 1, (double)cities, 10, 1, 0, 0), 0, 0, 0, 0, 0, 0);
             const char* raw = (const char*)entry(best) + 4;
             FormatText(line, GetString(0x41b), Num_Format(num, 1, (double)cities, 10, 1, 0, 0), raw, 0, 0, 0, 0, 0, 0);
             for (int32_t i = 0; i < (cities > 8 ? 8 : cities); ++i) {
@@ -1249,7 +1249,7 @@ RT3_NOINLINE void __fastcall EditorDialog_FillHouses(uint8_t* w, int, int32_t ke
                 FormatText(city, (const char*)c + 0x356, 0, 0, 0, 0, 0, 0, 0, 0);
                 strcat(line, city);
             }
-            if (cities > 8) memcpy(line + strlen(line), (const void*)0x5d0b8c, 4);
+            if (cities > 8) memcpy(line + strlen(line), (const void*)rt3::Rdata(0x5d0b8c), 4);
             Window_SendEvent5(w, 0, 0x88, 0x9c42, (uint32_t)(uintptr_t)title, Collection_IdAt(types(), 0, (uint32_t)best, 0),
                               (uint32_t)(uintptr_t)line);
             Window_SendEvent5(w, 0, 0xaf, 0x9c42, (uint32_t)row, cities ? 0xffffffffu : 0xff9f9f9fu, 0);
@@ -1727,7 +1727,7 @@ RT3_REPLACE(0x4cf530, Editor_SetTabCb);
 // language tweaks (wider controls in languages 1, 2 and 4), the title 0xf3d,
 // then selects tab (list notifications muted by +0x7c) and opens it on city.
 RT3_NOINLINE void __fastcall EditorDialog_Init(uint8_t* w, int, int32_t tab, int32_t city) {
-    Window_Load(w, 0, 0.0f, 0.0f, (const char*)0x5d0b90);
+    Window_Load(w, 0, 0.0f, 0.0f, (const char*)rt3::Rdata(0x5d0b90));
     F<int32_t>(w, 0x7c) = 0;
     F<int32_t>(w, 0x78) = tab;
     Window_SendEvent5(w, 0, 0x79, 0x4a3a, 0x4cf530, 0, 0);
@@ -1843,7 +1843,7 @@ RT3_NOINLINE void __fastcall EditorDialog_ShowRegionTypes(uint8_t* w) {
             uint8_t* c = (uint8_t*)Collection_Get(cc, 0, Collection_IdAt(cc, 0, (uint32_t)k, 0));
             if (F<int32_t>(c, 0x242) <= 0 || !F<int32_t>(c, 0x2f6) || F<int32_t>(c, 0x2f2) != i) continue;
             if (count < 8) {
-                if (count > 0) memcpy(names + strlen(names), (const void*)0x5c9f38, 3);
+                if (count > 0) memcpy(names + strlen(names), (const void*)rt3::Rdata(0x5c9f38), 3);
                 strcat(names, (const char*)c + 0x356);
             }
             ++count;
@@ -2037,26 +2037,26 @@ RT3_NOINLINE void __fastcall EngineStats_Draw(void*, int, float x, float y, floa
         case 1: Num_Format(buf, 1, (double)g_6cffc8, 10, 1, 0, 0); break;
         case 2: {
             int32_t m = cells();
-            crt::sprintf(buf, (const char*)0x5ca2ac, (double)g_6cffc8 * D(0x5c8d18) / (double)m);
+            crt::sprintf(buf, (const char*)rt3::Rdata(0x5ca2ac), (double)g_6cffc8 * D(0x5c8d18) / (double)m);
             break;
         }
-        case 3: crt::sprintf(buf, (const char*)0x5d0bc4, (double)g_6cffd4); break;
+        case 3: crt::sprintf(buf, (const char*)rt3::Rdata(0x5d0bc4), (double)g_6cffd4); break;
         case 4: {
             int32_t m = cells();
-            crt::sprintf(buf, (const char*)0x5d0bbc, (double)g_6cffc8 * D(0x5c8d18) * g_6cffd4 / (double)m);
+            crt::sprintf(buf, (const char*)rt3::Rdata(0x5d0bbc), (double)g_6cffc8 * D(0x5c8d18) * g_6cffd4 / (double)m);
             break;
         }
-        case 5: crt::sprintf(buf, (const char*)0x5d0bc4, (double)g_6cffd0); break;
+        case 5: crt::sprintf(buf, (const char*)rt3::Rdata(0x5d0bc4), (double)g_6cffd0); break;
         case 6: Num_Format(buf, 1, (double)Ftol((double)c0), 10, 1, 0, 0); break;
         case 7: Num_Format(buf, 1, (double)Ftol((double)cc - c0), 10, 1, 0, 0); break;
         case 8: {
             int32_t m = cells();
-            crt::sprintf(buf, (const char*)0x5d0104, (double)c0 * Fl(0x5c88c0) / (float)m);
+            crt::sprintf(buf, (const char*)rt3::Rdata(0x5d0104), (double)c0 * Fl(0x5c88c0) / (float)m);
             break;
         }
         case 9: {
             int32_t m = cells();
-            crt::sprintf(buf, (const char*)0x5d0104, ((double)cc - c0) * Fl(0x5c88c0) / (float)m);
+            crt::sprintf(buf, (const char*)rt3::Rdata(0x5d0104), ((double)cc - c0) * Fl(0x5c88c0) / (float)m);
             break;
         }
         }
@@ -2202,7 +2202,7 @@ void __fastcall ScenarioCheck_Draw(void*, int, float x, float y0, float w0, floa
         Collection* types = g_62b268;
         uint8_t* b = (uint8_t*)Collection_Get(types, 0, Collection_IdAt(types, 0, (uint32_t)i, 0));
         const char* name = (const char*)b + 4;
-        if (!World_LookupNamed1(g_world, 0, name) || !crt::strnicmp(name, (const char*)0x5c8f94, 4) || !crt::strnicmp(name, (const char*)0x5c8e4c, 9))
+        if (!World_LookupNamed1(g_world, 0, name) || !crt::strnicmp(name, (const char*)rt3::Rdata(0x5c8f94), 4) || !crt::strnicmp(name, (const char*)rt3::Rdata(0x5c8e4c), 9))
             continue;
         uint32_t id = Collection_IdAt(g_62b268, 0, (uint32_t)i, 0);
         if (Table_CountListing(g_cities, 0, id)) continue;
@@ -2270,7 +2270,7 @@ void __fastcall ScenarioCheck_Draw(void*, int, float x, float y0, float w0, floa
                 size_t len = strlen(report);
                 if ((int32_t)(0x7cb - len) <= 0x64) continue;
                 if ((int32_t)len > 1) {
-                    memcpy(report + len, (const void*)0x5c9ce8, 2);
+                    memcpy(report + len, (const void*)rt3::Rdata(0x5c9ce8), 2);
                     ++len;
                 } else {
                     strcpy(report, GetString(0x43b));
@@ -2332,10 +2332,10 @@ void __fastcall MapStats_DrawCb(void*, int, float x, float y, float w, float h, 
     char perCell[0x40], perLand[0x40], num[0xc8], text[0x5dc];
     const float total = (float)g_6cffb8;
     const float cells = (float)(F<int32_t>(m, 0x2159) * F<int32_t>(m, 0x2155));
-    crt::sprintf(perCell, (const char*)0x5d0c14, (double)total / cells);
+    crt::sprintf(perCell, (const char*)rt3::Rdata(0x5d0c14), (double)total / cells);
     const float total2 = (float)g_6cffb8;
     const float land = (float)g_6cffa8;
-    crt::sprintf(perLand, (const char*)0x5d0c14, (double)total2 / land);
+    crt::sprintf(perLand, (const char*)rt3::Rdata(0x5d0c14), (double)total2 / land);
     Num_Format(num, 1, (double)g_6cffb8, 10, 1, 0, 0);
     FormatText(text, GetString(0x43e), num, perCell, perLand, 0, 0, 0, 0, 0);
     const float tw = (float)((double)w - D(0x5c8758));
@@ -2407,10 +2407,10 @@ RT3_NOINLINE void __fastcall LocoStats_DrawTable(void*, int, float x, float y, f
                                           ((double)F<float>(r, 0x2d6) + F<float>(r, 0x2d2)) * D(0x5d0298),
                                       0xb);
                     break;
-                case 5: crt::sprintf(buf, (const char*)0x5d0c14, (double)F<float>(r, 0x2e2)); break;
-                case 6: crt::sprintf(buf, (const char*)0x5d0b30, (double)F<float>(r, 0x2ee) * Fl(0x5c8c28)); break;
-                case 7: crt::sprintf(buf, (const char*)0x5d0c48, (double)F<float>(r, 0x25a)); break;
-                case 8: crt::sprintf(buf, (const char*)0x5d0c48, (double)F<float>(r, 0x25e)); break;
+                case 5: crt::sprintf(buf, (const char*)rt3::Rdata(0x5d0c14), (double)F<float>(r, 0x2e2)); break;
+                case 6: crt::sprintf(buf, (const char*)rt3::Rdata(0x5d0b30), (double)F<float>(r, 0x2ee) * Fl(0x5c8c28)); break;
+                case 7: crt::sprintf(buf, (const char*)rt3::Rdata(0x5d0c48), (double)F<float>(r, 0x25a)); break;
+                case 8: crt::sprintf(buf, (const char*)rt3::Rdata(0x5d0c48), (double)F<float>(r, 0x25e)); break;
                 case 9: Num_Format(buf, 1, (double)F<int32_t>(r, 0x286), 10, 1, 0, 0); break;
                 case 10: Num_Format(buf, 1, (double)F<int32_t>(r, 0x296), 10, 1, 0, 0); break;
                 }

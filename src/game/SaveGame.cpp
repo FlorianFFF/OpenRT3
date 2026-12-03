@@ -320,13 +320,13 @@ RT3_NOINLINE void __fastcall World_SaveGame(uint8_t* w, int, const char* name, u
         if (uint8_t* dlg = g_buildingDialog) BuildingDialog_Retrack(dlg);
         if (uint8_t* tool = g_trackTool) TrackTool_Resume(tool);
         Cursor_Set(g_cursorManager, 0, cursor, 0, 0);
-        Ui_ShowTooltip(g_windowManager, 0, (const char*)0x5c87a8, 3, 0, -1);
+        Ui_ShowTooltip(g_windowManager, 0, (const char*)rt3::Rdata(0x5c87a8), 3, 0, -1);
         g_62bec8 = 0;
     };
     char path[0x130];
     {
         const char* folder = Options_SaveFolder(g_app);
-        FormatText(path, (const char*)0x5c9d00, folder, name, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr);
+        FormatText(path, (const char*)rt3::Rdata(0x5c9d00), folder, name, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr);
     }
     const Stream s = StreamOpen(path, 4, 200000, 1);
     if (s == -1) {
@@ -339,7 +339,7 @@ RT3_NOINLINE void __fastcall World_SaveGame(uint8_t* w, int, const char* name, u
     uint8_t* const block = w + 0x66be;
     Map_WritePreview(w, 0, block);
     SaveHeaderBlock(nullptr, block, s);
-    Save_LogProgress(s, (const char*)0x5ca998);
+    Save_LogProgress(s, (const char*)rt3::Rdata(0x5ca998));
     if (w[0x66c8]) ++g_62bec8;
     if (w[0x66c9]) g_62bec8 += 0x15;
     auto step = [] {
@@ -370,9 +370,9 @@ RT3_NOINLINE void __fastcall World_SaveGame(uint8_t* w, int, const char* name, u
     char picture[0x130];
     {
         const char* folder = Options_SaveFolder(g_app);
-        FormatText(picture, (const char*)0x5c9d00, folder, name, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr);
+        FormatText(picture, (const char*)rt3::Rdata(0x5c9d00), folder, name, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr);
         // The extension (last four characters) becomes "_A.tga".
-        crt::sprintf(picture + strlen(picture) - 4, (const char*)0x5ca320);
+        crt::sprintf(picture + strlen(picture) - 4, (const char*)rt3::Rdata(0x5ca320));
     }
     Map_Save(g_map, 0, s, picture);
     log(0x5ca96c);
@@ -469,7 +469,7 @@ RT3_NOINLINE void __fastcall World_SaveGame(uint8_t* w, int, const char* name, u
             step();
         }
     } else {
-        void* f = crt::fopen(path, (const char*)0x5ca330);
+        void* f = crt::fopen(path, (const char*)rt3::Rdata(0x5ca330));
         SaveHeaderBlock(f, block, 0);
         crt::fclose(f);
     }
@@ -512,14 +512,14 @@ RT3_NOINLINE int32_t __fastcall World_Load(uint8_t* w, int, const char* name, ui
     if (name) {
         FormatText(file, name, 0, 0, 0, 0, 0, 0, 0, 0);
     } else if (flags & 1) {
-        memcpy(file, (const void*)0x5ca9cc, 10);
+        memcpy(file, (const void*)rt3::Rdata(0x5ca9cc), 10);
         uint8_t* ed = g_app;
         uint8_t* lobby = g_newGame;
         const uint32_t ext = F<int32_t>(ed, 0x68) ? 0x5ca9c4 : lobby[0x82] ? 0x5ca9bc : lobby[0xc5] ? 0x5ca9b4 : 0x5ca9ac;
         memcpy(file + strlen(file), (const void*)ext, 5);
         char path[0x11c];
         const char* folder = Options_SaveFolder(g_app);
-        FormatText(path, (const char*)0x5c9d00, folder, file, 0, 0, 0, 0, 0, 0);
+        FormatText(path, (const char*)rt3::Rdata(0x5c9d00), folder, file, 0, 0, 0, 0, 0, 0);
         if (!FileExists(path)) {
             Dialog_RunMessage(GetString(0x182), 1, 0xbf800000, 0xbf800000, 0, nullptr, 0, 0.0f, 0, 0x1e, 0, nullptr, nullptr, 0, 0, nullptr, 0);
             return 0;
@@ -539,7 +539,7 @@ RT3_NOINLINE int32_t __fastcall World_Load(uint8_t* w, int, const char* name, ui
     ++g_62be6c;
     if (Options_Check1bf(g_app) || (flags & 8)) {
         StripExtension(file);
-        memcpy(file + strlen(file), (const void*)0x5ca9a4, 5);
+        memcpy(file + strlen(file), (const void*)rt3::Rdata(0x5ca9a4), 5);
         World_LoadMap(g_world, 0, (const char*)(file));
         if (done) *done = 1;
     } else {
@@ -579,7 +579,7 @@ RT3_NOINLINE void __fastcall World_Save(uint8_t* w, int, const char* name, uint3
         plain = 0;
         FormatText(file, name, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr);
     } else if (flags & 1) {
-        FormatText(file, (const char*)0x5ca9cc, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr);
+        FormatText(file, (const char*)rt3::Rdata(0x5ca9cc), nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr);
     } else if (flags & 2) {
         g_62bec4 = 0;
         FormatText(file, GetString(0x183), nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr);
@@ -609,7 +609,7 @@ RT3_NOINLINE void __fastcall World_Save(uint8_t* w, int, const char* name, uint3
         if (g_6d080c && picked) {
             char path[0x12c];
             const char* folder = Options_SaveFolder(g_app);
-            FormatText(path, (const char*)0x5c9d00, folder, file, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr);
+            FormatText(path, (const char*)rt3::Rdata(0x5c9d00), folder, file, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr);
             if (File_Exists(path)) {
                 char base[0x408], text[0x3bc];
                 strcpy(base, file);
@@ -634,7 +634,7 @@ RT3_NOINLINE void __fastcall World_Save(uint8_t* w, int, const char* name, uint3
         bool standard = false;
         for (uint32_t p = 0x621cf0; p < 0x621d30; p += 4) {
             char std_[0x408];
-            crt::sprintf(std_, (const char*)0x5ca9d8, *(const char**)p);
+            crt::sprintf(std_, (const char*)rt3::Rdata(0x5ca9d8), *(const char**)p);
             if (!crt::stricmp(file, std_)) standard = true;
         }
         if (!standard) Dialog_RunMessage(GetString(0xfd9), 1, 0xbf800000, 0xbf800000, 0, nullptr, 0, 0.0f, 0, 0x1e, 0, nullptr, nullptr, 0, 0, nullptr, 0);
@@ -668,7 +668,7 @@ RT3_NOINLINE void __fastcall World_ExportMap(uint8_t* w, int, const char* name) 
     char path[0x200];
     {
         const char* folder = Options_SaveFolder(g_app);
-        FormatText(path, (const char*)0x5c9d00, folder, name, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr);
+        FormatText(path, (const char*)rt3::Rdata(0x5c9d00), folder, name, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr);
     }
     const Stream s = StreamOpen(path, 4, 200000, 1);
     StreamWrite(s, &version, 4, 0);
@@ -823,7 +823,7 @@ RT3_NOINLINE void __fastcall World_ExportMap(uint8_t* w, int, const char* name) 
     StreamWrite(s, w + 0x4c7c, 4, 0);
     Options_Restore();
     Cursor_PopBusy(g_cursorManager);
-    Ui_ShowTooltip(g_windowManager, 0, (const char*)0x5c87a8, 3, 0, -1);
+    Ui_ShowTooltip(g_windowManager, 0, (const char*)rt3::Rdata(0x5c87a8), 3, 0, -1);
     StreamClose(s);
 }
 RT3_REPLACE(0x446240, World_ExportMap);
@@ -863,7 +863,7 @@ RT3_NOINLINE void __fastcall World_LoadMap(uint8_t* w, int, const char* name) {
     char path[0x12c];
     {
         const char* folder = Options_SaveFolder(ed());
-        FormatText(path, (const char*)0x5c9d00, folder, name, 0, 0, 0, 0, 0, 0);
+        FormatText(path, (const char*)rt3::Rdata(0x5c9d00), folder, name, 0, 0, 0, 0, 0, 0);
     }
     const Stream s = StreamOpen(path, 6, 0x30d40, 1);
     auto read = [&](void* dst, uint32_t size) { StreamRead(s, dst, size, 0, 1); };
@@ -1003,7 +1003,7 @@ RT3_NOINLINE void __fastcall World_LoadMap(uint8_t* w, int, const char* name) {
         Map_ClearCollection([] { return g_territories; });
         for (int32_t i = 0; i < count; ++i) {
             Collection* terr = g_territories;
-            const uint32_t id = StationTypes_Add(terr, 0, (const char*)0x5c87a8);
+            const uint32_t id = StationTypes_Add(terr, 0, (const char*)rt3::Rdata(0x5c87a8));
             uint8_t* r = (uint8_t*)Collection_Get(g_territories, 0, id);
             read(r + 4, 0x29);
             read(r + 0x2d, 4);
@@ -1023,7 +1023,7 @@ RT3_NOINLINE void __fastcall World_LoadMap(uint8_t* w, int, const char* name) {
         memset(rec, 0, 0x22);
         read(rec, 0x1e);
         read(rec + 0x1e, 4);
-        if (crt::stricmp((const char*)rec, (const char*)0x5c8f94) && crt::stricmp((const char*)rec, (const char*)0x5c8e4c) &&
+        if (crt::stricmp((const char*)rec, (const char*)rt3::Rdata(0x5c8f94)) && crt::stricmp((const char*)rec, (const char*)rt3::Rdata(0x5c8e4c)) &&
             Table_GetByName(g_62b268, 0, (const char*)rec))
             Map_AddRecord(F<Collection*>(w, 0x66b2), rec);
     }
@@ -1084,8 +1084,8 @@ RT3_NOINLINE void __fastcall World_LoadMap(uint8_t* w, int, const char* name) {
             memset(rec, 0, 0x22);
             read(rec, 0x1e);
             read(rec + 0x1e, 4);
-            if (crt::stricmp((const char*)rec, (const char*)0x5ca9e0) && crt::stricmp((const char*)rec, (const char*)0x5c8f94) &&
-                crt::stricmp((const char*)rec, (const char*)0x5c8e4c) && F<float>(rec, 0x1e) > Fl(0x5c8598) &&
+            if (crt::stricmp((const char*)rec, (const char*)rt3::Rdata(0x5ca9e0)) && crt::stricmp((const char*)rec, (const char*)rt3::Rdata(0x5c8f94)) &&
+                crt::stricmp((const char*)rec, (const char*)rt3::Rdata(0x5c8e4c)) && F<float>(rec, 0x1e) > Fl(0x5c8598) &&
                 Table_GetByName(g_62b268, 0, (const char*)rec))
                 Map_AddRecord(F<Collection*>(city, 0x37f), rec);
         }

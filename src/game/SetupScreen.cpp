@@ -305,7 +305,7 @@ RT3_NOINLINE void __fastcall MpSetupDialog_Show(uint8_t* w) {
     char buf[0x1f0];
     Num_Format(buf, 1, (double)F<uint16_t>(g_newGame, 0x7b), 10, 1, 0, 0);
     Window_SendEvent5(w, 0, 0x6f, 0xcf3, (uint32_t)(uintptr_t)buf, 0, 0);
-    FormatText(buf, (const char*)0x5c87a8, 0, 0, 0, 0, 0, 0, 0, 0);
+    FormatText(buf, (const char*)rt3::Rdata(0x5c87a8), 0, 0, 0, 0, 0, 0, 0, 0);
     Window_SendEvent5(w, 0, 0x6f, 0xcf4, (uint32_t)(uintptr_t)buf, 0, 0);
     Window_SendEvent5(w, 0, 0x6f, 0xcf5, (uint32_t)(uintptr_t)(g_newGame + 0x44), 0, 0);
     Num_Format(buf, 8, (double)F<uint16_t>(g_newGame, 0x77), 10, 1, 0, 0);
@@ -410,7 +410,7 @@ RT3_NOINLINE void __fastcall SetupScreen_SetMode(uint8_t* s, int, int32_t mode) 
         g_6d14b8 = list;
         if (F<int32_t>(list, 0) > 0) {
             int32_t pick = 1;
-            if (!crt::strnicmp((const char*)0x5d1670, F<const char*>(list, 8), 3) &&
+            if (!crt::strnicmp((const char*)rt3::Rdata(0x5d1670), F<const char*>(list, 8), 3) &&
                 F<int32_t>(g_6d14b8, 0) > 1)
                 pick = 2;
             g_newGame[0x10] = 1;
@@ -553,7 +553,7 @@ int32_t __fastcall SetupScreen_HandleEvent(uint8_t* s, int, uint32_t* msg) {
         case 0xbc1:
         case 0xbc8:
         case 0xdcc: return mode(0xf);
-        case 0xbc2: return Open476(1, (const char*)0x5d16a8, 0xbf8);
+        case 0xbc2: return Open476(1, (const char*)rt3::Rdata(0x5d16a8), 0xbf8);
         case 0xbc3: return mode(0x10);
         case 0xbc4:
         case 0xc86:
@@ -656,7 +656,7 @@ int32_t __fastcall SetupScreen_HandleEvent(uint8_t* s, int, uint32_t* msg) {
             }
             Section_Enter(g_cursorManager);
             Cursor_UseSystem(g_cursorManager);
-            const int32_t picked = OpenFileDialog((char*)0x6d1370, (const char*)0x5d1674, (const char*)0x5d1690);
+            const int32_t picked = OpenFileDialog((char*)0x6d1370, (const char*)rt3::Rdata(0x5d1674), (const char*)rt3::Rdata(0x5d1690));
             Cursor_PopWindowsMode(g_cursorManager);
             if (!picked) return 0;
             if (!Tga_IsPlain((const char*)0x6d1370)) {

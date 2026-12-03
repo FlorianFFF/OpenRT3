@@ -187,9 +187,9 @@ static inline void FatalError(const char* msg) { Fatal_Exit(msg); }
 // +0xc / +0x10 and initialises it (method 0x34 with 0x5c84a0). Whether both worked.
 static int32_t ComCreate(void** slot) {
     typedef HRESULT(WINAPI * CreateFn)(const void*, void*, DWORD, const void*, void**);
-    if (((CreateFn)imp::CoCreateInstance)((const void*)0x5c84e0, nullptr, 1, (const void*)0x5c84d0, slot) < 0) return 0;
+    if (((CreateFn)imp::CoCreateInstance)((const void*)rt3::Rdata(0x5c84e0), nullptr, 1, (const void*)rt3::Rdata(0x5c84d0), slot) < 0) return 0;
     void* o = *slot;
-    return ((HRESULT(__stdcall*)(void*, const void*))(*(void***)o)[0x34 / 4])(o, (const void*)0x5c84a0) >= 0 ? 1 : 0;
+    return ((HRESULT(__stdcall*)(void*, const void*))(*(void***)o)[0x34 / 4])(o, (const void*)rt3::Rdata(0x5c84a0)) >= 0 ? 1 : 0;
 }
 
 
@@ -878,7 +878,7 @@ RT3_REPLACE(0x557550, Holder_Alloc);
 // +0x14 and 0 comes back, else 1.
 RT3_NOINLINE int32_t __fastcall Config_Load(uint8_t* c, int, const char* path) {
     Holder_Alloc(c);
-    void* f = crt::fopen(path, (const char*)0x5ce2c0);
+    void* f = crt::fopen(path, (const char*)rt3::Rdata(0x5ce2c0));
     if (!f) {
         strcpy((char*)c + 0x14, GetString(0x27));
         return 0;
@@ -1009,15 +1009,15 @@ RT3_NOINLINE int32_t __fastcall Music_ReadParam(uint8_t* m) {
     uint32_t size = 0, got = 0;
     int32_t ok = 0;
     void* o = F<void*>(m, 8);
-    HRESULT hr = ((GetFn)(*(void***)o)[0x10 / 4])(o, (const void*)0x5c84a0, 0, nullptr, &size, &got, 0);
+    HRESULT hr = ((GetFn)(*(void***)o)[0x10 / 4])(o, (const void*)rt3::Rdata(0x5c84a0), 0, nullptr, &size, &got, 0);
     if (hr == (HRESULT)0x80158100) {
         void* buf = crt::operator_new(size);
         o = F<void*>(m, 8);
         F<void*>(m, 0x14) = buf;
-        if (((GetFn)(*(void***)o)[0x10 / 4])(o, (const void*)0x5c84a0, 0, buf, &size, &got, 0) >= 0) {
+        if (((GetFn)(*(void***)o)[0x10 / 4])(o, (const void*)rt3::Rdata(0x5c84a0), 0, buf, &size, &got, 0) >= 0) {
             if (got == 1) return 1;
             o = F<void*>(m, 8);
-            if (((GetFn)(*(void***)o)[0x10 / 4])(o, (const void*)0x5c84a0, 0, F<void*>(m, 0x14), &size, &got, 0) >= 0) ok = 1;
+            if (((GetFn)(*(void***)o)[0x10 / 4])(o, (const void*)rt3::Rdata(0x5c84a0), 0, F<void*>(m, 0x14), &size, &got, 0) >= 0) ok = 1;
         }
     }
     if (got < 1) {
@@ -1063,7 +1063,7 @@ RT3_NOINLINE int32_t __fastcall Music_Start(uint8_t* m) {
     Music_Shutdown(m);
     if (!F<int32_t>(m, 0)) {
         (((void(WINAPI*)(void*, void*))imp::CoInitializeEx))(nullptr, nullptr);
-        HRESULT hr = ((CreateFn)imp::CoCreateInstance)((const void*)0x5c84c0, nullptr, 1, (const void*)0x5c84b0, (void**)(m + 8));
+        HRESULT hr = ((CreateFn)imp::CoCreateInstance)((const void*)rt3::Rdata(0x5c84c0), nullptr, 1, (const void*)rt3::Rdata(0x5c84b0), (void**)(m + 8));
         if (hr < 0) {
             g_6d411c = hr;
             return 0;

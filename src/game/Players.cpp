@@ -740,7 +740,7 @@ RT3_REPLACE(0x477920, Table_ActiveIndexOf);
 void __fastcall MapView_LoadTrainFont(uint8_t* v) {
     if (!(F<uint32_t>(v, 0x33) & 0x2030000)) return;
     NameTable_PushPos(g_pack);
-    F<uint8_t*>(v, 0xaf) = Pack_AcquireNamed(g_pack, 0, (const char*)0x5c9ee8);
+    F<uint8_t*>(v, 0xaf) = Pack_AcquireNamed(g_pack, 0, (const char*)rt3::Rdata(0x5c9ee8));
     NameTable_PopPosition(g_pack);
 }
 RT3_REPLACE(0x477980, MapView_LoadTrainFont);

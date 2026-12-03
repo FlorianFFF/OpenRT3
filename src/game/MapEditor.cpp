@@ -339,7 +339,7 @@ RT3_REPLACE(0x4f6930, Overlay_ValueAt);
 void __fastcall PercentDialog_SliderCb(uint8_t* w, int32_t v) {
     if (!g_6d1334) return;
     char text[0x80];
-    crt::sprintf(text, (const char*)0x5d0b18, v);
+    crt::sprintf(text, (const char*)rt3::Rdata(0x5d0b18), v);
     Window_SendEvent5(g_6d1334, 0, 0x6f, F<uint16_t>(w, 4) + 3u, (uint32_t)(uintptr_t)text, 0, 0);
     *(int32_t*)(g_6d1334 + F<uint16_t>(w, 4) * 8 - 0x150b4) = v;
     if (!g_6d1330) Window_BalancePercentages(g_6d1334);
@@ -749,11 +749,11 @@ uint8_t* __fastcall MapEditorWindow_Construct(uint8_t* w) {
     F<int32_t>(w, 0x7c) = -1;
     for (uint32_t k = 0; k < 6; ++k) F<uint32_t>(w, 0xd8 + k * 4) = hook::Global<uint32_t>(0x622770 + k * 4);
     Map_SetWaterPreset(w, 0, g_622750);
-    Window_Load(w, 0, 0.0f, 0.0f, (const char*)0x5d1454);
+    Window_Load(w, 0, 0.0f, 0.0f, (const char*)rt3::Rdata(0x5d1454));
     g_6d1334 = w;
     MapEditor_SetTool(w, 0, g_6d1308);
     Scene_PushBusy((uint8_t*)Engine_Renderer(hook::As<void*>(g_engine)));
-    uint8_t* tex = TextureCache_Get(g_pack, 0, (const char*)0x5d1440, 0, 0, 0);
+    uint8_t* tex = TextureCache_Get(g_pack, 0, (const char*)rt3::Rdata(0x5d1440), 0, 0, 0);
     F<uint8_t*>(w, 0x1f8) = tex;
     F<uint32_t*>(w, 0x1fc) = Texture_Pixels32(tex, 0, (int32_t*)(w + 0x1e8), (int32_t*)(w + 0x1ec), 0);
     F<int32_t>(w, 0x1f0) = 0x80;

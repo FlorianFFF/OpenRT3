@@ -339,6 +339,9 @@ DIFFTEST(leaves_all) {
             if (res == 'B') r &= 0xff;
             if (res == 'W') r &= 0xffff;
             if (res == 'V' || res == 'F') r = 0;
+            // A pointer into the rewrite's copy of .rdata (a built-in text) counts as the
+            // exe address it stands for, which the original returns.
+            if (res != 'B' && res != 'W') r = rt3::ExeOf((const void*)(uintptr_t)r);
             // A fault or a timeout is input the game never gives: either one
             // compares equal (a slow loop may time out on one side before it
             // reaches the fault the other side hits), and what was written

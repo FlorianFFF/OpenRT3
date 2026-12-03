@@ -868,7 +868,7 @@ RT3_NOINLINE void __stdcall Text_ConvertTags(char* text, int32_t maxLen, int32_t
             if (encode) {
                 int32_t idx = 0;
                 for (const char* e = (const char*)0x5f3d9c; (uint32_t)e < 0x6103a1; e += 0x81, ++idx)
-                    if ((char)ToUpper(*e) == first && !crt::stricmp(tag, e)) crt::sprintf(buf, (const char*)0x5c9cd0, idx + 10000);
+                    if ((char)ToUpper(*e) == first && !crt::stricmp(tag, e)) crt::sprintf(buf, (const char*)rt3::Rdata(0x5c9cd0), idx + 10000);
             } else {
                 int32_t v = crt::atoi(tag) - 10000;
                 if (v >= 0 && v < 0x385) crt::sprintf(buf, (const char*)0x5f3d9c + v * 0x81);
@@ -894,8 +894,8 @@ RT3_NOINLINE void __stdcall Text_ConvertTags(char* text, int32_t maxLen, int32_t
     if (!found) return;
     for (int32_t i = 0; i < 6; ++i) {
         char num[0x134], name[0x124];
-        crt::sprintf(num, (const char*)0x5c9cdc, i + 20000);
-        crt::sprintf(name, (const char*)0x5c9cd4, GetString(((const int32_t*)0x620b6c)[i]));
+        crt::sprintf(num, (const char*)rt3::Rdata(0x5c9cdc), i + 20000);
+        crt::sprintf(name, (const char*)rt3::Rdata(0x5c9cd4), GetString(((const int32_t*)0x620b6c)[i]));
         if (encode) Str_Replace(text, maxLen, name, num, 1);
         else Str_Replace(text, maxLen, num, name, 1);
     }

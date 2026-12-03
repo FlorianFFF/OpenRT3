@@ -386,7 +386,7 @@ RT3_NOINLINE void __fastcall BuildingCounts_DrawTable(void*, int, float x, float
                 total = (float)((double)nf + total);
                 if (n) Num_Format(buf, 1, (double)Ftol((double)nf + D(0x5c85b8)), 10, 1, 0, 0);
                 else if (!F<int32_t>(r, 0x7ac))
-                    FormatText(buf, g_language == 1 ? (const char*)0x5ca2b4 : GetString(0xe4), 0, 0, 0, 0, 0, 0, 0, 0);
+                    FormatText(buf, g_language == 1 ? (const char*)rt3::Rdata(0x5ca2b4) : GetString(0xe4), 0, 0, 0, 0, 0, 0, 0, 0);
                 else if (F<uint16_t>(g_world, 0xd) < F<uint16_t>(r, 0x26))
                     FormatText(buf, GetString(0x44a), 0, 0, 0, 0, 0, 0, 0, 0);
                 else
@@ -489,7 +489,7 @@ void __fastcall CargoStats_Draw(void*, int, float x, float y, float, float, int3
                     }
                     sum = (float)((double)v + sum);
                     ++count;
-                    if (i <= 8) crt::sprintf(text, (const char*)0x5d0104, (double)v);
+                    if (i <= 8) crt::sprintf(text, (const char*)rt3::Rdata(0x5d0104), (double)v);
                     else Num_FormatSimple(text, 9, (double)v / D(0x5c87f8), 0xb);
                 }
                 float cw = (float)((double)widths[i] / D(0x5ca158));
@@ -498,7 +498,7 @@ void __fastcall CargoStats_Draw(void*, int, float x, float y, float, float, int3
             }
             rowY = (float)((double)rowY + D(0x5d0c50));
             if (i == 0) FormatText(text, GetString(0x44d), 0, 0, 0, 0, 0, 0, 0, 0);
-            else if (i <= 8) crt::sprintf(text, (const char*)0x5d0104, (double)sum);
+            else if (i <= 8) crt::sprintf(text, (const char*)rt3::Rdata(0x5d0104), (double)sum);
             else {
                 float n = (float)count;
                 Num_FormatSimple(text, 9, (double)sum / n / D(0x5c87f8), 0xb);
@@ -943,7 +943,7 @@ void Window_HighlightViewModesIfOpen() {
 RT3_REPLACE(0x4d44f0, Window_HighlightViewModesIfOpen);
 
 // 0x4d4500. Opens the editor panel ("EditorPanel.win", 0x6d07b4).
-void EditorPanel_Open() { Panel_Open(0x6d07b4, 0x7c, 0x5d0cb8, (const char*)0x5d0cc4, 0x1e, true); }
+void EditorPanel_Open() { Panel_Open(0x6d07b4, 0x7c, 0x5d0cb8, (const char*)rt3::Rdata(0x5d0cc4), 0x1e, true); }
 RT3_REPLACE(0x4d4500, EditorPanel_Open);
 
 // 0x4d4560. Shows effect record w+0x84 of rule w+0x78 in the rules dialog: the
@@ -1210,7 +1210,7 @@ RT3_NOINLINE uint8_t* __fastcall RulesDialog_Construct(uint8_t* w, int, uint32_t
     int32_t selPos = 0;
     F<int32_t>(w, 0x7c) = F<int32_t>(rule, 5) ? F<int32_t>(rule, 9) : 0;
     uint32_t xb = 0x3e9b851f, yb = 0x3d64b17e;
-    Window_Load(w, 0, *(float*)&xb, *(float*)&yb, (const char*)0x5d0ce0);
+    Window_Load(w, 0, *(float*)&xb, *(float*)&yb, (const char*)rt3::Rdata(0x5d0ce0));
     int32_t lang = g_language;
     if (lang == 4 || lang == 1) {
         Window_SendEvent5(w, 0, 0x78, 0x4f73, 0x12, 0, 0);
@@ -1350,7 +1350,7 @@ RT3_NOINLINE void __fastcall RulesDialog_FillConditionTypes(uint8_t* w, int, int
         char text[0x310];
         strcpy(text, (const char*)r + 8);
         if (strlen(GetString(*(const int32_t*)(r + 0x66)))) {
-            memcpy(text + strlen(text), (const void*)0x5c9ce8, 2);
+            memcpy(text + strlen(text), (const void*)rt3::Rdata(0x5c9ce8), 2);
             strcat(text, GetString(*(const int32_t*)(r + 0x66)));
         }
         Window_SendEvent5(w, 0, 0x88, 0x4fb2, (uint32_t)(uintptr_t)(r + 8), (uint32_t)best, (uint32_t)(uintptr_t)text);
@@ -1554,7 +1554,7 @@ RT3_NOINLINE uint8_t* __fastcall ConditionDialog_Construct(uint8_t* w, int, uint
     int32_t lo = F<int32_t>(r, 9);
     int32_t hi = F<int32_t>(r, 0xd);
     uint16_t w12 = F<uint16_t>(r, 0x12), w14 = F<uint16_t>(r, 0x14), w16 = F<uint16_t>(r, 0x16);
-    Window_Load(w, 0, BitsF(0x3e89eb85), BitsF(0x3e2c5f93), (const char*)0x5d0d00);
+    Window_Load(w, 0, BitsF(0x3e89eb85), BitsF(0x3e2c5f93), (const char*)rt3::Rdata(0x5d0d00));
     int32_t lang = g_language;
     if (lang == 4 || lang == 1) {
         Window_SendEvent5(w, 0, 0x78, 0x4fb1, 0x12, 0, 0);
@@ -1673,8 +1673,8 @@ void __fastcall TextTag_Pick(void*, char* out) {
         int32_t pick = 0;
         if (F<int32_t>(tags + sel * 0x81, 0x60))
             Dialog_RunMessage(GetString(0xbbd), 1, 0xbf800000, 0xbf800000, 0, nullptr, 0, 0.0f, 0, 0, 6, (const char**)variants, &pick, 1, 0, nullptr, 0);
-        if (pick) FormatText(out, (const char*)0x5d0d1c, names[sel], variants[pick], 0, 0, 0, 0, 0, 0);
-        else FormatText(out, (const char*)0x5d0d14, names[sel], 0, 0, 0, 0, 0, 0, 0);
+        if (pick) FormatText(out, (const char*)rt3::Rdata(0x5d0d1c), names[sel], variants[pick], 0, 0, 0, 0, 0, 0);
+        else FormatText(out, (const char*)rt3::Rdata(0x5d0d14), names[sel], 0, 0, 0, 0, 0, 0, 0);
         for (int32_t k = 0; k < 6; ++k) crt::free(variants[k]);
     }
     crt::free(names);
@@ -1776,10 +1776,10 @@ void __fastcall ScenarioCombos_DrawCb(void*, int, float x, float y, float w, flo
     FormatText(text, GetString(0x46f), 0, 0, 0, 0, 0, 0, 0, 0);
     bool any = false;
     auto term = [&](int32_t n, int32_t many, int32_t one) {
-        if (any) strcat(text, (const char*)0x5d0d30);
+        if (any) strcat(text, (const char*)rt3::Rdata(0x5d0d30));
         const char* label = GetString(n > 1 ? many : one);
         Num_Format(num, 1, (double)n, 10, 1, 0, 0);
-        FormatText(part, (const char*)0x5d0070, num, label, 0, 0, 0, 0, 0, 0);
+        FormatText(part, (const char*)rt3::Rdata(0x5d0070), num, label, 0, 0, 0, 0, 0, 0);
         strcat(text, part);
     };
     if (flags & 1) {
@@ -1830,7 +1830,7 @@ void __fastcall ScenarioCombos_DrawCb(void*, int, float x, float y, float w, flo
     }
     if (last || any) {
         Num_Format(totalNum, 1, (double)product, 10, 1, 0, 0);
-        FormatText(total, (const char*)0x5d0d28, totalNum, 0, 0, 0, 0, 0, 0, 0);
+        FormatText(total, (const char*)rt3::Rdata(0x5d0d28), totalNum, 0, 0, 0, 0, 0, 0, 0);
     } else {
         Num_Format(totalNum, 1, (double)product, 10, 1, 0, 0);
         FormatText(total, GetString(0x476), totalNum, 0, 0, 0, 0, 0, 0, 0);
@@ -1938,32 +1938,32 @@ RT3_NOINLINE void __fastcall RulesDialog_FillTriggers(uint8_t* w) {
         if (rec[0x53] == 1) strcpy(unit, "%");
         switch (n[4]) {
         case 0: strcpy(op, "="); break;
-        case 1: memcpy(op, (const void*)0x5d0d98, 3); break;
+        case 1: memcpy(op, (const void*)rt3::Rdata(0x5d0d98), 3); break;
         case 2: strcpy(op, ">"); break;
         case 3: strcpy(op, "<"); break;
-        case 4: memcpy(op, (const void*)0x5d0d94, 3); break;
-        case 5: memcpy(op, (const void*)0x5d0d90, 3); break;
+        case 4: memcpy(op, (const void*)rt3::Rdata(0x5d0d94), 3); break;
+        case 5: memcpy(op, (const void*)rt3::Rdata(0x5d0d90), 3); break;
         case 6: strcpy(op, GetString(0xbbe)); break;
         case 7: strcpy(op, GetString(0xbbf)); break;
         }
         sep[0] = 0;
-        if (mark[row]) memcpy(sep + strlen(sep), (const void*)0x5d0d8c, 3);
+        if (mark[row]) memcpy(sep + strlen(sep), (const void*)rt3::Rdata(0x5d0d8c), 3);
         uint8_t* next = F<uint8_t*>(n, 0x1a);
         if (next) {
-            if (next[0xd] == 0) memcpy(sep + strlen(sep), (const void*)0x5d0d84, 4);
-            else if (next[0xd] == 1) memcpy(sep + strlen(sep), (const void*)0x5d0d88, 3);
+            if (next[0xd] == 0) memcpy(sep + strlen(sep), (const void*)rt3::Rdata(0x5d0d84), 4);
+            else if (next[0xd] == 1) memcpy(sep + strlen(sep), (const void*)rt3::Rdata(0x5d0d88), 3);
         }
         int32_t kind = *(const int32_t*)(rec + 0x54);
         if (kind == 1) {
-            if (n[4] == 6 || n[4] == 7) FormatText(text, (const char*)0x5d0d5c, name, op, sep, 0, 0, 0, 0, 0);
+            if (n[4] == 6 || n[4] == 7) FormatText(text, (const char*)rt3::Rdata(0x5d0d5c), name, op, sep, 0, 0, 0, 0, 0);
             else if (F<int32_t>(n, 5)) {
                 const char* cond = (const char*)0x6103a0 + F<int32_t>(n, 9) * 0x6e;
-                FormatText(text, (const char*)0x5d0d78, name, op, cond, sep, 0, 0, 0, 0);
+                FormatText(text, (const char*)rt3::Rdata(0x5d0d78), name, op, cond, sep, 0, 0, 0, 0);
             } else {
                 char num[0x40];
                 int32_t style = type == 6 || type == 7 || type == 0x3c ? 8 : 1;
                 Num_Format(num, style, (double)F<int32_t>(n, 9), 10, 1, 0, 0);
-                FormatText(text, (const char*)0x5d0d68, name, op, unit, num, unit2, sep, 0, 0);
+                FormatText(text, (const char*)rt3::Rdata(0x5d0d68), name, op, unit, num, unit2, sep, 0, 0);
             }
         } else if (kind == 0 || kind == 2 || kind == 3) {
             char s1[0x1f4], s2[0x200], t2[0x200], num1[0x40], num2[0x40];
@@ -1971,37 +1971,37 @@ RT3_NOINLINE void __fastcall RulesDialog_FillTriggers(uint8_t* w) {
             s2[0] = 0;
             if (type == 0x4b || type == 0x4d) {
                 if (Collection_IsValid(g_territories, 0, F<uint32_t>(n, 0xe)))
-                    crt::sprintf(s1, (const char*)0x5d0d54,
+                    crt::sprintf(s1, (const char*)rt3::Rdata(0x5d0d54),
                                  (const char*)Collection_Get(g_territories, 0, F<uint32_t>(n, 0xe)) + 4);
                 else crt::sprintf(s1, GetString(0xbc0));
             }
             if (type == 0x4c || type == 0x4e || type == 0x35f || type == 0x360) {
                 if (Collection_IsValid(g_cities, 0, F<uint32_t>(n, 0xe)))
-                    crt::sprintf(s1, (const char*)0x5d0d54,
+                    crt::sprintf(s1, (const char*)rt3::Rdata(0x5d0d54),
                                  (const char*)Collection_Get(g_cities, 0, F<uint32_t>(n, 0xe)) + 0x356);
                 else crt::sprintf(s1, GetString(0xbc1));
             }
             if (type == 0x35f || type == 0x360) {
                 if (Collection_IsValid(g_cities, 0, F<uint32_t>(n, 0x12)))
-                    crt::sprintf(s2, (const char*)0x5d0d54,
+                    crt::sprintf(s2, (const char*)rt3::Rdata(0x5d0d54),
                                  (const char*)Collection_Get(g_cities, 0, F<uint32_t>(n, 0x12)) + 0x356);
                 else crt::sprintf(s2, GetString(0xbc2));
             }
             if (kind == 0) FormatText(t2, name, 0, 0, 0, 0, 0, 0, 0, 0);
             else if (kind == 2)
-                FormatText(t2, (const char*)0x5d0d48, name, Num_Format(num1, 1, (double)F<int32_t>(n, 0xe), 10, 1, 0, 0), s1, 0, 0, 0, 0, 0);
+                FormatText(t2, (const char*)rt3::Rdata(0x5d0d48), name, Num_Format(num1, 1, (double)F<int32_t>(n, 0xe), 10, 1, 0, 0), s1, 0, 0, 0, 0, 0);
             else {
                 char* b = Num_Format(num2, 1, (double)F<int32_t>(n, 0x12), 10, 1, 0, 0);
                 char* a = Num_Format(num1, 1, (double)F<int32_t>(n, 0xe), 10, 1, 0, 0);
-                FormatText(t2, (const char*)0x5d0d38, name, a, s1, b, s2, 0, 0, 0);
+                FormatText(t2, (const char*)rt3::Rdata(0x5d0d38), name, a, s1, b, s2, 0, 0, 0);
             }
             FormatText(text, GetString(F<int32_t>(n, 9) ? 0x481 : 0x480), t2, sep, 0, 0, 0, 0, 0, 0);
         }
         if (row == 0 && groups) {
             char pre[0x400];
             pre[0] = 0;
-            for (int32_t g = 0; g < groups; ++g) memcpy(pre + strlen(pre), (const void*)0x5d0d34, 2);
-            memcpy(pre + strlen(pre), (const void*)0x5d09c4, 2);
+            for (int32_t g = 0; g < groups; ++g) memcpy(pre + strlen(pre), (const void*)rt3::Rdata(0x5d0d34), 2);
+            memcpy(pre + strlen(pre), (const void*)rt3::Rdata(0x5d09c4), 2);
             strcat(pre, text);
             strcpy(text, pre);
             groups = 0;
@@ -2040,7 +2040,7 @@ RT3_NOINLINE void __fastcall RulesDialog_FillConditions(uint8_t* w) {
         case 2:
         case 4: {
             char* s = Num_Format(num, 1, (double)F<int32_t>(n, 4), 10, 1, 0, 0);
-            const char* fmt = n[8] == 4 ? GetString(0x485) : F<int32_t>(n, 4) < 0 ? (const char*)0x5d0da8 : (const char*)0x5d0d9c;
+            const char* fmt = n[8] == 4 ? GetString(0x485) : F<int32_t>(n, 4) < 0 ? (const char*)rt3::Rdata(0x5d0da8) : (const char*)rt3::Rdata(0x5d0d9c);
             FormatText(text, fmt, name, cur, s, pct, 0, 0, 0, 0);
             break;
         }
@@ -2349,7 +2349,7 @@ RT3_NOINLINE void __fastcall RulesDialog_UpdateSlot(uint8_t* w) {
         char kinds[0x1f8], text[0x3c8];
         kinds[0] = 0;
         auto sep = [&]() {
-            if (strlen(kinds)) memcpy(kinds + strlen(kinds), (const void*)0x5d0db4, 4);
+            if (strlen(kinds)) memcpy(kinds + strlen(kinds), (const void*)rt3::Rdata(0x5d0db4), 4);
         };
         if (Record_AnyKind1(r)) strcat(kinds, GetString(0x488));
         if (Record_AnyKind2(r)) {
@@ -2681,7 +2681,7 @@ RT3_NOINLINE void __fastcall EventEditor_NewEvent(uint8_t* w, int, int32_t dupli
         int32_t n = 1;
         if (Collection_Count(g_events))
             n = (int32_t)Collection_IdAt(g_events, 0, Collection_Count(g_events) - 1, 0) + 1;
-        crt::sprintf(num, (const char*)0x5c9aec, n);
+        crt::sprintf(num, (const char*)rt3::Rdata(0x5c9aec), n);
         FormatText(text, GetString(0x47a), num, 0, 0, 0, 0, 0, 0, 0);
     } else {
         if (F<int32_t>(w, 0x84) == -1) return;

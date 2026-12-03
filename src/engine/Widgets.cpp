@@ -591,7 +591,7 @@ RT3_NOINLINE void __fastcall Widget_OnLeave(uint8_t* w) {
         F<void(__fastcall*)(uint32_t, uint32_t, int32_t, int32_t, int32_t, int32_t, int32_t)>(w, 0x96)(F<uint16_t>(w, 4), 1, 0, 0, 0, -1, -1);
     uint8_t* ui = g_windowManager;
     if (F<uint8_t*>(ui, 0xc6d) == w) F<uint8_t*>(ui, 0xc6d) = nullptr;
-    Ui_ShowTooltip(g_windowManager, 0, (const char*)0x5c87a8, 1, 0, -1);
+    Ui_ShowTooltip(g_windowManager, 0, (const char*)rt3::Rdata(0x5c87a8), 1, 0, -1);
 }
 RT3_REPLACE(0x558840, Widget_OnLeave);
 
@@ -1717,7 +1717,7 @@ uint8_t* __fastcall EditBox_Load(uint8_t* w, int, int32_t) {
     F<char*>(w, 0xba) = nullptr;
     NameTable_ReadBlock(g_pack, 0, 0xbbb, &F<void*>(w, 0xba));
     if (!F<char*>(w, 0xba)) {
-        String_Assign(&F<char*>(w, 0xba), (const char*)0x5d09c4);
+        String_Assign(&F<char*>(w, 0xba), (const char*)rt3::Rdata(0x5d09c4));
     } else {
         char* old = F<char*>(w, 0xba);
         EditBox_DupText(w);

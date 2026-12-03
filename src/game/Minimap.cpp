@@ -719,7 +719,7 @@ RT3_NOINLINE void __fastcall Minimap_AddOrder(uint8_t* o, int, float x, float y)
         if (company != Obj_Get21(hook::As<void*>(g_world))) {
             uint8_t* co = (uint8_t*)Train_Company(sel());
             char buf[0x200];
-            FormatText(buf, GetString(0x250), co ? (const char*)co + 4 : (const char*)0x5c87a8, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr);
+            FormatText(buf, GetString(0x250), co ? (const char*)co + 4 : (const char*)rt3::Rdata(0x5c87a8), nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr);
             Dialog_RunMessage(buf, 1, 0xbf800000, 0xbf800000, 0, nullptr, 0, 0.0f, 0, 0x1e, 0, nullptr, nullptr, 0, 0, nullptr, 0);
             return;
         }
@@ -1282,9 +1282,9 @@ RT3_NOINLINE void __fastcall MapPointer_Place(int32_t slot, int32_t kind, float 
     uint8_t* m = mem ? ModelObj_Construct(mem) : nullptr;
     *p = m;
     int32_t h = Ftol((double)lift);
-    if (kind == 0) Building_Init(m, 0, (const char*)0x5cb244, (const char*)0x5cb244, x, z, 1, 1, 0, (uint16_t)h);
-    else if (kind == 1) Building_Init(m, 0, (const char*)0x5ce894, (const char*)0x5ce894, x, z, 1, 1, 0, (uint16_t)h);
-    else Building_Init(m, 0, (const char*)0x5ce888, (const char*)0x5ce888, x, z, 1, 0, 1, (uint16_t)h);
+    if (kind == 0) Building_Init(m, 0, (const char*)rt3::Rdata(0x5cb244), (const char*)rt3::Rdata(0x5cb244), x, z, 1, 1, 0, (uint16_t)h);
+    else if (kind == 1) Building_Init(m, 0, (const char*)rt3::Rdata(0x5ce894), (const char*)rt3::Rdata(0x5ce894), x, z, 1, 1, 0, (uint16_t)h);
+    else Building_Init(m, 0, (const char*)rt3::Rdata(0x5ce888), (const char*)rt3::Rdata(0x5ce888), x, z, 1, 0, 1, (uint16_t)h);
     float ground = (float)Terrain_HeightAtTile(g_map, 0, x, z);
     Obj_MoveToCell(*p, 0, x, z, (float)((double)ground + lift));
     SceneObj_SetScale36(*p, 0, BitsF(0x3f4ccccd));

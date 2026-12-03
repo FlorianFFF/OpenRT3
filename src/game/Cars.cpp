@@ -279,7 +279,7 @@ static inline int32_t Ftol(double v) {
 }
 
 namespace {
-int32_t Tooltip_Clear() { return Ui_ShowTooltip(g_windowManager, 0, (const char*)0x5c87a8, 3, 0, -1); }
+int32_t Tooltip_Clear() { return Ui_ShowTooltip(g_windowManager, 0, (const char*)rt3::Rdata(0x5c87a8), 3, 0, -1); }
 // A network message's handler gets the packet (+8) when it has one (+0xc).
 template <typename P, typename Fn> int32_t NetMsg_Forward(uint8_t* m, Fn handler) {
     if (F<int32_t>(m, 0xc) > 0) handler(F<P>(m, 8));
@@ -1228,7 +1228,7 @@ RT3_NOINLINE int32_t __fastcall CarType_Available(uint8_t* o, int, uint32_t comp
         if (F<int32_t>(t, 0x10) == 0) bonus = Obj_CargoBonus(World(), 0, 0x1c6, company, player, 0);
         if (F<int32_t>(t, 0x10) == 1) bonus = Obj_CargoBonus(World(), 0, 0x1c7, company, player, 0);
         if (F<int32_t>(t, 0x10) == 2) bonus = Obj_CargoBonus(World(), 0, 0x1c8, company, player, 0);
-        if (!crt::stricmp((const char*)t + 0x34, (const char*)0x5c981c)) bonus = 0;
+        if (!crt::stricmp((const char*)t + 0x34, (const char*)rt3::Rdata(0x5c981c))) bonus = 0;
         if (id >= 0xfb && id <= 0x15f) {
             int32_t b = Obj_CargoBonus(World(), 0, id, company, player, 0);
             if (b) {
@@ -1286,7 +1286,7 @@ void __fastcall CarTypes_LoadAll(Collection* t) {
     int32_t version, skip4;
     uint8_t b1, b2;
     for (int32_t pass = 0; pass < 2; ++pass) {
-        void* h = FindFirst((const char*)0x5c993c, fd);
+        void* h = FindFirst((const char*)rt3::Rdata(0x5c993c), fd);
         if (h == (void*)-1) continue;
         do {
             const char* file = (const char*)fd + 0x2c;
@@ -1298,8 +1298,8 @@ void __fastcall CarTypes_LoadAll(Collection* t) {
                 }
             if ((pass == 0 && base) || (pass == 1 && !base)) continue;
             Loading_Pump(g_app, 0, 0, 0);
-            FormatText(path, (const char*)0x5c9870, file, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr);
-            void* f = crt::fopen(path, (const char*)0x5c9678);
+            FormatText(path, (const char*)rt3::Rdata(0x5c9870), file, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr);
+            void* f = crt::fopen(path, (const char*)rt3::Rdata(0x5c9678));
             if (!f) continue;
             memset(rec, 0, sizeof rec);
             crt::fread(&version, 1, 4, f);
@@ -1320,8 +1320,8 @@ void __fastcall CarTypes_LoadAll(Collection* t) {
             crt::fread(rec + 0x109, 1, 4, f);
             crt::fread(rec + 0xfd, 1, 4, f);
             if (F<int32_t>(rec, 0x41) == 1) {
-                FormatText(path, (const char*)0x5c9858, (const char*)rec + 0xc0, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr);
-                if (void* g = crt::fopen(path, (const char*)0x5c9678)) {
+                FormatText(path, (const char*)rt3::Rdata(0x5c9858), (const char*)rec + 0xc0, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr);
+                if (void* g = crt::fopen(path, (const char*)rt3::Rdata(0x5c9678))) {
                     crt::fread(rec + 0x101, 1, 4, g);
                     crt::fread(rec + 0x111, 1, 0x15, g);
                     char* name = (char*)rec + 0x111;
@@ -1333,8 +1333,8 @@ void __fastcall CarTypes_LoadAll(Collection* t) {
             }
             F<uint32_t>(rec, 0x192) = 0x3f800000;
             const char* cargo = (const char*)rec + 0xc0;
-            rec[0x12e] = (!crt::strnicmp(cargo, (const char*)0x5c9850, 4) || !crt::strnicmp(cargo, (const char*)0x5c9848, 4) || !crt::strnicmp(cargo, (const char*)0x5c9840, 4) ||
-                          !crt::strnicmp(cargo, (const char*)0x5c9838, 5) || !crt::strnicmp(cargo, (const char*)0x5c9830, 4))
+            rec[0x12e] = (!crt::strnicmp(cargo, (const char*)rt3::Rdata(0x5c9850), 4) || !crt::strnicmp(cargo, (const char*)rt3::Rdata(0x5c9848), 4) || !crt::strnicmp(cargo, (const char*)rt3::Rdata(0x5c9840), 4) ||
+                          !crt::strnicmp(cargo, (const char*)rt3::Rdata(0x5c9838), 5) || !crt::strnicmp(cargo, (const char*)rt3::Rdata(0x5c9830), 4))
                              ? 0
                              : 1;
             uint8_t* mem = ((uint8_t*)crt::operator_new(0x88));
@@ -1388,7 +1388,7 @@ RT3_REPLACE(0x41ddc0, BuildingTypes_Delete);
 uint32_t __fastcall BuildingTypes_Add(Collection* c, int, uint8_t* rec, uint32_t size, uint32_t key2, uint32_t key3) {
     const char* name = (const char*)rec + 0x82;
     char path[0x12c], text[0x1e4];
-    FormatText(path, (const char*)0x5c9954, name, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr);
+    FormatText(path, (const char*)rt3::Rdata(0x5c9954), name, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr);
     uint32_t fail = 0xca;
     if (NameTable_ContainsName(g_pack, 0, path, 0, nullptr)) {
         uint8_t* mem = ((uint8_t*)crt::operator_new(0x206));

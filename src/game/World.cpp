@@ -755,7 +755,7 @@ RT3_NOINLINE int32_t __fastcall Event_Check(uint8_t* ev, int, uint32_t trigger, 
                     prev = (int32_t)Event_ShowText(ev, 0, terr, co, pl, text, nowSpecial);
                     if (out && textLen < outSize - 2) {
                         if (textLen > 0) {
-                            memcpy(out + strlen(out), (const void*)0x5c9ce8, 2);
+                            memcpy(out + strlen(out), (const void*)rt3::Rdata(0x5c9ce8), 2);
                             textLen += 2;
                         }
                         crt::strncat(out, text, (size_t)(outSize - textLen));
@@ -903,14 +903,14 @@ RT3_REPLACE(0x433230, Obj_FreeBuffer8);
 RT3_NOINLINE int32_t __fastcall Save_IsCompatible(uint8_t* g, int, const char* name) {
     if (Options_Check1bf(hook::As<void*>(g_app))) return 1;
     char path[0x12c];
-    FormatText(path, (const char*)0x5c9d00, Options_SaveFolder(hook::As<void*>(g_app)), name, nullptr, nullptr,
+    FormatText(path, (const char*)rt3::Rdata(0x5c9d00), Options_SaveFolder(hook::As<void*>(g_app)), name, nullptr, nullptr,
                nullptr, nullptr, nullptr, nullptr);
     Stream s = StreamOpen(path, 1, 0x30d40, 1);
     int32_t ver;
     StreamRead(s, &ver, 4, 0, 1);
     int32_t ok = ver >= 0x2583 && ver <= g_620e98 ? 1 : 0;
     int32_t mode = F<int32_t>(g, 4);
-    if (mode == 0xc && !((const char*)crt::strstr(name, (const char*)0x5c9cf8))) {
+    if (mode == 0xc && !((const char*)crt::strstr(name, (const char*)rt3::Rdata(0x5c9cf8)))) {
         ok = 0;
     } else if (ok) {
         uint8_t hdr[0x3c4];
@@ -943,8 +943,8 @@ RT3_NOINLINE void __fastcall SaveList_Scan(uint8_t* list, int, int32_t kind) {
     F<int32_t>(list, 0) = 0;
     char pat[0x12c], dir[0x12c], path[0x190], full[0x1f4], path2[0x1f4], base[0x12c];
     Fmt(pat, (const char*)(Options_Check1bf(hook::As<void*>(g_app)) ? 0x5c9d1c : 0x5c9d14));
-    Fmt(dir, (const char*)0x5c9d10, Options_SaveFolder(hook::As<void*>(g_app)));
-    Fmt(path, (const char*)0x5c9d08, dir, pat);
+    Fmt(dir, (const char*)rt3::Rdata(0x5c9d10), Options_SaveFolder(hook::As<void*>(g_app)));
+    Fmt(path, (const char*)rt3::Rdata(0x5c9d08), dir, pat);
     Fmt(full, path);
     void* h = findFirst(full, fd);
     if (h != (void*)-1) {
@@ -956,7 +956,7 @@ RT3_NOINLINE void __fastcall SaveList_Scan(uint8_t* list, int, int32_t kind) {
     uint8_t* buf = (uint8_t*)crt::malloc(F<int32_t>(list, 0) * 0x25a + 1);
     F<uint8_t*>(list, 8) = buf;
     memset(buf, 0, F<int32_t>(list, 0) * 0x25a);
-    Fmt(path2, (const char*)0x5c9d08, dir, pat);
+    Fmt(path2, (const char*)rt3::Rdata(0x5c9d08), dir, pat);
     Fmt(full, path2);
     h = findFirst(full, fd);
     if (h != (void*)-1) {
@@ -1233,7 +1233,7 @@ void __fastcall Window_AddTrainDetailStrip(uint8_t* win, int, float x, float y, 
     F<uint16_t>(def, 0x5f) = 0x79;
     F<uint16_t>(def, 0x61) = 0x7a;
     F<uint16_t>(def, 0) = 0x3f9;
-    String_Assign(&F<char*>(def, 0x43), (const char*)0x5c9ee8);
+    String_Assign(&F<char*>(def, 0x43), (const char*)rt3::Rdata(0x5c9ee8));
     String_Assign(&F<char*>(def, 0x3f), GetString(0x155));
     uint8_t* c = (uint8_t*)crt::operator_new(0xe9);
     if (c) c = Control_Construct(c, 0, def);
@@ -1951,15 +1951,15 @@ void __fastcall World_YearEvents(uint8_t* w) {
         return;
     }
     if (year == 1877) {
-        int32_t tools = Industries_Count((const char*)0x5c8eac);
-        int32_t weapons = Industries_Count((const char*)0x5c8e3c);
-        int32_t munitions = Industries_Count((const char*)0x5c9038);
+        int32_t tools = Industries_Count((const char*)rt3::Rdata(0x5c8eac));
+        int32_t weapons = Industries_Count((const char*)rt3::Rdata(0x5c8e3c));
+        int32_t munitions = Industries_Count((const char*)rt3::Rdata(0x5c9038));
         if (!tools && !weapons && !munitions) return;
         char list[0x400] = "";
         bool done = false;
         if (tools) {
             strcat(list, GetString(0x162));
-            if (weapons && munitions) strcat(list, (const char*)0x5c9f38);
+            if (weapons && munitions) strcat(list, (const char*)rt3::Rdata(0x5c9f38));
             else if (weapons || munitions) strcat(list, GetString(0x161));
             else done = true;
         }
@@ -1977,9 +1977,9 @@ void __fastcall World_YearEvents(uint8_t* w) {
         return;
     }
     int32_t msg = 0;
-    if (year == 1956 && Industries_Count((const char*)0x5c8e90)) msg = 0x166;
-    else if (year == 1929 && Industries_Count((const char*)0x5c9038)) msg = 0x167;
-    else if (year == 1940 && Industries_Count((const char*)0x5c8e3c)) msg = 0x168;
+    if (year == 1956 && Industries_Count((const char*)rt3::Rdata(0x5c8e90))) msg = 0x166;
+    else if (year == 1929 && Industries_Count((const char*)rt3::Rdata(0x5c9038))) msg = 0x167;
+    else if (year == 1940 && Industries_Count((const char*)rt3::Rdata(0x5c8e3c))) msg = 0x168;
     if (msg) entry(w, GetString(msg));
 }
 RT3_REPLACE(0x435b50, World_YearEvents);
@@ -2240,7 +2240,7 @@ RT3_NOINLINE int32_t __fastcall World_IsSpecialScenario(void*, int, int32_t v) {
     if (F<int32_t>(map, 0x2155) != 0x180 || F<int32_t>(map, 0x2159) != 0x1c0) return 0;
     Collection* regions = g_cities;
     if (Collection_Count(regions) != 0x41) return 0;
-    if (crt::stricmp((const char*)Collection_Get(regions, 0, 1) + 0x356, (const char*)0x5c9f48) != 0) return 0;
+    if (crt::stricmp((const char*)Collection_Get(regions, 0, 1) + 0x356, (const char*)rt3::Rdata(0x5c9f48)) != 0) return 0;
     Collection* slots = g_events;
     if (Table_CountClear82b(slots) != 0x16) return 0;
     return F<uint8_t>(Collection_RecordAtList(slots, 0, 7, 0), 0x7ef) == 6 ? 1 : 0;
@@ -2318,7 +2318,7 @@ RT3_NOINLINE void __fastcall World_Reset(uint8_t* w, int, int32_t setup) {
     char* label = (char*)w + 0xfe7;
     for (int32_t i = 1; i <= 0xc; ++i, label += 0x4e1) {
         char num[0x10];
-        FormatText(label, (const char*)0x5c9f78, Num_Format(num, 1, (double)i, 0xa, 1, 0, 0), 0, 0, 0, 0, 0, 0, 0);
+        FormatText(label, (const char*)rt3::Rdata(0x5c9f78), Num_Format(num, 1, (double)i, 0xa, 1, 0, 0), 0, 0, 0, 0, 0, 0, 0);
     }
     F<int32_t>(w, 0xa22) = 1;
     memset(w + 0x8a, 0, 0x266 * 4);
@@ -2352,7 +2352,7 @@ RT3_NOINLINE void __fastcall World_Reset(uint8_t* w, int, int32_t setup) {
         if (setup && (F<int32_t>(st, 1) == 1 || F<int32_t>(st, 1) == 7)) {
             F<int32_t>(g_app, 0x6c) = 2;
             uint8_t block[0x403c4];
-            Block_Load(F<int32_t>(g_newGame, 1) == 1 ? (const char*)0x5c9f68 : (const char*)0x5c9f58, block, 1);
+            Block_Load(F<int32_t>(g_newGame, 1) == 1 ? (const char*)rt3::Rdata(0x5c9f68) : (const char*)rt3::Rdata(0x5c9f58), block, 1);
             Obj_ApplySetup(g_newGame, 0, block);
             st = g_newGame;
         }

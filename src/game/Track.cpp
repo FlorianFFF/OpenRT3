@@ -590,7 +590,7 @@ void __fastcall Group_ReplaceModel(uint8_t* g, int, const char* model) {
             NamedObj_Construct(o);
             *(uint32_t*)o = 0x5cfd00;
         }
-        WorldModel_Init(o, 0, (const char*)0x5c87a8, model, (const char*)0x5cfd74, 0xbf800000, 0xbf800000, 0);
+        WorldModel_Init(o, 0, (const char*)rt3::Rdata(0x5c87a8), model, (const char*)rt3::Rdata(0x5cfd74), 0xbf800000, 0xbf800000, 0);
         Group_Add(g, 0, o, 0.0f);
         SceneObj_SetAngles(o, 0, a, b, c);
         Obj_MoveTo(o, 0, *(float*)&x, *(float*)&y, *(float*)&z);
@@ -601,7 +601,7 @@ void __fastcall Group_ReplaceModel(uint8_t* g, int, const char* model) {
         NamedObj_Construct(o);
         *(uint32_t*)o = 0x5cfd00;
     }
-    WorldModel_Init(o, 0, (const char*)0x5c87a8, model, (const char*)0x5cfd74, 0xbf800000, 0xbf800000, 0);
+    WorldModel_Init(o, 0, (const char*)rt3::Rdata(0x5c87a8), model, (const char*)rt3::Rdata(0x5cfd74), 0xbf800000, 0xbf800000, 0);
     Group_SetObject(g, 0, o);
 }
 RT3_REPLACE(0x48a1e0, Group_ReplaceModel);
@@ -1413,7 +1413,7 @@ RT3_NOINLINE int32_t __fastcall Track_InfoText(uint8_t* t, int, char* dst, int32
     if (F<int32_t>(opts, 0x293)) {
         Num_Format(text, 8, (double)F<int32_t>(t, 0x226), 10, 1, 0, 0);
         char tmp[0x40];
-        crt::sprintf(tmp, (const char*)0x5cfdd0, (int32_t)(int8_t)t[0x219]);
+        crt::sprintf(tmp, (const char*)rt3::Rdata(0x5cfdd0), (int32_t)(int8_t)t[0x219]);
         strcat(text, tmp);
         return done();
     }
@@ -1431,7 +1431,7 @@ RT3_NOINLINE int32_t __fastcall Track_InfoText(uint8_t* t, int, char* dst, int32
         const char* n1 = Num_Format(a, 1, u(F<uint32_t>(t, 0x20a)), 10, 1, 0, 0);
         const char* n2 = Num_Format(b, 1, u(F<uint32_t>(t, 0x206)), 10, 1, 0, 0);
         const char* n3 = Num_Format(c, 1, u(F<uint32_t>(t, 0x202)), 10, 1, 0, 0);
-        FormatText(text, (const char*)0x5cfdc4, n3, n2, n1, 0, 0, 0, 0, 0);
+        FormatText(text, (const char*)rt3::Rdata(0x5cfdc4), n3, n2, n1, 0, 0, 0, 0, 0);
         return done();
     }
     int32_t lo = F<int32_t>(t, 0x21a), hi = F<int32_t>(t, 0x21e);
@@ -1439,7 +1439,7 @@ RT3_NOINLINE int32_t __fastcall Track_InfoText(uint8_t* t, int, char* dst, int32
         if (lo != -1 && hi != -1) {
             const char* nb = Num_Format(c, 1, (double)hi, 10, 1, 0, 0);
             const char* na = Num_Format(a, 1, (double)F<int32_t>(t, 0x21a), 10, 1, 0, 0);
-            FormatText(text, (const char*)0x5cfdbc, na, nb, 0, 0, 0, 0, 0, 0);
+            FormatText(text, (const char*)rt3::Rdata(0x5cfdbc), na, nb, 0, 0, 0, 0, 0, 0);
             return done();
         }
         if (lo != -1) {
@@ -1456,19 +1456,19 @@ RT3_NOINLINE int32_t __fastcall Track_InfoText(uint8_t* t, int, char* dst, int32
             const char* n2 = Num_Format(a, 1, (double)F<int32_t>(t, 0x21e), 10, 1, 0, 0);
             const char* n3 = Num_Format(b, 1, (double)F<int32_t>(t, 0x238), 10, 1, 0, 0);
             const char* n4 = Num_Format(d, 1, (double)F<int32_t>(t, 0x21a), 10, 1, 0, 0);
-            FormatText(text, (const char*)0x5cfdb0, n4, n3, n2, n1, 0, 0, 0, 0);
+            FormatText(text, (const char*)rt3::Rdata(0x5cfdb0), n4, n3, n2, n1, 0, 0, 0, 0);
             return done();
         }
         if (lo != -1) {
             const char* n1 = Num_Format(d, 1, (double)F<int32_t>(t, 0x238), 10, 1, 0, 0);
             const char* n2 = Num_Format(c, 1, (double)F<int32_t>(t, 0x21a), 10, 1, 0, 0);
-            FormatText(text, (const char*)0x5cfda8, n2, n1, 0, 0, 0, 0, 0, 0);
+            FormatText(text, (const char*)rt3::Rdata(0x5cfda8), n2, n1, 0, 0, 0, 0, 0, 0);
             return done();
         }
         if (F<int32_t>(t, 0x21e) != -1) {
             const char* n1 = Num_Format(d, 1, (double)F<int32_t>(t, 0x23c), 10, 1, 0, 0);
             const char* n2 = Num_Format(c, 1, (double)F<int32_t>(t, 0x21e), 10, 1, 0, 0);
-            FormatText(text, (const char*)0x5cfda8, n2, n1, 0, 0, 0, 0, 0, 0);
+            FormatText(text, (const char*)rt3::Rdata(0x5cfda8), n2, n1, 0, 0, 0, 0, 0, 0);
             return done();
         }
     }
@@ -2275,7 +2275,7 @@ RT3_REPLACE(0x490850, Track_Unlink);
 // first turns on (state 1) and re-resolves both neighbours.
 RT3_NOINLINE void __fastcall Track_SetMode(uint8_t* t, int, int32_t kind, const char* model, uint32_t a, uint32_t b, float y, int32_t, int32_t v219, int32_t v251,
                               int32_t bit5, int32_t keep) {
-    if (t[0x218] == 4 && model && !memcmp((const void*)0x5cafac, model, 0x19)) {
+    if (t[0x218] == 4 && model && !memcmp((const void*)rt3::Rdata(0x5cafac), model, 0x19)) {
         Track_SetState(t, 0, 1, t[0x44] != 0, 1, 1);
         if (F<int32_t>(t, 0x206) != -1)
             Track_Resolve((uint8_t*)Collection_Get(g_tracks, 0, F<uint32_t>(t, 0x206)), 0, 1);
@@ -2296,7 +2296,7 @@ RT3_NOINLINE void __fastcall Track_SetMode(uint8_t* t, int, int32_t kind, const 
         NamedObj_Construct(o);
         F<uint32_t>(o, 0) = 0x5cfd00;
     }
-    WorldModel_Init(o, 0, (const char*)0x5c87a8, model, (const char*)0x5cfd74, 0xbf800000, 0xbf800000, 0);
+    WorldModel_Init(o, 0, (const char*)rt3::Rdata(0x5c87a8), model, (const char*)rt3::Rdata(0x5cfd74), 0xbf800000, 0xbf800000, 0);
     Group_Add(t, 0, o, 0.0f);
     Group_SetAngles(t, 0, a, b);
     Group_MoveAllToHeight(t, 0, y);
@@ -2454,7 +2454,7 @@ RT3_NOINLINE void __fastcall Track_AddCatenary(uint8_t* t, int, int32_t side) {
     else
         left = side;
     char model[0x30];
-    crt::sprintf(model, (const char*)0x5cfde8, left ? 0x4c : 0x52, t[0x218] != 4 ? 0x53 : 0x44);
+    crt::sprintf(model, (const char*)rt3::Rdata(0x5cfde8), left ? 0x4c : 0x52, t[0x218] != 4 ? 0x53 : 0x44);
     float y = (float)(((((double)F<float>(t, 0x30) + F<float>(t, 0x24)) + F<float>(t, 0x3c)) + F<float>(t, 0x18)) / D(0x5c87b8) - D(0x5c8770));
     y = (float)(((double)F<float>(t, 0x18) - F<float>(t, 0x3c)) * D(0x5c8628) + y);
     float a = (float)((double)Vehicle_ScreenHeading(t, 0, 1) + Fl_207(0x5c8760));
@@ -2887,11 +2887,11 @@ RT3_NOINLINE int32_t __fastcall Grid_NearestObject(Collection* c, int, float x, 
     int32_t blockX, blockY;
     __asm {
         fld y
-        fdiv dword ptr ds:[0x5c8568]
+        fdiv dword ptr g_rt3Rdata[0x568]
         call Rt3_Ftol
         mov blockY, eax
         fld x
-        fdiv dword ptr ds:[0x5c8568]
+        fdiv dword ptr g_rt3Rdata[0x568]
         call Rt3_Ftol
         mov blockX, eax
     }

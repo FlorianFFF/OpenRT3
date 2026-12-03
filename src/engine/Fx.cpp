@@ -171,7 +171,7 @@ double __fastcall Render_Benchmark(uint8_t* r) {
     DevSlot<Plain>(dev, 0x8c)(dev);
     dev = F<void*>(r, 0x25df);
     DevSlot<Present>(dev, 0x3c)(dev, nullptr, nullptr, nullptr, nullptr);
-    uint8_t* tex = TextureCache_Get(g_pack, 0, (const char*)0x5dda48, 0, 0, 0x7f);
+    uint8_t* tex = TextureCache_Get(g_pack, 0, (const char*)rt3::Rdata(0x5dda48), 0, 0, 0x7f);
     uint32_t tris = 0;
     Render_ScreenSpaceAll(r);
     if (r[0x254a]) {
@@ -274,8 +274,8 @@ void __fastcall Fx_UpdateIntensity(uint8_t* o) {
     __asm {
         fild base
         fld f
-        fsub dword ptr ds:[0x5c88e0]
-        fmul dword ptr ds:[0x5cb4a8]
+        fsub dword ptr g_rt3Rdata[0x8e0]
+        fmul dword ptr g_rt3Rdata[0x34a8]
         fsubp st(1), st
         call Rt3_Ftol
         mov v, eax

@@ -750,7 +750,7 @@ RT3_REPLACE(0x40cd70, Obj_ResolveType3ae);
 // name "Radio Station" (+0x3ae) to "RadioStation".
 int32_t __fastcall Building_LoadRenamed(uint8_t* o, int, int32_t s) {
     char* name = (char*)o + 0x3ae;
-    if (!crt::stricmp(name, (const char*)0x5c8ce4)) memcpy(name, (const void*)0x5c8cd4, 13);
+    if (!crt::stricmp(name, (const char*)rt3::Rdata(0x5c8ce4))) memcpy(name, (const void*)rt3::Rdata(0x5c8cd4), 13);
     Obj_ResolveType3ae(o);
     return Building_Load(o, 0, s);
 }
@@ -1281,7 +1281,7 @@ RT3_REPLACE(0x40e4e0, StationBuilding_Hover);
 void __fastcall Station_OnStateChanged(uint8_t* b) {
     uint8_t* map = g_map;
     if (F<int32_t>(map, 0x2171) == 1 && F<int32_t>(map, 0x2179) > 0) Overview_SetOption(map, 0, 0);
-    Ui_ShowTooltip(g_windowManager, 0, (const char*)0x5c87a8, 3, 0, -1);
+    Ui_ShowTooltip(g_windowManager, 0, (const char*)rt3::Rdata(0x5c87a8), 3, 0, -1);
     if (!((int32_t(__thiscall*)(uint8_t*))(*(void***)b)[0x70 / 4])(b)) return;
     if (b[0x3d4] != 1) return;
     uint8_t* tp = g_6d12f0;
@@ -1322,7 +1322,7 @@ int32_t __fastcall OwnedObj_Tooltip(uint8_t* o, int, char* dst, int32_t n, int32
         char text[0x130], index[0x130];
         const char* type = (const char*)((uint8_t*)(uintptr_t)slot(0x80) + 4);
         crt::sprintf(text, GetString(0xb4), type);
-        crt::sprintf(index, (const char*)0x5c8d24, F<int32_t>(o, 0x2a4));
+        crt::sprintf(index, (const char*)rt3::Rdata(0x5c8d24), F<int32_t>(o, 0x2a4));
         strcat(text, index);
         StrCopyN(dst, text, (size_t)(n - 1));
         return 1;
@@ -1652,12 +1652,12 @@ RT3_NOINLINE double __fastcall Recipe_NetValue(void* o, int, uint8_t* rec) {
     __asm {
         mov ecx, o
         call Obj_CellX
-        fdiv dword ptr ds:[0x5c8568]
+        fdiv dword ptr g_rt3Rdata[0x568]
         call Rt3_Ftol
         mov cellX, eax
         mov ecx, o
         call Obj_CellY
-        fdiv dword ptr ds:[0x5c8568]
+        fdiv dword ptr g_rt3Rdata[0x568]
         call Rt3_Ftol
         mov cellY, eax
     }
@@ -1820,9 +1820,9 @@ RT3_NOINLINE void __fastcall Industry_Produce(uint8_t* ind, int, int32_t bulk) {
     } else if (F<int32_t>(w, 0x4aef)) return;
     uint8_t* rec = recOf();
     bool nuclear = false, electric = false, recycle = false;
-    if (crt::stricmp((const char*)rec + 4, (const char*)0x5c8e00) == 0) nuclear = true;
-    else if (crt::stricmp((const char*)rec + 4, (const char*)0x5c8df0) == 0) electric = true;
-    else if (crt::stricmp((const char*)rec + 4, (const char*)0x5c8de0) == 0) recycle = true;
+    if (crt::stricmp((const char*)rec + 4, (const char*)rt3::Rdata(0x5c8e00)) == 0) nuclear = true;
+    else if (crt::stricmp((const char*)rec + 4, (const char*)rt3::Rdata(0x5c8df0)) == 0) electric = true;
+    else if (crt::stricmp((const char*)rec + 4, (const char*)rt3::Rdata(0x5c8de0)) == 0) recycle = true;
     if (Game_EffectiveVersion() < 0x68) recycle = false;
     float made = 0.0f;
     float scale = (float)F<int32_t>(Obj_Ref3cc(ind), 0x141);
@@ -2398,8 +2398,8 @@ RT3_NOINLINE void __fastcall BuildingType_Load(uint8_t* o, int, const char* path
     F<int32_t>(o, 0x798) = -1;
     char name[0x20];
     const char* own = (const char*)o + 4;
-    if (!crt::strnicmp(own, (const char*)0x5c8f94, 4)) memcpy(name, (const void*)0x5c8f94, 5);
-    else if (!crt::strnicmp(own, (const char*)0x5c8e4c, 9)) memcpy(name, (const void*)0x5c8e4c, 10);
+    if (!crt::strnicmp(own, (const char*)rt3::Rdata(0x5c8f94), 4)) memcpy(name, (const void*)rt3::Rdata(0x5c8f94), 5);
+    else if (!crt::strnicmp(own, (const char*)rt3::Rdata(0x5c8e4c), 9)) memcpy(name, (const void*)rt3::Rdata(0x5c8e4c), 10);
     else strcpy(name, own);
     int32_t slot = 0;
     for (uint32_t e = 0x5ed338; e < 0x5edca4; e += 0x24, ++slot)
@@ -2644,7 +2644,7 @@ RT3_NOINLINE void __fastcall Types_PickName(Collection* t, int, char* dst, int32
             }
         }
     }
-    const uint8_t* def = (const uint8_t*)0x5c92e8; // "Commercial" (11 bytes)
+    const uint8_t* def = (const uint8_t*)rt3::Rdata(0x5c92e8); // "Commercial" (11 bytes)
     for (int k = 0; k < 11; ++k) dst[k] = def[k];
 }
 RT3_REPLACE(0x412ca0, Types_PickName);
@@ -2705,13 +2705,13 @@ RT3_REPLACE(0x412d70, Industries_RebuildPortsWarehouses);
 RT3_NOINLINE void __fastcall BuildingTypes_LoadAll(Collection* t) {
     char pattern[0x60], file[0xc8];
     WIN32_FIND_DATAA fd;
-    FormatText(pattern, (const char*)0x5c93f4, (const char*)0x5c93fc, 0, 0, 0, 0, 0, 0, 0);
+    FormatText(pattern, (const char*)rt3::Rdata(0x5c93f4), (const char*)rt3::Rdata(0x5c93fc), 0, 0, 0, 0, 0, 0, 0);
     HANDLE h = ((HANDLE(WINAPI*)(const char*, WIN32_FIND_DATAA*))imp::FindFirstFileA)(pattern, &fd);
     if (h != INVALID_HANDLE_VALUE) {
         auto next = ((BOOL(WINAPI*)(HANDLE, WIN32_FIND_DATAA*))imp::FindNextFileA);
         do {
             int32_t id = ((int32_t(__fastcall*)(Collection*, int, int32_t, int32_t, int32_t, int32_t))(*(void***)t)[1])(t, 0, 0, 0, 0, 0);
-            FormatText(file, (const char*)0x5c8730, (const char*)0x5c93fc, fd.cFileName, 0, 0, 0, 0, 0, 0);
+            FormatText(file, (const char*)rt3::Rdata(0x5c8730), (const char*)rt3::Rdata(0x5c93fc), fd.cFileName, 0, 0, 0, 0, 0, 0);
             BuildingType_Load((uint8_t*)Collection_Get(t, 0, (uint32_t)id), 0, file, id);
         } while (next(h, &fd));
         ((BOOL(WINAPI*)(HANDLE))imp::FindClose)(h);
@@ -2812,13 +2812,13 @@ RT3_REPLACE(0x4133b0, Buildings_RestoreQueued);
 RT3_NOINLINE void __fastcall Buildings_Save(Collection* t, int, Stream s, int32_t recordSize) {
     StreamWriteU32(s, 0x36b1);
     Collection_Save(t, 0, s, recordSize);
-    Save_LogProgress(s, (const char*)0x5c9438);
+    Save_LogProgress(s, (const char*)rt3::Rdata(0x5c9438));
     StreamWriteU32(s, 0x36b2);
     for (int32_t i = 0; i < Collection_Count(t); ++i) {
         void* r = Collection_Get(t, 0, Collection_IdAt(t, 0, i, 0));
         ((void(__thiscall*)(void*, Stream))(*(void***)r)[0x44 / 4])(r, s);
     }
-    Save_LogProgress(s, (const char*)0x5c9420);
+    Save_LogProgress(s, (const char*)rt3::Rdata(0x5c9420));
     StreamWriteU32(s, 0x36b3);
 }
 RT3_REPLACE(0x413440, Buildings_Save);
@@ -3005,7 +3005,7 @@ void __fastcall BuildingType_Model2D(uint8_t* o, int, char* out) {
     if (NameTable_ContainsName(Packs(), 0, out, 0, nullptr)) return;
     for (uint32_t a = 0x5f3c80; a < 0x5f3c98; a += 4) {
         const char* style = *(const char* const*)a;
-        crt::sprintf(buf, (const char*)0x5c9504, style);
+        crt::sprintf(buf, (const char*)rt3::Rdata(0x5c9504), style);
         if (crt::stricmp((const char*)o + 0x7c, buf)) continue;
         Format0(out, F<int32_t>(o, 0x141) >= 2 ? 0x5c94ec : 0x5c94d4, *(const char* const*)a);
     }

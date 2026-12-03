@@ -396,9 +396,9 @@ uint8_t* __fastcall StockBuy_Construct(uint8_t* w) {
     }
     for (uint32_t a = 0x6d18d8; a < 0x6d19d8; a += 4) hook::Global<int32_t>(a) = 1000;
     g_stockWindow = w;
-    g_6d19d8 = Pack_AcquireNamed(g_pack, 0, (const char*)0x5d190c);
-    g_6d19dc = Pack_AcquireNamed(g_pack, 0, (const char*)0x5d0f04);
-    hook::As<uint8_t*>(g_6d19e0) = Pack_AcquireNamed(g_pack, 0, (const char*)0x5c9f98);
+    g_6d19d8 = Pack_AcquireNamed(g_pack, 0, (const char*)rt3::Rdata(0x5d190c));
+    g_6d19dc = Pack_AcquireNamed(g_pack, 0, (const char*)rt3::Rdata(0x5d0f04));
+    hook::As<uint8_t*>(g_6d19e0) = Pack_AcquireNamed(g_pack, 0, (const char*)rt3::Rdata(0x5c9f98));
     for (int32_t i = 0; i < Collection_Count(F<Collection*>(g_pack, 0x429b4)); ++i) {
         Collection* c = F<Collection*>(g_pack, 0x429b4);
         const char* name = (const char*)Collection_Get(c, 0, Collection_IdAt(c, 0, (uint32_t)i, 0)) + 0x20;
@@ -407,7 +407,7 @@ uint8_t* __fastcall StockBuy_Construct(uint8_t* w) {
     g_6d19e4 = Pack_AcquireFont(g_pack, 0, 3);
     g_6d19e8 = Pack_AcquireFont(g_pack, 0, 2);
     g_6d19ec = Pack_AcquireFont(g_pack, 0, 1);
-    Window_Load(w, 0, 0.0f, 0.0f, (const char*)0x5d18fc);
+    Window_Load(w, 0, 0.0f, 0.0f, (const char*)rt3::Rdata(0x5d18fc));
     Window_SendEvent5(w, 0, 0x7a, 0x3a9f, 0x50a730, 0, 0);
     Window_SendEvent5(w, 0, 0x7a, 0x3aa0, 0x50a570, 0, 0);
     Window_SendEvent5(w, 0, 0x82, 0x3aa4, 0x50b910, 0, 0);
@@ -469,7 +469,7 @@ void __fastcall StockWindow_DrawHolders(void*, int, float x, float y, float w, f
         Font_DrawTextBox(g_6d1a34, 0, GetString(0x276), xs, cy, ws, h, 0xffffffff, 2, 1, 0, 1.0f);
         if (strlen(num) < 8) {
             char padded[0x1c];
-            memcpy(padded, (const void*)0x5d11e0, sizeof padded);
+            memcpy(padded, (const void*)rt3::Rdata(0x5d11e0), sizeof padded);
             crt::sprintf(padded + 8 - strlen(num), num);
             strcpy(num, padded);
         }
@@ -528,7 +528,7 @@ RT3_NOINLINE void ProxyFight_Resolve() {
     int32_t win = g_6d1a30 > F<int32_t>(co, 0x47) / 2 ? 1 : 0;
     if (!IsMultiplayer()) {
         static const uint32_t kExtraH = 0x3ed55555;
-        Dialog_RunMessage((const char*)0x5c87a8, 1, 0xbf800000, 0xbf800000, 0, nullptr, 0x50c500, *(const float*)&kExtraH, 0, 0x1e, 0, nullptr, nullptr, 0, 0, nullptr, 0);
+        Dialog_RunMessage((const char*)rt3::Rdata(0x5c87a8), 1, 0xbf800000, 0xbf800000, 0, nullptr, 0x50c500, *(const float*)&kExtraH, 0, 0x1e, 0, nullptr, nullptr, 0, 0, nullptr, 0);
     } else {
         const char* verdict = GetString(win ? 0xbf4 : 0xbf5);
         uint8_t* who = (uint8_t*)Collection_Get(g_players, 0, g_6d1a0e);
@@ -801,7 +801,7 @@ RT3_NOINLINE void __fastcall TrackTool_Bulldoze(uint8_t* tool, int, uint32_t, ui
     if (!preview && count != Collection_Count((Collection*)(hook::As<void*>(g_tracks))))
         g_6d1a90 = 1;
     if (result) {
-        const char* format = (const char*)0x5c87a8;
+        const char* format = (const char*)rt3::Rdata(0x5c87a8);
         const char* number = nullptr;
         char buffer[256];
         if (preview && !g_newGame[0x82]) {
@@ -866,7 +866,7 @@ RT3_NOINLINE void __fastcall TrackTool_Destroy(uint8_t* tool) {
     Method(0x50d1e0, tool);
     TrackList_ResetBuildState(hook::As<uint8_t*>(g_tracks));
     hook::As<uint32_t>(g_trackTool) = 0;
-    Obj_SetText1c((uint8_t*)(hook::As<void*>(g_cursorManager)), 0, (const char*)0x5c87a8, (uint32_t)(-1));
+    Obj_SetText1c((uint8_t*)(hook::As<void*>(g_cursorManager)), 0, (const char*)rt3::Rdata(0x5c87a8), (uint32_t)(-1));
     if (F<uint32_t>(hook::As<void*>(g_app), 0x263) && !g_6d1a94) {
         void* map = hook::As<void*>(g_map);
         F<uint32_t>(map, 0x168d) = F<uint32_t>(map, 0x1689);
@@ -1089,7 +1089,7 @@ uint8_t* __fastcall TrackTool_Construct(uint8_t* w) {
     w[0x82] = 0;
     F<int32_t>(w, 0x87) = 0;
     Train_ResetMotion(hook::As<uint8_t*>(g_tracks));
-    Window_Load(w, 0, 0.0f, 0.0f, (const char*)0x5d192c);
+    Window_Load(w, 0, 0.0f, 0.0f, (const char*)rt3::Rdata(0x5d192c));
     if (IsMultiplayer() && Net_AllHaveVersion(BitsF(0x3f83d70a))) {
         Window_SendEvent5(w, 0, 0x86, 0x9874, 3, 0, 0);
         for (int32_t i = 0; i < 3; ++i) Window_SendEvent5(w, 0, 0x65, 0x985e + i, 3, 0, 0);
@@ -1407,7 +1407,7 @@ RT3_NOINLINE int32_t __fastcall TrackTool_HandleEvent(uint8_t* t, int, uint32_t*
                 TrackPanel_Refresh(t);
             }
         }
-        Ui_ShowTooltip(g_windowManager, 0, (const char*)0x5c87a8, 1, 0, -1);
+        Ui_ShowTooltip(g_windowManager, 0, (const char*)rt3::Rdata(0x5c87a8), 1, 0, -1);
         return 0;
     }
     default:
@@ -1570,7 +1570,7 @@ void __stdcall List_AddArrowButtons(uint32_t id, float x, float y, int32_t, floa
         def[0x8a] = 7;
         F<uint16_t>(def, 0x5f) = up;
         F<uint16_t>(def, 0x61) = down;
-        String_Assign(&F<char*>(def, 0x43), (const char*)0x5d190c);
+        String_Assign(&F<char*>(def, 0x43), (const char*)rt3::Rdata(0x5d190c));
         String_Assign(&F<char*>(def, 0x3f), GetString(0x10d8));
         uint8_t* b = (uint8_t*)crt::operator_new(0xe9);
         if (b) b = Control_Construct(b, 0, def);
@@ -1605,7 +1605,7 @@ void __fastcall LocoList_DrawRow(void*, uint32_t id, float x, float y, float w, 
         int32_t lo = F<int32_t>(type(), 0x105);
         const char* s1 = Num_Format(a, 8, (double)hi, 10, 1, 0, 0);
         const char* s0 = Num_Format(b, 8, (double)lo, 10, 1, 0, 0);
-        FormatText(text, (const char*)0x5cfdbc, s0, s1, 0, 0, 0, 0, 0, 0);
+        FormatText(text, (const char*)rt3::Rdata(0x5cfdbc), s0, s1, 0, 0, 0, 0, 0, 0);
     } else {
         Num_Format(text, 8, (double)F<int32_t>(type(), 0x105), 10, 1, 0, 0);
     }

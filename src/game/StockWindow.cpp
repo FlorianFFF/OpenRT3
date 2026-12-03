@@ -393,12 +393,12 @@ void __fastcall StockList_DrawRow(void*, uint32_t id, float x, float y, int32_t,
                 float f = (float)F<int32_t>(p, 0x15d + id * 4);
                 if (!(crt::fabs((double)f) < D(0x5d18e8))) {
                     char m[0x20];
-                    crt::sprintf(m, (const char*)0x5d0c48, (double)f / Fl(0x5c8d10));
-                    FormatText(num, (const char*)0x5c8730, m, GetString(0x282), 0, 0, 0, 0, 0, 0);
+                    crt::sprintf(m, (const char*)rt3::Rdata(0x5d0c48), (double)f / Fl(0x5c8d10));
+                    FormatText(num, (const char*)rt3::Rdata(0x5c8730), m, GetString(0x282), 0, 0, 0, 0, 0, 0);
                 } else if (!(crt::fabs((double)f) < D(0x5d18e0))) {
                     char m[0x20];
-                    crt::sprintf(m, (const char*)0x5ca2ac, (double)f / Fl(0x5c8d10));
-                    FormatText(num, (const char*)0x5c8730, m, GetString(0x282), 0, 0, 0, 0, 0, 0);
+                    crt::sprintf(m, (const char*)rt3::Rdata(0x5ca2ac), (double)f / Fl(0x5c8d10));
+                    FormatText(num, (const char*)rt3::Rdata(0x5c8730), m, GetString(0x282), 0, 0, 0, 0, 0, 0);
                 } else
                     Num_Format(num, 2, (double)f, 10, 1, 0, 0);
                 fmt(text, 0xad4, (const char*)co + 4);

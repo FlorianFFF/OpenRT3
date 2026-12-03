@@ -467,7 +467,7 @@ RT3_NOINLINE uint8_t* __fastcall LoadScreen_Construct(uint8_t* w) {
     F<uint32_t>(w, 0) = 0x5d1194;
     g_6d10b0 = w;
     F<int32_t>(w, 0x78) = 0;
-    Window_Load(w, 0, 0.0f, 0.0f, (const char*)0x5d11a0);
+    Window_Load(w, 0, 0.0f, 0.0f, (const char*)rt3::Rdata(0x5d11a0));
     int32_t pic;
     do {
         pic = Rand(1, 5);
@@ -476,7 +476,7 @@ RT3_NOINLINE uint8_t* __fastcall LoadScreen_Construct(uint8_t* w) {
     // Through the original address: the tests stub the options file write.
     Options_Save(g_app, 0, 1);
     char name[0x80];
-    crt::sprintf(name, (const char*)0x5d1180, pic);
+    crt::sprintf(name, (const char*)rt3::Rdata(0x5d1180), pic);
     for (int32_t i = 0; i < 3; ++i) Window_SendEvent5(w, 0, 0x75, 0x84d3 + i, (uint32_t)(uintptr_t)name, 0, 0);
     return w;
 }
@@ -591,7 +591,7 @@ RT3_NOINLINE void __fastcall MapSizePanel_Build(uint8_t* w, int, float x, float 
         F<uint32_t>(def, 0xc3) = 0x3c088889;
         F<uint32_t>(def, 0xc7) = 0x3e51eb85;
         F<uint32_t>(def, 0xcb) = 0x3c088889;
-        String_Assign(&F<char*>(def, 0x43), (const char*)0x5ce8d8);
+        String_Assign(&F<char*>(def, 0x43), (const char*)rt3::Rdata(0x5ce8d8));
         uint8_t* l = (uint8_t*)crt::operator_new(0x1b9);
         l = l ? ListBox_Construct(l, 0, def) : nullptr;
         Window_AddChild(w, 0, l, 0);
@@ -602,12 +602,12 @@ RT3_NOINLINE void __fastcall MapSizePanel_Build(uint8_t* w, int, float x, float 
     list(0xc031);
     float xr = (float)((double)x + D(0x5c9c80));
     float wr = (float)((double)width - D(0x5c9c80));
-    editBox(0xc032, xr, cy, wr, 0x3cf5c28f, 3, (const char*)0x5c87a8);
+    editBox(0xc032, xr, cy, wr, 0x3cf5c28f, 3, (const char*)rt3::Rdata(0x5c87a8));
     cy = (float)((double)cy + D(0x5c9b80));
     cy = (float)((double)cy + D(0x5ca1a8));
     editBox(0, x, (float)((double)cy + D(0x5c8678)), width, 0x3cf5c28f, 0, GetString(0xf5));
     list(0xc033);
-    editBox(0xc034, xr, cy, wr, 0x3cf5c28f, 3, (const char*)0x5c87a8);
+    editBox(0xc034, xr, cy, wr, 0x3cf5c28f, 3, (const char*)rt3::Rdata(0x5c87a8));
     cy = (float)((double)cy + D(0x5c9b80));
     cy = (float)((double)cy + D(0x5c8918));
     {
@@ -621,7 +621,7 @@ RT3_NOINLINE void __fastcall MapSizePanel_Build(uint8_t* w, int, float x, float 
         def[0x27] = 0;
         def[0x28] = 0;
         F<int32_t>(def, 0x34) = -1;
-        String_Assign(&F<char*>(def, 0x77), (const char*)0x5c87a8);
+        String_Assign(&F<char*>(def, 0x77), (const char*)rt3::Rdata(0x5c87a8));
         def[0x33] = 3;
         uint8_t* e = (uint8_t*)crt::operator_new(0xf0);
         e = e ? EditBox_Construct(e, 0, def) : nullptr;
@@ -828,7 +828,7 @@ void __fastcall MergerWindow_DrawVotes(void*, int, float x, float y, float w, fl
         Font_DrawTextBox(g_6d111c, 0, GetString(0x2dd), xs, cy, ws, h, 0xffffffff, 2, 1, 0, 1.0f);
         if (strlen(num) < 8) {
             char padded[0x1c];
-            memcpy(padded, (const void*)0x5d11e0, sizeof padded);
+            memcpy(padded, (const void*)rt3::Rdata(0x5d11e0), sizeof padded);
             crt::sprintf(padded + 8 - strlen(num), num);
             strcpy(num, padded);
         }
@@ -908,7 +908,7 @@ RT3_NOINLINE void Merger_ResolveVote() {
     bool pass = g_6d110c > F<int32_t>(tgt, 0x47) / 2;
     if (!IsMultiplayer()) {
         uint32_t extraH = 0x3ed55555;
-        Dialog_RunMessage((const char*)0x5c87a8, 1, 0xbf800000, 0xbf800000, 0, nullptr, 0x4eb890, *(const float*)&extraH, 0, 0x1e, 0, nullptr, nullptr, 0, 0,
+        Dialog_RunMessage((const char*)rt3::Rdata(0x5c87a8), 1, 0xbf800000, 0xbf800000, 0, nullptr, 0x4eb890, *(const float*)&extraH, 0, 0x1e, 0, nullptr, nullptr, 0, 0,
                           nullptr, 0);
     } else {
         const char* verdict = GetString(pass ? 0xbf4 : 0xbf5);
@@ -942,7 +942,7 @@ void __fastcall CompanyPicker_Build(uint8_t* win, int, float x, float y, float, 
         F<float>(d, 0xb) = (float)((double)y + D(0x5d1230));
         F<float>(d, 7) = xa;
         F<uint16_t>(d, 0x5f) = 1;
-        String_Assign(&F<char*>(d, 0x43), (const char*)0x5d1210);
+        String_Assign(&F<char*>(d, 0x43), (const char*)rt3::Rdata(0x5d1210));
         uint8_t* f = (uint8_t*)crt::operator_new(0x111);
         f = f ? Scrollbar_Construct(f, 0, d) : nullptr;
         Window_AddChild(win, 0, f, 0);
@@ -973,7 +973,7 @@ void __fastcall CompanyPicker_Build(uint8_t* win, int, float x, float y, float, 
         F<int32_t>(t, 0xd3) = 4;
         F<int32_t>(t, 0xd7) = 5;
         F<int32_t>(t, 0x5f) = 6;
-        String_Assign(&F<char*>(t, 0x43), (const char*)0x5d0a10);
+        String_Assign(&F<char*>(t, 0x43), (const char*)rt3::Rdata(0x5d0a10));
         uint8_t* tv = (uint8_t*)crt::operator_new(0x1ea);
         tv = tv ? TreeView_Construct(tv, 0, t) : nullptr;
         Window_AddChild(win, 0, tv, 0);
@@ -1021,7 +1021,7 @@ void __fastcall CompanyPicker_Build(uint8_t* win, int, float x, float y, float, 
         F<uint32_t>(s, 0xc3) = 0x3c088889;
         F<uint32_t>(s, 0xc7) = 0x3e51eb85;
         F<uint32_t>(s, 0xcb) = 0x3c088889;
-        String_Assign(&F<char*>(s, 0x43), (const char*)0x5ce8d8);
+        String_Assign(&F<char*>(s, 0x43), (const char*)rt3::Rdata(0x5ce8d8));
         uint8_t* lb = (uint8_t*)crt::operator_new(0x1b9);
         lb = lb ? ListBox_Construct(lb, 0, s) : nullptr;
         Window_AddChild(win, 0, lb, 0);
@@ -1067,7 +1067,7 @@ RT3_NOINLINE void Merger_OfferDialog() {
         }
     }
     uint32_t extraBits = 0x3f0aaaab;
-    uint32_t r = Dialog_RunMessage((const char*)0x5c87a8, 2, 0xbf800000, 0xbf800000, 0x4eb220,
+    uint32_t r = Dialog_RunMessage((const char*)rt3::Rdata(0x5c87a8), 2, 0xbf800000, 0xbf800000, 0x4eb220,
                                    (void(__fastcall*)(uint8_t*, int, uint32_t, uint32_t, uint32_t, float))0x4ec1d0, 0x4eb420, *(const float*)&extraBits, 0, 0x1e,
                                    0, nullptr, nullptr, 0, 0, nullptr, 0);
     char num1[0x80], num2[0x80], num3[0x80], text[0x200];
@@ -1200,7 +1200,7 @@ RT3_NOINLINE void __fastcall Setup_AddPortraitPicker(uint8_t* win, int, float x,
     memset(def, 0, sizeof def);
     F<float>(def, 7) = (float)((double)x + D(0x5c8590));
     char name[0x30];
-    crt::sprintf(name, (const char*)0x5d0ab0, g_6226d0);
+    crt::sprintf(name, (const char*)rt3::Rdata(0x5d0ab0), g_6226d0);
     F<float>(def, 0xb) = (float)((double)y + D(0x5c8918));
     F<uint32_t>(def, 0xf) = 0x3dcccccd;
     F<uint32_t>(def, 0x13) = 0x3e19999a;
@@ -1226,7 +1226,7 @@ RT3_NOINLINE void __fastcall Setup_AddPortraitPicker(uint8_t* win, int, float x,
         F<uint16_t>(b, 0) = id;
         b[0x89] = 6;
         b[0x8a] = 7;
-        String_Assign(&F<char*>(b, 0x43), (const char*)0x5d08b8);
+        String_Assign(&F<char*>(b, 0x43), (const char*)rt3::Rdata(0x5d08b8));
         String_Assign(&F<char*>(b, 0x3f), GetString(tip));
         uint8_t* c = (uint8_t*)crt::operator_new(0xe9);
         if (c) c = Control_Construct(c, 0, b);
@@ -1256,7 +1256,7 @@ RT3_NOINLINE int32_t __fastcall Count40_StepCb(uint8_t* w, const uint32_t* ev) {
         return 1;
     }
     char text[0x40];
-    crt::sprintf(text, (const char*)0x5d0ab0, v);
+    crt::sprintf(text, (const char*)rt3::Rdata(0x5d0ab0), v);
     Window_SendEvent5(w, 0, 0x70, 0x3f1f, (uint32_t)(uintptr_t)text, 0, 0);
     return 0;
 }
@@ -1572,7 +1572,7 @@ void __fastcall Lobby_AddPlayerButton(int32_t, int32_t slot, int32_t key, float 
     F<int32_t>(d, 0x4b) = key;
     F<uint16_t>(d, 0) = (uint16_t)(slot + 0xe61);
     F<uint16_t>(d, 5) = 0xe14;
-    String_Assign(&F<char*>(d, 0x43), (const char*)0x5d1258);
+    String_Assign(&F<char*>(d, 0x43), (const char*)rt3::Rdata(0x5d1258));
     String_Assign(&F<char*>(d, 0x3f), GetString((flags & 1) ? 0xe66 : 0xe67));
     F<int32_t>(d, 0x89) = (flags & 1) ? 1 : 0;
     uint8_t* b = (uint8_t*)crt::operator_new(0xe8);
@@ -1604,8 +1604,8 @@ void __fastcall Lobby_DrawPlayerLabel(int32_t id, int32_t key, float x, float y,
     int32_t pings = g_6d40dc;
     int32_t form = marked ? (pings ? 1 : 2) : (pings ? 3 : 0);
     const char* v = Num_Format(ver, 3, (double)version, 10, 1, 0, 0);
-    if (form == 0) FormatText(text, (const char*)0x5d12a0, name, v, 0, 0, 0, 0, 0, 0);
-    else if (form == 1) FormatText(text, (const char*)0x5d1294, name, v, 0, 0, 0, 0, 0, 0);
+    if (form == 0) FormatText(text, (const char*)rt3::Rdata(0x5d12a0), name, v, 0, 0, 0, 0, 0, 0);
+    else if (form == 1) FormatText(text, (const char*)rt3::Rdata(0x5d1294), name, v, 0, 0, 0, 0, 0, 0);
     else {
         const char* m = Num_Format(ping, 1, (double)ms, 10, 1, 0, 0);
         FormatText(text, (const char*)(form == 2 ? 0x5d1280 : 0x5d1270), name, m, v, 0, 0, 0, 0, 0);
@@ -1628,7 +1628,7 @@ RT3_NOINLINE void __fastcall MpDialog_Connect(uint8_t* w) {
     FormatText(line, GetString(0x2ce), F<const char*>(box, 0xba), 0, 0, 0, 0, 0, 0, 0);
     strcpy((char*)0x6d1128, line);
     g_6d1228 = 0;
-    Dialog_RunMessage((const char*)0x5c87a8, 1, 0xbf800000, 0xbf800000, 0x4ed4c0,
+    Dialog_RunMessage((const char*)rt3::Rdata(0x5c87a8), 1, 0xbf800000, 0xbf800000, 0x4ed4c0,
                       (void(__fastcall*)(uint8_t*, int, uint32_t, uint32_t, uint32_t, float))0x4ed100, 0, 0.0f, 0, 0x1e, 0, nullptr, nullptr, 0, 0, nullptr, 0);
     __asm {
         push edi
@@ -1859,7 +1859,7 @@ RT3_NOINLINE void __fastcall MpScenarioPanel_Update(uint8_t* d, int, const char*
         for (uint32_t id : ids) Window_SendEvent5(d, 0, 0x6f, id, 0x5c87a8, 0, 0);
         return;
     }
-    const char* hit = ((const char*)crt::strstr((const char*)g_newGame + 0x11, (const char*)0x5c9cf8));
+    const char* hit = ((const char*)crt::strstr((const char*)g_newGame + 0x11, (const char*)rt3::Rdata(0x5c9cf8)));
     F<int32_t>(g_app, 0x6c) = !hit;
     // BUGFIX, ALTERED FROM THE ORIGINAL (game-breaking bug: a transferred save the client
     // does not have yet cannot be played). The original has no check here. It goes on with:
@@ -2033,7 +2033,7 @@ RT3_NOINLINE int32_t MpSession_ReportEvent() {
     auto randomName = [&]() {
         const uint32_t x = g_lcg * 0x19660d + 0x3c6ef35f;
         g_lcg = x;
-        crt::sprintf(name, (const char*)0x5ce1e4, (int32_t)(x & 0x7fff) % 1000);
+        crt::sprintf(name, (const char*)rt3::Rdata(0x5ce1e4), (int32_t)(x & 0x7fff) % 1000);
     };
     auto gameSpyRetry = []() { return g_6cd920 && g_6ae3c8 < 3; };
     switch (g_6d1280) {
@@ -2310,7 +2310,7 @@ uint8_t* __fastcall MpDialog_Construct(uint8_t* d) {
     else if (games <= 0)
         g_6226d0 = 0x28;
     NewGameConfig_ClearSlots();
-    Window_Load(d, 0, 0.0f, 0.0f, (const char*)0x5d12b8);
+    Window_Load(d, 0, 0.0f, 0.0f, (const char*)rt3::Rdata(0x5d12b8));
     for (uint8_t* w = F<uint8_t*>(d, 0x70); w; w = F<uint8_t*>(w, 0x8e)) {
         const uint16_t type = F<uint16_t>(w, 6);
         auto at = [&](int32_t px, int32_t py) {
@@ -2333,7 +2333,7 @@ uint8_t* __fastcall MpDialog_Construct(uint8_t* d) {
         F<uint16_t>(bar, 0x5f) = 2;
         F<uint16_t>(bar, 5) = 0xe17;
         bar[0x3e] = 1;
-        String_Assign(&F<char*>(bar, 0x43), (const char*)0x5d1210);
+        String_Assign(&F<char*>(bar, 0x43), (const char*)rt3::Rdata(0x5d1210));
         uint8_t* w = ((uint8_t*)crt::operator_new(0x111));
         Window_AddChild(d, 0, w ? Scrollbar_Construct(w, 0, bar) : nullptr, 0);
         crt::free(F<char*>(bar, 0x43));
@@ -2345,7 +2345,7 @@ uint8_t* __fastcall MpDialog_Construct(uint8_t* d) {
         F<uint32_t>(button, 0x13) = 0x3d12c5f9;
         F<uint16_t>(button, 0) = 0xe73;
         button[0x29] = 0x26;
-        String_Assign(&F<char*>(button, 0x43), (const char*)0x5d0658);
+        String_Assign(&F<char*>(button, 0x43), (const char*)rt3::Rdata(0x5d0658));
         F<int32_t>(button, 0x6b) = 0x17;
         F<int32_t>(button, 0x67) = 0x18;
         String_Assign(&F<char*>(button, 0x6f), GetString(0x1101));
@@ -2371,7 +2371,7 @@ uint8_t* __fastcall MpDialog_Construct(uint8_t* d) {
         F<uint32_t>(list, 0x7b) = 0x3d0bf259;
         F<uint32_t>(list, 0x85) = 0x3aa3d70a;
         F<uint32_t>(list, 0x81) = 0x3ada740e;
-        String_Assign(&F<char*>(list, 0x43), (const char*)0x5d1210);
+        String_Assign(&F<char*>(list, 0x43), (const char*)rt3::Rdata(0x5d1210));
         F<uint16_t>(list, 0x5f) = 3;
         F<uint16_t>(list, 0x61) = 4;
         list[0x33] = 0xb;
@@ -2616,7 +2616,7 @@ int32_t __fastcall MpDialog_HandleEvent(uint8_t* d, int, uint32_t* msg) {
             // Ask for a new player name.
             char name[0x100];
             strcpy(name, (const char*)app() + 0x1ef);
-            Dialog_RunMessage((const char*)0x5c87a8, 9, 0xbf800000, 0xbf800000, 0x4ed050,
+            Dialog_RunMessage((const char*)rt3::Rdata(0x5c87a8), 9, 0xbf800000, 0xbf800000, 0x4ed050,
                               (void(__fastcall*)(uint8_t*, int, uint32_t, uint32_t, uint32_t, float))0x4ecdd0, 0, BitsF(0x3e2aaaab),
                               (uint32_t)(uintptr_t)name, 0x1e, 0, nullptr, nullptr, 0, 0, nullptr, 0);
             if (!name[0]) return 0;
@@ -2944,7 +2944,7 @@ void __fastcall LocoDetail_Draw(uint8_t* p, int, float x, float y, float w, floa
             int32_t spd = step[g_6226dc] * col + base;
             float spdF = (float)spd;
             if (!col) {
-                if (row > 0) crt::sprintf(cell, (const char*)0x5d0b18, row * 2 - 2);
+                if (row > 0) crt::sprintf(cell, (const char*)rt3::Rdata(0x5d0b18), row * 2 - 2);
                 else cell[0] = 0;
             } else if (!row)
                 Num_Format(cell, 1, (double)col, 10, 1, 0, 0);
@@ -2995,7 +2995,7 @@ void __fastcall LocoWindow_Build(uint8_t* w, int, float x, float y, float wd, fl
     uint8_t* rec = (uint8_t*)Collection_Get(g_6ada84, 0, g_6d129c);
     uint8_t* type = F<uint32_t>(rec, 0x72) ? (uint8_t*)Collection_Get(g_carTypes, 0, F<uint32_t>(rec, 0x72)) : nullptr;
     char name[0x220];
-    FormatText(name, (const char*)0x5d0e08, (const char*)type + 0x82, 0, 0, 0, 0, 0, 0, 0);
+    FormatText(name, (const char*)rt3::Rdata(0x5d0e08), (const char*)type + 0x82, 0, 0, 0, 0, 0, 0, 0);
     if (g_6d12a0 && ((uint8_t*)Obj_City41(g_6d12a0))[0x3cc]) {
         for (int32_t i = 0; i < Collection_Count(F<Collection*>(g_pack, 0x429b8)); ++i) {
             Collection* regions = F<Collection*>(g_pack, 0x429b8);
@@ -3008,7 +3008,7 @@ void __fastcall LocoWindow_Build(uint8_t* w, int, float x, float y, float wd, fl
     }
     if (!NameTable_ContainsName(g_pack, 0, name, 0, 0)) {
         int32_t kind = F<int32_t>(rec, 0x10);
-        FormatText(name, kind == 1 ? (const char*)0x5d0df0 : kind == 2 ? (const char*)0x5d0dd8 : (const char*)0x5d0dc0, 0, 0, 0, 0, 0, 0, 0, 0);
+        FormatText(name, kind == 1 ? (const char*)rt3::Rdata(0x5d0df0) : kind == 2 ? (const char*)rt3::Rdata(0x5d0dd8) : (const char*)rt3::Rdata(0x5d0dc0), 0, 0, 0, 0, 0, 0, 0, 0);
     }
     String_Assign(&F<char*>(def, 0x43), name);
     F<uint16_t>(def, 0x5f) = 0;
@@ -3029,7 +3029,7 @@ void __fastcall LocoWindow_Build(uint8_t* w, int, float x, float y, float wd, fl
         F<uint16_t>(b, 0) = (uint16_t)(0xb9f2 + i);
         F<uint32_t>(b, 0x85) = 0xb9f1;
         b[0x29] = 0x25;
-        String_Assign(&F<char*>(b, 0x43), (const char*)0x5d0a30);
+        String_Assign(&F<char*>(b, 0x43), (const char*)rt3::Rdata(0x5d0a30));
         F<uint32_t>(b, 0x6b) = 0;
         F<uint32_t>(b, 0x67) = 1;
         String_Assign(&F<char*>(b, 0x6f), GetString(0x2c9 + i));

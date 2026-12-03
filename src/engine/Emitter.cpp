@@ -155,7 +155,7 @@ static inline int32_t CellOf(float v) {
     int32_t r;
     __asm {
         fld v
-        fmul dword ptr ds:[0x5dcfe8]
+        fmul dword ptr g_rt3Rdata[0x14fe8]
         call Rt3_Ftol
         mov r, eax
     }

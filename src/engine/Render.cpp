@@ -1304,14 +1304,14 @@ RT3_NOINLINE int32_t __fastcall Sound_BuildCapsReport(uint8_t* o) {
             if (flags & 0x40) add(GetString(0x74), 0, 0);
             if (flags & 0x20) add(GetString(0x75), 0, 0);
             add(GetString(0x76), 0, 0);
-            if (flags & 0x8) add((const char*)0x5dda10, 0, 0);
-            if (flags & 0x4) add((const char*)0x5dda04, 0, 0);
+            if (flags & 0x8) add((const char*)rt3::Rdata(0x5dda10), 0, 0);
+            if (flags & 0x4) add((const char*)rt3::Rdata(0x5dda04), 0, 0);
             if (flags & 0x1) add(GetString(0x77), 0, 0);
             if (flags & 0x2) add(GetString(0x78), 0, 0);
             if (flags & 0xf00) {
                 add(GetString(0x79), 0, 0);
-                if (flags & 0x400) add((const char*)0x5dd9f4, 0, 0);
-                if (flags & 0x800) add((const char*)0x5dd9e4, 0, 0);
+                if (flags & 0x400) add((const char*)rt3::Rdata(0x5dd9f4), 0, 0);
+                if (flags & 0x800) add((const char*)rt3::Rdata(0x5dd9e4), 0, 0);
                 if (flags & 0x100) add(GetString(0x7a), 0, 0);
                 if (flags & 0x200) add(GetString(0x7b), 0, 0);
             }
@@ -2110,7 +2110,7 @@ RT3_REPLACE(0x548940, Render_PopStages);
 // one pass (ValidateDevice) with the test texture bound to every stage;
 // unbinds all stages afterwards.
 RT3_NOINLINE int32_t __fastcall Render_ValidateStates(uint8_t* r, int, const uint32_t* states) {
-    uint8_t* tex = TextureCache_Get(g_pack, 0, (const char*)0x5dda48, 0, 0, 0x7f);
+    uint8_t* tex = TextureCache_Get(g_pack, 0, (const char*)rt3::Rdata(0x5dda48), 0, 0, 0x7f);
     for (int32_t s = 0; s < F<int32_t>(r, 0x258f); ++s) Renderer_SetTexture(r, 0, s, tex);
     Render_PushStages(r, 0, states);
     uint32_t passes = 0;

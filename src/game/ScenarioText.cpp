@@ -188,7 +188,7 @@ RT3_NOINLINE void __fastcall Territories_AddTestSet(Collection* t) {
     for (int32_t i = 1; i <= 0x18; ++i) {
         Loading_Pump(g_app, 0, 0, 0);
         char num[0x20], name[0x120];
-        crt::sprintf(num, (const char*)0x5c9aec, i);
+        crt::sprintf(num, (const char*)rt3::Rdata(0x5c9aec), i);
         FormatText(name, GetString(0x11e), num, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr);
         alignas(8) uint8_t tmp[0xde0];
         Station_Construct(tmp);
@@ -226,14 +226,14 @@ RT3_NOINLINE void __fastcall Text_ExportLine(int32_t st, int32_t section, int32_
     int32_t len = (int32_t)strlen(text);
     char* buf = (char*)crt::malloc(len * 2 + 0x32);
     strcpy(buf, text);
-    Str_Replace(buf, len * 2, (const char*)0x5cf130, (const char*)0x5cf134, 1);
-    Str_Replace(buf, len * 2, (const char*)0x5c9ce8, (const char*)0x5cf134, 1);
-    Str_Replace(buf, len * 2, (const char*)0x5cf12c, (const char*)0x5c87a8, 1);
+    Str_Replace(buf, len * 2, (const char*)rt3::Rdata(0x5cf130), (const char*)rt3::Rdata(0x5cf134), 1);
+    Str_Replace(buf, len * 2, (const char*)rt3::Rdata(0x5c9ce8), (const char*)rt3::Rdata(0x5cf134), 1);
+    Str_Replace(buf, len * 2, (const char*)rt3::Rdata(0x5cf12c), (const char*)rt3::Rdata(0x5c87a8), 1);
     g_6cfca0 += CountWords(buf);
     int32_t id = sub + (section * 100000 + item) * 10;
     char num[0x40], line[0x1760];
     Num_Format(num, 8, (double)id, 10, 1, 0, 0);
-    FormatText(line, (const char*)0x5cf120, num, buf, 0, 0, 0, 0, 0, 0);
+    FormatText(line, (const char*)rt3::Rdata(0x5cf120), num, buf, 0, 0, 0, 0, 0, 0);
     StreamWrite(st, line, (uint32_t)strlen(line), 0);
     crt::free(buf);
 }
@@ -273,7 +273,7 @@ RT3_NOINLINE int32_t __fastcall Text_NextNumberedString(char** cursor, int32_t* 
             *out = s;
             if (len) memcpy(s, start, len);
             (*out)[len] = 0;
-            Str_Replace(*out, (int32_t)len, (const char*)0x5cf134, (const char*)0x5c9ce8, 1);
+            Str_Replace(*out, (int32_t)len, (const char*)rt3::Rdata(0x5cf134), (const char*)rt3::Rdata(0x5c9ce8), 1);
             *cursor = p;
             *num = n;
             return 1;
@@ -303,7 +303,7 @@ RT3_NOINLINE int32_t __fastcall ScenarioText_Export(const char* name, int32_t re
     }
     char path[0x12c];
     g_6cfca0 = 0;
-    FormatText(path, (const char*)0x5cfcb8, name, 0, 0, 0, 0, 0, 0, 0);
+    FormatText(path, (const char*)rt3::Rdata(0x5cfcb8), name, 0, 0, 0, 0, 0, 0, 0);
     int32_t s = StreamOpen(path, 4, 5000, 1);
     static const uint32_t header[] = { 0x5cfcb0, 0x5cfcb0, 0x5cfc8c, 0x5cfcb0, 0x5cfc40, 0x5cfc0c, 0x5cfcb0, 0x5cfbec, 0x5cfcb0, 0x5cfba0, 0x5cfb50,
                                        0x5cfb00, 0x5cfac0, 0x5cfcb0, 0x5cfcb0, 0x5cfa58, 0x5cf9f8, 0x5cf998, 0x5cf940, 0x5cfcb0, 0x5cf8d8, 0x5cf878,
@@ -314,8 +314,8 @@ RT3_NOINLINE int32_t __fastcall ScenarioText_Export(const char* name, int32_t re
     text[0] = 0;
     for (uint32_t a : header) strcat(text, (const char*)a);
     strcat(text, name);
-    strcat(text, (const char*)0x5cf32c);
-    strcat(text, (const char*)0x5cf130);
+    strcat(text, (const char*)rt3::Rdata(0x5cf32c));
+    strcat(text, (const char*)rt3::Rdata(0x5cf130));
     auto section = [&](uint32_t title) {
         strcpy(text, (const char*)title);
         StreamWrite(s, text, (uint32_t)strlen(text), 0);
@@ -357,8 +357,8 @@ RT3_NOINLINE int32_t __fastcall ScenarioText_Export(const char* name, int32_t re
         Text_ExportLine(s, 8, F<int32_t>(t, 0), 0, (const char*)t + 4);
     }
     section(0x5cf220);
-    const char* kinds[6] = { (const char*)0x5cf20c, (const char*)0x5cf1f8, (const char*)0x5cf1d4,
-                             (const char*)0x5cf1b8, (const char*)0x5cf1a4, (const char*)0x5cf190 };
+    const char* kinds[6] = { (const char*)rt3::Rdata(0x5cf20c), (const char*)rt3::Rdata(0x5cf1f8), (const char*)rt3::Rdata(0x5cf1d4),
+                             (const char*)rt3::Rdata(0x5cf1b8), (const char*)rt3::Rdata(0x5cf1a4), (const char*)rt3::Rdata(0x5cf190) };
     for (int32_t i = 0; i < Collection_Count(g_events); ++i) {
         Collection* c = g_events;
         uint8_t* e = (uint8_t*)Collection_Get(c, 0, Collection_IdAt(c, 0, (uint32_t)i, 0));
@@ -378,21 +378,21 @@ RT3_NOINLINE int32_t __fastcall ScenarioText_Export(const char* name, int32_t re
             int32_t lines = Font_CountLines(F<uint8_t*>(g_world, 0x46a9c), 0, body, Prod_Bits(0x3e9eb852), nullptr);
             if (lines > 6) {
                 char msg[0x4ac];
-                crt::sprintf(msg, (const char*)0x5cf160, name, (const char*)e + 0x18, lines, body);
+                crt::sprintf(msg, (const char*)rt3::Rdata(0x5cf160), name, (const char*)e + 0x18, lines, body);
                 DebugLog(msg, -0x4d2, -0x4d2, -0x4d2, -0x4d2, -0x4d2, -0x4d2, -0x4d2, -0x4d2, -0x4d2);
             }
         }
         if (!strlen(body)) continue;
-        StreamWriteText(s, Obj_AnyKind4to7(e) ? (const char*)0x5cf190 : kinds[e[0x7ee]]);
+        StreamWriteText(s, Obj_AnyKind4to7(e) ? (const char*)rt3::Rdata(0x5cf190) : kinds[e[0x7ee]]);
         Text_ExportLine(s, 7, id, 1, body);
         if (e[0x7ee] == 2 && strlen((const char*)e + 0x401)) Text_ExportLine(s, 7, id, 2, (const char*)e + 0x401);
         if (e[0x7ee] == 1)
             for (int32_t k = 0; k < 4; ++k)
                 if (strlen(choices[k])) Text_ExportLine(s, 7, id, 3 + k, choices[k]);
-        StreamWrite(s, (const void*)0x5cf130, 2, 0);
+        StreamWrite(s, (const void*)rt3::Rdata(0x5cf130), 2, 0);
     }
     char trailer[0x1f4];
-    crt::sprintf(trailer, (const char*)0x5cf138, g_6cfca0);
+    crt::sprintf(trailer, (const char*)rt3::Rdata(0x5cf138), g_6cfca0);
     StreamWriteText(s, trailer);
     StreamClose(s);
     FormatText(text, GetString(0xe6e), path, 0, 0, 0, 0, 0, 0, 0);
@@ -446,7 +446,7 @@ RT3_NOINLINE uint32_t __fastcall ScenarioText_Import(const char* name, int32_t r
         return 0;
     }
     char path[0x130];
-    FormatText(path, (const char*)0x5cfcb8, name, 0, 0, 0, 0, 0, 0, 0);
+    FormatText(path, (const char*)rt3::Rdata(0x5cfcb8), name, 0, 0, 0, 0, 0, 0, 0);
     int32_t s = StreamOpen(path, 5, 200000, 0);
     if (s == -1) {
         char msg[0x200];
@@ -495,7 +495,7 @@ RT3_NOINLINE void __fastcall Maps_BatchScenarioText(int32_t import) {
     g_6cfca4 = 1;
     int32_t count = 0, exported = 0, imported = 0;
     failed[0] = 0;
-    FormatText(pattern, (const char*)0x5cfcd4, 0, 0, 0, 0, 0, 0, 0, 0);
+    FormatText(pattern, (const char*)rt3::Rdata(0x5cfcd4), 0, 0, 0, 0, 0, 0, 0, 0);
     void* h = findFirst(pattern, fd);
     if (h != (void*)-1) {
         do strcpy(names[count++], fd + 0x2c);
@@ -505,7 +505,7 @@ RT3_NOINLINE void __fastcall Maps_BatchScenarioText(int32_t import) {
     for (int32_t i = 0; i < count; ++i) {
         const char* name = names[i];
         F<int32_t>(g_newGame, 1) = 3;
-        crt::sprintf(status, (const char*)0x5cfcc4, i, count, GetString(0xe71), name);
+        crt::sprintf(status, (const char*)rt3::Rdata(0x5cfcc4), i, count, GetString(0xe71), name);
         Status_SetMessage(g_windowManager, 0, status);
         F<int32_t>(g_app, 0x6c) = 1;
         World_Load(g_world, 0, name, 0, nullptr);
@@ -517,12 +517,12 @@ RT3_NOINLINE void __fastcall Maps_BatchScenarioText(int32_t import) {
             exported += ScenarioText_Export(stem, 0);
         } else if (ScenarioText_Import(stem, 0)) {
             ++imported;
-            crt::sprintf(status, (const char*)0x5cfcc4, i, count, GetString(0xe72), name);
+            crt::sprintf(status, (const char*)rt3::Rdata(0x5cfcc4), i, count, GetString(0xe72), name);
             Status_SetMessage(g_windowManager, 0, status);
             World_Save(g_world, 0, name, 0, nullptr);
         } else {
             strcat(failed, name);
-            memcpy(failed + strlen(failed), (const void*)0x5c9ce8, 2);
+            memcpy(failed + strlen(failed), (const void*)rt3::Rdata(0x5c9ce8), 2);
         }
         F<int32_t>(g_app, 0x6c) = 0;
     }

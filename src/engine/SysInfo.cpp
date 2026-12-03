@@ -245,29 +245,29 @@ RT3_REPLACE(0x55cd40, Cpu_ProbeFeature);
 RT3_NOINLINE void __stdcall Cpu_Name_Impl(char* out, const char* vendor, int32_t model, int32_t family) {
     const char* name = nullptr;
     out[0] = 0;
-    if (!strncmp((const char*)0x5ddf34, vendor, 0xc)) { // AuthenticAMD
+    if (!strncmp((const char*)rt3::Rdata(0x5ddf34), vendor, 0xc)) { // AuthenticAMD
         if (family == 4) {
-            name = (const char*)0x5ddef4;
+            name = (const char*)rt3::Rdata(0x5ddef4);
         } else if (family == 5) {
-            if ((uint32_t)model <= 3) name = (const char*)0x5ddf20;
-            else if (model == 6 || model == 7) name = (const char*)0x5ddf18;
-            else if (model == 8) name = (const char*)0x5ddf0c;
-            else if (model >= 9 && model <= 0xf) name = (const char*)0x5ddf00;
+            if ((uint32_t)model <= 3) name = (const char*)rt3::Rdata(0x5ddf20);
+            else if (model == 6 || model == 7) name = (const char*)rt3::Rdata(0x5ddf18);
+            else if (model == 8) name = (const char*)rt3::Rdata(0x5ddf0c);
+            else if (model >= 9 && model <= 0xf) name = (const char*)rt3::Rdata(0x5ddf00);
         } else if (family == 6) {
-            name = (const char*)0x5ddf28;
+            name = (const char*)rt3::Rdata(0x5ddf28);
         }
-    } else if (!strncmp((const char*)0x5ddee4, vendor, 0xc)) { // GenuineIntel
+    } else if (!strncmp((const char*)rt3::Rdata(0x5ddee4), vendor, 0xc)) { // GenuineIntel
         if (family == 4) {
             static const uint32_t i486[9] = { 0x5dded8, 0x5dded8, 0x5ddecc, 0x5ddebc, 0x5ddeb0, 0x5ddea0, 0, 0x5dde90, 0x5dde80 };
             if ((uint32_t)model <= 8) name = (const char*)i486[model];
         } else if (family == 5) {
-            if (model > 0 && model <= 3) name = (const char*)0x5dde5c;
-            else if (model == 4) name = (const char*)0x5dde6c;
+            if (model > 0 && model <= 3) name = (const char*)rt3::Rdata(0x5dde5c);
+            else if (model == 4) name = (const char*)rt3::Rdata(0x5dde6c);
         } else if (family == 6) {
             static const uint32_t p6[10] = { 0x5dde48, 0, 0x5dde34, 0, 0x5dde34, 0x5dde24, 0x5dde10, 0x5dde10, 0, 0x5dde10 };
             if ((uint32_t)(model - 1) <= 9) name = (const char*)p6[model - 1];
         } else if (family == 0xf) {
-            name = (const char*)0x5dddfc;
+            name = (const char*)rt3::Rdata(0x5dddfc);
         }
     }
     if (name) strcpy(out, name);
@@ -370,29 +370,29 @@ char* Os_VersionName() {
     if (vi.dwPlatformId != 2) return out;
     if (vi.wProductType == 1) {
         if (vi.dwMajorVersion < 5) {
-            strcpy(out, (const char*)0x5ddfc8); // Windows NT 4.0
+            strcpy(out, (const char*)rt3::Rdata(0x5ddfc8)); // Windows NT 4.0
         } else if (vi.dwMinorVersion == 1) {
-            strcpy(out, (const char*)0x5de010); // Windows XP
+            strcpy(out, (const char*)rt3::Rdata(0x5de010)); // Windows XP
             strcat(out, (const char*)(vi.wSuiteMask & 0x200 ? 0x5de000 : 0x5ddfe8));
         } else {
-            strcpy(out, (const char*)0x5ddfd8); // Windows 2000
+            strcpy(out, (const char*)rt3::Rdata(0x5ddfd8)); // Windows 2000
         }
     } else if (vi.wProductType == 3) {
         if (vi.dwMajorVersion >= 5) {
             strcpy(out, (const char*)(vi.dwMinorVersion == 2 ? 0x5ddfb8 : 0x5ddfd8));
-            if ((int8_t)vi.wSuiteMask < 0) strcat(out, (const char*)0x5ddfa4); // DataCenter Server
+            if ((int8_t)vi.wSuiteMask < 0) strcat(out, (const char*)rt3::Rdata(0x5ddfa4)); // DataCenter Server
             else if (vi.wSuiteMask & 2) strcat(out, (const char*)(vi.dwMajorVersion == 4 ? 0x5ddf90 : 0x5ddf7c));
-            else if (vi.wSuiteMask == 0x400) strcat(out, (const char*)0x5ddf70); // Web Server
-            else strcat(out, (const char*)0x5ddf68); // Server
+            else if (vi.wSuiteMask == 0x400) strcat(out, (const char*)rt3::Rdata(0x5ddf70)); // Web Server
+            else strcat(out, (const char*)rt3::Rdata(0x5ddf68)); // Server
         }
     } else {
-        strcpy(out, (const char*)0x5ddfc8);
-        strcat(out, (const char*)0x5ddf68);
+        strcpy(out, (const char*)rt3::Rdata(0x5ddfc8));
+        strcat(out, (const char*)rt3::Rdata(0x5ddf68));
     }
     if (vi.szCSDVersion[0]) {
-        strcat(out, (const char*)0x5d0d34);
+        strcat(out, (const char*)rt3::Rdata(0x5d0d34));
         strcat(out, vi.szCSDVersion);
-        strcat(out, (const char*)0x5d0b78);
+        strcat(out, (const char*)rt3::Rdata(0x5d0b78));
     }
     return out;
 }
@@ -448,7 +448,7 @@ uint32_t __fastcall File_Version(const char* path) {
     if (GetFileVersionInfoA(path, 0, size, buf)) {
         uint8_t* info;
         UINT len;
-        if (VerQueryValueA(buf, (const char*)0x5cbc58, (void**)&info, &len))
+        if (VerQueryValueA(buf, (const char*)rt3::Rdata(0x5cbc58), (void**)&info, &len))
             result = (F<uint32_t>(info, 0x14) << 16) | (F<uint32_t>(info, 0x10) & 0xffff);
     }
     crt::operator_delete(buf);

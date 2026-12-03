@@ -28,7 +28,8 @@ DIFFTEST(strings_GetString) {
             lang = l;
             for (int32_t id = withFile ? 0 : -3; id < 0x1300; ++id) {
                 const char* a = orig(id);
-                const char* b = rt3::GetString(id);
+                // (a built-in text from the rewrite's copy of .rdata counts as at its exe address)
+                const char* b = (const char*)(uintptr_t)rt3::ExeOf(rt3::GetString(id));
                 bool exeA = (uintptr_t)a >= 0x400000 && (uintptr_t)a < 0xdc9000;
                 if (exeA && (uintptr_t)a >= 0x5c8000 && (uintptr_t)a < 0x5ed000 && a != (const char*)0x5c87a8 &&
                     a != (const char*)0x5d2170 && a != (const char*)0x5c9ce8)

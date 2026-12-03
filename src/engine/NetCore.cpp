@@ -310,7 +310,7 @@ static void Pool_Return(uint8_t* pool, uint32_t* node) {
 }
 
 namespace {
-int32_t Tooltip_Clear() { return Ui_ShowTooltip(g_windowManager, 0, (const char*)0x5c87a8, 3, 0, -1); }
+int32_t Tooltip_Clear() { return Ui_ShowTooltip(g_windowManager, 0, (const char*)rt3::Rdata(0x5c87a8), 3, 0, -1); }
 // A network message's handler gets the packet (+8) when it has one (+0xc).
 template <typename P, typename Fn> int32_t NetMsg_Forward(uint8_t* m, Fn handler) {
     if (F<int32_t>(m, 0xc) > 0) handler(F<P>(m, 8));
@@ -370,12 +370,12 @@ RT3_NOINLINE int32_t __fastcall Engine_CreateWindow(uint8_t* e, int, int32_t x, 
     if (!fullscreen) {
         RECT r = { 0, 0, w - 1, h - 1 };
         ((BOOL(__stdcall*)(RECT*, DWORD, BOOL))imp::AdjustWindowRect)(&r, 0x4cb0000, FALSE);
-        F<HWND>(e, 0) = create(0, (const char*)0x5dcee8, (const char*)0x624b68, 0x4cb0000, F<int32_t>(e, 0x4d),
+        F<HWND>(e, 0) = create(0, (const char*)rt3::Rdata(0x5dcee8), (const char*)0x624b68, 0x4cb0000, F<int32_t>(e, 0x4d),
                                F<int32_t>(e, 0x51), r.right - r.left + 1, r.bottom - r.top + 1, nullptr, nullptr,
                                F<HINSTANCE>(e, 4), nullptr);
     } else {
         F<HWND>(e, 0) = nullptr;
-        HWND wnd = create(0, (const char*)0x5dcee8, (const char*)0x624b68, 0x4000000, 0, 0, w, h, nullptr, nullptr,
+        HWND wnd = create(0, (const char*)rt3::Rdata(0x5dcee8), (const char*)0x624b68, 0x4000000, 0, 0, w, h, nullptr, nullptr,
                           F<HINSTANCE>(e, 4), nullptr);
         F<HWND>(e, 0) = wnd;
         ((LONG(__stdcall*)(HWND, int, LONG))imp::SetWindowLongA)(wnd, -16, 0x4000000);
@@ -471,7 +471,7 @@ RT3_NOINLINE void __fastcall Engine_ResetDisplay(uint8_t* e, int, int32_t fullsc
     if (void (*hook_)() = hook::Global<void (*)()>(0x6d4010)) hook_();
     e[0x55] = 0;
     imp::DestroyWindow(F<void*>(e, 0));
-    ((int32_t(__stdcall*)(const char*, void*))imp::UnregisterClassA)((const char*)0x5dcee8, F<void*>(e, 4));
+    ((int32_t(__stdcall*)(const char*, void*))imp::UnregisterClassA)((const char*)rt3::Rdata(0x5dcee8), F<void*>(e, 4));
     F<void*>(e, 0) = nullptr;
     if (mode == -1) mode = F<int32_t>(e, 0x11421e);
     Engine_SwitchDisplay(e, 0, fullscreen, mode);
@@ -642,12 +642,12 @@ RT3_NOINLINE uint8_t __fastcall Engine_PosterScreenshot(uint8_t* e) {
     const char* s4 = Num_Format(year, 1, (double)((int32_t)st[0] % 100), 10, 1, 0, 0);
     const char* s5 = Num_Format(day, 1, (double)(int32_t)st[3], 10, 1, 0, 0);
     const char* s6 = Num_Format(month, 1, (double)(int32_t)st[1], 10, 1, 0, 0);
-    FormatText(name, (const char*)0x5dcf20, s6, s5, s4, s3, s2, s1, 0, 0);
+    FormatText(name, (const char*)rt3::Rdata(0x5dcf20), s6, s5, s4, s3, s2, s1, 0, 0);
     if (F<int32_t>(e, 0x114722)) {
-        FormatText(path, (const char*)0x5dcf08, name, 0, 0, 0, 0, 0, 0, 0);
+        FormatText(path, (const char*)rt3::Rdata(0x5dcf08), name, 0, 0, 0, 0, 0, 0, 0);
         Texture_AppendJpeg(img, 0, path, 1, F<int32_t>(e, 0x114726));
     } else {
-        FormatText(path, (const char*)0x5dcef0, name, 0, 0, 0, 0, 0, 0, 0);
+        FormatText(path, (const char*)rt3::Rdata(0x5dcef0), name, 0, 0, 0, 0, 0, 0, 0);
         Texture_SaveTga(img, 0, path, 1);
     }
     if (img) {
@@ -712,12 +712,12 @@ RT3_NOINLINE uint8_t __fastcall Engine_Screenshot(uint8_t* e, int, int32_t hideC
         uint16_t st[8];  // SYSTEMTIME
         imp::GetLocalTime(st);
         char name[0x12c], path[0x1f0];
-        crt::sprintf(name, (const char*)0x5dcf34, st[1], st[3], st[0] % 100, st[4], st[5], st[6]);
+        crt::sprintf(name, (const char*)rt3::Rdata(0x5dcf34), st[1], st[3], st[0] % 100, st[4], st[5], st[6]);
         if (F<int32_t>(e, 0x114722)) {
-            FormatText(path, (const char*)0x5dcf08, name, 0, 0, 0, 0, 0, 0, 0);
+            FormatText(path, (const char*)rt3::Rdata(0x5dcf08), name, 0, 0, 0, 0, 0, 0, 0);
             Texture_AppendJpeg(img, 0, path, 1, F<int32_t>(e, 0x114726));
         } else {
-            FormatText(path, (const char*)0x5dcef0, name, 0, 0, 0, 0, 0, 0, 0);
+            FormatText(path, (const char*)rt3::Rdata(0x5dcef0), name, 0, 0, 0, 0, 0, 0, 0);
             Texture_SaveTga(img, 0, path, 1);
         }
         if (img) {
@@ -812,7 +812,7 @@ void __fastcall Engine_Init(uint8_t* e, int, void* inst, int32_t w, int32_t h) {
     g_sound = o ? Sound_Construct(o, 0, -1) : nullptr;
     Sound_SelectProvider(g_sound, 0, F<int32_t>(e, 0x114706));
     F<int32_t>(e, 0x114706) = Sound_ActiveProviderIndex(g_sound);
-    if (uint8_t* d = F<uint8_t*>(g_sound, 0)) Obj_SetName24(d, 0, (const char*)0x5dcf54);
+    if (uint8_t* d = F<uint8_t*>(g_sound, 0)) Obj_SetName24(d, 0, (const char*)rt3::Rdata(0x5dcf54));
     uint8_t* eng = g_engine;
     Sound_SetVolume(g_sound, 0, F<float>(eng, 0x1146fa), 2);
     eng = g_engine;
@@ -924,7 +924,7 @@ RT3_NOINLINE int32_t __stdcall DpAddress_AddString(void* addr, const char* text)
     wchar_t buf[0x80];
     Str_ToWide(buf, text, -1);
     int32_t len = ((int32_t)crt::wcslen(buf));
-    int32_t hr = (*(int32_t(__stdcall**)(void*, const void*, const void*, int32_t, int32_t))(*(uint8_t**)addr + 0x48))(addr, (const void*)0x5dcf5c, buf,
+    int32_t hr = (*(int32_t(__stdcall**)(void*, const void*, const void*, int32_t, int32_t))(*(uint8_t**)addr + 0x48))(addr, (const void*)rt3::Rdata(0x5dcf5c), buf,
                                                                                                               len * 2 + 2, 1);
     return hr >= 0 ? 1 : 0;
 }
@@ -935,7 +935,7 @@ RT3_REPLACE(0x5215c0, DpAddress_AddString);
 RT3_NOINLINE int32_t __fastcall Sound_SetBufferMs(uint8_t* e, int, void* o, int32_t ms) {
     if (!ms) ms = 0x2328;
     F<int32_t>(e, 0x216) = ms;
-    return ((HRESULT(__stdcall*)(void*, const void*, int32_t*, int32_t, int32_t))(*(void***)o)[0x48 / 4])(o, (const void*)0x5dcf70, &ms, 4, 2) == 0 ? 1 : 0;
+    return ((HRESULT(__stdcall*)(void*, const void*, int32_t*, int32_t, int32_t))(*(void***)o)[0x48 / 4])(o, (const void*)rt3::Rdata(0x5dcf70), &ms, 4, 2) == 0 ? 1 : 0;
 }
 RT3_REPLACE(0x521620, Sound_SetBufferMs);
 
@@ -1022,10 +1022,10 @@ RT3_NOINLINE void __fastcall Net_BroadcastGame(uint8_t* o, int, const char* name
     int32_t port = F<int32_t>(o, 0x216);
     if (o[0x21a]) {
         const char* addr = Net_LocalAddress(ip);
-        crt::sprintf(msg, (const char*)0x5dcf88, name, GetString(0xdba), addr, port);
+        crt::sprintf(msg, (const char*)rt3::Rdata(0x5dcf88), name, GetString(0xdba), addr, port);
     } else {
         const char* addr = Net_LocalAddress(ip);
-        crt::sprintf(msg, (const char*)0x5dcf7c, name, addr, port);
+        crt::sprintf(msg, (const char*)rt3::Rdata(0x5dcf7c), name, addr, port);
     }
     int32_t s = imp::socket(2, 2, 0);
     if (s < 0) return;
@@ -2066,12 +2066,12 @@ RT3_NOINLINE int32_t __fastcall Net_Host(uint8_t* o, int, const char* game, cons
         wchar_t wtitle[0x7e];
     } l;
     if (!password) strcpy(l.title, game);
-    else crt::sprintf(l.title, (const char*)0x5c9d08, game, GetString(0xdba));
+    else crt::sprintf(l.title, (const char*)rt3::Rdata(0x5c9d08), game, GetString(0xdba));
     if (Net_SetPlayerName(o, 0, name) != 1) return 0;
     if (Sound_SetBufferMs(o, 0, F<void*>(F<uint8_t*>(o, 0x18e), 0xc), ms) != 1) return 0;
     void* dev = F<void*>(F<uint8_t*>(o, 0x18e), 0xc);
     l.caps = 0;
-    (*(int32_t(__stdcall**)(void*, const void*, void*, int32_t, int32_t))(*(uint8_t**)dev + 0x48))(dev, (const void*)0x5dcf9c, &l.caps, 4, 2);
+    (*(int32_t(__stdcall**)(void*, const void*, void*, int32_t, int32_t))(*(uint8_t**)dev + 0x48))(dev, (const void*)rt3::Rdata(0x5dcf9c), &l.caps, 4, 2);
     F<int32_t>(o, 0x212) = maxPlayers ? maxPlayers : 4;
     Str_ToWide(l.wtitle, l.title, -1);
     strcpy((char*)o + 0x192, l.title);
@@ -2120,7 +2120,7 @@ RT3_NOINLINE int32_t __fastcall Net_Connect(uint8_t* o, int, const char* host, c
     } l;
     void* dev = F<void*>(F<uint8_t*>(o, 0x18e), 0xc);
     l.caps = 0;
-    (*(int32_t(__stdcall**)(void*, const void*, void*, int32_t, int32_t))(*(uint8_t**)dev + 0x48))(dev, (const void*)0x5dcf9c, &l.caps, 4, 2);
+    (*(int32_t(__stdcall**)(void*, const void*, void*, int32_t, int32_t))(*(uint8_t**)dev + 0x48))(dev, (const void*)rt3::Rdata(0x5dcf9c), &l.caps, 4, 2);
     memset(l.desc, 0, sizeof l.desc);
     l.desc[0] = 0x48;
     const uint32_t* g = Net_GetGuid((uint32_t*)l.guid);

@@ -528,7 +528,7 @@ RT3_REPLACE(0x414480, GetQueueCount62ba64);
 // bitmasks (+0xcf..+0xdb, 32 bytes per cell; freed when unused, +0x177..). Returns
 // 1 when the file opened.
 RT3_NOINLINE int32_t __fastcall BuildingType_LoadFootprint(void*, int, uint8_t* t, const char* path) {
-    FILE* f = ((FILE*)crt::fopen(path, (const char*)0x5c9678));
+    FILE* f = ((FILE*)crt::fopen(path, (const char*)rt3::Rdata(0x5c9678)));
     int32_t ok = 0;
     if (f) {
         auto rd = [&](void* p, size_t n) { crt::fread(p, 1, n, f); };
@@ -544,8 +544,8 @@ RT3_NOINLINE int32_t __fastcall BuildingType_LoadFootprint(void*, int, uint8_t* 
         rd(t + 0xc7, 4);
         rd(t + 0xcb, 2);
         rd(t + 0xcd, 2);
-        if (!crt::stricmp((const char*)t + 4, (const char*)0x5c871c)) F<uint16_t>(t, 0xcd) = 0x81;
-        if (!crt::stricmp((const char*)t + 4, (const char*)0x5c8710)) F<uint16_t>(t, 0xcd) = 0x9d;
+        if (!crt::stricmp((const char*)t + 4, (const char*)rt3::Rdata(0x5c871c))) F<uint16_t>(t, 0xcd) = 0x81;
+        if (!crt::stricmp((const char*)t + 4, (const char*)rt3::Rdata(0x5c8710))) F<uint16_t>(t, 0xcd) = 0x9d;
         int32_t size = t[0xb8] * t[0xb9] * t[0xba] * t[0xba] / 2;
         uint8_t* buf = (uint8_t*)crt::operator_new(size);
         rd(buf, size);
@@ -1074,7 +1074,7 @@ RT3_NOINLINE void __cdecl Site_LevelGroundImpl(int32_t id, const int32_t* r, flo
         const char* name = (const char*)site + 4;
         for (const uint32_t* e = (const uint32_t*)0x5ee038; e < (const uint32_t*)0x5ee0f8; e += 2)
             if (!crt::stricmp(name, (const char*)(uintptr_t)e[1])) memcpy(&upK, e, 4);
-        if (!crt::stricmp(name, (const char*)0x5c8710)) maint = 1;
+        if (!crt::stricmp(name, (const char*)rt3::Rdata(0x5c8710))) maint = 1;
     }
     if (F<int32_t>(hook::As<uint8_t*>(g_cities), 0x88)) {
         int32_t k = (touches ? 1 : 0) + 1;
@@ -1531,8 +1531,8 @@ RT3_REPLACE(0x416a70, Sites_SaveTable);
 // fatal (string 0xbc with the name and +4) and adds nothing.
 uint32_t __fastcall Buildings_AddByTypeName(Collection* t, int, uint8_t* rec, uint32_t a, uint32_t b, uint32_t c) {
     char* type = (char*)rec + 0x22;
-    if (!crt::strnicmp(type, (const char*)0x5c8f94, 4)) FormatText(type, (const char*)0x5c96a0, 0, 0, 0, 0, 0, 0, 0, 0);
-    if (!crt::strnicmp(type, (const char*)0x5c8e4c, 9)) FormatText(type, (const char*)0x5c9694, 0, 0, 0, 0, 0, 0, 0, 0);
+    if (!crt::strnicmp(type, (const char*)rt3::Rdata(0x5c8f94), 4)) FormatText(type, (const char*)rt3::Rdata(0x5c96a0), 0, 0, 0, 0, 0, 0, 0, 0);
+    if (!crt::strnicmp(type, (const char*)rt3::Rdata(0x5c8e4c), 9)) FormatText(type, (const char*)rt3::Rdata(0x5c9694), 0, 0, 0, 0, 0, 0, 0, 0);
     for (int32_t i = 0; i < Collection_Count(g_62b268); ++i) {
         Collection* types = g_62b268;
         if (crt::stricmp(type, (const char*)Collection_Get(types, 0, Collection_IdAt(types, 0, (uint32_t)i, 0)) + 4)) continue;
@@ -2301,7 +2301,7 @@ RT3_REPLACE(0x419230, BuildingTypes_RebuildPortsWarehouses);
 RT3_NOINLINE uint32_t __fastcall Records_FindComposedName(Collection* c, int, int32_t a, int32_t b) {
     char name[0x12c], composed[0x12c];
     FormatText(name, ((const char* const*)0x5f3c6c)[b], 0, 0, 0, 0, 0, 0, 0, 0);
-    FormatText(composed, (const char*)0x5c8730, ((const char* const*)0x5f3c80)[a], name, 0, 0, 0, 0, 0, 0);
+    FormatText(composed, (const char*)rt3::Rdata(0x5c8730), ((const char* const*)0x5f3c80)[a], name, 0, 0, 0, 0, 0, 0);
     FormatText(name, composed, 0, 0, 0, 0, 0, 0, 0, 0);
     for (int32_t i = 0; i < Collection_Count(c); ++i)
         if (!crt::stricmp(name, (const char*)Collection_Get(c, 0, Collection_IdAt(c, 0, (uint32_t)i, 0)) + 4)) return Collection_IdAt(c, 0, (uint32_t)i, 0);
@@ -2330,12 +2330,12 @@ RT3_NOINLINE void __fastcall BuildingTypes_LoadFiles(Collection* t) {
     uint8_t rec[0x1a7] = {};
     char pattern[0x168], path[0xc8];
     uint8_t fd[0x140];
-    FormatText(pattern, (const char*)0x5c9724, (const char*)0x5c93fc, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr);
+    FormatText(pattern, (const char*)rt3::Rdata(0x5c9724), (const char*)rt3::Rdata(0x5c93fc), nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr);
     void* h = (((void*(__stdcall*)(const char*, void*))imp::FindFirstFileA))(pattern, fd);
     if (h != (void*)-1) {
         int32_t more;
         do {
-            FormatText(path, (const char*)0x5c8730, (const char*)0x5c93fc, (const char*)fd + 0x2c, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr);
+            FormatText(path, (const char*)rt3::Rdata(0x5c8730), (const char*)rt3::Rdata(0x5c93fc), (const char*)fd + 0x2c, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr);
             memset(rec, 0, sizeof rec);
             if (BuildingType_LoadFootprint(t, 0, rec, path)) t->vtbl->allocate(t, rec, 0, 0, 0);
             more = (imp::FindNextFileA)(h, fd);

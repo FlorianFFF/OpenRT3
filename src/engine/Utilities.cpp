@@ -253,11 +253,11 @@ void WaterCorners(float a, float nb, float cornerX, float cornerZ, QuadDelta* o,
     float d0x, d0z, d1x, d1z, d2x, d2z, d3x;
     int32_t ph;
     __asm {
-        fld qword ptr ds:[0x5ca1b0]
+        fld qword ptr g_rt3Rdata[0x21b0]
         fcos
         fstp c0
         fld nb
-        fld qword ptr ds:[0x5ca1b0]
+        fld qword ptr g_rt3Rdata[0x21b0]
         fsin
         fstp s0
         fld a
@@ -273,9 +273,9 @@ void WaterCorners(float a, float nb, float cornerX, float cornerZ, QuadDelta* o,
         fmul st, st(3)
         fsubp st(1), st
         fstp d0z
-        fld qword ptr ds:[0x5de428]
+        fld qword ptr g_rt3Rdata[0x16428]
         fcos
-        fld qword ptr ds:[0x5de428]
+        fld qword ptr g_rt3Rdata[0x16428]
         fsin
         fld st(0)
         fmul st, st(3)
@@ -289,9 +289,9 @@ void WaterCorners(float a, float nb, float cornerX, float cornerZ, QuadDelta* o,
         fmul st, st(3)
         fsubp st(1), st
         fstp d1z
-        fld qword ptr ds:[0x5de420]
+        fld qword ptr g_rt3Rdata[0x16420]
         fcos
-        fld qword ptr ds:[0x5de420]
+        fld qword ptr g_rt3Rdata[0x16420]
         fsin
         fld st(0)
         fmul st, st(3)
@@ -305,9 +305,9 @@ void WaterCorners(float a, float nb, float cornerX, float cornerZ, QuadDelta* o,
         fmul st, st(3)
         fsubp st(1), st
         fstp d2z
-        fld qword ptr ds:[0x5de418]
+        fld qword ptr g_rt3Rdata[0x16418]
         fcos
-        fld qword ptr ds:[0x5de418]
+        fld qword ptr g_rt3Rdata[0x16418]
         fsin
         fld st(0)
         fmul st, st(3)
@@ -324,13 +324,13 @@ void WaterCorners(float a, float nb, float cornerX, float cornerZ, QuadDelta* o,
         fstp st(0)
         fstp st(0)
         fld cornerZ
-        fmul qword ptr ds:[0x5d0790]
+        fmul qword ptr g_rt3Rdata[0x8790]
         fcos
         fld cornerX
-        fmul qword ptr ds:[0x5d0790]
+        fmul qword ptr g_rt3Rdata[0x8790]
         fsin
         fmulp st(1), st
-        fmul qword ptr ds:[0x5de410]
+        fmul qword ptr g_rt3Rdata[0x16410]
         call Rt3_Ftol
         mov ph, eax
     }
@@ -433,7 +433,7 @@ double SinCos32(float a) {
         fcos
         fmulp st(1), st
         fabs
-        fmul qword ptr ds:[0x5de440]
+        fmul qword ptr g_rt3Rdata[0x16440]
         fstp r
     }
     return r;
@@ -444,7 +444,7 @@ float Wrap2Pi(float a) {
     float r;
     __asm {
         fld a
-        fld qword ptr ds:[0x5c8c08]
+        fld qword ptr g_rt3Rdata[0xc08]
         mov eax, 0x5a139a
         call eax
         fstp r

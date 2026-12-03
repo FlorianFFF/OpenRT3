@@ -483,7 +483,7 @@ RT3_NOINLINE int32_t __fastcall Scenario_CheckSetup(uint32_t* s, int, char* out)
     msg[0] = *(const char*)rt3::Rdata(0x5c87a8);
     if (!s[0]) strcat(msg, GetString(0xd6));
     if (!s[1] && !s[2] && !s[3] && !s[4] && strlen((const char*)s + 0xe0) <= 1) {
-        if (strlen(msg)) memcpy(msg + strlen(msg), (const void*)0x5c9ce4, 3);
+        if (strlen(msg)) memcpy(msg + strlen(msg), (const void*)rt3::Rdata(0x5c9ce4), 3);
         strcat(msg, GetString(0xd7));
     }
     const uint8_t* bytes = (const uint8_t*)s;

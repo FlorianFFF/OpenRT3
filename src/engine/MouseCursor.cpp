@@ -296,46 +296,46 @@ RT3_NOINLINE int32_t __fastcall Imb_Load(uint8_t* d, int, int32_t id) {
         bool known = true;
         switch ((char)ToUpper(t[0][0])) {
         case 'V':
-            if (crt::stricmp(t[0], (const char*)0x5dd7c4)) known = false;
+            if (crt::stricmp(t[0], (const char*)rt3::Rdata(0x5dd7c4))) known = false;
             else F<float>(d, 0x14) = (float)crt::atof(t[1]);
             break;
         case 'H':
-            if (crt::stricmp(t[0], (const char*)0x5dd7ac)) known = false;
+            if (crt::stricmp(t[0], (const char*)rt3::Rdata(0x5dd7ac))) known = false;
             else F<float>(d, 0x10) = (float)crt::atof(t[1]);
             break;
         case 'T':
-            if (!crt::stricmp(t[0], (const char*)0x5dd7a4)) String_Assign((char**)(d + 0x20), t[1]);
-            else if (!crt::stricmp(t[0], (const char*)0x5dd798)) F<int32_t>(d, 8) = Ftol(crt::atof(t[1]));
-            else if (!crt::stricmp(t[0], (const char*)0x5dd78c)) F<int32_t>(d, 0xc) = Ftol(crt::atof(t[1]));
-            else if (!crt::stricmp(t[0], (const char*)0x5dd774)) F<int32_t>(d, 0) = Ftol(crt::atof(t[1]));
-            else if (!crt::stricmp(t[0], (const char*)0x5dd75c)) F<int32_t>(d, 4) = Ftol(crt::atof(t[1]));
+            if (!crt::stricmp(t[0], (const char*)rt3::Rdata(0x5dd7a4))) String_Assign((char**)(d + 0x20), t[1]);
+            else if (!crt::stricmp(t[0], (const char*)rt3::Rdata(0x5dd798))) F<int32_t>(d, 8) = Ftol(crt::atof(t[1]));
+            else if (!crt::stricmp(t[0], (const char*)rt3::Rdata(0x5dd78c))) F<int32_t>(d, 0xc) = Ftol(crt::atof(t[1]));
+            else if (!crt::stricmp(t[0], (const char*)rt3::Rdata(0x5dd774))) F<int32_t>(d, 0) = Ftol(crt::atof(t[1]));
+            else if (!crt::stricmp(t[0], (const char*)rt3::Rdata(0x5dd75c))) F<int32_t>(d, 4) = Ftol(crt::atof(t[1]));
             else known = false;
             break;
         case 'S':
-            if (crt::stricmp(t[0], (const char*)0x5dd750)) known = false;
+            if (crt::stricmp(t[0], (const char*)rt3::Rdata(0x5dd750))) known = false;
             else F<int32_t>(d, 0x18) = Ftol(crt::atof(t[1]));
             break;
         case 'M':
-            if (crt::stricmp(t[0], (const char*)0x5dd730) && crt::stricmp(t[0], (const char*)0x5dd714)) known = false;
+            if (crt::stricmp(t[0], (const char*)rt3::Rdata(0x5dd730)) && crt::stricmp(t[0], (const char*)rt3::Rdata(0x5dd714))) known = false;
             else {
                 double v = crt::atof(t[1]);
                 F<float>(d, 0x1c) = (float)(v > D(0x5c88a0) ? v : D(0x5c88a0));
             }
             break;
         case 'I':
-            if (!crt::stricmp(t[0], (const char*)0x5dd704)) {
+            if (!crt::stricmp(t[0], (const char*)rt3::Rdata(0x5dd704))) {
                 int32_t w = Ftol(crt::atof(t[3]));
                 int32_t h = Ftol(crt::atof(t[4]));
                 double ox = crt::atof(t[1]);
                 Imb_AddScaled(d, ox, crt::atof(t[2]), w, h);
-            } else if (!crt::stricmp(t[0], (const char*)0x5dd6f8)) {
+            } else if (!crt::stricmp(t[0], (const char*)rt3::Rdata(0x5dd6f8))) {
                 double right = crt::atof(t[3]);
                 int32_t w = Ftol(right - crt::atof(t[1]) + D(0x5c8770));
                 double bottom = crt::atof(t[4]);
                 int32_t h = Ftol(bottom - crt::atof(t[2]) + D(0x5c8770));
                 double ox = crt::atof(t[1]);
                 Imb_AddScaled(d, ox, crt::atof(t[2]), w, h);
-            } else if (!crt::stricmp(t[0], (const char*)0x5dd6e8)) {
+            } else if (!crt::stricmp(t[0], (const char*)rt3::Rdata(0x5dd6e8))) {
                 uint8_t* mem = Imb_New();
                 if (!mem) {
                     Imb_AddPiece(d, nullptr, 0, 0, 0, 0, 0, 0, 0, 0);
@@ -348,7 +348,7 @@ RT3_NOINLINE int32_t __fastcall Imb_Load(uint8_t* d, int, int32_t id) {
                 float y0 = (float)(crt::atof(t[2]) / F<int32_t>(d, 0xc));
                 float x0 = (float)(crt::atof(t[1]) / F<int32_t>(d, 8));
                 Imb_AddPiece(d, mem, x0, y0, x1, y1, Bits(ra), Bits(rb), F<uint32_t>(d, 0x10), F<uint32_t>(d, 0x14));
-            } else if (!crt::stricmp(t[0], (const char*)0x5dd6d4)) {
+            } else if (!crt::stricmp(t[0], (const char*)rt3::Rdata(0x5dd6d4))) {
                 float fx = (float)(crt::atof(t[1]) / F<int32_t>(d, 8));
                 float fy = (float)(crt::atof(t[2]) / F<int32_t>(d, 0xc));
                 uint8_t* mem = Imb_New();
@@ -361,7 +361,7 @@ RT3_NOINLINE int32_t __fastcall Imb_Load(uint8_t* d, int, int32_t id) {
                 float y1 = ImbSpan(t[2], t[4], F<int32_t>(d, 0xc));
                 float x1 = ImbSpan(t[3], t[1], F<int32_t>(d, 8));
                 Imb_AddPiece(d, mem, fx, fy, x1, y1, Bits(fx), Bits(fy), Bits(sc), Bits(sd));
-            } else if (!crt::stricmp(t[0], (const char*)0x5dd6cc)) {
+            } else if (!crt::stricmp(t[0], (const char*)rt3::Rdata(0x5dd6cc))) {
                 float fx = (float)(crt::atof(t[1]) / F<int32_t>(d, 8));
                 float fy = (float)(crt::atof(t[2]) / F<int32_t>(d, 0xc));
                 uint8_t* mem = Imb_New();
@@ -372,7 +372,7 @@ RT3_NOINLINE int32_t __fastcall Imb_Load(uint8_t* d, int, int32_t id) {
                 float y1 = ImbSpan(t[2], t[4], F<int32_t>(d, 0xc));
                 float x1 = ImbSpan(t[3], t[1], F<int32_t>(d, 8));
                 Imb_AddPiece(d, mem, fx, fy, x1, y1, Bits(fx), Bits(fy), F<uint32_t>(d, 0x10), F<uint32_t>(d, 0x14));
-            } else if (!crt::stricmp(t[0], (const char*)0x5dd6c4)) {
+            } else if (!crt::stricmp(t[0], (const char*)rt3::Rdata(0x5dd6c4))) {
                 float a = (float)crt::atof(t[1]);
                 float b = (float)crt::atof(t[2]);
                 float c = (float)crt::atof(t[3]);
@@ -433,7 +433,7 @@ RT3_REPLACE(0x53ee70, Imb_Construct);
 // 0x53ee90. Loads cursor idx (colour or b/w set) from data\cursors, falling back to the arrow.
 RT3_NOINLINE void __fastcall Cursor_Load(int32_t colour, int32_t idx) {
     char path[0x12c];
-    crt::sprintf(path, colour ? (const char*)0x5dd7f0 : (const char*)0x5dd80c,
+    crt::sprintf(path, colour ? (const char*)rt3::Rdata(0x5dd7f0) : (const char*)rt3::Rdata(0x5dd80c),
                                                       F<uint32_t>((void*)0x625258, idx * 0x14));
     void* h = imp::LoadCursorFromFileA(path);
     void** slot = (void**)0xccba60 + (colour * 0x17 + idx);
@@ -819,7 +819,7 @@ RT3_REPLACE(0x53f9c0, Window_AddChild);
 RT3_NOINLINE void __fastcall Window_Load(uint8_t* win, int, float x, float y, const char* name) {
     F<uint32_t>(win, 0x74) = 0;
     F<uint32_t>(win, 0x70) = 0;
-    StrCopyN((char*)win + 0x35, (const char*)0x5d1038, 0x1e);
+    StrCopyN((char*)win + 0x35, (const char*)rt3::Rdata(0x5d1038), 0x1e);
     F<int32_t>(win, 0x21) = 0x14;
     for (uint32_t o : { 0x58u, 0x54u, 0x6cu, 0x5cu, 0x60u, 5u, 9u, 0xdu, 0x11u, 0x15u, 0x1du, 0x64u, 0x68u }) F<uint32_t>(win, o) = 0;
     uint8_t* pack = g_pack;

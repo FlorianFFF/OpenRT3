@@ -570,12 +570,12 @@ static void B49ImageName(const char* path, char* out, bool jpg) {
 // the block's +9 says jpg, else "_A.tga") to the file path, records where it
 // starts (+0x1c), deletes both image files and rewrites the block at the start.
 static void __cdecl Block_AppendImageImpl(uint8_t* block, const char* path) {
-    void* f = crt::fopen(path, (const char*)0x5ca330);
+    void* f = crt::fopen(path, (const char*)rt3::Rdata(0x5ca330));
     crt::fseek(f, 0, 2);
     F<int32_t>(block, 0x1c) = ((int32_t)crt::ftell(f));
     char name[0x40];
     B49ImageName(path, name, block[9] != 0);
-    void* in = crt::fopen(name, (const char*)0x5c9678);
+    void* in = crt::fopen(name, (const char*)rt3::Rdata(0x5c9678));
     uint8_t buf[0x200];
     for (size_t n; (int32_t)(n = crt::fread(buf, 1, 0x200, in)) > 0;) crt::fwrite(buf, 1, n, f);
     crt::fclose(in);
@@ -591,11 +591,11 @@ static void __cdecl Block_AppendImageImpl(uint8_t* block, const char* path) {
 // file name to out. When that file can't be created the image goes into the
 // buffer 0x62bed4 (0x402ee0 bytes; its length in 0x62bed8) instead.
 static void __cdecl Block_ExtractImageImpl(const char* path, uint8_t* block, char* out) {
-    void* f = crt::fopen(path, (const char*)0x5c9678);
+    void* f = crt::fopen(path, (const char*)rt3::Rdata(0x5c9678));
     crt::fseek(f, F<int32_t>(block, 0x1c), 0);
     char name[0x44];
     B49ImageName(path, name, block[9] != 0);
-    void* o = crt::fopen(name, (const char*)0x5ca334);
+    void* o = crt::fopen(name, (const char*)rt3::Rdata(0x5ca334));
     uint8_t buf[0x200];
     if (!o) {
         if (void* old = hook::As<void*>(g_62bed4)) crt::free(old);
@@ -621,7 +621,7 @@ static void __cdecl Block_ExtractImageImpl(const char* path, uint8_t* block, cha
 
 // The whole of file path in a new heap buffer (*size bytes).
 static uint8_t* B60ReadAll(const char* path, int32_t* size) {
-    void* f = crt::fopen(path, (const char*)0x5c9678);
+    void* f = crt::fopen(path, (const char*)rt3::Rdata(0x5c9678));
     crt::fseek(f, 0, 2);
     *size = crt::ftell(f);
     crt::fseek(f, 0, 0);
@@ -643,7 +643,7 @@ static void __cdecl Save_PackImpl(uint8_t* block, const char* path) {
     int32_t packer[3] = { 0x91, 0, 0 };
     g_d93988 = 0x441e20;
     Pack_Compress(packer, 0, buf + 0x3ce, F<int32_t>(block, 0x18) - 0x3ce, &out, &outSize);
-    void* f = crt::fopen(path, (const char*)0x5ca334);
+    void* f = crt::fopen(path, (const char*)rt3::Rdata(0x5ca334));
     crt::fwrite(buf, 1, 0x3ce, f);
     crt::fwrite(out, 1, (size_t)outSize, f);
     int32_t pos = crt::ftell(f);
@@ -978,7 +978,7 @@ RT3_REPLACE(0x441360, Cmd_SpawnFlight);
 // 0x4413b0 (dev command). With at most one human player, adds and follows
 // train "0x5ca310".
 int32_t Cmd_AddTrain() {
-    if (g_world && CountHumanPlayers() <= 1 && g_world) Trains_AddAndShow((const char*)0x5ca310, 1);
+    if (g_world && CountHumanPlayers() <= 1 && g_world) Trains_AddAndShow((const char*)rt3::Rdata(0x5ca310), 1);
     return 0;
 }
 RT3_REPLACE(0x4413b0, Cmd_AddTrain);
@@ -1345,8 +1345,8 @@ RT3_REPLACE(0x4423d0, Options_Restore);
 RT3_NOINLINE void __fastcall Block_Load(const char* name, uint8_t* block, int32_t tutorial) {
     memset(block, 0, 0x403c2);
     char path[0x120];
-    const char* folder = tutorial ? (const char*)0x5ca338 : Options_SaveFolder(hook::As<void*>(g_app));
-    FormatText(path, (const char*)0x5c9d00, folder, name, 0, 0, 0, 0, 0, 0);
+    const char* folder = tutorial ? (const char*)rt3::Rdata(0x5ca338) : Options_SaveFolder(hook::As<void*>(g_app));
+    FormatText(path, (const char*)rt3::Rdata(0x5c9d00), folder, name, 0, 0, 0, 0, 0, 0);
     int32_t s = StreamOpen(path, 1, 0x30d40, 1);
     int32_t version;
     if (Options_Check1bf(hook::As<void*>(g_app))) {
@@ -1404,8 +1404,8 @@ RT3_NOINLINE void __fastcall Save_LogProgress(Stream s, const char* label) {
     if (!s && !label) return;
     char kb[0x20], ms[0x20], line[0x1ec];
     int32_t pos = StreamTell(s);
-    crt::sprintf(kb, (const char*)0x5ca350, (pos - g_62c11c) / 1024);
-    crt::sprintf(ms, (const char*)0x5ca348, ClockMs() - g_62bed0);
+    crt::sprintf(kb, (const char*)rt3::Rdata(0x5ca350), (pos - g_62c11c) / 1024);
+    crt::sprintf(ms, (const char*)rt3::Rdata(0x5ca348), ClockMs() - g_62bed0);
     FormatText(line, GetString(0x198), kb, ms, label, nullptr, nullptr, nullptr, nullptr, nullptr);
     DebugLog(line, -1234, -1234, -1234, -1234, -1234, -1234, -1234, -1234, -1234);
     g_62c11c = pos;
@@ -1434,14 +1434,14 @@ RT3_NOINLINE void __fastcall Save_UnpackToTemp(const char* path) {
     char name[0x30];
     strcpy(name, path);
     StripExtension(name);
-    memcpy(name + strlen(name), (const void*)0x5ca354, 5);
+    memcpy(name + strlen(name), (const void*)rt3::Rdata(0x5ca354), 5);
     int32_t size;
     uint8_t* buf = B60ReadAll(path, &size);
     uint8_t* out = nullptr;
     int32_t outSize = 0;
     int32_t packer[3] = { 0x91, 0, 0 };
     if (Pack_Decompress(packer, 0, (const int32_t*)(buf + 0x3ce), 0, &out, &outSize) == 1) {
-        void* f = crt::fopen(name, (const char*)0x5ca334);
+        void* f = crt::fopen(name, (const char*)rt3::Rdata(0x5ca334));
         crt::fwrite(buf, 1, 0x3ce, f);
         crt::fwrite(out, 1, (size_t)outSize, f);
         int32_t packed = F<int32_t>(buf + 0x3ce, 4);
@@ -1543,7 +1543,7 @@ RT3_NOINLINE void __fastcall Scenario_ApplyFixes(uint8_t* scn, int, const char* 
         if (r && named(r, 0x5ca7f8)) {
             static const uint32_t texts[9] = { 0x5ca7c4, 0x5ca78c, 0x5ca748, 0x5ca70c, 0x5ca6d0,
                                                0x5ca6a8, 0x5ca674, 0x5ca640, 0x5ca600 };
-            for (uint32_t t : texts) Str_Replace((char*)(r + 0xe0), 0x320, (const char*)t, (const char*)0x5c87a8, 1);
+            for (uint32_t t : texts) Str_Replace((char*)(r + 0xe0), 0x320, (const char*)t, (const char*)rt3::Rdata(0x5c87a8), 1);
         }
         r = rule(0x10);
         if (r && cond(r) && named(r, 0x5ca5ec)) {
@@ -1628,8 +1628,8 @@ RT3_NOINLINE void __fastcall Scenario_ApplyFixes(uint8_t* scn, int, const char* 
             r[0x7ef] = 5;
     }
     if (is(0x5ca4fc)) { // New Beginnings
-        Str_Replace((char*)(scn + 0x4f30), 0xbb8, (const char*)0x5ca4b4, (const char*)0x5ca4d4, 1);
-        Str_Replace((char*)(scn + 0x4f30), 0xbb8, (const char*)0x5ca474, (const char*)0x5ca494, 1);
+        Str_Replace((char*)(scn + 0x4f30), 0xbb8, (const char*)rt3::Rdata(0x5ca4b4), (const char*)rt3::Rdata(0x5ca4d4), 1);
+        Str_Replace((char*)(scn + 0x4f30), 0xbb8, (const char*)rt3::Rdata(0x5ca474), (const char*)rt3::Rdata(0x5ca494), 1);
     }
     if (is(0x5ca468)) { // Germantown
         uint8_t* r = rule(0xd);
@@ -1676,8 +1676,8 @@ RT3_NOINLINE void __fastcall Scenario_ApplyFixes(uint8_t* scn, int, const char* 
         uint8_t* r = rule(0x10);
         if (r && named(r, 0x5ca3dc) && cond(r) && F<int32_t>(cond(r), 0) == -1 && cond(r)[4] == 4 && r[0x7f4] == 1 &&
             r[0x7ef] == 9)
-            Str_Replace((char*)(r + 0xe0), (int32_t)strlen((const char*)(r + 0xe0)), (const char*)0x5ca3d4,
-                        (const char*)0x5ca3d8, 1);
+            Str_Replace((char*)(r + 0xe0), (int32_t)strlen((const char*)(r + 0xe0)), (const char*)rt3::Rdata(0x5ca3d4),
+                        (const char*)rt3::Rdata(0x5ca3d8), 1);
     }
     if (is(0x5ca4fc)) { // New Beginnings
         struct Win {
@@ -1700,7 +1700,7 @@ RT3_NOINLINE void __fastcall Scenario_ApplyFixes(uint8_t* scn, int, const char* 
         for (int32_t i = 0; i < Collection_Count(g_62b268); ++i) {
             Collection* types = g_62b268;
             uint8_t* t = (uint8_t*)Collection_Get(types, 0, Collection_IdAt(types, 0, i, 0));
-            if (!crt::stricmp((const char*)(t + 4), (const char*)0x5c8f88) && F<int32_t>(t, 0x22) == 25000) F<int32_t>(t, 0x22) = 40000;
+            if (!crt::stricmp((const char*)(t + 4), (const char*)rt3::Rdata(0x5c8f88)) && F<int32_t>(t, 0x22) == 25000) F<int32_t>(t, 0x22) = 40000;
         }
     }
 }
@@ -1766,7 +1766,7 @@ RT3_NOINLINE void __fastcall World_LoadGame(uint8_t* w, int, const char* name, i
     char path[0x12c];
     {
         const char* folder = Options_SaveFolder(ed());
-        FormatText(path, (const char*)0x5c9d00, folder, name, 0, 0, 0, 0, 0, 0);
+        FormatText(path, (const char*)rt3::Rdata(0x5c9d00), folder, name, 0, 0, 0, 0, 0, 0);
     }
     Stream s = StreamOpen(path, 1, 0x30d40, 1);
     g_skipCount += 2;
@@ -1785,7 +1785,7 @@ RT3_NOINLINE void __fastcall World_LoadGame(uint8_t* w, int, const char* name, i
         strcpy(image, path);
         if (w[0x66c9]) {
             Save_UnpackToTemp(path);
-            FormatText(image, (const char*)0x5ca858, CopyBaseName(path, unpacked), 0, 0, 0, 0, 0, 0, 0);
+            FormatText(image, (const char*)rt3::Rdata(0x5ca858), CopyBaseName(path, unpacked), 0, 0, 0, 0, 0, 0, 0);
         }
         LoadExtractImage(image, w + 0x66be, unpacked);
         s = StreamOpen(image, 6, 0x30d40, 1);
@@ -1884,7 +1884,7 @@ RT3_NOINLINE void __fastcall World_LoadGame(uint8_t* w, int, const char* name, i
     for (int32_t i = 0; i < Collection_Count(F<Collection*>(w, 0x66b6)); ++i) {
         Collection* names = F<Collection*>(w, 0x66b6);
         uint8_t* r = (uint8_t*)Collection_Get(names, 0, Collection_IdAt(names, 0, (uint32_t)i, 0));
-        if (!memcmp((const void*)0x5ca84c, r, 0xb)) memcpy(r, (const void*)0x5ca840, 10);
+        if (!memcmp((const void*)rt3::Rdata(0x5ca84c), r, 0xb)) memcpy(r, (const void*)rt3::Rdata(0x5ca840), 10);
     }
     if (Collection* engines = g_6ada84) Table_RefreshNamedFlags(engines);
     Loading_Pump(ed(), 0, 0, 0);
@@ -2015,7 +2015,7 @@ RT3_NOINLINE void __fastcall World_LoadGame(uint8_t* w, int, const char* name, i
     }
     if (lobby()[0x97]) Camera_RecallBookmark(g_62be68, 0, 1);
     if (show) {
-        Ui_ShowTooltip(g_windowManager, 0, (const char*)0x5c87a8, 3, 0, -1);
+        Ui_ShowTooltip(g_windowManager, 0, (const char*)rt3::Rdata(0x5c87a8), 3, 0, -1);
         Cursor_PopBusy(g_cursorManager);
     }
     Loading_Pump(ed(), 0, 0, 1);

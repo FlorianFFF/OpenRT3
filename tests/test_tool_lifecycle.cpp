@@ -72,7 +72,9 @@ uint32_t Id(void* p) {
     for (int i = 0; i < 3; ++i) if (p == g_f.pending[i]) return 30 + i;
     return (uint32_t)(uintptr_t)p;
 }
+// (a pointer into the rewrite's copy of .rdata is logged as the exe address it stands for)
 void Event(uint32_t a, uint32_t b = 0, uint32_t c = 0) {
+    a = rt3::ExeOf((const void*)(uintptr_t)a), b = rt3::ExeOf((const void*)(uintptr_t)b), c = rt3::ExeOf((const void*)(uintptr_t)c);
     g_f.log[g_f.used++] = a;
     g_f.log[g_f.used++] = b;
     g_f.log[g_f.used++] = c;

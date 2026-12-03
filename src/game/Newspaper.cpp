@@ -323,7 +323,7 @@ RT3_NOINLINE void __fastcall CompanyReport_Show(uint32_t a, uint8_t quick, uint3
     g_6d12a4 = Pack_AcquireFont(g_pack, 0, 2);
     g_6d12a8 = Pack_AcquireFont(g_pack, 0, 0xc);
     g_6d12ac = Pack_AcquireFont(g_pack, 0, 1);
-    Dialog_RunMessage((const char*)0x5c87a8, 1, 0xbf800000, 0xbf800000, 0x4f1490,
+    Dialog_RunMessage((const char*)rt3::Rdata(0x5c87a8), 1, 0xbf800000, 0xbf800000, 0x4f1490,
                       (void(__fastcall*)(uint8_t*, int, uint32_t, uint32_t, uint32_t, float))0x4f1f90, 0x4f14d0, Prod_Bits(0x3f0aaaab), 0, 0x1e, 0, nullptr,
                       nullptr, 0, 0, nullptr, 0);
     Pack_Release(g_pack, 0, hook::As<void*>(g_6d12a4));
@@ -346,13 +346,13 @@ void __fastcall Newspaper_DrawCb(void*, int, float x, float y, float w, float, i
     float ty = (float)((double)y + D(0x5c9cb0));
     Font_DrawTextBox(g_6d12b8, 0, LocalizeName((const char*)story + 0x4f), x, ty, w, BitsF(0x3ccccccd), 0xffffffff, 0, 0, 0, 1.0f);
     ty = (float)((double)ty + D(0x5d1358));
-    const char* place = (const char*)0x5c87a8;
+    const char* place = (const char*)rt3::Rdata(0x5c87a8);
     if (subject) {
         const float cy = (float)Obj_CellY(subject);
         const float cx = (float)Obj_CellX(subject);
         place = Table_NearestName(g_cities, 0, cx, cy);
     }
-    const char* title = story ? LocalizeName((const char*)story + 0x4f) : (const char*)0x5c87a8;
+    const char* title = story ? LocalizeName((const char*)story + 0x4f) : (const char*)rt3::Rdata(0x5c87a8);
     char frame[0x1f8];
     char* text = frame + 4;
     FormatText(text, GetString(0xe7), title, place, 0, 0, 0, 0, 0, 0);
@@ -407,7 +407,7 @@ RT3_NOINLINE void __fastcall BuildingInfo_Show(uint32_t a, uint32_t building) {
     g_6d12b8 = Pack_AcquireFont(g_pack, 0, 2);
     static const uint32_t kExtraH = 0x3e2aaaab;
     typedef void(__fastcall * PlaceFn)(uint8_t*, int, uint32_t, uint32_t, uint32_t, float);
-    uint32_t r = Dialog_RunMessage((const char*)0x5c87a8, 0xa, 0xbf800000, 0xbf800000, 0, (PlaceFn)0x4f2c20, 0x4f2ad0, *(const float*)&kExtraH, 0, 0x1e, 0, nullptr,
+    uint32_t r = Dialog_RunMessage((const char*)rt3::Rdata(0x5c87a8), 0xa, 0xbf800000, 0xbf800000, 0, (PlaceFn)0x4f2c20, 0x4f2ad0, *(const float*)&kExtraH, 0, 0x1e, 0, nullptr,
                                    nullptr, 0, 0, nullptr, 0);
     Pack_Release(g_pack, 0, g_6d12b8);
     g_6d12b8 = nullptr;
@@ -503,7 +503,7 @@ RT3_NOINLINE void __fastcall Newspaper_Fill(uint8_t* w, int, uint8_t* rec) {
         F<uint32_t>(def, 0x13) = h;
         F<uint16_t>(def, 0) = id;
         F<uint16_t>(def, 0x5f) = (uint16_t)image;
-        String_Assign(&F<char*>(def, 0x43), (const char*)0x5d1374);
+        String_Assign(&F<char*>(def, 0x43), (const char*)rt3::Rdata(0x5d1374));
         uint8_t* s = (uint8_t*)crt::operator_new(0x111);
         s = s ? Scrollbar_Construct(s, 0, def) : nullptr;
         Widget_SetClip(s, 0, cx, y, cw, 0x3f4a3d71);
@@ -558,7 +558,7 @@ RT3_REPLACE(0x4f3880, Newspaper_DrawRulesCb);
 RT3_NOINLINE uint8_t* __fastcall Newspaper_Construct(uint8_t* w) {
     Widget_SetVtblRet(w);
     F<uint32_t>(w, 0) = 0x5d1368;
-    Window_Load(w, 0, 0.0f, BitsF(0xbdbbbbbcu), (const char*)0x5d13a4);
+    Window_Load(w, 0, 0.0f, BitsF(0xbdbbbbbcu), (const char*)rt3::Rdata(0x5d13a4));
     F<int32_t>(w, 0x7c) = 0;
     Window_SendEvent5(w, 0, 0x7a, 0x88bf, 0x4f3880, 0, 0);
     return w;
@@ -733,7 +733,7 @@ RT3_NOINLINE void __fastcall PickerWindow_Build(uint8_t* w) {
                 const char* img;
                 if (F<int32_t>(Collection_Get(cos(), 0, id), 0x37) != -1) {
                     F<uint16_t>(def, 0x5f) = F<uint16_t>(Collection_Get(cos(), 0, id), 0x37);
-                    img = (const char*)0x5c9f98;
+                    img = (const char*)rt3::Rdata(0x5c9f98);
                 } else {
                     F<uint16_t>(def, 0x5f) = 0;
                     uint8_t* co = (uint8_t*)Collection_Get(cos(), 0, id);
@@ -743,7 +743,7 @@ RT3_NOINLINE void __fastcall PickerWindow_Build(uint8_t* w) {
                         int32_t slot = NthFreeCompanySlot(Rand(0, CountFreeCompanySlots() - 1));
                         F<int32_t>(Collection_Get(cos(), 0, id), 0x37) = slot;
                         F<uint16_t>(def, 0x5f) = F<uint16_t>(Collection_Get(cos(), 0, id), 0x37);
-                        img = (const char*)0x5c9f98;
+                        img = (const char*)rt3::Rdata(0x5c9f98);
                     }
                 }
                 String_Assign(&F<char*>(def, 0x43), img);
@@ -842,8 +842,8 @@ RT3_NOINLINE void __fastcall PickerWindow_Build(uint8_t* w) {
         float ry2 = (float)((double)ry + Fl(0x5c8900));
         F<float>(def, 0xb) = (float)((hd - D(0x5c9b80)) / D(0x5c85d0) + (double)ry2 / Fl(0x5ca164));
         char img[0x200];
-        FormatText(img, (const char*)0x5d01bc, id ? (const char*)Collection_Get(cargo(), 0, id) + 4 : (const char*)0x5d05d4, 0, 0, 0, 0, 0, 0, 0);
-        String_Assign(&F<char*>(def, 0x43), NameTable_ContainsName(g_pack, 0, img, 0, 0) ? img : (const char*)0x5d0194);
+        FormatText(img, (const char*)rt3::Rdata(0x5d01bc), id ? (const char*)Collection_Get(cargo(), 0, id) + 4 : (const char*)rt3::Rdata(0x5d05d4), 0, 0, 0, 0, 0, 0, 0);
+        String_Assign(&F<char*>(def, 0x43), NameTable_ContainsName(g_pack, 0, img, 0, 0) ? img : (const char*)rt3::Rdata(0x5d0194));
         uint8_t* s = scrollbar(def);
         Window_AddChild(w, 0, s, 0);
         crt::free(F<void*>(def, 0x43));
@@ -1017,7 +1017,7 @@ uint8_t* __fastcall TrackPicker_Construct(uint8_t* w) {
     F<int32_t>(w, 0x78) = -1;
     F<int32_t>(w, 0x7c) = -1;
     g_6d12d4 = -1;
-    Window_Load(w, 0, Prod_Bits(0x3ecf5c29), Prod_Bits(0x3f34e81b), (const char*)0x5d13e8);
+    Window_Load(w, 0, Prod_Bits(0x3ecf5c29), Prod_Bits(0x3f34e81b), (const char*)rt3::Rdata(0x5d13e8));
     TrackPicker_SetTab(w, 0, g_6d12d8, -1);
     return w;
 }
@@ -1127,7 +1127,7 @@ uint8_t* __fastcall CityToolWindow_Construct(uint8_t* w) {
     F<uint32_t>(w, 0x80) = hook::As<uint32_t>(g_6226e0);
     EditorToolWindow_Open(w, 0x5d13f8, 0x6226e4, 0x6226e8);
     F<uint32_t>(w, 0x7c) = 0;
-    Window_Load(w, 0, Prod_Bits(0x3ecf5c29), Prod_Bits(0x3f34e81b), (const char*)0x5d1404);
+    Window_Load(w, 0, Prod_Bits(0x3ecf5c29), Prod_Bits(0x3f34e81b), (const char*)rt3::Rdata(0x5d1404));
     CityEditor_Show(w);
     Scene_PushBusy((uint8_t*)Engine_Renderer(g_engine));
     uint8_t* map = g_map;
@@ -1154,7 +1154,7 @@ uint8_t* __fastcall RegionToolWindow_Construct(uint8_t* w) {
     Widget_SetVtblRet(w);
     EditorToolWindow_Open(w, 0x5d1424, 0x622704, 0x62270c);
     F<uint32_t>(w, 0x80) = 0;
-    Window_Load(w, 0, Prod_Bits(0x3ecf5c29), Prod_Bits(0x3f34e81b), (const char*)0x5d1414);
+    Window_Load(w, 0, Prod_Bits(0x3ecf5c29), Prod_Bits(0x3f34e81b), (const char*)rt3::Rdata(0x5d1414));
     F<uint32_t>(w, 0x7c) = g_622708;
     g_6d12fc = w;
     Window_HighlightTabs7And5(w);
