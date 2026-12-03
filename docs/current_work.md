@@ -9,9 +9,9 @@ not only in a difftest.
 
 | | Functions | |
 |---|---|---|
-| Checked against the original (game check or difftest) | 4402 / 4405 | 99.9% |
-| Run inside a real game check | 4275 / 4405 | 97.0% |
-| Run only in difftests so far | 127 | see below |
+| Checked against the original (game check or difftest) | 4403 / 4405 | 99.95% |
+| Run inside a real game check | 4330 / 4405 | 98.3% |
+| Run only in difftests so far | 73 | see below |
 
 Done this session (all committed, latest `7c259d6`):
 

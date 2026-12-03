@@ -1,0 +1,17 @@
+# Water reflections on (simcheck mature.gmc 400 --do=@tools/actions_reflections.txt):
+# the options window's own handler gets the switch's message (0xca, control 0x755c), which turns
+# engine +0x1146eb on; with it the view rebuilds its reflection pass when the camera moves
+# (Scene_ViewNeedsRebuild, then Scene_RenderFrame's full pass with Terrain_DrawChunksPaired).
+# The camera moves by the game's own calls (objlook, zoom): held keys move it by real time.
+100 autoenter 0
+102 modal 1
+110 key 75                           F6: the settings window (Hotkey_Options)
+120 call 4ff510 f i g6d1350 n0 wxca+x755c   # OptionsDialog_HandleEvent: the water reflections switch
+130 key 1b                           Escape closes it
+135 autoenter 1
+136 modal 0
+150 objlook 62b26c 1                 the view to a city
+200 zoom -3
+250 objlook 62b26c 5
+300 zoom 3
+350 objlook 62b26c 2

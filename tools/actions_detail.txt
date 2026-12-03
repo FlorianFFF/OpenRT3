@@ -1,0 +1,17 @@
+# High graphics detail (simcheck mature.gmc 400 --do=@tools/actions_detail.txt): the options
+# window's overall detail list (Options_SetDetail0Cb, list entry 5 = level 10) sets every detail
+# setting from the level's tables; at level 10 setting 12 (engine +0x1146ee, the detail layers that
+# Scene_DrawDetailLayers draws) and the water reflections (setting 3 above 8, +0x1146eb) are on.
+# The camera moves by the game's own calls (objlook, zoom): held keys move it by real time.
+100 autoenter 0
+102 modal 1
+110 key 75                           F6: the settings window (Hotkey_Options)
+120 call 4fe2d0 f v n5               # Options_SetDetail0Cb: overall detail, entry 5 (level 10)
+130 key 1b                           Escape closes it
+135 autoenter 1
+136 modal 0
+150 objlook 62b26c 1                 the view to a city
+200 zoom -3
+250 objlook 62b26c 5
+300 zoom 3
+350 objlook 62b26c 2
