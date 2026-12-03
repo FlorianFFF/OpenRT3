@@ -428,8 +428,8 @@ struct BuildFrame {
 inline float BlCell(float v) { return (float)((double)v / Fl_207(0x5c8700)); }
 inline uint32_t BlBits(float v) { return *(uint32_t*)&v; }
 inline uint8_t* BlTrack(Collection* c, int32_t id) { return (uint8_t*)Collection_Get(c, 0, (uint32_t)id); }
-inline int32_t BlVirt5(uint8_t* o) { return ((int32_t(__fastcall*)(uint8_t*))(*(void***)o)[0x14 / 4])(o); }
-inline void BlVirt2(Collection* net, int32_t id) { ((void(__fastcall*)(Collection*, int, int32_t))(*(void***)net)[8 / 4])(net, 0, id); }
+inline int32_t BlVirt5(uint8_t* o) { return ((int32_t(__fastcall*)(uint8_t*))rt3::Vtbl(o)[0x14 / 4])(o); }
+inline void BlVirt2(Collection* net, int32_t id) { ((void(__fastcall*)(Collection*, int, int32_t))rt3::Vtbl(net)[8 / 4])(net, 0, id); }
 }
 
 namespace {
@@ -767,7 +767,7 @@ RT3_NOINLINE void Player_FoundCompanyDialog() {
         if (pl && F<int32_t>(pl, 0x1dd))
             Company_SetChairman((int32_t*)Collection_Get(g_companies, 0, F<uint32_t>(pl, 0x1dd)), 0, 0);
         Collection* cos = g_companies;
-        uint32_t id = ((uint32_t(__fastcall*)(Collection*, int, int32_t, int32_t, int32_t, int32_t))(*(void***)cos)[1])(cos, 0, 0, 0, 0, 0);
+        uint32_t id = ((uint32_t(__fastcall*)(Collection*, int, int32_t, int32_t, int32_t, int32_t))rt3::Vtbl(cos)[1])(cos, 0, 0, 0, 0, 0);
         uint8_t* co = (uint8_t*)Collection_Get(g_companies, 0, id);
         int32_t cash = g_6cec10 + g_6cec14;
         Company_Init(co, 0, (int32_t)id, Obj_Get25(g_world), logo, (const char*)0x6cebd8, logoName, cash);
@@ -804,7 +804,7 @@ RT3_NOINLINE void __fastcall Msg_FoundCompany(int32_t* m) {
     if (pl && F<int32_t>(pl, 0x1dd))
         Company_SetChairman((int32_t*)Collection_Get(g_companies, 0, F<uint32_t>(pl, 0x1dd)), 0, 0);
     Collection* cos = g_companies;
-    uint32_t id = ((uint32_t(__fastcall*)(Collection*, int, int32_t, int32_t, int32_t, int32_t))(*(void***)cos)[1])(cos, 0, 0, 0, 0, 0);
+    uint32_t id = ((uint32_t(__fastcall*)(Collection*, int, int32_t, int32_t, int32_t, int32_t))rt3::Vtbl(cos)[1])(cos, 0, 0, 0, 0, 0);
     uint8_t* co = (uint8_t*)Collection_Get(g_companies, 0, id);
     Company_Init(co, 0, (int32_t)id, m[0], m[1], (const char*)(m + 4), nullptr, m[3] + m[2]);
     int32_t price = (int32_t)F<float>(co, 0x57);
@@ -852,7 +852,7 @@ RT3_NOINLINE void Companies_CreateDefault() {
     }
     for (int32_t i = 0; i < 3; ++i) {
         Collection* const cs = g_companies;
-        const uint32_t id = ((uint32_t(__fastcall*)(Collection*, int, void*, int32_t, int32_t, int32_t))(*(void***)cs)[1])(cs, 0, nullptr, 0, 0, 0);
+        const uint32_t id = ((uint32_t(__fastcall*)(Collection*, int, void*, int32_t, int32_t, int32_t))rt3::Vtbl(cs)[1])(cs, 0, nullptr, 0, 0, 0);
         uint8_t* c = (uint8_t*)Collection_Get(g_companies, 0, id);
         int32_t cash, player;
         if (i == 0) {
@@ -1088,7 +1088,7 @@ uint32_t __fastcall Obj_NodeNotify(uint8_t* o, int, int32_t flag) {
     void* node = Collection_Get(nodes, 0, F<uint32_t>(o, 8));
     uint32_t r = ((uint32_t)Node_HasLink(node, 0, 1));
     if (r) return r;
-    return ((uint32_t(__thiscall*)(void*))(*(void***)node)[flag ? 1 : 2])(node);
+    return ((uint32_t(__thiscall*)(void*))rt3::Vtbl(node)[flag ? 1 : 2])(node);
 }
 RT3_REPLACE(0x47dda0, Obj_NodeNotify);
 
@@ -1679,7 +1679,7 @@ RT3_REPLACE(0x47f910, Station_PickCargo);
 RT3_NOINLINE int32_t __fastcall Obj_BuildingStateActive(void* o) {
     uint32_t id = F<uint32_t>(o, 4);
     void* b = id ? Collection_Get(g_buildings, 0, id) : nullptr;
-    void* st = ((void*(__thiscall*)(void*))(*(void***)b)[0x80 / 4])(b);
+    void* st = ((void*(__thiscall*)(void*))rt3::Vtbl(b)[0x80 / 4])(b);
     uint8_t s = F<uint8_t>(st, 0x8c);
     return s <= 2 ? 1 : 0;
 }
@@ -1730,7 +1730,7 @@ RT3_NOINLINE void __fastcall Station_CollectIndustries(uint8_t* o) {
             if (cx < 0 || cx >= F<int32_t>(m, 0x2145) || cy < 0 || cy >= F<int32_t>(m, 0x2149)) continue;
             for (uint32_t id = F<uint16_t>(F<uint8_t*>(m, 0x2129) + (F<int32_t>(m, 0x2145) * cy + cx) * 0x1d7, 0xd6); id;) {
                 uint8_t* b = (uint8_t*)Collection_Get(g_buildings, 0, id);
-                uint8_t* ind = ((uint8_t*(__thiscall*)(void*))(*(void***)b)[0x80 / 4])(b);
+                uint8_t* ind = ((uint8_t*(__thiscall*)(void*))rt3::Vtbl(b)[0x80 / 4])(b);
                 if (ind[0x32] == 4) {
                     int32_t kind = (int8_t)ind[0xb9];
                     float py = (float)Obj_CellY(b);
@@ -1935,7 +1935,7 @@ RT3_NOINLINE void __fastcall Station_Move(uint8_t* st, int, float x, float y, in
             if (Node_HasLink(Collection_Get(g_tracks, 0, (uint32_t)old), 0, 1))
                 F<int32_t>(Collection_Get(g_tracks, 0, F<uint32_t>(st, 8)), 0x222) = -1;
             else
-                ((void(__fastcall*)(Collection*, int, uint32_t))(*(void***)g_tracks)[2])(
+                ((void(__fastcall*)(Collection*, int, uint32_t))rt3::Vtbl(g_tracks)[2])(
                     g_tracks, 0, F<uint32_t>(st, 8));
         }
         F<int32_t>(st, 8) = node;
@@ -2039,7 +2039,7 @@ RT3_NOINLINE void __fastcall Station_Place(uint8_t* s, int, float x, float y) {
             strcat(suffix, more);
         };
         uint8_t* b = building();
-        uint8_t* type = ((uint8_t*(__fastcall*)(uint8_t*))(*(void***)b)[0x80 / 4])(b);
+        uint8_t* type = ((uint8_t*(__fastcall*)(uint8_t*))rt3::Vtbl(b)[0x80 / 4])(b);
         if (type[0x8c] == 3) {
             ++F<int32_t>(c, 0x26a);
             FormatText(suffix, GetString(0x24d), nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr);

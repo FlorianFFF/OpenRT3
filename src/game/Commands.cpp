@@ -1051,7 +1051,7 @@ int32_t Cities_FindByPrompt() {
         g_62be70 = 1;
         Camera_FollowObject(c, 0);
         g_62be70 = 0;
-        if (uint8_t* view = g_62be68) ((void(__thiscall*)(uint8_t*))(*(void***)view)[7])(view);
+        if (uint8_t* view = g_62be68) ((void(__thiscall*)(uint8_t*))rt3::Vtbl(view)[7])(view);
         return 0;
     }
     FormatText(msg, GetString(0x16b), name, 0, 0, 0, 0, 0, 0, 0);
@@ -1083,7 +1083,7 @@ RT3_NOINLINE void* FocusedOwnTrain() {
     if (!cam) return nullptr;
     uint8_t* t = nullptr;
     if (void* v = F<void*>(cam, 0x60)) {
-        if (((int32_t(__thiscall*)(void*))(*(void***)v)[0x6c / 4])(v)) {
+        if (((int32_t(__thiscall*)(void*))rt3::Vtbl(v)[0x6c / 4])(v)) {
             t = (uint8_t*)Collection_Get(g_trains, 0,
                                          F<uint32_t>(F<uint8_t*>(g_62be68, 0x60), 0x390));
             if (t && OwnTrain(t)) return t;
@@ -1905,7 +1905,7 @@ RT3_NOINLINE void __fastcall World_LoadGame(uint8_t* w, int, const char* name, i
     status(0x186);
     {
         void* cam = hook::As<void*>(g_62be68);
-        ((void(__fastcall*)(void*, int, Stream))(*(void***)cam)[1])(cam, 0, s);
+        ((void(__fastcall*)(void*, int, Stream))rt3::Vtbl(cam)[1])(cam, 0, s);
     }
     StreamSkip4(s, 0x32cb, 1, 1);
     auto fresh = [&] { return lobby()[0x97] || F<int32_t>(ed(), 0x68); };

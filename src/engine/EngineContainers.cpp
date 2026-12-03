@@ -444,7 +444,7 @@ RT3_NOINLINE int32_t __fastcall Terrain_ImportHeightmap(uint8_t* t, int, const c
     if (++gh > 0x401) gh = 0x401;
     ++g_skipCount;
     float sx = (float)w / (float)gw, sy = (float)h / (float)gh;
-    ((void(__thiscall*)(uint8_t*, int32_t, int32_t))(*(void***)t)[2])(t, gw, gh);
+    ((void(__thiscall*)(uint8_t*, int32_t, int32_t))rt3::Vtbl(t)[2])(t, gw, gh);
     ++g_skipCount;
     uint8_t fill = *F<uint8_t*>(t, 0x1655);
     int32_t gray = 1;
@@ -593,7 +593,7 @@ RT3_NOINLINE int32_t __fastcall Ui_Dispatch(uint8_t** mgr, int, uint32_t* ev) {
     int32_t r = 1;
     for (;;) {
         if (uint8_t* cap = F<uint8_t*>(g_windowManager, 0xc75)) {
-            r = ((int32_t(__fastcall*)(uint8_t*, int, uint32_t*))(*(void***)cap)[1])(cap, 0, ev);
+            r = ((int32_t(__fastcall*)(uint8_t*, int, uint32_t*))rt3::Vtbl(cap)[1])(cap, 0, ev);
             if (!r) break;
         }
         uint32_t seen[12];
@@ -625,7 +625,7 @@ int32_t __fastcall Chain_ForEach(uint8_t* o, int, uint32_t arg) {
     int32_t r = 1;
     while (n) {
         uint8_t* next = F<uint8_t*>(n, 0x58);
-        r = ((int32_t(__thiscall*)(void*, uint32_t))(*(void***)n)[0])(n, arg);
+        r = ((int32_t(__thiscall*)(void*, uint32_t))rt3::Vtbl(n)[0])(n, arg);
         if (!r) break;
         n = next;
     }
@@ -834,7 +834,7 @@ RT3_NOINLINE uint32_t __fastcall Ui_RunModal(uint8_t** mgr, int, uint8_t* win, i
             memcpy(saved, ev, sizeof ev);
             memcpy(prev, ev, sizeof ev);
             int32_t r = 1;
-            if (uint8_t* hk = F<uint8_t*>(g_windowManager, 0xc75)) r = ((int32_t(__thiscall*)(uint8_t*, uint32_t*))(*(void***)hk)[1])(hk, ev);
+            if (uint8_t* hk = F<uint8_t*>(g_windowManager, 0xc75)) r = ((int32_t(__thiscall*)(uint8_t*, uint32_t*))rt3::Vtbl(hk)[1])(hk, ev);
             if (r) {
                 if (hook::As<void*>(g_6d3b4c)) r = Dialog_HandleEvent(ev);
                 if (r && win) r = Window_HandleEvent(win, 0, ev);
@@ -850,7 +850,7 @@ RT3_NOINLINE uint32_t __fastcall Ui_RunModal(uint8_t** mgr, int, uint8_t* win, i
             }
             if (memcmp(ev, saved, sizeof ev)) {
                 if (r == 1) continue;
-            } else if (r == 1 && ((int32_t(__thiscall*)(uint8_t*, uint32_t*))(*(void***)win)[1])(win, ev) == 1)
+            } else if (r == 1 && ((int32_t(__thiscall*)(uint8_t*, uint32_t*))rt3::Vtbl(win)[1])(win, ev) == 1)
                 settled = true;
             break;
         }
@@ -890,7 +890,7 @@ RT3_NOINLINE void __fastcall Effect_Destroy(uint8_t* e, int, int32_t really) {
         crt::free(F<void*>(e, 0x1e3));
         F<void*>(e, 0x1e3) = nullptr;
     }
-    ((void(__thiscall*)(void*))(*(void***)e)[0])(e);
+    ((void(__thiscall*)(void*))rt3::Vtbl(e)[0])(e);
 }
 RT3_REPLACE(0x5391b0, Effect_Destroy);
 
@@ -1431,12 +1431,12 @@ void __fastcall SceneLabel_Draw(uint8_t* o) {
     char line1[0x130], line2[0x130];
     int32_t color = -1;
     float bias = 0.0f;
-    int32_t lines = ((int32_t(__thiscall*)(uint8_t*, char*, int32_t, int32_t*, float*, char*, int32_t))(*(void***)o)[0x10 / 4])(
+    int32_t lines = ((int32_t(__thiscall*)(uint8_t*, char*, int32_t, int32_t*, float*, char*, int32_t))rt3::Vtbl(o)[0x10 / 4])(
         o, line1, 0x12c, &color, &bias, line2, 0x12c);
     if (!lines) return;
     int32_t wide = strlen(line1) > 2 ? 1 : 0;
     float y = (float)(((double)F<float>(o, 0x30) + F<float>(o, 0x18)) * D(0x5c8628) + (double)(wide ? 0x14 : 0) + D(0x5c8798));
-    if (((int32_t(__thiscall*)(uint8_t*))(*(void***)o)[0x14 / 4])(o)) {
+    if (((int32_t(__thiscall*)(uint8_t*))rt3::Vtbl(o)[0x14 / 4])(o)) {
         double ground = Terrain_HeightAt((uint8_t*)Engine_Get1C(g_engine), 0, F<float>(o, 0xc), F<float>(o, 0x10)) + Fl(0x5c8780);
         if (!(y > ground)) y = (float)ground;
     }

@@ -1411,7 +1411,7 @@ void __fastcall Train_FindStationAhead(uint8_t* o, int, int32_t* out, int32_t ki
             void* bld = Collection_Get(g_stations, 0, sid);
             if (bld) {
                 uint8_t* b = (uint8_t*)Obj_Building(bld);
-                uint8_t* type = ((uint8_t*(__thiscall*)(void*))(*(void***)b)[0x80 / 4])(b);
+                uint8_t* type = ((uint8_t*(__thiscall*)(void*))rt3::Vtbl(b)[0x80 / 4])(b);
                 if (kind == type[0x8c]) {
                     if (*out == -1) {
                         if (!check || Obj_FarFromSiteBuilding(car, bld) == 1) {
@@ -1610,7 +1610,7 @@ RT3_REPLACE(0x4a8220, Train_SetGhost);
 void __fastcall Obj_ForCityChain(void* o, int, int32_t a, int32_t b, int32_t c) {
     uint8_t* city = (uint8_t*)Collection_Get(g_62ba84, 0, F<uint32_t>(o, 0x41));
     while (city) {
-        ((void(__thiscall*)(void*, int32_t, int32_t, int32_t))(*(void***)city)[0x58 / 4])(city, a, b, c);
+        ((void(__thiscall*)(void*, int32_t, int32_t, int32_t))rt3::Vtbl(city)[0x58 / 4])(city, a, b, c);
         int32_t next = F<int32_t>(city, 0x352);
         if (next == -1) break;
         city = (uint8_t*)Collection_Get(g_62ba84, 0, next);
@@ -2200,7 +2200,7 @@ RT3_NOINLINE uint32_t __fastcall Train_AppendCar(uint8_t* t, int, uint32_t type,
     uint8_t* last = (uint8_t*)Collection_Get(g_62ba84, 0, F<uint32_t>(t, 0x45));
     int32_t piece = -1;
     bool walked = false;
-    if (!((int32_t(__fastcall*)(uint8_t*))(*(void***)last)[0x14 / 4])(last) && F<int32_t>(last, 0x356) != -1) {
+    if (!((int32_t(__fastcall*)(uint8_t*))rt3::Vtbl(last)[0x14 / 4])(last) && F<int32_t>(last, 0x356) != -1) {
         walked = true;
         uint8_t* n = (uint8_t*)Collection_Get(g_tracks, 0, F<uint32_t>(last, 0x356));
         const uint32_t pos = F<uint32_t>(last, 0x35e);
@@ -2226,7 +2226,7 @@ RT3_NOINLINE uint32_t __fastcall Train_AppendCar(uint8_t* t, int, uint32_t type,
     F<int32_t>(car, 0x34e) = F<int32_t>(t, 0x45);
     F<uint32_t>((uint8_t*)Collection_Get(g_62ba84, 0, F<uint32_t>(t, 0x45)), 0x352) = id;
     F<uint32_t>(t, 0x45) = id;
-    if (((int32_t(__fastcall*)(uint8_t*))(*(void***)last)[0x14 / 4])(last)) {
+    if (((int32_t(__fastcall*)(uint8_t*))rt3::Vtbl(last)[0x14 / 4])(last)) {
         F<int32_t>(car, 0x35a) = F<int32_t>(last, 0x35a);
     } else {
         if (!walked) ++g_unwrittenReads[1];
@@ -2235,7 +2235,7 @@ RT3_NOINLINE uint32_t __fastcall Train_AppendCar(uint8_t* t, int, uint32_t type,
     SceneObj_SetAlpha(car, 0, t[0xf4] ? 0x3f : 0xff, 1);
     Model_SetOpacity(car, 0, (float)(t[0xf4] ? 0.25 : 1.0));
     if (piece == -1) {
-        ((void(__fastcall*)(uint8_t*))(*(void***)car)[0x10 / 4])(car);
+        ((void(__fastcall*)(uint8_t*))rt3::Vtbl(car)[0x10 / 4])(car);
     } else {
         Car_SetPiece(car, 0, piece, (int32_t)at);
         Car_Advance(car, 0, 0, nullptr, nullptr, -1);
@@ -2326,7 +2326,7 @@ void __fastcall Train_HeadForNearestStop(uint8_t* t, int, uint8_t* v) {
     };
     auto curKind = [&]() {
         uint8_t* b = (uint8_t*)Obj_Building(Collection_Get(g_stations, 0, (uint32_t)target));
-        uint8_t* k = ((uint8_t*(__fastcall*)(uint8_t*))(*(void***)b)[0x80 / 4])(b);
+        uint8_t* k = ((uint8_t*(__fastcall*)(uint8_t*))rt3::Vtbl(b)[0x80 / 4])(b);
         return k[0x8c];
     };
     if (!(seg[0x28] & 0x80)) {
@@ -3540,7 +3540,7 @@ RT3_NOINLINE void __fastcall Train_Arrive(uint8_t* t) {
             if (Obj_HasKey(Obj_RegionAt(b), 0, F<uint16_t>(st, 0))) {
                 Route_ChargeRandomBuilding(load, 0, st, 2);
                 Collection* loads = g_6ada90;
-                ((void(__thiscall*)(Collection*, uint32_t))(*(void***)loads)[2])(loads, id);
+                ((void(__thiscall*)(Collection*, uint32_t))rt3::Vtbl(loads)[2])(loads, id);
             } else {
                 Route_ChargeRandomBuilding(load, 0, st, 1);
                 Lot_AttachTo((uint32_t*)load, 0, F<uint32_t>(st, 4));

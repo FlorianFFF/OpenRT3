@@ -455,7 +455,7 @@ static inline int32_t Ftol(double v) {
 static void Table_CallSlot54(Collection* (*get)()) {
     for (int32_t i = 0; i < Collection_Count(get()); ++i) {
         uint8_t* r = (uint8_t*)Collection_Get(get(), 0, Collection_IdAt(get(), 0, i, 0));
-        ((void(__fastcall*)(uint8_t*, int, int32_t))(*(void***)r)[0x54 / 4])(r, 0, 0);
+        ((void(__fastcall*)(uint8_t*, int, int32_t))rt3::Vtbl(r)[0x54 / 4])(r, 0, 0);
     }
 }
 
@@ -787,7 +787,7 @@ RT3_REPLACE(0x432de0, Collection5c9cec_Construct);
 
 RT3_NOINLINE void __fastcall Collection_ReleaseAll(Collection* c) {
     while (Collection_Count(c)) {
-        void** vt = *(void***)c;
+        void** vt = rt3::Vtbl(c);
         ((void(__thiscall*)(void*, uint32_t))vt[2])(c, Collection_IdAt(c, 0, 0, 0));
     }
     Collection_Clear(c);
@@ -1073,9 +1073,9 @@ RT3_NOINLINE void __stdcall Camera_FollowObject(uint8_t* o, int32_t mode) {
     Window_SendEvent5(g_setupWindow, 0, 0x87, 0x7922, 3, 0, 0);
     Obj_Float18(hook::As<void*>(g_62be68));
     int32_t hi = 0xfa, lo = 0x78;
-    if (((int32_t(__fastcall*)(uint8_t*))(*(void***)o)[0x1c])(o)) hi = 0x28a;
-    else if (((int32_t(__fastcall*)(uint8_t*))(*(void***)o)[0x1b])(o)) hi = 0x96, lo = 0;
-    else if (((int32_t(__fastcall*)(uint8_t*))(*(void***)o)[0xa])(o)) hi = 0x3e8, lo = 0x4b0;
+    if (((int32_t(__fastcall*)(uint8_t*))rt3::Vtbl(o)[0x1c])(o)) hi = 0x28a;
+    else if (((int32_t(__fastcall*)(uint8_t*))rt3::Vtbl(o)[0x1b])(o)) hi = 0x96, lo = 0;
+    else if (((int32_t(__fastcall*)(uint8_t*))rt3::Vtbl(o)[0xa])(o)) hi = 0x3e8, lo = 0x4b0;
     if (mode == 1) lo = 0, hi = 0xf423f;
     Camera_SetModeClampZoom(g_62be68, 0, (int32_t)(uintptr_t)o, lo, hi);
 }
@@ -1575,10 +1575,10 @@ RT3_REPLACE(0x434aa0, World_EconomyTick);
 RT3_NOINLINE void MarkKind2Buildings() {
     for (int32_t i = 0; i < Collection_Count(g_buildings); ++i) {
         uint8_t* b = (uint8_t*)Collection_Get(g_buildings, 0, Collection_IdAt(g_buildings, 0, i, 0));
-        void** vt = *(void***)b;
+        void** vt = rt3::Vtbl(b);
         uint8_t* st = (uint8_t*)((void*(__thiscall*)(void*))vt[0x80 / 4])(b);
         if (F<uint8_t>(st, 0x32) == 2) {
-            st = (uint8_t*)((void*(__thiscall*)(void*))(*(void***)b)[0x80 / 4])(b);
+            st = (uint8_t*)((void*(__thiscall*)(void*))rt3::Vtbl(b)[0x80 / 4])(b);
             F<int32_t>(st, 0x7b0) = 1;
         }
     }
@@ -1645,7 +1645,7 @@ RT3_NOINLINE void __fastcall World_SetNamedValue(uint8_t* w, int, const char* na
         strcpy((char*)rec, name);
         rec[0] = (uint8_t)ToUpper((char)rec[0]);
         Collection* t = F<Collection*>(w, 0x66b2);
-        ((void(__fastcall*)(Collection*, int, void*, int32_t, int32_t, int32_t))(*(void***)t)[4 / 4])(t, 0, rec, 0, 0, 0);
+        ((void(__fastcall*)(Collection*, int, void*, int32_t, int32_t, int32_t))rt3::Vtbl(t)[4 / 4])(t, 0, rec, 0, 0, 0);
     }
     if (hook::As<void*>(g_62b268)) Types_RefreshAvailable((Collection*)(hook::As<void*>(g_62b268)));
 }
@@ -1681,7 +1681,7 @@ RT3_NOINLINE void __fastcall World_SetNamedFlag(uint8_t* w, int, const char* nam
     strcpy((char*)rec, name);
     rec[0] = (uint8_t)ToUpper((char)rec[0]);
     Collection* t = F<Collection*>(w, 0x66b6);
-    ((void(__fastcall*)(Collection*, int, void*, int32_t, int32_t, int32_t))(*(void***)t)[4 / 4])(t, 0, rec, 0, 0, 0);
+    ((void(__fastcall*)(Collection*, int, void*, int32_t, int32_t, int32_t))rt3::Vtbl(t)[4 / 4])(t, 0, rec, 0, 0, 0);
     if (Collection* f = g_6ada84) Table_RefreshNamedFlags(f);
 }
 RT3_REPLACE(0x4350b0, World_SetNamedFlag);
@@ -2194,7 +2194,7 @@ RT3_NOINLINE void __fastcall World_MarkBuildingTypes(uint8_t* w) {
         c = g_buildings;
         uint8_t* b = (uint8_t*)Collection_Get(c, 0, Collection_IdAt(c, 0, (uint32_t)i, 0));
         if (Obj_Flag3d4(b) == 1) {
-            uint8_t* type = ((uint8_t*(__fastcall*)(uint8_t*))(*(void***)b)[0x80 / 4])(b);
+            uint8_t* type = ((uint8_t*(__fastcall*)(uint8_t*))rt3::Vtbl(b)[0x80 / 4])(b);
             if (type[0x32] == 2 && !type[0xba] && !type[0xbb]) World_SetNamedValue(w, 0, (const char*)type + 4, 1);
         }
         c = g_buildings;
@@ -2553,7 +2553,7 @@ RT3_NOINLINE void __fastcall World_CreatePlayers(uint8_t* w) {
     for (int32_t i = 0; i < 0x10; ++i) {
         if (!g_newGame[0x87 + i]) continue;
         Collection* players = g_players;
-        uint32_t id = ((uint32_t(__fastcall*)(Collection*, int, void*, int32_t, int32_t, int32_t))(*(void***)players)[1])(players, 0, nullptr, 0, 0, 0);
+        uint32_t id = ((uint32_t(__fastcall*)(Collection*, int, void*, int32_t, int32_t, int32_t))rt3::Vtbl(players)[1])(players, 0, nullptr, 0, 0, 0);
         uint8_t* p = (uint8_t*)Collection_Get(g_players, 0, id);
         uint8_t pick = g_newGame[0x87 + i];
         const uint8_t* slot = w + 0x69d8 + (pick < 100 ? pick - 1 : pick - 100) * 9;

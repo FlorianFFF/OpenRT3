@@ -306,11 +306,11 @@ void __fastcall SceneObj_DrawMarker(uint8_t* o) {
     int32_t color = -1;
     float bias = 0.0f;
     uint8_t* icon = nullptr;
-    int32_t kind = ((int32_t(__thiscall*)(uint8_t*, char*, int32_t, int32_t*, float*, uint8_t**))(*(void***)o)[0x30 / 4])(o, text, 0x12c, &color, &bias,
+    int32_t kind = ((int32_t(__thiscall*)(uint8_t*, char*, int32_t, int32_t*, float*, uint8_t**))rt3::Vtbl(o)[0x30 / 4])(o, text, 0x12c, &color, &bias,
                                                                                                                        &icon);
     if (!kind) return;
-    int32_t h = kind == 1 || kind == 3 ? ((int32_t(__thiscall*)(uint8_t*))(*(void***)o)[0x34 / 4])(o)
-                                       : ((int32_t(__thiscall*)(uint8_t*))(*(void***)o)[0x38 / 4])(o);
+    int32_t h = kind == 1 || kind == 3 ? ((int32_t(__thiscall*)(uint8_t*))rt3::Vtbl(o)[0x34 / 4])(o)
+                                       : ((int32_t(__thiscall*)(uint8_t*))rt3::Vtbl(o)[0x38 / 4])(o);
     float sx, sy, depth;
     int32_t shown = Scene_ProjectNormalised((uint8_t*)Engine_Renderer(g_engine), 0, F<float>(o, 0x1e2),
                                             (float)((double)h + F<float>(o, 0x1e6)), F<float>(o, 0x1ea), &sx, &sy, &depth);
@@ -337,7 +337,7 @@ void __fastcall SceneObj_DrawMarker(uint8_t* o) {
             int32_t fx = Ftol(F<float>(o, 0x1e2));
             Camera_DetailFactor(fx, fz, &size);
             if (!(size <= D(0x5c8770))) {
-                double m = ((double(__thiscall*)(uint8_t*))(*(void***)o)[0x3c / 4])(o);
+                double m = ((double(__thiscall*)(uint8_t*))rt3::Vtbl(o)[0x3c / 4])(o);
                 if (m < size) size = (float)m;
             }
             drawIcon = true;
@@ -403,19 +403,19 @@ RT3_REPLACE(0x530680, SceneObj_Destructor);
 // matrix (+0x14e, rebuilt if dirty) for its world transform (+0xce), and recurses
 // into its children (+0x75) before popping.
 void __fastcall SceneObj_ApplyStack(uint8_t* o, int, void* ms) {
-    void** vt = *(void***)ms;
-    auto top = [&]() { return ((const uint32_t*(__stdcall*)(void*))(*(void***)ms)[0x44 / 4])(ms); };
+    void** vt = rt3::Vtbl(ms);
+    auto top = [&]() { return ((const uint32_t*(__stdcall*)(void*))rt3::Vtbl(ms)[0x44 / 4])(ms); };
     memcpy(o + 0x10e, top(), 0x40);
     ((long(__stdcall*)(void*))vt[0x10 / 4])(ms);
     SceneObj_UpdateMatrix(o);
-    ((long(__stdcall*)(void*, const void*))(*(void***)ms)[0x20 / 4])(ms, o + 0x14e);
+    ((long(__stdcall*)(void*, const void*))rt3::Vtbl(ms)[0x20 / 4])(ms, o + 0x14e);
     memcpy(o + 0xce, top(), 0x40);
     if (F<PtrList*>(o, 0x75)) {
         PtrList_Rewind(F<PtrList*>(o, 0x75));
         for (uint8_t* c = (uint8_t*)PtrList_Next(F<PtrList*>(o, 0x75)); c; c = (uint8_t*)PtrList_Next(F<PtrList*>(o, 0x75)))
             SceneObj_ApplyStack(c, 0, ms);
     }
-    ((long(__stdcall*)(void*))(*(void***)ms)[0xc / 4])(ms);
+    ((long(__stdcall*)(void*))rt3::Vtbl(ms)[0xc / 4])(ms);
 }
 RT3_REPLACE(0x530690, SceneObj_ApplyStack);
 
@@ -453,7 +453,7 @@ RT3_REPLACE(0x530720, Obj_MoveTo);
 RT3_NOINLINE int32_t __fastcall SceneObj_DebugTooltip(uint8_t* o, int, char* dst, int32_t n, int32_t, int32_t, int32_t) {
     int32_t mode = F<int32_t>(g_engine, 0x1146be);
     if (!mode || (o[0x20] & 0x10)) return 0;
-    if (((int32_t(__fastcall*)(uint8_t*))(*(void***)o)[0x14 / 4])(o)) return 0;
+    if (((int32_t(__fastcall*)(uint8_t*))rt3::Vtbl(o)[0x14 / 4])(o)) return 0;
     if (!SceneObj_RecentlyDrawn(o)) return 0;
     char text[0x1f4];
     uint8_t* model = F<uint8_t*>(o, 0x14);

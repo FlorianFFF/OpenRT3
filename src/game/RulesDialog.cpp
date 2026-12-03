@@ -2156,7 +2156,7 @@ RT3_REPLACE(0x4d8ea0, RulesDialog_StoreRule);
 RT3_NOINLINE void __fastcall RulesDialog_DeleteRule(uint8_t* dlg) {
     if (F<int32_t>(dlg, 0x84) == -1) return;
     Collection* rules = g_events;
-    ((void(__fastcall*)(Collection*, int, uint32_t))(*(void***)rules)[2])(rules, 0, F<uint32_t>(dlg, 0x84));
+    ((void(__fastcall*)(Collection*, int, uint32_t))rt3::Vtbl(rules)[2])(rules, 0, F<uint32_t>(dlg, 0x84));
     RulesDialog_FillList(dlg);
 }
 RT3_REPLACE(0x4d9360, RulesDialog_DeleteRule);

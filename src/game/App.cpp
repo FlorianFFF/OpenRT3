@@ -1714,7 +1714,7 @@ RT3_NOINLINE void __fastcall Options_ApplyGraphics(uint8_t* o, int, int32_t whic
     if (!g_engine || !g_map) return;
     memset(o + 0x1c, 0, 0x11 * 4);
     F<int32_t>(o, 0x18) = 0;
-    if (void** l = hook::As<void**>(g_62be68)) ((void(__thiscall*)(void*))(*(void***)l)[0])(l);
+    if (void** l = hook::As<void**>(g_62be68)) ((void(__thiscall*)(void*))rt3::Vtbl(l)[0])(l);
 }
 RT3_REPLACE(0x484d70, Options_ApplyGraphics);
 

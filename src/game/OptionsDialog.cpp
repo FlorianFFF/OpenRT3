@@ -1227,7 +1227,7 @@ RT3_NOINLINE void __fastcall OptionsDialog_FillModels(uint8_t* w, int, int32_t) 
         FormatText((char*)rec + 8, strlen(name) ? name : GetString(0xb3e), 0, 0, 0, 0, 0, 0, 0, 0);
         FormatText((char*)rec + 0x88, (const char*)m + 0x88, 0, 0, 0, 0, 0, 0, 0, 0);
         Collection* t = g_6d1354;
-        uint32_t id = ((uint32_t(__fastcall*)(Collection*, int, void*, int32_t, int32_t, int32_t))(*(void***)t)[1])(t, 0, rec, 0, 0, 0);
+        uint32_t id = ((uint32_t(__fastcall*)(Collection*, int, void*, int32_t, int32_t, int32_t))rt3::Vtbl(t)[1])(t, 0, rec, 0, 0, 0);
         Window_SendEvent5(w, 0, 0x88, 0x757a, 0, id, 0);
     }
     ListBox_Select(list, 0, sel, 0);

@@ -1775,7 +1775,7 @@ RT3_NOINLINE void __fastcall ListBox_RemoveItem(uint8_t* l, int, int32_t i) {
             ev[0] = 0x66;
             ev[1] = F<uint16_t>(l, 4);
             ev[2] = 0xffffffff;
-            ((void(__fastcall*)(uint8_t*, int, uint32_t*))(*(void***)l)[1])(l, 0, ev);
+            ((void(__fastcall*)(uint8_t*, int, uint32_t*))rt3::Vtbl(l)[1])(l, 0, ev);
         }
     }
     ListView_RefreshVisible(l);
@@ -1890,7 +1890,7 @@ RT3_REPLACE(0x561f30, ListBox_OnKey);
 // +0x33 bit 24, or outside a list with +0x19e) turns ev into change event
 // 0xca, a double click marking it ev[8] = 2. 0 when handled, else 1.
 RT3_NOINLINE int32_t __fastcall ListBox_OnMouse(uint8_t* l, int, uint32_t* ev) {
-    auto hit = [&]() { return ((int32_t(__fastcall*)(uint8_t*, int, uint32_t, uint32_t, int32_t))(*(void***)l)[8])(l, 0, ev[9], ev[10], 1); };
+    auto hit = [&]() { return ((int32_t(__fastcall*)(uint8_t*, int, uint32_t, uint32_t, int32_t))rt3::Vtbl(l)[8])(l, 0, ev[9], ev[10], 1); };
     auto item = [&](int32_t i) { return F<uint8_t*>(l, 0x176) + i * 0x20; };
     uint8_t* base = F<uint8_t*>(l, 0x86);
     float x = (float)((double)F<float>(ev, 0x24) - ((double)F<float>(base, 5) + F<float>(l, 0xb)));
@@ -1905,7 +1905,7 @@ RT3_NOINLINE int32_t __fastcall ListBox_OnMouse(uint8_t* l, int, uint32_t* ev) {
         int32_t row = F<int32_t>(l, 0x1e2) + (r > 0 ? r : 0);
         if (TreeView_NodeOfRow(l, 0, row) != F<int32_t>(l, 0x1d6)) {
             ListBox_SetSelection(l, 0, TreeView_NodeOfRow(l, 0, row), 1, 0);
-            ((void(__fastcall*)(uint8_t*, int, uint32_t, uint32_t, int32_t, int32_t))(*(void***)l)[3])(l, 0, ev[9], ev[10], 1, 1);
+            ((void(__fastcall*)(uint8_t*, int, uint32_t, uint32_t, int32_t, int32_t))rt3::Vtbl(l)[3])(l, 0, ev[9], ev[10], 1, 1);
         }
         return 0;
     }
@@ -2025,7 +2025,7 @@ RT3_REPLACE(0x562650, ListBox_Clear);
 // list and its popup closing the popup (0xb7) and idle auto-scroll (0).
 // The pick advances the tutorial (0x622b34); the rest goes to the default.
 int32_t __fastcall ListBox_HandleEvent(uint8_t* l, int, uint32_t* msg) {
-    auto slot = [&](uint32_t off) { return ((int32_t(__thiscall*)(uint8_t*))(*(void***)l)[off / 4])(l); };
+    auto slot = [&](uint32_t off) { return ((int32_t(__thiscall*)(uint8_t*))rt3::Vtbl(l)[off / 4])(l); };
     const uint32_t id = F<uint16_t>(l, 4);
     switch (msg[0]) {
     case 0xca:
@@ -2093,7 +2093,7 @@ int32_t __fastcall ListBox_HandleEvent(uint8_t* l, int, uint32_t* msg) {
             if (F<uint32_t>(F<uint8_t*>(l, 0x176) + i * 32, 8) == key) msg[2] = (uint32_t)i;
         if (msg[2] == 0xffffffff) return 0;
         msg[0] = 0x66;
-        return ((int32_t(__thiscall*)(uint8_t*, uint32_t*))(*(void***)l)[1])(l, msg);
+        return ((int32_t(__thiscall*)(uint8_t*, uint32_t*))rt3::Vtbl(l)[1])(l, msg);
     }
     case 0x6b:
         if (msg[1] != id) break;
@@ -2130,10 +2130,10 @@ int32_t __fastcall ListBox_HandleEvent(uint8_t* l, int, uint32_t* msg) {
         break;
     }
     case 0xb7: {
-        if (((int32_t(__thiscall*)(uint8_t*, uint32_t, uint32_t, int32_t))(*(void***)l)[0x20 / 4])(l, msg[9], msg[10], 1)) break;
+        if (((int32_t(__thiscall*)(uint8_t*, uint32_t, uint32_t, int32_t))rt3::Vtbl(l)[0x20 / 4])(l, msg[9], msg[10], 1)) break;
         if (F<uint32_t>(l, 0x1a8)) {
             uint8_t* p = Widget_FindChild(F<uint8_t*>(l, 0x86), 0, F<uint16_t>(l, 0x1a6));
-            if (!p || !((int32_t(__thiscall*)(uint8_t*, uint32_t, uint32_t, int32_t))(*(void***)p)[0x20 / 4])(p, msg[9], msg[10], 2)) TreeView_ClosePopup(l);
+            if (!p || !((int32_t(__thiscall*)(uint8_t*, uint32_t, uint32_t, int32_t))rt3::Vtbl(p)[0x20 / 4])(p, msg[9], msg[10], 2)) TreeView_ClosePopup(l);
         }
         return 1;
     }
@@ -2210,7 +2210,7 @@ RT3_REPLACE(0x562eb0, Widget_ResetAndLeave);
 // command of window +0xac, with +0xae / +0xb0. Event 0x7d for it sets the
 // callback. Everything else, and the clicks, also go to the widget default.
 int32_t __fastcall PushButton_HandleEvent(uint8_t* w, int, uint32_t* msg) {
-    auto slot = [&](uint32_t off) { return ((int32_t(__thiscall*)(uint8_t*))(*(void***)w)[off / 4])(w); };
+    auto slot = [&](uint32_t off) { return ((int32_t(__thiscall*)(uint8_t*))rt3::Vtbl(w)[off / 4])(w); };
     switch (msg[0]) {
     case 0:
         Widget_IsEnabled(w);
@@ -2230,7 +2230,7 @@ int32_t __fastcall PushButton_HandleEvent(uint8_t* w, int, uint32_t* msg) {
     }
     case 6: {
         if (!slot(0x30)) break;
-        if (!((int32_t(__thiscall*)(uint8_t*, uint32_t, uint32_t, int32_t))(*(void***)w)[0x20 / 4])(w, msg[9], msg[10], 1)) break;
+        if (!((int32_t(__thiscall*)(uint8_t*, uint32_t, uint32_t, int32_t))rt3::Vtbl(w)[0x20 / 4])(w, msg[9], msg[10], 1)) break;
         if (g_6d3b4c && F<uint16_t>(w, 4) == g_622b34) Tutorial_Advance();
         if (!F<uint16_t>(w, 0xac) && !F<void*>(w, 0xd6)) break;
         if (auto cb = F<void(__fastcall*)(uint32_t, uint32_t)>(w, 0xd6)) {
@@ -2238,7 +2238,7 @@ int32_t __fastcall PushButton_HandleEvent(uint8_t* w, int, uint32_t* msg) {
         } else {
             uint8_t* target = Windows_FindChild(g_windowManager, 0, F<uint16_t>(w, 0xac));
             if (!target) break;
-            ((void(__thiscall*)(uint8_t*, uint32_t, uint32_t))(*(void***)target)[0x28 / 4])(target, F<uint16_t>(w, 0xae), F<uint16_t>(w, 0xb0));
+            ((void(__thiscall*)(uint8_t*, uint32_t, uint32_t))rt3::Vtbl(target)[0x28 / 4])(target, F<uint16_t>(w, 0xae), F<uint16_t>(w, 0xb0));
         }
         break;
     }
@@ -2451,8 +2451,8 @@ int32_t __fastcall Toggle_HandleEvent(uint8_t* w, int, int32_t* e) {
     uint32_t id = F<uint16_t>(w, 4);
     switch (e[0]) {
     case 6:
-        if (!((int32_t(__fastcall*)(uint8_t*))(*(void***)w)[0xc])(w)) break;
-        if (!((int32_t(__fastcall*)(uint8_t*, int, int32_t, int32_t, int32_t))(*(void***)w)[8])(w, 0, e[9], e[10], 1)) break;
+        if (!((int32_t(__fastcall*)(uint8_t*))rt3::Vtbl(w)[0xc])(w)) break;
+        if (!((int32_t(__fastcall*)(uint8_t*, int, int32_t, int32_t, int32_t))rt3::Vtbl(w)[8])(w, 0, e[9], e[10], 1)) break;
         if (g_6d3b4c && (int32_t)F<uint16_t>(w, 4) == hook::As<int32_t>(g_622b34)) Tutorial_Advance();
         if (F<int32_t>(w, 0xc8) && F<int32_t>(w, 0xcc)) return 0;
         F<int32_t>(w, 0xcc) = F<int32_t>(w, 0xcc) ? 0 : 1;
@@ -2535,7 +2535,7 @@ RT3_NOINLINE uint8_t* __fastcall Button_Construct(uint8_t* w, int, const uint8_t
 RT3_REPLACE(0x563d70, Button_Construct);
 
 // 0x563dd0 (stdcall). Calls o's second virtual function.
-int32_t __stdcall Obj_CallSlot1(uint8_t* o) { return ((int32_t(__fastcall*)(uint8_t*))(*(void***)o)[1])(o); }
+int32_t __stdcall Obj_CallSlot1(uint8_t* o) { return ((int32_t(__fastcall*)(uint8_t*))rt3::Vtbl(o)[1])(o); }
 RT3_REPLACE(0x563dd0, Obj_CallSlot1);
 
 // 0x563de0 (vtable stub).

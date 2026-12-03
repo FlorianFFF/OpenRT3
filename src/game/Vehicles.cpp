@@ -43,7 +43,7 @@ static int32_t LoadSceneObjects(Collection* t, Stream s, int32_t recordSize, int
         uint8_t tmp[0x400];
         ctor(tmp);
         F<uint32_t>(r, 0) = F<uint32_t>(tmp, 0);
-        n += ((int32_t(__thiscall*)(uint8_t*, Stream))(*(void***)tmp)[0x40 / 4])(r, s);
+        n += ((int32_t(__thiscall*)(uint8_t*, Stream))rt3::Vtbl(tmp)[0x40 / 4])(r, s);
         dtor(tmp);
     }
     return StreamSkip4(s, t2, 0, 0) + n;
@@ -233,7 +233,7 @@ static void SaveWithRecords(Collection* t, Stream s, int32_t recordSize, uint32_
     StreamWriteU32(s, tag + 1);
     for (int32_t i = 0; i < Collection_Count(t); ++i) {
         void* r = Collection_Get(t, 0, Collection_IdAt(t, 0, i, 0));
-        ((void(__thiscall*)(void*, Stream))(*(void***)r)[0x44 / 4])(r, s);
+        ((void(__thiscall*)(void*, Stream))rt3::Vtbl(r)[0x44 / 4])(r, s);
     }
     StreamWriteU32(s, tag + 2);
 }
@@ -636,7 +636,7 @@ RT3_NOINLINE void __fastcall Vehicles_DriveAll(Collection* c, int, uint32_t dt) 
     for (int32_t i = Collection_Count(c) - 1; i >= 0; --i) {
         uint8_t* v = (uint8_t*)Collection_Get(c, 0, Collection_IdAt(c, 0, (uint32_t)i, 0));
         if (((bool(__fastcall*)(uint8_t*, int, uint32_t))&Vehicle_DriveUpdate)(v, 0, dt)) continue;
-        void* vt = *(void**)c;
+        void* vt = rt3::Vtbl(c);
         ((void(__fastcall*)(Collection*, int, uint32_t))((void**)vt)[2])(c, 0, Collection_IdAt(c, 0, (uint32_t)i, 0));
     }
 }

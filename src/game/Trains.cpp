@@ -1069,7 +1069,7 @@ RT3_REPLACE(0x4b3f80, View_DrawSelectionLabel);
 // own ingredients, the troop counts and the barracks extras.
 RT3_NOINLINE void __fastcall Industry_DrawProduction(uint8_t* o, int, float x, float y, float w, int32_t, int32_t) {
     if (!Collection_IsValid(g_buildings, 0, F<uint32_t>(g_gameWindow, 0x90))) return;
-    uint8_t* type = ((uint8_t*(__thiscall*)(uint8_t*))(*(void***)o)[0x80 / 4])(o);
+    uint8_t* type = ((uint8_t*(__thiscall*)(uint8_t*))rt3::Vtbl(o)[0x80 / 4])(o);
     uint8_t* kind = (uint8_t*)Obj_Ref3cc(o);
     int32_t nA = 0, nB = 0, nC = 0;
     for (int32_t i = 0; i < F<int32_t>(type, 0x33); ++i) {

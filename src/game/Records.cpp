@@ -430,7 +430,7 @@ RT3_NOINLINE void __fastcall City_UpdateCargoFlags(uint8_t* c) {
     for (uint32_t id = F<uint16_t>(c, 0xd6); id;) {
         uint8_t* b = (uint8_t*)Collection_Get(g_buildings, 0, id);
         if (Obj_Flag3d4(b) == 1) {
-            uint8_t* ind = ((uint8_t*(__thiscall*)(void*))(*(void***)b)[0x80 / 4])(b);
+            uint8_t* ind = ((uint8_t*(__thiscall*)(void*))rt3::Vtbl(b)[0x80 / 4])(b);
             if (ind[0x32] == 2) {
                 for (int32_t i = 1; i <= ncargo; ++i) {
                     if (F<int32_t>(Cargos(), 0x9a + i * 4) != -1) continue;
@@ -484,7 +484,7 @@ RT3_NOINLINE void __fastcall Obj_UpdateFlagE6(void* o) {
     for (uint16_t id = F<uint16_t>(o, 0xd6); id; ) {
         uint8_t* b = (uint8_t*)Collection_Get(g_buildings, 0, id);
         if (Obj_Flag3d4(b) == 1) {
-            void* st = ((void*(__thiscall*)(void*))(*(void***)b)[0x80 / 4])(b);
+            void* st = ((void*(__thiscall*)(void*))rt3::Vtbl(b)[0x80 / 4])(b);
             if (F<uint8_t>(st, 0xba)) {
                 F<uint8_t>(o, 0xe6) |= 4;
                 return;

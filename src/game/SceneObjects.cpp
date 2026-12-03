@@ -439,8 +439,8 @@ static void UpdateBlockEntry(uint8_t* blk, bool set) {
         if (F<uint8_t*>(e, 0) != blk) continue;
         uint32_t& f = F<uint32_t>(e, 4);
         f = set ? (f | 0x800) : (f & ~0x800u);
-        if (f & 0x800) ((void(__thiscall*)(void*))(*(void***)blk)[0x10 / 4])(blk);
-        else if (!(f & 0x2000)) ((void(__thiscall*)(void*))(*(void***)blk)[0xc / 4])(blk);
+        if (f & 0x800) ((void(__thiscall*)(void*))rt3::Vtbl(blk)[0x10 / 4])(blk);
+        else if (!(f & 0x2000)) ((void(__thiscall*)(void*))rt3::Vtbl(blk)[0xc / 4])(blk);
         return;
     }
 }
@@ -452,9 +452,9 @@ static inline uint8_t* PartObj(uint8_t* o, int32_t i) { return F<uint8_t*>(o, 0x
 
 static inline uint8_t PartFlag(uint8_t* o, int32_t i) { return o[0x276 + i * 5]; }
 
-static inline void Show(uint8_t* p) { ((void(__thiscall*)(void*))(*(void***)p)[0xc / 4])(p); }
+static inline void Show(uint8_t* p) { ((void(__thiscall*)(void*))rt3::Vtbl(p)[0xc / 4])(p); }
 
-static inline void Hide(uint8_t* p) { ((void(__thiscall*)(void*))(*(void***)p)[0x10 / 4])(p); }
+static inline void Hide(uint8_t* p) { ((void(__thiscall*)(void*))rt3::Vtbl(p)[0x10 / 4])(p); }
 
 
 
@@ -813,8 +813,8 @@ static uint32_t __cdecl ObjFlags_SetImpl(uint32_t mask, uint8_t* obj, int32_t cl
     uint32_t flags = F<uint32_t>(e, 4);
     flags = clear ? flags & ~mask : flags | mask;
     F<uint32_t>(e, 4) = flags;
-    if (flags & 0x800) return ((uint32_t(__fastcall*)(uint8_t*))(*(void***)obj)[0x10 / 4])(obj);
-    if (!(flags & 0x2000)) return ((uint32_t(__fastcall*)(uint8_t*))(*(void***)obj)[0xc / 4])(obj);
+    if (flags & 0x800) return ((uint32_t(__fastcall*)(uint8_t*))rt3::Vtbl(obj)[0x10 / 4])(obj);
+    if (!(flags & 0x2000)) return ((uint32_t(__fastcall*)(uint8_t*))rt3::Vtbl(obj)[0xc / 4])(obj);
     return flags;
 }
 
@@ -1346,7 +1346,7 @@ RT3_REPLACE(0x455490, Table_FindField4Next);
 RT3_NOINLINE uint32_t __fastcall Log_Add(Collection* t, int, const char* name, int32_t b, int32_t c, int32_t d) {
     while (Collection_Count(t) > 0x32) {
         uint32_t id = F<uint32_t>(Table_Oldest(t, 0, 1), 0);
-        void** vt = *(void***)t;
+        void** vt = rt3::Vtbl(t);
         ((void(__thiscall*)(void*, uint32_t))vt[2])(t, id);
     }
     uint8_t local[0x21c] = {};  // original: uninitialised stack (mostly overwritten by 0x4552b0)
@@ -1478,7 +1478,7 @@ RT3_NOINLINE void __fastcall NamedObj_Save(uint8_t* o, int, Stream s) {
     StreamWriteLenString(s, (const char* const*)(o + 0x20a));
     StreamWriteLenString(s, (const char* const*)(o + 0x20e));
     StreamWriteU32(s, 0x55f2);
-    ((void(__thiscall*)(void*, Stream))(*(void***)o)[0x4c / 4])(o, s);
+    ((void(__thiscall*)(void*, Stream))rt3::Vtbl(o)[0x4c / 4])(o, s);
     SceneObj_SaveFlags(o, 0, s);
     StreamWriteU32(s, 0x55f3);
 }
@@ -1495,7 +1495,7 @@ RT3_REPLACE(0x455a40, Obj_VCall44);
 
 // 0x455a50. Virtual slot 16, then clears the current-object globals 0x6acd38..0x6acd40.
 int32_t __fastcall Obj_CloseCurrent(void* o, int, int32_t a) {
-    ((void(__thiscall*)(void*, int32_t))(*(void***)o)[0x40 / 4])(o, a);
+    ((void(__thiscall*)(void*, int32_t))rt3::Vtbl(o)[0x40 / 4])(o, a);
     hook::As<int32_t>(g_6acd38) = 0;
     hook::As<int32_t>(g_6acd3c) = 0;
     hook::As<int32_t>(g_previewModel) = 0;
@@ -1644,7 +1644,7 @@ RT3_NOINLINE void __fastcall SceneObj_ShowPreview(uint8_t* o) {
     SceneObj_SetScale36(g_previewModel, 0, BitsF(0x3f4ccccd));
     g_previewModel[0x20] &= 0xdf;
     g_6acd3c = o;
-    void** vt = *(void***)o;
+    void** vt = rt3::Vtbl(o);
     int32_t now = ClockMs();
     ((void(__fastcall*)(uint8_t*, int, int32_t))vt[0])(o, 0, now);
 }
@@ -1683,7 +1683,7 @@ RT3_NOINLINE int32_t __fastcall WorldModel_Load(uint8_t* o, int, int32_t s) {
     FreeAndNull2((void**)&str[0]);
     FreeAndNull2((void**)&str[1]);
     FreeAndNull2((void**)&str[2]);
-    ((void(__thiscall*)(uint8_t*, int32_t))(*(void***)o)[0x48 / 4])(o, s);
+    ((void(__thiscall*)(uint8_t*, int32_t))rt3::Vtbl(o)[0x48 / 4])(o, s);
     SceneObj_LoadFlags(o, 0, s);
     return StreamSkip4(s, 0x55f3, 0, 0) + n;
 }
@@ -1841,7 +1841,7 @@ void __fastcall ModelObj_Save(uint8_t* o, int, Stream s) {
     StreamWriteU32(s, 0x6979);
     NamedObj_Save(o, 0, s);
     StreamWriteU32(s, 0x697a);
-    ((void(__thiscall*)(void*, Stream))(*(void***)o)[0x4c / 4])(o, s);
+    ((void(__thiscall*)(void*, Stream))rt3::Vtbl(o)[0x4c / 4])(o, s);
     StreamWriteU32(s, 0x697b);
 }
 RT3_REPLACE(0x456630, ModelObj_Save);
@@ -2375,7 +2375,7 @@ int32_t __fastcall Vehicle_Load(uint8_t* v, int, int32_t s) {
     int32_t n = StreamSkip4(s, 0x6979, 0, 0);
     n += WorldModel_Load(v, 0, s);
     n += StreamSkip4(s, 0x697a, 0, 0);
-    ((void(__thiscall*)(uint8_t*, int32_t))(*(void***)v)[0x48 / 4])(v, s);
+    ((void(__thiscall*)(uint8_t*, int32_t))rt3::Vtbl(v)[0x48 / 4])(v, s);
     Vehicle_LoadParts(v);
     Aircraft_Fly(v, 0, 0.0f);
     return StreamSkip4(s, 0x697b, 0, 0) + n;
@@ -2942,8 +2942,8 @@ RT3_NOINLINE void __fastcall BlockIter_ClearSlot(uint8_t* o, int32_t idx) {
             if (F<uint8_t*>(e, 0) != obj) continue;
             uint32_t& f = F<uint32_t>(e, 4);
             f |= 0x20000;
-            if (f & 0x800) ((void(__thiscall*)(void*))(*(void***)obj)[0x10 / 4])(obj);
-            else if (!(f & 0x2000)) ((void(__thiscall*)(void*))(*(void***)obj)[0xc / 4])(obj);
+            if (f & 0x800) ((void(__thiscall*)(void*))rt3::Vtbl(obj)[0x10 / 4])(obj);
+            else if (!(f & 0x2000)) ((void(__thiscall*)(void*))rt3::Vtbl(obj)[0xc / 4])(obj);
             break;
         }
     }
@@ -3084,7 +3084,7 @@ RT3_NOINLINE void __fastcall Attach_ReplaceObject(uint8_t* t, uint8_t* oldObj, u
         ((int32_t*)list)[3] = 0xec;
     }
     F<uint8_t*>(hook::As<uint8_t*>(g_6acd48), -4) = newObj;
-    if (*hook::As<uint32_t*>(g_6acd48) & 0x800) ((void(__thiscall*)(uint8_t*))(*(void***)newObj)[4])(newObj);
+    if (*hook::As<uint32_t*>(g_6acd48) & 0x800) ((void(__thiscall*)(uint8_t*))rt3::Vtbl(newObj)[4])(newObj);
     if (!F<int32_t>(g_6acd4c, 0xe8)) newObj[0x20] &= 0xdf;
     if (!g_6acd44) return;
     uint8_t* l = g_6acd50;
@@ -3357,7 +3357,7 @@ RT3_REPLACE(0x45b0b0, Vehicle_SetTint);
 // 0x45b0f0 (vtable). Sets o's colour from 0xRRGGBB (slot 0x58 gets the
 // value shifted by 16, 8 and 0 bits).
 void __fastcall Obj_SetColorRgb(uint8_t* o, int, uint32_t v) {
-    ((void(__fastcall*)(uint8_t*, int, uint32_t, uint32_t, uint32_t))(*(void***)o)[0x58 / 4])(o, 0, v >> 16, v >> 8, v);
+    ((void(__fastcall*)(uint8_t*, int, uint32_t, uint32_t, uint32_t))rt3::Vtbl(o)[0x58 / 4])(o, 0, v >> 16, v >> 8, v);
 }
 RT3_REPLACE(0x45b0f0, Obj_SetColorRgb);
 
@@ -3397,7 +3397,7 @@ RT3_NOINLINE void __fastcall ModelObj_Release(uint8_t* o) {
         Sites_Free(hook::As<uint8_t*>(g_buildingTypes), 0, F<uint8_t*>(o, 0x24e));
         F<void*>(o, 0x24e) = nullptr;
     }
-    ((void(__fastcall*)(uint8_t*))(*(void***)o)[30])(o);
+    ((void(__fastcall*)(uint8_t*))rt3::Vtbl(o)[30])(o);
     SceneObj_Teardown(o);
     FreeAndNull2((void**)(o + 0x23e));
     FreeAndNull2((void**)(o + 0x242));
@@ -3409,10 +3409,10 @@ RT3_REPLACE(0x45b160, ModelObj_Release);
 // +0x24a. Returns 0 when the building has no industry or the type no sound.
 RT3_NOINLINE int32_t __fastcall Building_AttachSound(uint8_t* b, int, int32_t, uint8_t* grid, float x, float y, float z) {
     typedef void*(__thiscall * IndFn)(void*);
-    if (!((IndFn)(*(void***)b)[0x80 / 4])(b)) return 0;
+    if (!((IndFn)rt3::Vtbl(b)[0x80 / 4])(b)) return 0;
     char base[0x1a8 - 0x18];
     int32_t vol, range;
-    int32_t found = Obj_StaticEntry(((IndFn)(*(void***)b)[0x80 / 4])(b), 0, base, &vol, &range);
+    int32_t found = Obj_StaticEntry(((IndFn)rt3::Vtbl(b)[0x80 / 4])(b), 0, base, &vol, &range);
     if (!found) return 0;
     char name[0x190];
     FormatText(name, (const char*)rt3::Rdata(0x5cb550), base, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr);
@@ -3449,7 +3449,7 @@ void __fastcall ModelObj_Select(uint8_t* o) {
     SceneObj_ShowPreview(o);
     if (!F<void*>(o, 0x246)) return;
     uint8_t* p = g_previewModel;
-    ((void(__fastcall*)(uint8_t*))(*(void***)p)[29])(p);
+    ((void(__fastcall*)(uint8_t*))rt3::Vtbl(p)[29])(p);
 }
 RT3_REPLACE(0x45b400, ModelObj_Select);
 
@@ -3582,7 +3582,7 @@ RT3_NOINLINE void __fastcall Building_LoadParts(uint8_t* o, int, int32_t upgrade
         FormatText(path, upgraded ? (const char*)rt3::Rdata(0x5cb598) : (const char*)rt3::Rdata(0x5cb408), F<const char*>(o, 0x23e), n, nullptr, nullptr, nullptr, nullptr, nullptr,
                    nullptr);
         if (!has(path)) break;
-        ((void(__thiscall*)(uint8_t*, const char*))(*(void***)o)[0x1f])(o, path);
+        ((void(__thiscall*)(uint8_t*, const char*))rt3::Vtbl(o)[0x1f])(o, path);
     }
     FormatText(path, upgraded ? (const char*)rt3::Rdata(0x5cb58c) : (const char*)rt3::Rdata(0x5cb588), F<const char*>(o, 0x23e), nullptr, nullptr, nullptr, nullptr, nullptr, nullptr,
                nullptr);
@@ -3753,7 +3753,7 @@ void __fastcall SelectMarker_Update(uint8_t* o, int, int32_t now) {
         target = g_6acd3c;
         float v;
         if (!F<uint32_t>(target, 0x20a))
-            v = (float)(((double(__thiscall*)(uint8_t*))(*(void***)target)[0x68 / 4])(target) + (double)bounce * Fl_207(0x5c9af4));
+            v = (float)(((double(__thiscall*)(uint8_t*))rt3::Vtbl(target)[0x68 / 4])(target) + (double)bounce * Fl_207(0x5c9af4));
         else
             v = (float)((double)bounce * Fl_207(0x5c9af4) + *(const float*)(uintptr_t)(Obj_AnimFrame(target) + 0x18));
         Obj_MoveTo(g_previewModel, 0, x, (float)((double)v + y), z);
@@ -3816,7 +3816,7 @@ RT3_NOINLINE int32_t __fastcall Building_Load(uint8_t* o, int, int32_t s) {
     total += StreamRead(s, &upgraded, 1, 0, 1);
     if (upgraded) {
         F<uint32_t>(o, 0x246) = 0;
-        ((void(__thiscall*)(uint8_t*))(*(void***)o)[0x1d])(o);
+        ((void(__thiscall*)(uint8_t*))rt3::Vtbl(o)[0x1d])(o);
     }
     total += StreamRead(s, o + 0x24e, 4, 0, 1);
     F<uint32_t>(o, 0x24e) = 0;
@@ -3837,7 +3837,7 @@ RT3_NOINLINE void __fastcall Building_AddUpgradeModel(uint8_t* o) {
     Obj_MoveTo(w, 0, 0.0f, 0.0f, 0.0f);
     Building_LoadParts(o, 0, 1);
     SceneObj_AddChild(o, 0, F<uint8_t*>(o, 0x246));
-    if (IsCurrent6acd3c(o)) ((void(__thiscall*)(uint8_t*))(*(void***)o)[0x17])(o);
+    if (IsCurrent6acd3c(o)) ((void(__thiscall*)(uint8_t*))rt3::Vtbl(o)[0x17])(o);
 }
 RT3_REPLACE(0x45c310, Building_AddUpgradeModel);
 
@@ -3945,14 +3945,14 @@ RT3_NOINLINE void __fastcall Car_Save(uint8_t* c, int, Stream s) {
             if (!pass)
                 ++count;
             else
-                ((void(__thiscall*)(uint8_t*, Stream))(*(void***)o)[0x13])(o, s);
+                ((void(__thiscall*)(uint8_t*, Stream))rt3::Vtbl(o)[0x13])(o, s);
             if (!F<PtrList*>(o, 0x75)) continue;
             PtrList_Rewind(F<PtrList*>(o, 0x75));
             for (uint8_t* a = (uint8_t*)PtrList_Next(F<PtrList*>(o, 0x75)); a; a = (uint8_t*)PtrList_Next(F<PtrList*>(o, 0x75))) {
                 if (!pass)
                     ++count;
                 else
-                    ((void(__thiscall*)(uint8_t*, Stream))(*(void***)a)[0x13])(a, s);
+                    ((void(__thiscall*)(uint8_t*, Stream))rt3::Vtbl(a)[0x13])(a, s);
             }
         }
         if (!pass) StreamWrite(s, &count, 4, 0);
@@ -4319,7 +4319,7 @@ RT3_NOINLINE void __fastcall Car_LoadModel(uint8_t* c, int, const char* name, co
                 slot[0] = 1;
                 uint8_t* w = CarModel(nullptr, path, (const char*)rt3::Rdata(0x5cb784));
                 F<uint8_t*>(slot, 1) = w;
-                ((void(__thiscall*)(uint8_t*))(*(void***)w)[4])(w);
+                ((void(__thiscall*)(uint8_t*))rt3::Vtbl(w)[4])(w);
                 SceneObj_AddChild(F<uint8_t*>(F<uint8_t*>(c, 0x316), 0xc), 0, F<uint8_t*>(slot, 1));
             }
             for (int32_t k = 2; k <= 0x20; ++k) {
@@ -4334,7 +4334,7 @@ RT3_NOINLINE void __fastcall Car_LoadModel(uint8_t* c, int, const char* name, co
                 slot[0] = 0;
                 uint8_t* w = CarModel(nullptr, path, (const char*)rt3::Rdata(0x5cb764));
                 F<uint8_t*>(slot, 1) = w;
-                ((void(__thiscall*)(uint8_t*))(*(void***)w)[4])(w);
+                ((void(__thiscall*)(uint8_t*))rt3::Vtbl(w)[4])(w);
                 SceneObj_AddChild(F<uint8_t*>(F<uint8_t*>(c, 0x316), 0xc), 0, F<uint8_t*>(slot, 1));
             }
         } else {

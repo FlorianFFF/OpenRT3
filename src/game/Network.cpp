@@ -1087,9 +1087,9 @@ int32_t Count_RecordsOfClass(Collection* c, uint8_t cls) {
     for (int32_t i = 0; i < Collection_Count(c); ++i) {
         if (Obj_Flag3d4(Collection_Get(c, 0, Collection_IdAt(c, 0, (uint32_t)i, 0))) != 1) continue;
         uint8_t* r = (uint8_t*)Collection_Get(c, 0, Collection_IdAt(c, 0, (uint32_t)i, 0));
-        if (!((int32_t(__fastcall*)(uint8_t*))(*(void***)r)[0x70 / 4])(r)) continue;
+        if (!((int32_t(__fastcall*)(uint8_t*))rt3::Vtbl(r)[0x70 / 4])(r)) continue;
         uint8_t* b = (uint8_t*)Obj_Building(Obj_Ref2a8(Collection_Get(c, 0, Collection_IdAt(c, 0, (uint32_t)i, 0))));
-        if (((uint8_t*(__fastcall*)(uint8_t*))(*(void***)b)[0x80 / 4])(b)[0x8c] == cls) ++n;
+        if (((uint8_t*(__fastcall*)(uint8_t*))rt3::Vtbl(b)[0x80 / 4])(b)[0x8c] == cls) ++n;
     }
     return n;
 }
@@ -1458,7 +1458,7 @@ RT3_REPLACE(0x468140, Collection5ce130_Destruct);
 void __fastcall Loads_Age(Collection* t) {
     for (int32_t i = 0; i < Collection_Count(t); ) {
         if (Load_Age((uint8_t*)Collection_Get(t, 0, Collection_IdAt(t, 0, i, 0)))) {
-            void** vt = *(void***)t;
+            void** vt = rt3::Vtbl(t);
             ((void(__thiscall*)(void*, uint32_t))vt[2])(t, Collection_IdAt(t, 0, i, 0));
         } else {
             ++i;
@@ -1474,7 +1474,7 @@ RT3_NOINLINE void __fastcall Table_ReleaseKeyAny(Collection* t, int, int32_t key
     for (int32_t i = 0; i < Collection_Count(t); ) {
         uint8_t* r = (uint8_t*)Collection_Get(t, 0, Collection_IdAt(t, 0, i, 0));
         if (key == F<uint16_t>(r, 0xa) || key == F<uint16_t>(r, 0xc) || key == F<uint16_t>(r, 0xe)) {
-            void** vt = *(void***)t;
+            void** vt = rt3::Vtbl(t);
             ((void(__thiscall*)(void*, uint32_t))vt[2])(t, Collection_IdAt(t, 0, i, 0));
         } else {
             ++i;
@@ -1487,7 +1487,7 @@ RT3_REPLACE(0x4681f0, Table_ReleaseKeyAny);
 RT3_NOINLINE void __fastcall Table_ReleaseKey8(Collection* t, int, int32_t key) {
     for (int32_t i = 0; i < Collection_Count(t); ) {
         if (key == F<uint16_t>(Collection_Get(t, 0, Collection_IdAt(t, 0, i, 0)), 8)) {
-            void** vt = *(void***)t;
+            void** vt = rt3::Vtbl(t);
             ((void(__thiscall*)(void*, uint32_t))vt[2])(t, Collection_IdAt(t, 0, i, 0));
         } else {
             ++i;
@@ -4647,7 +4647,7 @@ int32_t __cdecl BuildingMsg_ApplyImpl(uint8_t* m, int32_t phase) {
         if (!Building_Place((uint8_t*)Collection_Get(g_buildings, 0, (uint32_t)id), 0, F<float>(m, 0), F<float>(m, 4),
                             F<uint32_t>(m, 0xc))) {
             Collection* bs = g_buildings;
-            ((void(__fastcall*)(Collection*, int, int32_t))(*(void***)bs)[8 / 4])(bs, 0, id);
+            ((void(__fastcall*)(Collection*, int, int32_t))rt3::Vtbl(bs)[8 / 4])(bs, 0, id);
         }
     }
     g_6ce9ac = 0;
@@ -5150,7 +5150,7 @@ int32_t __fastcall NetMsg_PlaceBuilding(uint8_t* m) {
             uint8_t* placed = (uint8_t*)Collection_Get(g_buildings, 0, id);
             if (!Building_Place(placed, 0, x, y, d[3])) {
                 Collection* all = g_buildings;
-                ((void(__thiscall*)(Collection*, uint32_t))(*(void***)all)[2])(all, id);
+                ((void(__thiscall*)(Collection*, uint32_t))rt3::Vtbl(all)[2])(all, id);
             }
         }
         g_6ce9ac = 0;
@@ -5893,7 +5893,7 @@ int32_t __fastcall NetMsg_DeleteVehicle(uint8_t* m) {
         if (Net_AllHaveVersion(1.02f)) g_6ce9a8 = 1;
         Collection* c = g_buildings;
         // EDX holds the vtable, as in the original's call.
-        ((void(__fastcall*)(Collection*, int, uint32_t))(*(void***)c)[2])(c, (int)(uintptr_t) * (void***)c, id);
+        ((void(__fastcall*)(Collection*, int, uint32_t))rt3::Vtbl(c)[2])(c, (int)(uintptr_t) * (void***)c, id);
         g_6ce9a8 = 0;
     }
     return 1;
@@ -6397,7 +6397,7 @@ RT3_REPLACE(0x473f30, Table_FindField14Next);
 RT3_NOINLINE uint32_t __fastcall News_Add(Collection* t, int, const char* title, const char* text, int32_t a, int32_t b) {
     while (Collection_Count(t) > 0x19) {
         uint32_t id = F<uint32_t>(Table_Oldest14(t, 0, 1), 0);
-        void** vt = *(void***)t;
+        void** vt = rt3::Vtbl(t);
         ((void(__thiscall*)(void*, uint32_t))vt[2])(t, id);
     }
     uint8_t local[0x188] = {};  // original: uninitialised stack (overwritten by News_Init)

@@ -302,14 +302,14 @@ static inline double D(uint32_t va) { return *(const double*)rt3::Rdata(va); }
 static inline int OwnedIdleBuilding(int32_t* o, uint8_t* b) {
     if (F<int32_t>(b, 0x276) != o[0]) return 0;
     if (Obj_Flag3d4(b) != 1) return 0;
-    return ((int32_t(__thiscall*)(void*))(*(void***)b)[0x70 / 4])(b) == 0;
+    return ((int32_t(__thiscall*)(void*))rt3::Vtbl(b)[0x70 / 4])(b) == 0;
 }
 
 static inline size_t StrLen(const char* s) { size_t n = 0; while (s[n]) ++n; return n; }
 
-static inline void* Virtual80(void* o) { return ((void*(__thiscall*)(void*))(*(void***)o)[0x80 / 4])(o); }
+static inline void* Virtual80(void* o) { return ((void*(__thiscall*)(void*))rt3::Vtbl(o)[0x80 / 4])(o); }
 
-static inline int32_t Virtual14(void* o) { return ((int32_t(__thiscall*)(void*))(*(void***)o)[0x14 / 4])(o); }
+static inline int32_t Virtual14(void* o) { return ((int32_t(__thiscall*)(void*))rt3::Vtbl(o)[0x14 / 4])(o); }
 
 // Free company slots: 0x24 fixed slots plus one per entry of the name list
 // (*0x6d4020)+0x429b0; a company takes its slot +0x37, or else the list
@@ -1096,7 +1096,7 @@ RT3_NOINLINE int32_t __fastcall Company_CountIdleBuildings(void* c) {
         uint8_t* b = (uint8_t*)Collection_Get(g_buildings, 0, Collection_IdAt(g_buildings, 0, i, 0));
         if (F<int32_t>(b, 0x276) != F<int32_t>(c, 0)) continue;
         if (Obj_Flag3d4(b) != 1) continue;
-        if (((int32_t(__thiscall*)(void*))(*(void***)b)[0x70 / 4])(b) == 0) ++n;
+        if (((int32_t(__thiscall*)(void*))rt3::Vtbl(b)[0x70 / 4])(b) == 0) ++n;
     }
     return n;
 }
@@ -1192,7 +1192,7 @@ RT3_REPLACE(0x426a10, Company_ReleaseBuilding);
 RT3_NOINLINE void __fastcall Company_InvestInBuilding(void* c, int, uint32_t building, float amount) {
     uint8_t* b = (uint8_t*)Collection_Get(g_buildings, 0, building);
     if (!b) return;
-    ((void(__thiscall*)(void*))(*(void***)b)[0x74 / 4])(b);
+    ((void(__thiscall*)(void*))rt3::Vtbl(b)[0x74 / 4])(b);
     if (ConfigByte82()) return;
     F<float>(b, 0x27a) = (float)((double)amount + F<float>(b, 0x27a));
     Company_AddStat(c, 0, 0x11, amount);
@@ -1267,7 +1267,7 @@ RT3_NOINLINE void __fastcall Company_Dissolve(uint8_t* c) {
         uint8_t* tr = (uint8_t*)Collection_Get(trains, 0, Collection_IdAt(trains, 0, i, 0));
         if (F<int32_t>(tr, 0x51) != F<int32_t>(c, 0)) continue;
         Collection* t2 = g_trains;
-        void** vt = *(void***)t2;
+        void** vt = rt3::Vtbl(t2);
         uint32_t id = Collection_IdAt(g_trains, 0, i, 0);
         ((void(__thiscall*)(Collection*, uint32_t))vt[2])(g_trains, id);
     }
@@ -1275,7 +1275,7 @@ RT3_NOINLINE void __fastcall Company_Dissolve(uint8_t* c) {
         Collection* bs = g_buildings;
         uint8_t* b = (uint8_t*)Collection_Get(bs, 0, Collection_IdAt(bs, 0, i, 0));
         if (F<int32_t>(b, 0x276) != F<int32_t>(c, 0)) continue;
-        if (((int32_t(__thiscall*)(uint8_t*))(*(void***)b)[0x70 / 4])(b)) continue;
+        if (((int32_t(__thiscall*)(uint8_t*))rt3::Vtbl(b)[0x70 / 4])(b)) continue;
         if (Obj_StateKindIs4(b)) continue;
         F<int32_t>(b, 0x276) = 0;
     }
@@ -2553,7 +2553,7 @@ RT3_NOINLINE void Debug_PlaceTestModel() {
     Building_Init(m, 0, name, name, fx, fz, 1, 0, 0, 0);
     if (F<int32_t>(g_app, 0x8c)) {
         uint8_t* o = g_62be14;
-        ((void(__fastcall*)(uint8_t*))(*(void***)o)[29])(o);
+        ((void(__fastcall*)(uint8_t*))rt3::Vtbl(o)[29])(o);
     }
 }
 RT3_REPLACE(0x42acf0, Debug_PlaceTestModel);

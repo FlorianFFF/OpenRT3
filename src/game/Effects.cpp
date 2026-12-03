@@ -46,7 +46,7 @@ static int32_t LoadSceneObjects(Collection* t, Stream s, int32_t recordSize, int
         uint8_t tmp[0x400];
         ctor(tmp);
         F<uint32_t>(r, 0) = F<uint32_t>(tmp, 0);
-        n += ((int32_t(__thiscall*)(uint8_t*, Stream))(*(void***)tmp)[0x40 / 4])(r, s);
+        n += ((int32_t(__thiscall*)(uint8_t*, Stream))rt3::Vtbl(tmp)[0x40 / 4])(r, s);
         dtor(tmp);
     }
     return StreamSkip4(s, t2, 0, 0) + n;
@@ -572,7 +572,7 @@ RT3_NOINLINE void __fastcall Collection_SaveWithRecords61a9(Collection* t, int, 
     StreamWriteU32(s, 0x61aa);
     for (int32_t i = 0; i < Collection_Count(t); ++i) {
         void* r = Collection_Get(t, 0, Collection_IdAt(t, 0, i, 0));
-        ((void(__thiscall*)(void*, Stream))(*(void***)r)[0x44 / 4])(r, s);
+        ((void(__thiscall*)(void*, Stream))rt3::Vtbl(r)[0x44 / 4])(r, s);
     }
     StreamWriteU32(s, 0x61ab);
 }

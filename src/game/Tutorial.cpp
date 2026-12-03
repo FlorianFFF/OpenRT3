@@ -373,11 +373,11 @@ RT3_NOINLINE void __fastcall Tutorial_ShowStep(int32_t step) {
         uint8_t* c = g_62be68;
         Camera_Update(c);
         c = g_62be68;
-        ((void(__fastcall*)(uint8_t*))(*(void***)c)[0])(c);
+        ((void(__fastcall*)(uint8_t*))rt3::Vtbl(c)[0])(c);
         Camera_MouseUpdate(g_62be68, 0, 1);
         Camera_ApplyZoom(g_62be68);
         c = g_62be68;
-        ((void(__fastcall*)(uint8_t*))(*(void***)c)[4])(c);
+        ((void(__fastcall*)(uint8_t*))rt3::Vtbl(c)[4])(c);
     };
     for (int pass = 0; pass < 2; ++pass) {
         if (F<float>((void*)t, 8) != zero) {

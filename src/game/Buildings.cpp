@@ -414,7 +414,7 @@ static inline uint8_t* TypeOf173(void* o) { return (uint8_t*)Collection_Get(g_62
 // 0x40dba0 / 0x40dbf0. With virtual slot 28, notifies the site's node
 // (slot 1 / 2) and sets +0x42 to 0 / 1.
 static uint32_t NotifySite(uint8_t* o, int32_t flag) {
-    uint32_t r = ((uint32_t(__thiscall*)(void*))(*(void***)o)[0x70 / 4])(o);
+    uint32_t r = ((uint32_t(__thiscall*)(void*))rt3::Vtbl(o)[0x70 / 4])(o);
     if (r) {
         uint32_t id = F<uint32_t>(o, 0x2a8);
         uint8_t* site = id ? (uint8_t*)Collection_Get(g_stations, 0, id) : nullptr;
@@ -467,7 +467,7 @@ static inline int32_t Ftol(double v) {
     return r;
 }
 
-static inline void** Vt(void* o) { return *(void***)o; }
+static inline void** Vt(void* o) { return rt3::Vtbl(o); }
 
 static inline double Fl_188(uint32_t a) { return *(const float*)rt3::Rdata(a); }
 
@@ -497,8 +497,8 @@ union Slot32 {
     int32_t i;
     uint32_t u;
 };
-inline uint8_t* BuildingType(uint8_t* b) { return ((uint8_t*(__fastcall*)(uint8_t*))(*(void***)b)[0x80 / 4])(b); }
-inline int32_t BuildingIsOwned(uint8_t* b) { return ((int32_t(__fastcall*)(uint8_t*))(*(void***)b)[0x70 / 4])(b); }
+inline uint8_t* BuildingType(uint8_t* b) { return ((uint8_t*(__fastcall*)(uint8_t*))rt3::Vtbl(b)[0x80 / 4])(b); }
+inline int32_t BuildingIsOwned(uint8_t* b) { return ((int32_t(__fastcall*)(uint8_t*))rt3::Vtbl(b)[0x70 / 4])(b); }
 // The original's unsigned divide by 0x1b5e (multiply by 0x4f8b588f, 33-bit).
 inline uint32_t BuildingSparkCount(uint32_t v) {
     const uint32_t hi = (uint32_t)(((uint64_t)v * 0x4f8b588fu) >> 32);
@@ -530,9 +530,9 @@ int32_t Count_RecordsOfClass(Collection* c, uint8_t cls) {
     for (int32_t i = 0; i < Collection_Count(c); ++i) {
         if (Obj_Flag3d4(Collection_Get(c, 0, Collection_IdAt(c, 0, (uint32_t)i, 0))) != 1) continue;
         uint8_t* r = (uint8_t*)Collection_Get(c, 0, Collection_IdAt(c, 0, (uint32_t)i, 0));
-        if (!((int32_t(__fastcall*)(uint8_t*))(*(void***)r)[0x70 / 4])(r)) continue;
+        if (!((int32_t(__fastcall*)(uint8_t*))rt3::Vtbl(r)[0x70 / 4])(r)) continue;
         uint8_t* b = (uint8_t*)Obj_Building(Obj_Ref2a8(Collection_Get(c, 0, Collection_IdAt(c, 0, (uint32_t)i, 0))));
-        if (((uint8_t*(__fastcall*)(uint8_t*))(*(void***)b)[0x80 / 4])(b)[0x8c] == cls) ++n;
+        if (((uint8_t*(__fastcall*)(uint8_t*))rt3::Vtbl(b)[0x80 / 4])(b)[0x8c] == cls) ++n;
     }
     return n;
 }
@@ -616,7 +616,7 @@ RT3_REPLACE(0x40cb00, Obj_Set2a2);
 // 0x40cb10. Stores v in world +0x66ba, then forwards it to virtual slot 21.
 uint32_t __fastcall Obj_SetWorld66ba(void* o, int, int32_t v) {
     F<int32_t>(g_world, 0x66ba) = v;
-    return ((uint32_t(__thiscall*)(void*, int32_t))(*(void***)o)[0x54 / 4])(o, F<int32_t>(g_world, 0x66ba));
+    return ((uint32_t(__thiscall*)(void*, int32_t))rt3::Vtbl(o)[0x54 / 4])(o, F<int32_t>(g_world, 0x66ba));
 }
 RT3_REPLACE(0x40cb10, Obj_SetWorld66ba);
 
@@ -629,12 +629,12 @@ RT3_REPLACE(0x40cb40, Const5c8900_40cb40);
 // 0x40cb50 / 0x40cb60 (vtable). Object o's value (slot 0x68) plus 0x5c8784,
 // truncated.
 int32_t __fastcall Obj_Slot68Rounded_40cb50(uint8_t* o) {
-    return Ftol(((double(__fastcall*)(uint8_t*))(*(void***)o)[0x68 / 4])(o) + Fl_207(0x5c8784));
+    return Ftol(((double(__fastcall*)(uint8_t*))rt3::Vtbl(o)[0x68 / 4])(o) + Fl_207(0x5c8784));
 }
 RT3_REPLACE(0x40cb50, Obj_Slot68Rounded_40cb50);
 
 int32_t __fastcall Obj_Slot68Rounded_40cb60(uint8_t* o) {
-    return Ftol(((double(__fastcall*)(uint8_t*))(*(void***)o)[0x68 / 4])(o) + Fl_207(0x5c8784));
+    return Ftol(((double(__fastcall*)(uint8_t*))rt3::Vtbl(o)[0x68 / 4])(o) + Fl_207(0x5c8784));
 }
 RT3_REPLACE(0x40cb60, Obj_Slot68Rounded_40cb60);
 
@@ -714,7 +714,7 @@ RT3_REPLACE(0x40ccd0, Grid_RegionAt);
 // 0x40ccf0. State byte +0x8c of the referenced building's state object.
 RT3_NOINLINE uint32_t __fastcall Obj_BuildingState8c(void* o) {
     void* b = Obj_Building(o);
-    void* st = ((void*(__thiscall*)(void*))(*(void***)b)[0x80 / 4])(b);
+    void* st = ((void*(__thiscall*)(void*))rt3::Vtbl(b)[0x80 / 4])(b);
     return F<uint8_t>(st, 0x8c);
 }
 RT3_REPLACE(0x40ccf0, Obj_BuildingState8c);
@@ -838,7 +838,7 @@ RT3_REPLACE(0x40d210, Obj_OwnerCompany);
 
 // 0x40d230. Virtual check (slot 28) and the 0x6cec20 record at +0x2a8 is active.
 RT3_NOINLINE int32_t __fastcall Obj_CheckActive(void* o) {
-    if (!((int32_t(__thiscall*)(void*))(*(void***)o)[0x70 / 4])(o)) return 0;
+    if (!((int32_t(__thiscall*)(void*))rt3::Vtbl(o)[0x70 / 4])(o)) return 0;
     uint32_t id = F<uint32_t>(o, 0x2a8);
     void* r = id ? Collection_Get(g_stations, 0, id) : nullptr;
     return Obj_BuildingStateActive(r) ? 1 : 0;
@@ -854,7 +854,7 @@ RT3_NOINLINE void __fastcall Building_DropSharedDemand(uint8_t* b, int, uint16_t
         uint8_t* rec = (uint8_t*)Collection_Get(demand, 0, id);
         uint32_t next = F<uint32_t>(rec, 4);
         if (Obj_SharesRegionKey(b, 0, F<uint16_t>(rec, 0xe))) {
-            void** vt = *(void***)demand;
+            void** vt = rt3::Vtbl(demand);
             ((void(__thiscall*)(void*, uint32_t))vt[2])(demand, id);
         }
         id = next;
@@ -866,10 +866,10 @@ RT3_REPLACE(0x40d270, Building_DropSharedDemand);
 // virtual slot 28 passes, its 0x6cec20 record (+0x2a8) is active and flagged
 // (+0x5bc): virtual slot 22(0x5f, 0x5f, 0xff).
 RT3_NOINLINE void __fastcall Obj_RefreshHighlight(void* o) {
-    void** vt = *(void***)o;
+    void** vt = rt3::Vtbl(o);
     ((void(__thiscall*)(void*, int32_t))vt[0x54 / 4])(o, 0);
     if (!F<int32_t>(g_world, 0x4ae7)) return;
-    if (!((int32_t(__thiscall*)(void*))(*(void***)o)[0x70 / 4])(o)) return;
+    if (!((int32_t(__thiscall*)(void*))rt3::Vtbl(o)[0x70 / 4])(o)) return;
     auto rec = [&]() -> uint8_t* {
         uint32_t id = F<uint32_t>(o, 0x2a8);
         return id ? (uint8_t*)Collection_Get(g_stations, 0, id) : nullptr;
@@ -877,20 +877,20 @@ RT3_NOINLINE void __fastcall Obj_RefreshHighlight(void* o) {
     if (!Obj_BuildingStateActive(rec())) return;
     volatile uint8_t* r = rec();
     if (!r[0x5bc]) return;
-    ((void(__thiscall*)(void*, int32_t, int32_t, int32_t))(*(void***)o)[0x58 / 4])(o, 0x5f, 0x5f, 0xff);
+    ((void(__thiscall*)(void*, int32_t, int32_t, int32_t))rt3::Vtbl(o)[0x58 / 4])(o, 0x5f, 0x5f, 0xff);
 }
 RT3_REPLACE(0x40d2d0, Obj_RefreshHighlight);
 
 // 0x40d350. Signed byte +0xb9 of the state object (vtable slot 32).
 RT3_NOINLINE int32_t __fastcall Obj_StateB9(void* o) {
-    void* st = ((void*(__thiscall*)(void*))(*(void***)o)[0x80 / 4])(o);
+    void* st = ((void*(__thiscall*)(void*))rt3::Vtbl(o)[0x80 / 4])(o);
     return (int32_t)F<int8_t>(st, 0xb9);
 }
 RT3_REPLACE(0x40d350, Obj_StateB9);
 
 // 0x40d360. The state object (vtable slot 32) has kind byte +0x32 == 4.
 RT3_NOINLINE int32_t __fastcall Obj_StateKindIs4(void* o) {
-    void* st = ((void*(__thiscall*)(void*))(*(void***)o)[0x80 / 4])(o);
+    void* st = ((void*(__thiscall*)(void*))rt3::Vtbl(o)[0x80 / 4])(o);
     return F<uint8_t>(st, 0x32) == 4 ? 1 : 0;
 }
 RT3_REPLACE(0x40d360, Obj_StateKindIs4);
@@ -899,7 +899,7 @@ RT3_REPLACE(0x40d360, Obj_StateKindIs4);
 // effect 0x68/0x66/0x67 x 0x5c8cf8/0x5c8cfc/0x5c87c0) to its owner company (stat 3)
 // and accumulates it in +0x310.
 void __fastcall Building_ChargeUpkeep(uint8_t* b) {
-    uint8_t* type = ((uint8_t*(__thiscall*)(void*))(*(void***)b)[0x80 / 4])(b);
+    uint8_t* type = ((uint8_t*(__thiscall*)(void*))rt3::Vtbl(b)[0x80 / 4])(b);
     int32_t cls = (int8_t)type[0xb9];
     uint8_t* comp = nullptr;
     uint32_t player = 0;
@@ -1089,7 +1089,7 @@ RT3_REPLACE(0x40dc40, Building_ChangeType);
 // 0x40e030. Not (virtual slot 28 and its site +0x2a8 active).
 int32_t __fastcall Obj_NotActiveSite(void* o) {
     int32_t on = 0;
-    if (((int32_t(__thiscall*)(void*))(*(void***)o)[0x70 / 4])(o)) {
+    if (((int32_t(__thiscall*)(void*))rt3::Vtbl(o)[0x70 / 4])(o)) {
         uint32_t id = F<uint32_t>(o, 0x2a8);
         void* site = id ? Collection_Get(g_stations, 0, id) : nullptr;
         if (Obj_BuildingStateActive(site)) on = 1;
@@ -1151,7 +1151,7 @@ void __fastcall Building_Teardown(uint8_t* b) {
             }
         }
         Collection* stations = g_stations;
-        ((void(__fastcall**)(Collection*, int, uint32_t))*(void***)stations)[2](stations, 0, F<uint32_t>(b, 0x2a8));
+        ((void(__fastcall**)(Collection*, int, uint32_t))rt3::Vtbl(stations))[2](stations, 0, F<uint32_t>(b, 0x2a8));
         F<uint32_t>(b, 0x2a8) = 0;
     }
     uint8_t* map = g_map;
@@ -1211,7 +1211,7 @@ void __fastcall StationBuilding_Hover(uint8_t* o) {
     char* text = frame;
     text[0] = 0;
     auto toolActive = []() { return g_trackTool && Global622b0cIs64(); };
-    const bool selectable = ((int32_t(__thiscall*)(uint8_t*))(*(void***)o)[0x70 / 4])(o) != 0 && !toolActive();
+    const bool selectable = ((int32_t(__thiscall*)(uint8_t*))rt3::Vtbl(o)[0x70 / 4])(o) != 0 && !toolActive();
     if (selectable) {
         if (o[0x3d4] == 1) {
             void* st = F<uint32_t>(o, 0x2a8) ? Collection_Get(g_stations, 0, F<uint32_t>(o, 0x2a8)) : nullptr;
@@ -1282,7 +1282,7 @@ void __fastcall Station_OnStateChanged(uint8_t* b) {
     uint8_t* map = g_map;
     if (F<int32_t>(map, 0x2171) == 1 && F<int32_t>(map, 0x2179) > 0) Overview_SetOption(map, 0, 0);
     Ui_ShowTooltip(g_windowManager, 0, (const char*)rt3::Rdata(0x5c87a8), 3, 0, -1);
-    if (!((int32_t(__thiscall*)(uint8_t*))(*(void***)b)[0x70 / 4])(b)) return;
+    if (!((int32_t(__thiscall*)(uint8_t*))rt3::Vtbl(b)[0x70 / 4])(b)) return;
     if (b[0x3d4] != 1) return;
     uint8_t* tp = g_6d12f0;
     if (!tp || (F<int32_t>(tp, 0x78) != 4 && F<int32_t>(tp, 0x78) != 3)) {
@@ -1315,7 +1315,7 @@ RT3_REPLACE(0x40e880, Station_OnStateChanged);
 // open finder (0x6d12f0) in mode 4 for unowned or mode 3 on this owner (+0x7c);
 // else the generic tooltip.
 int32_t __fastcall OwnedObj_Tooltip(uint8_t* o, int, char* dst, int32_t n, int32_t a, int32_t b, int32_t logo) {
-    auto slot = [&](uint32_t off) { return ((int32_t(__thiscall*)(uint8_t*))(*(void***)o)[off / 4])(o); };
+    auto slot = [&](uint32_t off) { return ((int32_t(__thiscall*)(uint8_t*))rt3::Vtbl(o)[off / 4])(o); };
     if (slot(0x14)) return 0;
     uint8_t* app = g_app;
     if (F<int32_t>(app, 0x74)) {
@@ -1593,7 +1593,7 @@ RT3_NOINLINE void __fastcall Building_Setup(uint8_t* o, int, int32_t owner, uint
     F<uint16_t>(o, 0x2a2) = 0;
     F<int32_t>(o, 0x388) = Ftol(x / Fl_207(0x5c8568));
     F<int32_t>(o, 0x38c) = Ftol(y / Fl_207(0x5c8568));
-    auto type = [&] { return ((uint8_t*(__fastcall*)(uint8_t*))(*(void***)o)[0x20])(o); };
+    auto type = [&] { return ((uint8_t*(__fastcall*)(uint8_t*))rt3::Vtbl(o)[0x20])(o); };
     if (type()[0x32] != 4 || !g_6ce9ac) {
         uint8_t* m = g_map;
         uint8_t* tile = F<uint8_t*>(m, 0x2129) + (F<int32_t>(m, 0x2145) * F<int32_t>(o, 0x38c) + F<int32_t>(o, 0x388)) * 0x1d7;
@@ -1622,7 +1622,7 @@ RT3_NOINLINE void __fastcall Building_Setup(uint8_t* o, int, int32_t owner, uint
                                         F<uint32_t>(Collection_Get(g_buildingTypes, 0, F<uint32_t>(o, 0x3cc)), 0x173));
     };
     if (btype()[0x32] == 1) F<uint32_t>(o, 0x2a8) = Stations_Add(g_stations, 0, (uint32_t)owner, x, y);
-    if (F<int32_t>(btype(), 0x4b) && F<int32_t>(g_app, 0x8c)) ((void(__fastcall*)(uint8_t*))(*(void***)o)[0x1d])(o);
+    if (F<int32_t>(btype(), 0x4b) && F<int32_t>(g_app, 0x8c)) ((void(__fastcall*)(uint8_t*))rt3::Vtbl(o)[0x1d])(o);
     int32_t yi = Ftol(y);
     uint16_t city = (uint16_t)Map_CellCity(g_map, 0, Ftol(x), yi);
     F<uint16_t>(o, 0x26e) = city;
@@ -1676,7 +1676,7 @@ RT3_REPLACE(0x40faa0, Recipe_NetValue);
 // 0x40fb70. Forwards to the type's 0x412560 with flag (+0x246 != 0).
 uint32_t __fastcall Obj_TypeQuery(void* o, int, int32_t a) {
     int32_t flag = F<int32_t>(o, 0x246) != 0;
-    void* t = ((void*(__thiscall*)(void*))(*(void***)o)[0x80 / 4])(o);
+    void* t = ((void*(__thiscall*)(void*))rt3::Vtbl(o)[0x80 / 4])(o);
     return ((uint32_t)Vehicle_Available(t, 0, (uint8_t*)(a), flag));
 }
 RT3_REPLACE(0x40fb70, Obj_TypeQuery);
@@ -1685,7 +1685,7 @@ RT3_REPLACE(0x40fb70, Obj_TypeQuery);
 // when +0x246) times the building's count (+0x3cc type +0x141).
 double __fastcall Building_CargoOutput(uint8_t* b, int, int32_t cargo) {
     float n = (float)F<int32_t>(Obj_Ref3cc(b), 0x141);
-    uint8_t* t = ((uint8_t*(__thiscall*)(void*))(*(void***)b)[0x80 / 4])(b);
+    uint8_t* t = ((uint8_t*(__thiscall*)(void*))rt3::Vtbl(b)[0x80 / 4])(b);
     return Industry_OutputTotal(t, 0, cargo, F<int32_t>(b, 0x246) ? 1 : 0) * n;
 }
 RT3_REPLACE(0x40fba0, Building_CargoOutput);
@@ -1712,9 +1712,9 @@ RT3_REPLACE(0x40fbe0, Obj_SharesRegionKey);
 // its weighted mean yearly result over up to 10 years (the current year weighted by
 // the year's progress) against its capacity (type +0x22, + +0x43 when +0x246).
 RT3_NOINLINE float __fastcall Building_ProfitScore(uint8_t* b) {
-    void** vt = *(void***)b;
+    void** vt = rt3::Vtbl(b);
     if (((int32_t(__thiscall*)(void*))vt[0x70 / 4])(b)) return Fl(0x5c8d48);
-    uint8_t* t = ((uint8_t*(__thiscall*)(void*))(*(void***)b)[0x80 / 4])(b);
+    uint8_t* t = ((uint8_t*(__thiscall*)(void*))rt3::Vtbl(b)[0x80 / 4])(b);
     if (!F<int32_t>(t, 0x3f)) return Fl(0x5c8d48);
     float cap = (float)(double)F<uint32_t>(t, 0x22);
     if (F<int32_t>(b, 0x246)) cap = (float)((double)(float)F<int32_t>(t, 0x43) + cap);
@@ -1811,7 +1811,7 @@ RT3_REPLACE(0x40fef0, Building_SpawnLot);
 // levels, no finances) is the catch-up mode.
 RT3_NOINLINE void __fastcall Industry_Produce(uint8_t* ind, int, int32_t bulk) {
     typedef uint8_t*(__fastcall * RecFn)(uint8_t*);
-    auto recOf = [&]() { return ((RecFn)(*(void***)ind)[0x80 / 4])(ind); };
+    auto recOf = [&]() { return ((RecFn)rt3::Vtbl(ind)[0x80 / 4])(ind); };
     if (Obj_Flag3d4(ind) != 1) return;
     if (g_newGame[0x82]) return;
     uint8_t* w = g_world;
@@ -2156,7 +2156,7 @@ RT3_NOINLINE void __fastcall Industry_Produce(uint8_t* ind, int, int32_t bulk) {
         F<float>(ind, 0x360) = (float)((double)maint + F<float>(ind, 0x360));
         float spent = (float)((double)maint + inputValue);
         float net = (float)((double)revenue - spent);
-        if (F<int32_t>(ind, 0x276) && !((int32_t(__fastcall*)(uint8_t*))(*(void***)ind)[0x70 / 4])(ind))
+        if (F<int32_t>(ind, 0x276) && !((int32_t(__fastcall*)(uint8_t*))rt3::Vtbl(ind)[0x70 / 4])(ind))
             Company_PostStat(Collection_Get(g_companies, 0, F<uint32_t>(ind, 0x276)), 0, 3, net, 1);
         if (F<uint16_t>(ind, 0x26e)) {
             uint8_t* city = (uint8_t*)Collection_Get(g_cities, 0, F<uint16_t>(ind, 0x26e));
@@ -2198,7 +2198,7 @@ RT3_NOINLINE void __fastcall Industry_Produce(uint8_t* ind, int, int32_t bulk) {
                 char msg[0x184];
                 FormatText(msg, GetString(0xb7), name, town, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr);
                 Log_Add(g_messageLog, 0, msg, 9, F<int32_t>(ind, 0x2a4), 0);
-                ((void(__fastcall*)(uint8_t*))(*(void***)ind)[0x74 / 4])(ind);
+                ((void(__fastcall*)(uint8_t*))rt3::Vtbl(ind)[0x74 / 4])(ind);
             }
         }
     }
@@ -2668,7 +2668,7 @@ RT3_NOINLINE void __fastcall Industries_RebuildPortsWarehouses(Collection* c) {
             int32_t id = exact;
             uint8_t* e;
             if (id == -1) {
-                id = ((int32_t(__thiscall*)(Collection*, int32_t, int32_t, int32_t, int32_t))(*(void***)c)[1])(c, 0, 0, 0, 0);
+                id = ((int32_t(__thiscall*)(Collection*, int32_t, int32_t, int32_t, int32_t))rt3::Vtbl(c)[1])(c, 0, 0, 0, 0);
                 e = (uint8_t*)Collection_Get(c, 0, id);
                 memset(e, 0, 0x1f2 * 4);
             } else {
@@ -2710,7 +2710,7 @@ RT3_NOINLINE void __fastcall BuildingTypes_LoadAll(Collection* t) {
     if (h != INVALID_HANDLE_VALUE) {
         auto next = ((BOOL(WINAPI*)(HANDLE, WIN32_FIND_DATAA*))imp::FindNextFileA);
         do {
-            int32_t id = ((int32_t(__fastcall*)(Collection*, int, int32_t, int32_t, int32_t, int32_t))(*(void***)t)[1])(t, 0, 0, 0, 0, 0);
+            int32_t id = ((int32_t(__fastcall*)(Collection*, int, int32_t, int32_t, int32_t, int32_t))rt3::Vtbl(t)[1])(t, 0, 0, 0, 0, 0);
             FormatText(file, (const char*)rt3::Rdata(0x5c8730), (const char*)rt3::Rdata(0x5c93fc), fd.cFileName, 0, 0, 0, 0, 0, 0);
             BuildingType_Load((uint8_t*)Collection_Get(t, 0, (uint32_t)id), 0, file, id);
         } while (next(h, &fd));
@@ -2816,7 +2816,7 @@ RT3_NOINLINE void __fastcall Buildings_Save(Collection* t, int, Stream s, int32_
     StreamWriteU32(s, 0x36b2);
     for (int32_t i = 0; i < Collection_Count(t); ++i) {
         void* r = Collection_Get(t, 0, Collection_IdAt(t, 0, i, 0));
-        ((void(__thiscall*)(void*, Stream))(*(void***)r)[0x44 / 4])(r, s);
+        ((void(__thiscall*)(void*, Stream))rt3::Vtbl(r)[0x44 / 4])(r, s);
     }
     Save_LogProgress(s, (const char*)rt3::Rdata(0x5c9420));
     StreamWriteU32(s, 0x36b3);
@@ -2906,7 +2906,7 @@ void __fastcall Buildings_RefreshHighlight(Collection* t, int, int32_t key) {
     for (int32_t i = 0; i < Collection_Count(t); ++i) {
         uint8_t* b = (uint8_t*)Collection_Get(t, 0, Collection_IdAt(t, 0, i, 0));
         uint8_t* r = Obj_Region(b);
-        void** vt = *(void***)b;
+        void** vt = rt3::Vtbl(b);
         bool lit;
         if (Obj_StateKindIs4(b)) {
             lit = Table_ActiveSiteNear(g_stations, 0, F<uint32_t>(b, 0x2a4), key) != 0;

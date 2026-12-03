@@ -319,8 +319,8 @@ struct BuildFrame {
 inline float BlCell(float v) { return (float)((double)v / Fl(0x5c8700)); }
 inline uint32_t BlBits(float v) { return *(uint32_t*)&v; }
 inline uint8_t* BlTrack(Collection* c, int32_t id) { return (uint8_t*)Collection_Get(c, 0, (uint32_t)id); }
-inline int32_t BlVirt5(uint8_t* o) { return ((int32_t(__fastcall*)(uint8_t*))(*(void***)o)[0x14 / 4])(o); }
-inline void BlVirt2(Collection* net, int32_t id) { ((void(__fastcall*)(Collection*, int, int32_t))(*(void***)net)[8 / 4])(net, 0, id); }
+inline int32_t BlVirt5(uint8_t* o) { return ((int32_t(__fastcall*)(uint8_t*))rt3::Vtbl(o)[0x14 / 4])(o); }
+inline void BlVirt2(Collection* net, int32_t id) { ((void(__fastcall*)(Collection*, int, int32_t))rt3::Vtbl(net)[8 / 4])(net, 0, id); }
 }
 
 namespace {
@@ -660,7 +660,7 @@ RT3_NOINLINE void __fastcall TrackTool_Cancel(uint8_t* w) {
         int32_t id = F<int32_t>(w, 0x78);
         if (id != -1 && !((uint8_t*)Collection_Get(net, 0, (uint32_t)id))[0x216]) {
             Collection* c = g_tracks;
-            ((void(__fastcall*)(Collection*, int, uint32_t))(*(void***)c)[2])(c, 0, F<uint32_t>(w, 0x78));
+            ((void(__fastcall*)(Collection*, int, uint32_t))rt3::Vtbl(c)[2])(c, 0, F<uint32_t>(w, 0x78));
         }
     } else {
         for (int32_t i = 0; i < Collection_Count(g_tracks); ++i) {
@@ -1173,7 +1173,7 @@ RT3_NOINLINE int32_t __fastcall TrackTool_HandleEvent(uint8_t* t, int, uint32_t*
             uint8_t* p = (uint8_t*)Collection_Get(g_tracks, 0, F<uint32_t>(t, 0x78));
             if (!p[0x216]) {
                 uint8_t* n = netNow();
-                ((void(__fastcall*)(uint8_t*, int, int32_t))(*(void***)n)[2])(n, 0, F<int32_t>(t, 0x78));
+                ((void(__fastcall*)(uint8_t*, int, int32_t))rt3::Vtbl(n)[2])(n, 0, F<int32_t>(t, 0x78));
             }
             F<int32_t>(t, 0x78) = -1;
             Tracks_UpdateColor(g_tracks);

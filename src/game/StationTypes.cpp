@@ -324,7 +324,7 @@ void __fastcall World_CountTrack(uint8_t* o, int, uint8_t* t, int32_t add) {
     int32_t cls = F<int32_t>(t, 0x226);
     if (cls == 3) F<int32_t>(o, 0xd61) += d;
     else if (cls == 1) F<int32_t>(o, 0xd65) += d;
-    else if (((int32_t(__thiscall*)(void*))(*(void***)t)[0x14 / 4])(t)) F<int32_t>(o, 0xd69) += d;
+    else if (((int32_t(__thiscall*)(void*))rt3::Vtbl(t)[0x14 / 4])(t)) F<int32_t>(o, 0xd69) += d;
 }
 RT3_REPLACE(0x487960, World_CountTrack);
 

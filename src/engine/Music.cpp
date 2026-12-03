@@ -189,7 +189,7 @@ static int32_t ComCreate(void** slot) {
     typedef HRESULT(WINAPI * CreateFn)(const void*, void*, DWORD, const void*, void**);
     if (((CreateFn)imp::CoCreateInstance)((const void*)rt3::Rdata(0x5c84e0), nullptr, 1, (const void*)rt3::Rdata(0x5c84d0), slot) < 0) return 0;
     void* o = *slot;
-    return ((HRESULT(__stdcall*)(void*, const void*))(*(void***)o)[0x34 / 4])(o, (const void*)rt3::Rdata(0x5c84a0)) >= 0 ? 1 : 0;
+    return ((HRESULT(__stdcall*)(void*, const void*))rt3::Vtbl(o)[0x34 / 4])(o, (const void*)rt3::Rdata(0x5c84a0)) >= 0 ? 1 : 0;
 }
 
 
@@ -988,14 +988,14 @@ RT3_NOINLINE void __fastcall Music_Shutdown(uint8_t* m) {
         (((void(WINAPI*)(void*, void*))imp::CoInitializeEx))(nullptr, nullptr);
         void* o = F<void*>(m, 8);
         F<int32_t>(m, 4) = 1;
-        ((void(__stdcall*)(void*, int32_t))(*(void***)o)[0x60 / 4])(o, 0);
+        ((void(__stdcall*)(void*, int32_t))rt3::Vtbl(o)[0x60 / 4])(o, 0);
     }
     if (void* o = F<void*>(m, 0x10)) {
-        ((void(__stdcall*)(void*))(*(void***)o)[8 / 4])(o);
+        ((void(__stdcall*)(void*))rt3::Vtbl(o)[8 / 4])(o);
         F<void*>(m, 0x10) = nullptr;
     }
     if (void* o = F<void*>(m, 0xc)) {
-        ((void(__stdcall*)(void*))(*(void***)o)[8 / 4])(o);
+        ((void(__stdcall*)(void*))rt3::Vtbl(o)[8 / 4])(o);
         F<void*>(m, 0xc) = nullptr;
     }
 }
@@ -1009,15 +1009,15 @@ RT3_NOINLINE int32_t __fastcall Music_ReadParam(uint8_t* m) {
     uint32_t size = 0, got = 0;
     int32_t ok = 0;
     void* o = F<void*>(m, 8);
-    HRESULT hr = ((GetFn)(*(void***)o)[0x10 / 4])(o, (const void*)rt3::Rdata(0x5c84a0), 0, nullptr, &size, &got, 0);
+    HRESULT hr = ((GetFn)rt3::Vtbl(o)[0x10 / 4])(o, (const void*)rt3::Rdata(0x5c84a0), 0, nullptr, &size, &got, 0);
     if (hr == (HRESULT)0x80158100) {
         void* buf = crt::operator_new(size);
         o = F<void*>(m, 8);
         F<void*>(m, 0x14) = buf;
-        if (((GetFn)(*(void***)o)[0x10 / 4])(o, (const void*)rt3::Rdata(0x5c84a0), 0, buf, &size, &got, 0) >= 0) {
+        if (((GetFn)rt3::Vtbl(o)[0x10 / 4])(o, (const void*)rt3::Rdata(0x5c84a0), 0, buf, &size, &got, 0) >= 0) {
             if (got == 1) return 1;
             o = F<void*>(m, 8);
-            if (((GetFn)(*(void***)o)[0x10 / 4])(o, (const void*)rt3::Rdata(0x5c84a0), 0, F<void*>(m, 0x14), &size, &got, 0) >= 0) ok = 1;
+            if (((GetFn)rt3::Vtbl(o)[0x10 / 4])(o, (const void*)rt3::Rdata(0x5c84a0), 0, F<void*>(m, 0x14), &size, &got, 0) >= 0) ok = 1;
         }
     }
     if (got < 1) {
@@ -1040,7 +1040,7 @@ RT3_REPLACE(0x557b30, Music_Create10);
 void __fastcall Music_Destroy(uint8_t* m) {
     Music_Shutdown(m);
     if (void* o = F<void*>(m, 8)) {
-        ((void(__stdcall*)(void*))(*(void***)o)[8 / 4])(o);
+        ((void(__stdcall*)(void*))rt3::Vtbl(o)[8 / 4])(o);
         F<void*>(m, 8) = nullptr;
     }
     if (void* b = F<void*>(m, 0x14)) {
@@ -1071,7 +1071,7 @@ RT3_NOINLINE int32_t __fastcall Music_Start(uint8_t* m) {
         F<int32_t>(m, 0) = 1;
     }
     void* perf = F<void*>(m, 8);
-    HRESULT hr = ((HRESULT(__stdcall*)(void*, void*, uint32_t, void*))(*(void***)perf)[0xc / 4])(perf, nullptr, 0x5579b0, nullptr);
+    HRESULT hr = ((HRESULT(__stdcall*)(void*, void*, uint32_t, void*))rt3::Vtbl(perf)[0xc / 4])(perf, nullptr, 0x5579b0, nullptr);
     if (hr < 0) {
         g_6d411c = hr;
         return 0;

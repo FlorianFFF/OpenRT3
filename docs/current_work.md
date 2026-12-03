@@ -49,9 +49,11 @@ depends on them too. String pointers stay exe addresses for now.
    made from your RT3.exe at build time). No code compares those pointers or keeps them in a saved
    game: the 34 checks of the standard suite match. The difftests compare such pointers as the exe
    address they stand for (`rt3::ExeOf`).
-2. **Vtables** (next): objects get exe vtable addresses (`F<uint32_t>(o, 0) = 0x5cb250`), and some
-   code tells objects apart by them. The stores and the comparisons have to change together, and a
-   saved game must not hold one.
+2. **Vtables** (done 2026-12-04): every virtual call takes its entry from the copy (`rt3::Vtbl`, about
+   400 places). Objects still hold the exe address of their vtable: it is their type, and saved games
+   hold it (a record of a vehicle starts with 0x5cb250), so a save stays the original's. The
+   difftests, which patch vtables in the image for their stubs, build with `RT3_DIFFTESTS` and read
+   the image there. The suite (34 checks) matches.
 3. **Writable data: the 968 globals (`src/core/globals.h`), about 213 raw casts and 227 tables of
    `.data`**: into memory of our own, a copy of the exe's initial data. Only the game's own
    addresses move (the C runtime, D3DX and GameSpy keep theirs). A check that switches single

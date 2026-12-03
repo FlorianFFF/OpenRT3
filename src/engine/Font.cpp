@@ -251,7 +251,7 @@ inline int32_t HitFtol(double v) {
     return r;
 }
 inline void HitMeasure(void** font, const char* s, HitRect* r, uint32_t format) {
-    ((int32_t(__stdcall*)(void*, const char*, int32_t, HitRect*, uint32_t, uint32_t))(*(void***)*font)[0x18 / 4])(*font, s, -1, r, format, 0);
+    ((int32_t(__stdcall*)(void*, const char*, int32_t, HitRect*, uint32_t, uint32_t))rt3::Vtbl(*font)[0x18 / 4])(*font, s, -1, r, format, 0);
 }
 inline uint16_t HitChr(char c) { return (uint16_t)(int16_t)(int8_t)c; }
 }
@@ -393,7 +393,7 @@ void __fastcall Font_ReleaseHandles(uint8_t* t) {
         F<void*>(t, 0x18) = nullptr;
         return;
     }
-    if (void* f = F<void*>(t, 0)) ((void(__stdcall*)(void*))(*(void***)f)[2])(f);
+    if (void* f = F<void*>(t, 0)) ((void(__stdcall*)(void*))rt3::Vtbl(f)[2])(f);
     F<void*>(t, 0) = nullptr;
     if (void* h = F<void*>(t, 4)) imp::DeleteObject(h);
     F<void*>(t, 4) = nullptr;
@@ -708,7 +708,7 @@ void __fastcall Texture_ReleaseHandles(uint8_t* t) {
         F<void*>(t, 0x18) = nullptr;
         return;
     }
-    if (void* obj = F<void*>(t, 0)) ((void(__stdcall*)(void*))(*(void***)obj)[2])(obj);
+    if (void* obj = F<void*>(t, 0)) ((void(__stdcall*)(void*))rt3::Vtbl(obj)[2])(obj);
     F<void*>(t, 0) = nullptr;
     if (void* bmp = F<void*>(t, 4)) imp::DeleteObject(bmp);
     F<void*>(t, 4) = nullptr;

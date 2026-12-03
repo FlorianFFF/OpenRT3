@@ -1515,11 +1515,11 @@ RT3_NOINLINE void __fastcall Render_DrawFontText(uint8_t* r, int, const char* te
                       (int32_t)((double)h * y1) };
     if (!font) return;
     void* f = *font;
-    ((int32_t(__stdcall*)(void*))(*(void***)f)[0x14 / 4])(f);
+    ((int32_t(__stdcall*)(void*))rt3::Vtbl(f)[0x14 / 4])(f);
     uint32_t fmt = (flags & 0x200) ? 0x40810 : 0x40811 + ((flags & 0x400) ? 1 : 0);
-    ((int32_t(__stdcall*)(void*, const char*, int32_t, int32_t*, uint32_t, uint32_t))(*(void***)f)[0x18 / 4])(
+    ((int32_t(__stdcall*)(void*, const char*, int32_t, int32_t*, uint32_t, uint32_t))rt3::Vtbl(f)[0x18 / 4])(
         f, text, -1, rc, fmt, colour);
-    ((int32_t(__stdcall*)(void*))(*(void***)f)[0x20 / 4])(f);
+    ((int32_t(__stdcall*)(void*))rt3::Vtbl(f)[0x20 / 4])(f);
 }
 RT3_REPLACE(0x5669d0, Render_DrawFontText);
 

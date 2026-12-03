@@ -1699,7 +1699,7 @@ void __fastcall OptionsScreen_Destruct(uint8_t* w) {
         hook::As<void*>(g_lobbyBuffer) = nullptr;
     }
     if (void* p = hook::As<void*>(g_6d1294)) {
-        ((void(__thiscall*)(void*, int32_t))(*(void***)p)[0])(p, 1);
+        ((void(__thiscall*)(void*, int32_t))rt3::Vtbl(p)[0])(p, 1);
         hook::As<void*>(g_6d1294) = nullptr;
     }
     Widget_SetVtbl(w);

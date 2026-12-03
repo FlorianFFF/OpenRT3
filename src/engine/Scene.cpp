@@ -496,7 +496,7 @@ static inline double Fsqrt(double v) {
 // The device's render state call (method 0x32) behind the engine (+8).
 static void Scene_DeviceRs(int32_t state, int32_t v) {
     void* dev = F<void*>(g_engine, 8);
-    ((int32_t(__stdcall*)(void*, int32_t, int32_t))(*(void***)dev)[0xc8 / 4])(dev, state, v);
+    ((int32_t(__stdcall*)(void*, int32_t, int32_t))rt3::Vtbl(dev)[0xc8 / 4])(dev, state, v);
 }
 
 // 0x524070. Where the view ray through screen point (sx, sy) (0..1) from object
@@ -735,7 +735,7 @@ RT3_NOINLINE void __fastcall Scene_EmitScenery(uint8_t* sc, int, uint8_t* src, u
                             uint8_t* model;
                             int32_t variant;
                             if (!((int32_t(__thiscall*)(uint8_t*, int32_t, int32_t, int32_t, uint32_t, float*, float*, uint8_t**,
-                                                        int32_t*))(*(void***)src)[1])(src, row, colIdx, k, b[1], &ox, &oz, &model, &variant))
+                                                        int32_t*))rt3::Vtbl(src)[1])(src, row, colIdx, k, b[1], &ox, &oz, &model, &variant))
                                 continue;
                             if ((b[0] & 0xf) && ((uint8_t)(1 << (variant & 0x1f)) & b[0] & 0xf)) continue;
                             count = 0;
@@ -1750,7 +1750,7 @@ RT3_NOINLINE void __fastcall Scene_VisitTerrain(uint8_t* s, int, uint8_t* visito
             float h = (*grid)[(rows + 1) * y + x];
             float ox, oy, oz;
             if (Scene_ProjectNormalised(s, 0, fx, h, (float)(y * 0x5c), &ox, &oy, &oz))
-                ((VisitFn)(*(void***)visitor)[3])(visitor, *(uint32_t*)&ox, *(uint32_t*)&oy, *(uint32_t*)&oz, x, y);
+                ((VisitFn)rt3::Vtbl(visitor)[3])(visitor, *(uint32_t*)&ox, *(uint32_t*)&oy, *(uint32_t*)&oz, x, y);
         }
     }
     Engine_ResetTextureQueue(hook::As<void*>(g_engine));
@@ -1992,7 +1992,7 @@ RT3_REPLACE(0x528860, Sky_Render);
 // range admits lod recurse.
 RT3_NOINLINE void __fastcall Scene_QueueNode(uint8_t* r, int, uint8_t* n, uint8_t cull, float cx, float cy, float cz, float ox, float oy, float oz, float dx, float dy,
                                 float dz, uint8_t pick, int32_t lod, uint8_t shadow) {
-    if (((int32_t(__fastcall*)(uint8_t*))(*(void***)n)[5])(n)) return;
+    if (((int32_t(__fastcall*)(uint8_t*))rt3::Vtbl(n)[5])(n)) return;
     if ((shadow || r[0x3692]) && !(n[0x20] & 0x20)) return;
     float o[3] = { ox, oy, oz }, d[3] = { dx, dy, dz };
     float x = F<float>(n, 0x1e2), y = F<float>(n, 0x1e6), z = F<float>(n, 0x1ea);
@@ -2015,10 +2015,10 @@ RT3_NOINLINE void __fastcall Scene_QueueNode(uint8_t* r, int, uint8_t* n, uint8_
             }
         }
         void* ms = F<void*>(r, 0x5d);
-        ((void(__stdcall*)(void*))(*(void***)ms)[5])(ms);
+        ((void(__stdcall*)(void*))rt3::Vtbl(ms)[5])(ms);
         SceneObj_ApplyStack(n, 0, F<void*>(r, 0x5d));
         uint32_t now = imp::GetTickCount();
-        ((void(__fastcall*)(uint8_t*, int, uint32_t))(*(void***)n)[0])(n, 0, now);
+        ((void(__fastcall*)(uint8_t*, int, uint32_t))rt3::Vtbl(n)[0])(n, 0, now);
         if (hasMesh) {
             lod = SceneObj_SelectLod(n, 0, (float)((double)cx - x), (float)((double)cy - y), (float)((double)cz - z));
             mesh = (uint8_t*)(uintptr_t)Obj_AnimFrame(n);
@@ -2949,7 +2949,7 @@ RT3_NOINLINE void __fastcall Scene_RenderFrame(uint8_t* s, int, uint8_t* cam, ui
         Mat16 m;
         memcpy(&m, F<uint8_t*>(s, 0x2d) + 0x346f, sizeof m);
         Sound_SetMatrix(g_sound, 0, m);
-        ((void(__fastcall*)(uint8_t*))(*(void***)cam)[5])(cam);
+        ((void(__fastcall*)(uint8_t*))rt3::Vtbl(cam)[5])(cam);
         view = F<uint8_t*>(s, 0x29);
         eng = g_engine;
         bool shown = (view[0x65] || view[0x66]) && eng[0x11422e] && !eng[0x11424f] && F<int32_t>(s, 5) && fogDense;
@@ -3063,7 +3063,7 @@ RT3_NOINLINE void __fastcall Scene_RenderFrame(uint8_t* s, int, uint8_t* cam, ui
     F<uint8_t*>(s, 0x3672) = cam;
     Textures_Manage(0, 0);
     if (!full) {
-        float fog = (float)((double(__fastcall*)(uint8_t*))(*(void***)cam)[6])(cam);
+        float fog = (float)((double(__fastcall*)(uint8_t*))rt3::Vtbl(cam)[6])(cam);
         Renderer_SetFog(F<uint8_t*>(s, 0x2d), 0, fog, 1.0f, 1.0f, 1.0f);
         Sky_Render(s, 0, fog);
     } else {
@@ -3203,7 +3203,7 @@ RT3_NOINLINE void __fastcall Scene_RenderFrame(uint8_t* s, int, uint8_t* cam, ui
         PtrList* l = F<PtrList*>(s, 0x79);
         PtrList_Rewind(l);
         for (uint8_t* o = (uint8_t*)PtrList_Next(F<PtrList*>(s, 0x79)); o; o = (uint8_t*)PtrList_Next(F<PtrList*>(s, 0x79)))
-            ((void(__fastcall*)(uint8_t*))(*(void***)o)[1])(o);
+            ((void(__fastcall*)(uint8_t*))rt3::Vtbl(o)[1])(o);
         int32_t cull = F<int32_t>(g_engine, 0x11420a);
         if (cull == 0) Render_CullNone(R());
         else if (cull == 1) Render_CullCw(R());

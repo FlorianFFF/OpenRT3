@@ -1583,7 +1583,7 @@ RT3_NOINLINE uint32_t __fastcall NewGameDialog_HandleEvent(uint8_t* w, int, uint
         Collection* players = g_players;
         if (!Collection_IsValid(players, 0, pid)) {
             players = g_players;
-            pid = ((uint32_t(__thiscall*)(Collection*, int32_t, int32_t, int32_t, int32_t))(*(void***)players)[1])(players, 0, 0, 0, 0);
+            pid = ((uint32_t(__thiscall*)(Collection*, int32_t, int32_t, int32_t, int32_t))rt3::Vtbl(players)[1])(players, 0, 0, 0, 0);
         }
         uint8_t* p = (uint8_t*)Collection_Get(g_players, 0, pid);
         int32_t k = (int8_t)row(i)[0];

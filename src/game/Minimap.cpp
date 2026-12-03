@@ -256,9 +256,9 @@ static inline uint32_t Bits(float f) { return *(uint32_t*)&f; }
 namespace {
 // Widget slot 0x20: whether (x, y) hits it (third argument 1).
 int32_t WidgetHit453(uint8_t* w, uint32_t x, uint32_t y) {
-    return ((int32_t(__thiscall*)(uint8_t*, uint32_t, uint32_t, int32_t))(*(void***)w)[0x20 / 4])(w, x, y, 1);
+    return ((int32_t(__thiscall*)(uint8_t*, uint32_t, uint32_t, int32_t))rt3::Vtbl(w)[0x20 / 4])(w, x, y, 1);
 }
-int32_t WidgetSlot453(uint8_t* w, uint32_t off) { return ((int32_t(__thiscall*)(uint8_t*))(*(void***)w)[off / 4])(w); }
+int32_t WidgetSlot453(uint8_t* w, uint32_t off) { return ((int32_t(__thiscall*)(uint8_t*))rt3::Vtbl(w)[off / 4])(w); }
 // The click callback +0x9a gets the widget id (ECX), itself (EDX) and the
 // click relative to the widget.
 void WidgetClickCb453(uint8_t* w, uint32_t* msg) {
@@ -372,7 +372,7 @@ RT3_NOINLINE void __fastcall Minimap_DrawRouteMarkers(uint8_t* m) {
                 }
             if (!Obj_BuildingStateActive(st)) {
                 uint8_t* b = (uint8_t*)Obj_Building(st);
-                uint8_t* type = ((uint8_t*(__fastcall*)(uint8_t*))(*(void***)b)[0x20])(b);
+                uint8_t* type = ((uint8_t*(__fastcall*)(uint8_t*))rt3::Vtbl(b)[0x20])(b);
                 id = (type[0x8c] != 3) * 2 + 0x96;
                 if (hit) ++id;
             }
@@ -432,7 +432,7 @@ RT3_NOINLINE void __fastcall Minimap_DragCamera(uint8_t* o) {
             if (first) {
                 uint8_t* cam = g_62be68;
                 first = 0;
-                ((void(__fastcall*)(uint8_t*))(*(void***)cam)[4])(cam);
+                ((void(__fastcall*)(uint8_t*))rt3::Vtbl(cam)[4])(cam);
             }
         }
         Engine_Nop();

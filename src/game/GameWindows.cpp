@@ -1079,8 +1079,8 @@ RT3_NOINLINE int32_t __fastcall Screen_CanClose(uint8_t* s, int, int32_t) {
     if (i <= 0x14 && !(i >= 1 && i <= 5) && i != 18 && i != 19) return 1;
     uint8_t* r = (uint8_t*)Engine_Renderer(hook::As<void*>(g_engine));
     void* p = F<void*>(r, 0x366e);
-    if (p && ((int32_t(__thiscall*)(void*))(*(void***)p)[0x1c / 4])(p)) {
-        ((void(__thiscall*)(void*))(*(void***)p)[0x5c / 4])(p);
+    if (p && ((int32_t(__thiscall*)(void*))rt3::Vtbl(p)[0x1c / 4])(p)) {
+        ((void(__thiscall*)(void*))rt3::Vtbl(p)[0x5c / 4])(p);
         return 0;
     }
     return 1;

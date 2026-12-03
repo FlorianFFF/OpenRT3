@@ -1611,7 +1611,7 @@ RT3_NOINLINE void __fastcall CompanyIndustries_Draw(uint8_t* p, int, float x, fl
     Collection* inds = g_buildings;
     auto ind = [&](int32_t n) { return (uint8_t*)Collection_Get(inds, 0, Company_NthBuilding(co, 0, n)); };
     auto typeName = [](uint8_t* b) {
-        uint8_t* type = ((uint8_t*(__fastcall*)(uint8_t*))(*(void***)b)[0x20])(b);
+        uint8_t* type = ((uint8_t*(__fastcall*)(uint8_t*))rt3::Vtbl(b)[0x20])(b);
         return LocalizeName((const char*)type + 0x4f);
     };
     int32_t seen = 0, rowId = 0x3f48;

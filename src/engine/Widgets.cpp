@@ -288,9 +288,9 @@ static void Widget_PlaySound(uint8_t* w, int32_t id) {
 namespace {
 // Widget slot 0x20: whether (x, y) hits it (third argument 1).
 int32_t WidgetHit453(uint8_t* w, uint32_t x, uint32_t y) {
-    return ((int32_t(__thiscall*)(uint8_t*, uint32_t, uint32_t, int32_t))(*(void***)w)[0x20 / 4])(w, x, y, 1);
+    return ((int32_t(__thiscall*)(uint8_t*, uint32_t, uint32_t, int32_t))rt3::Vtbl(w)[0x20 / 4])(w, x, y, 1);
 }
-int32_t WidgetSlot453(uint8_t* w, uint32_t off) { return ((int32_t(__thiscall*)(uint8_t*))(*(void***)w)[off / 4])(w); }
+int32_t WidgetSlot453(uint8_t* w, uint32_t off) { return ((int32_t(__thiscall*)(uint8_t*))rt3::Vtbl(w)[off / 4])(w); }
 // The click callback +0x9a gets the widget id (ECX), itself (EDX) and the
 // click relative to the widget.
 void WidgetClickCb453(uint8_t* w, uint32_t* msg) {
@@ -357,8 +357,8 @@ void __fastcall Widget_Attach(uint8_t* w, int, uint8_t* parent) {
     F<uint8_t*>(w, 0x86) = parent;
     if (uint16_t id = F<uint16_t>(w, 0x40)) String_Assign((char**)(w + 0x43), GetString(id));
     if (!F<int32_t>(w, 0x38)) F<int32_t>(w, 0x38) = -1;
-    ((void(__thiscall*)(void*))(*(void***)w)[0x14 / 4])(w);
-    ((void(__thiscall*)(void*))(*(void***)w)[0x3c / 4])(w);
+    ((void(__thiscall*)(void*))rt3::Vtbl(w)[0x14 / 4])(w);
+    ((void(__thiscall*)(void*))rt3::Vtbl(w)[0x3c / 4])(w);
 }
 RT3_REPLACE(0x558130, Widget_Attach);
 
@@ -403,7 +403,7 @@ RT3_REPLACE(0x5581e0, Widget_HitTest);
 // (kinds 1 / 4) test their shape, scroll bars (kind 8 in mode != 2, no
 // +0x126, with +0x172) only up to +0xce from the left.
 int32_t __fastcall Widget_Contains(uint8_t* w, int, float x, float y, int32_t mode) {
-    auto slot = [&](uint32_t off) { return ((int32_t(__fastcall*)(uint8_t*))(*(void***)w)[off / 4])(w); };
+    auto slot = [&](uint32_t off) { return ((int32_t(__fastcall*)(uint8_t*))rt3::Vtbl(w)[off / 4])(w); };
     if (!mode ? !slot(0x2c) : !slot(0x30)) return 0;
     uint8_t* p = F<uint8_t*>(w, 0x86);
     const float left = (float)((double)F<float>(p, 5) + (double)F<float>(w, 0xb));
@@ -452,7 +452,7 @@ RT3_NOINLINE void __fastcall Widget_SetState(uint8_t* w, int, uint32_t mask) {
     uint32_t v = F<uint16_t>(w, 0x68);
     if ((v & mask) == mask) return;
     F<uint16_t>(w, 0x68) = (uint16_t)(v | mask);
-    ((void(__thiscall*)(void*))(*(void***)w)[0x1c / 4])(w);
+    ((void(__thiscall*)(void*))rt3::Vtbl(w)[0x1c / 4])(w);
 }
 RT3_REPLACE(0x558470, Widget_SetState);
 
@@ -460,7 +460,7 @@ RT3_NOINLINE void __fastcall Widget_ClearState(uint8_t* w, int, uint32_t mask) {
     uint32_t v = F<uint16_t>(w, 0x68);
     if (!(mask & v)) return;
     F<uint16_t>(w, 0x68) = (uint16_t)(~mask & v);
-    ((void(__thiscall*)(void*))(*(void***)w)[0x1c / 4])(w);
+    ((void(__thiscall*)(void*))rt3::Vtbl(w)[0x1c / 4])(w);
 }
 RT3_REPLACE(0x5584a0, Widget_ClearState);
 
@@ -482,7 +482,7 @@ RT3_REPLACE(0x5584d0, Widget_Pan);
 // 0x558530. Sends a 48-byte message {a, b, c, d, e, 0...} to the widget (vtbl +4).
 RT3_NOINLINE int32_t __fastcall Widget_Send(uint8_t* w, int, uint32_t a, uint32_t b, uint32_t c, uint32_t d, uint32_t e) {
     uint32_t msg[12] = { a, b, c, d, e };
-    return ((int32_t(__thiscall*)(void*, void*))(*(void***)w)[1])(w, msg);
+    return ((int32_t(__thiscall*)(void*, void*))rt3::Vtbl(w)[1])(w, msg);
 }
 RT3_REPLACE(0x558530, Widget_Send);
 
@@ -605,7 +605,7 @@ RT3_NOINLINE void __fastcall Widget_ClearFlags(uint8_t* w, int, uint32_t mask) {
     if (f & 4) {
         if (Widget_IsEnabled(w) && (!(nf & 4) || !(f & 1))) {
             nf &= ~4u;
-            ((void(__fastcall*)(uint8_t*))(*(void***)w)[0x10 / 4])(w);
+            ((void(__fastcall*)(uint8_t*))rt3::Vtbl(w)[0x10 / 4])(w);
         }
     }
     if ((w[0x6a] & 0x10) && !(nf & 0x10)) {
@@ -613,7 +613,7 @@ RT3_NOINLINE void __fastcall Widget_ClearFlags(uint8_t* w, int, uint32_t mask) {
         F<int32_t>(g_windowManager, 0xc71) = 0;
     }
     F<uint16_t>(w, 0x6a) = (uint16_t)nf;
-    ((void(__fastcall*)(uint8_t*))(*(void***)w)[0x1c / 4])(w);
+    ((void(__fastcall*)(uint8_t*))rt3::Vtbl(w)[0x1c / 4])(w);
 }
 RT3_REPLACE(0x5588b0, Widget_ClearFlags);
 
@@ -644,13 +644,13 @@ RT3_NOINLINE uint32_t __fastcall Widget_SetFlags(uint8_t* w, int, uint32_t mask,
     F<uint16_t>(w, 0x6a) = (uint16_t)nf;
     if (!(old & 4) && (nf & 4)) {
         if (uint8_t* focus = F<uint8_t*>(g_windowManager, 0xc6d)) Widget_ClearFlags(focus, 0, 4);
-        ((void(__fastcall*)(uint8_t*, int, uint32_t, uint32_t, int32_t, int32_t))(*(void***)w)[0xc / 4])(w, 0, a, b, 1, 1);
+        ((void(__fastcall*)(uint8_t*, int, uint32_t, uint32_t, int32_t, int32_t))rt3::Vtbl(w)[0xc / 4])(w, 0, a, b, 1, 1);
     }
     if (!(old & 0x10) && (w[0x6a] & 0x10)) {
         if (uint8_t* hover = F<uint8_t*>(g_windowManager, 0xc71)) Widget_ClearFlags(hover, 0, 0x10);
         F<uint8_t*>(g_windowManager, 0xc71) = w;
     }
-    return ((uint32_t(__fastcall*)(uint8_t*))(*(void***)w)[0x1c / 4])(w);
+    return ((uint32_t(__fastcall*)(uint8_t*))rt3::Vtbl(w)[0x1c / 4])(w);
 }
 RT3_REPLACE(0x558980, Widget_SetFlags);
 
@@ -666,7 +666,7 @@ RT3_REPLACE(0x558980, Widget_SetFlags);
 // Returns 0 when the event is consumed.
 RT3_NOINLINE int32_t __fastcall Widget_HandleEvent(uint8_t* w, int, uint8_t* e) {
     typedef int32_t(__fastcall * HitFn)(uint8_t*, int, uint32_t, uint32_t, int32_t);
-    auto vt = [&](uint32_t off) { return (*(void***)w)[off / 4]; };
+    auto vt = [&](uint32_t off) { return rt3::Vtbl(w)[off / 4]; };
     auto hit = [&](int32_t inside) { return ((HitFn)vt(0x20))(w, 0, F<uint32_t>(e, 0x24), F<uint32_t>(e, 0x28), inside); };
     auto enabled = [&](uint32_t off) { return ((int32_t(__fastcall*)(uint8_t*))vt(off))(w); };
     uint32_t id = F<uint16_t>(w, 4), group = F<uint16_t>(w, 9);
@@ -944,7 +944,7 @@ void __fastcall Widget_QueueAction(uint8_t* w) {
     F<uint32_t>(w, 0xf8) = b;
     F<int32_t>(w, 0xf4) = 1;
     F<uint32_t>(w, 0xfc) = f;
-    ((void(__fastcall*)(uint8_t*))(*(void***)w)[0x34 / 4])(w);
+    ((void(__fastcall*)(uint8_t*))rt3::Vtbl(w)[0x34 / 4])(w);
 }
 RT3_REPLACE(0x5594c0, Widget_QueueAction);
 
@@ -1465,14 +1465,14 @@ RT3_REPLACE(0x55aba0, Scrollbar_HandleMouse);
 // step (with 0x6d3ffc held up). Everything else (and the setters) also go to
 // Widget_HandleEvent.
 int32_t __fastcall Scrollbar_HandleEvent(uint8_t* sb, int, uint32_t* ev) {
-    auto visible = [&] { return ((int32_t(__fastcall*)(uint8_t*))(*(void***)sb)[0xc])(sb); };
+    auto visible = [&] { return ((int32_t(__fastcall*)(uint8_t*))rt3::Vtbl(sb)[0xc])(sb); };
     switch (ev[0]) {
     case 2:
         if (!F<int32_t>(sb, 0x1a5) || !visible()) break;
         return Scrollbar_HandleMouse(sb, 0, ev);
     case 6:
         if (!visible()) break;
-        if (!((int32_t(__fastcall*)(uint8_t*, int, uint32_t, uint32_t, int32_t))(*(void***)sb)[8])(sb, 0, ev[9], ev[10], 1)) return 1;
+        if (!((int32_t(__fastcall*)(uint8_t*, int, uint32_t, uint32_t, int32_t))rt3::Vtbl(sb)[8])(sb, 0, ev[9], ev[10], 1)) return 1;
         return Scrollbar_HandleMouse(sb, 0, ev);
     case 7:
         if (!visible()) break;

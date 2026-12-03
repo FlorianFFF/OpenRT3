@@ -376,7 +376,7 @@ static int WalkClear(uint8_t* start, uint8_t* prev, bool via206) {
     for (int32_t i = 0; cur && i < 4; ++i) {
         if (F<int32_t>(cur, 0x20e) != -1) return 0;
         int32_t cls = F<int32_t>(cur, 0x226);
-        bool special = cls == 1 || ((int32_t(__thiscall*)(void*))(*(void***)cur)[0x14 / 4])(cur) || cls == 3;
+        bool special = cls == 1 || ((int32_t(__thiscall*)(void*))rt3::Vtbl(cur)[0x14 / 4])(cur) || cls == 3;
         if (special && i < 3) return 0;
         uint8_t* next;
         if (via206) next = (uint8_t*)Obj_Node206(cur) == prev ? (uint8_t*)Obj_Node20a(cur) : (uint8_t*)Obj_Node206(cur);
@@ -535,7 +535,7 @@ static inline uint8_t* TrackNode(int32_t id) { return (uint8_t*)Collection_Get(g
 // routes whose reference count (+0x10) reaches zero.
 static void Routes_MoveLength(Collection* t, uint32_t from, uint32_t to, int32_t count) {
     auto route = [&](uint32_t id) { return (uint8_t*)Collection_Get(t, 0, id); };
-    auto remove = [&](uint32_t id) { ((void(__fastcall*)(Collection*, int, uint32_t))(*(void***)t)[2])(t, 0, id); };
+    auto remove = [&](uint32_t id) { ((void(__fastcall*)(Collection*, int, uint32_t))rt3::Vtbl(t)[2])(t, 0, id); };
     F<int32_t>(route(from), 0x14) -= count;
     if (Collection_IsValid(t, 0, from) && !Route_Add10(route(from), 0, -count)) remove(from);
     F<int32_t>(route(to), 0x14) += count;
@@ -636,8 +636,8 @@ struct BuildFrame {
 inline float BlCell(float v) { return (float)((double)v / Fl_207(0x5c8700)); }
 inline uint32_t BlBits(float v) { return *(uint32_t*)&v; }
 inline uint8_t* BlTrack(Collection* c, int32_t id) { return (uint8_t*)Collection_Get(c, 0, (uint32_t)id); }
-inline int32_t BlVirt5(uint8_t* o) { return ((int32_t(__fastcall*)(uint8_t*))(*(void***)o)[0x14 / 4])(o); }
-inline void BlVirt2(Collection* net, int32_t id) { ((void(__fastcall*)(Collection*, int, int32_t))(*(void***)net)[8 / 4])(net, 0, id); }
+inline int32_t BlVirt5(uint8_t* o) { return ((int32_t(__fastcall*)(uint8_t*))rt3::Vtbl(o)[0x14 / 4])(o); }
+inline void BlVirt2(Collection* net, int32_t id) { ((void(__fastcall*)(Collection*, int, int32_t))rt3::Vtbl(net)[8 / 4])(net, 0, id); }
 }
 
 namespace {
@@ -1489,7 +1489,7 @@ RT3_NOINLINE void __fastcall Track_SmoothHeights(Collection* tracks, int, uint32
         int32_t kind = F<int32_t>(c, 0x226);
         if (kind && (F<int32_t>(hook::As<uint8_t*>(g_cities), 0x88) > 0 || kind != 0xc)) {
             uint32_t q = 0x3ee66666;
-            if (Vehicle_CornerBelowGround(c, 0, *(float*)&q) && !((int32_t(__thiscall*)(uint8_t*))(*(void***)c)[0x14 / 4])(c) &&
+            if (Vehicle_CornerBelowGround(c, 0, *(float*)&q) && !((int32_t(__thiscall*)(uint8_t*))rt3::Vtbl(c)[0x14 / 4])(c) &&
                 F<int32_t>(c, 0x226) != 1) {
                 locked[i] = 0;
                 locked[i + 1] = 0;
@@ -2295,7 +2295,7 @@ RT3_NOINLINE void __fastcall TrackNet_SmoothJoin(Collection* net, int, int32_t f
         int32_t far = side ? F<int32_t>(n, 0x206) : F<int32_t>(n, 0x20a);
         if (far == -1) {
             Track_Unlink(cur, 0, F<int32_t>(n, 0x202));
-            ((void(__fastcall*)(Collection*, int, uint32_t))(*(void***)net)[2])(net, 0, F<uint32_t>(n, 0x202));
+            ((void(__fastcall*)(Collection*, int, uint32_t))rt3::Vtbl(net)[2])(net, 0, F<uint32_t>(n, 0x202));
             continue;
         }
         uint8_t* o = (uint8_t*)Collection_Get(net, 0, side ? F<uint32_t>(n, 0x20a) : F<uint32_t>(n, 0x206));
@@ -2315,7 +2315,7 @@ RT3_NOINLINE void __fastcall TrackNet_SmoothJoin(Collection* net, int, int32_t f
             if (Pair_Contains(Collection_Get(routes, 0, F<uint32_t>(n, 0x212)), 0, F<int32_t>(n, 0x202)))
                 Route_ReplaceEnd((uint8_t*)Collection_Get(routes, 0, F<uint32_t>(n, 0x212)), 0, F<int32_t>(o, 0x202), F<int32_t>(n, 0x202));
         }
-        ((void(__fastcall*)(Collection*, int, uint32_t))(*(void***)net)[2])(net, 0, F<uint32_t>(n, 0x202));
+        ((void(__fastcall*)(Collection*, int, uint32_t))rt3::Vtbl(net)[2])(net, 0, F<uint32_t>(n, 0x202));
         n = (uint8_t*)Collection_Get(net, 0, (uint32_t)far);
         Track_ConnectAndResolve(n, 0, F<int32_t>(o, 0x202));
         if (build) Routes_Merge(routes, 0, F<uint32_t>(o, 0x212), F<uint32_t>(n, 0x212));
@@ -2650,7 +2650,7 @@ RT3_NOINLINE void __fastcall TrackNet_RemovePiece(Collection* net, int, uint32_t
         }
     }
     if (from != -1) Track_Unlink(parent, 0, (int32_t)id);
-    ((void(__fastcall*)(Collection*, int, uint32_t))(*(void***)net)[2])(net, 0, id);
+    ((void(__fastcall*)(Collection*, int, uint32_t))rt3::Vtbl(net)[2])(net, 0, id);
     F<int32_t>(net, 0x1e5) = 0;
 }
 RT3_REPLACE(0x49bbb0, TrackNet_RemovePiece);
@@ -4405,8 +4405,8 @@ RT3_NOINLINE int32_t __fastcall TrackNet_LayBridgeRun(Collection* net, int, uint
             char model[0x20];
             uint8_t* span = P;
             if (m < 8) {
-                ((void(__fastcall*)(uint8_t*, int, int32_t))(*(void***)P)[6])(P, 0, 0);
-                ((void(__fastcall*)(uint8_t*, int, int32_t))(*(void***)Q)[6])(Q, 0, 0);
+                ((void(__fastcall*)(uint8_t*, int, int32_t))rt3::Vtbl(P)[6])(P, 0, 0);
+                ((void(__fastcall*)(uint8_t*, int, int32_t))rt3::Vtbl(Q)[6])(Q, 0, 0);
                 uint32_t src;
                 uint8_t len;
                 if (m < 2) src = P[0x218] == 4 ? 0x5d0000 : 0x5cffe0, len = 0xc;
@@ -4418,7 +4418,7 @@ RT3_NOINLINE int32_t __fastcall TrackNet_LayBridgeRun(Collection* net, int, uint
                 Track_SetMode(Q, 0, 1, nullptr, 0, 0, 0.0f, 1, b[0x1fd], -1, 0, 0);
                 Q[0x252] = 0;
             } else {
-                ((void(__fastcall*)(uint8_t*, int, int32_t))(*(void***)Q)[6])(Q, 0, 0);
+                ((void(__fastcall*)(uint8_t*, int, int32_t))rt3::Vtbl(Q)[6])(Q, 0, 0);
                 span = Q;
                 memcpy(model, (const void*)(uintptr_t)(Q[0x218] == 4 ? 0x5cff00 : 0x5cfee0), 0x1e);
                 if (b[0x1fd] == 2) Q[0x252] = 0xb;
@@ -4758,7 +4758,7 @@ RT3_NOINLINE void __fastcall TrackNet_IdleModels(Collection* net, int, uint8_t* 
         }
         return;
     }
-    if (!((int32_t(__fastcall*)(uint8_t*))(*(void***)t)[5])(t)) return;
+    if (!((int32_t(__fastcall*)(uint8_t*))rt3::Vtbl(t)[5])(t)) return;
     if (t[0x24c] & 0x20) {
         Group_ReplaceModel(t, 0, ((const char* const*)0x621a64)[(int8_t)t[0x251]]);
         uint8_t* n = (uint8_t*)Obj_Node206(t);
@@ -4969,7 +4969,7 @@ RT3_NOINLINE void __fastcall TrackNet_Undo(Collection* net, int, uint32_t stamp)
                     else if (F<int32_t>(p, 0x20a) != -1 && F<uint32_t>(Collection_Get(net, 0, F<uint32_t>(p, 0x20a)), 0x240) < stamp) older = true;
                     if (older && Tracks_SettleGroup(net, 0, F<uint32_t>(p, 0x202))) Node_ResetKind(p);
                 }
-                ((void(__fastcall*)(Collection*, int, uint32_t))(*(void***)net)[2])(net, 0, Collection_IdAt(net, 0, (uint32_t)i, 0));
+                ((void(__fastcall*)(Collection*, int, uint32_t))rt3::Vtbl(net)[2])(net, 0, Collection_IdAt(net, 0, (uint32_t)i, 0));
                 break;
             }
             Track_PopUndo(p);
@@ -5078,7 +5078,7 @@ RT3_REPLACE(0x4a4300, Collection5d0048_Remove);
 RT3_NOINLINE void __fastcall Routes_AddRef(Collection* t, int, uint32_t id, int32_t delta) {
     if (!Collection_IsValid(t, 0, id)) return;
     if (Route_Add10((uint8_t*)Collection_Get(t, 0, id), 0, delta) == 0) {
-        void** vt = *(void***)t;
+        void** vt = rt3::Vtbl(t);
         ((void(__thiscall*)(void*, uint32_t))vt[2])(t, id);
     }
 }
@@ -5232,7 +5232,7 @@ RT3_NOINLINE void __fastcall Routes_SplitAtNode(Collection* t, int, uint8_t* P, 
     } while (false);
     if (Collection_IsValid(t, 0, R) && !F<int32_t>(route(R), 0x10)) {
         Collection* g = g_routes;
-        ((void(__fastcall*)(Collection*, int, uint32_t))(*(void***)g)[2])(g, 0, R);
+        ((void(__fastcall*)(Collection*, int, uint32_t))rt3::Vtbl(g)[2])(g, 0, R);
     }
     if (Collection_IsValid(t, 0, R)) {
         uint8_t* r = route(R);
@@ -5322,7 +5322,7 @@ RT3_NOINLINE int32_t __fastcall Routes_Merge(Collection* t, int, uint32_t a, uin
     F<int32_t>(B, 0x14) += steps;
     Routes_AddRef(t, 0, b, moved);
     Route_ReplaceEnd(B, 0, farEnd, qid);
-    ((void(__fastcall*)(Collection*, int, uint32_t))(*(void***)t)[2])(t, 0, a);
+    ((void(__fastcall*)(Collection*, int, uint32_t))rt3::Vtbl(t)[2])(t, 0, a);
     return 1;
 }
 RT3_REPLACE(0x4a4ce0, Routes_Merge);

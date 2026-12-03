@@ -688,25 +688,25 @@ RT3_NOINLINE uint8_t __fastcall Engine_Screenshot(uint8_t* e, int, int32_t hideC
     int32_t w = F<int32_t>(e, 0x11468a), h = F<int32_t>(e, 0x11468e);
     void* tex;
     void* surf;
-    ((int32_t(__stdcall*)(void*, int32_t, int32_t, int32_t, int32_t, int32_t, int32_t, void**))(*(void***)dev)[20])(dev, w, h, 1, 0, 0x15, 3, &tex);
-    ((int32_t(__stdcall*)(void*, int32_t, void**))(*(void***)tex)[15])(tex, 0, &surf);
+    ((int32_t(__stdcall*)(void*, int32_t, int32_t, int32_t, int32_t, int32_t, int32_t, void**))rt3::Vtbl(dev)[20])(dev, w, h, 1, 0, 0x15, 3, &tex);
+    ((int32_t(__stdcall*)(void*, int32_t, void**))rt3::Vtbl(tex)[15])(tex, 0, &surf);
     void* d = F<void*>(e, 8);
-    if (((int32_t(__stdcall*)(void*, void*))(*(void***)d)[30])(d, surf)) {
-        ((uint32_t(__stdcall*)(void*))(*(void***)surf)[2])(surf);
-        ((uint32_t(__stdcall*)(void*))(*(void***)tex)[2])(tex);
+    if (((int32_t(__stdcall*)(void*, void*))rt3::Vtbl(d)[30])(d, surf)) {
+        ((uint32_t(__stdcall*)(void*))rt3::Vtbl(surf)[2])(surf);
+        ((uint32_t(__stdcall*)(void*))rt3::Vtbl(tex)[2])(tex);
         ok = 0;
     } else {
         struct {
             int32_t pitch;
             uint8_t* bits;
         } lr;
-        ((int32_t(__stdcall*)(void*, void*, void*, uint32_t))(*(void***)surf)[9])(surf, &lr, nullptr, 0);
+        ((int32_t(__stdcall*)(void*, void*, void*, uint32_t))rt3::Vtbl(surf)[9])(surf, &lr, nullptr, 0);
         uint32_t size = (uint32_t)(h * w) * 4;
         uint8_t* pixels = (uint8_t*)crt::malloc(size);
         memcpy(pixels, lr.bits, size);
-        ((int32_t(__stdcall*)(void*))(*(void***)surf)[10])(surf);
-        ((uint32_t(__stdcall*)(void*))(*(void***)surf)[2])(surf);
-        ((uint32_t(__stdcall*)(void*))(*(void***)tex)[2])(tex);
+        ((int32_t(__stdcall*)(void*))rt3::Vtbl(surf)[10])(surf);
+        ((uint32_t(__stdcall*)(void*))rt3::Vtbl(surf)[2])(surf);
+        ((uint32_t(__stdcall*)(void*))rt3::Vtbl(tex)[2])(tex);
         uint8_t* mem = ((uint8_t*)crt::operator_new(0xec));
         uint8_t* img = mem ? Texture_InitMemory(mem, 0, pixels, w, h, 1) : nullptr;
         uint16_t st[8];  // SYSTEMTIME
@@ -935,7 +935,7 @@ RT3_REPLACE(0x5215c0, DpAddress_AddString);
 RT3_NOINLINE int32_t __fastcall Sound_SetBufferMs(uint8_t* e, int, void* o, int32_t ms) {
     if (!ms) ms = 0x2328;
     F<int32_t>(e, 0x216) = ms;
-    return ((HRESULT(__stdcall*)(void*, const void*, int32_t*, int32_t, int32_t))(*(void***)o)[0x48 / 4])(o, (const void*)rt3::Rdata(0x5dcf70), &ms, 4, 2) == 0 ? 1 : 0;
+    return ((HRESULT(__stdcall*)(void*, const void*, int32_t*, int32_t, int32_t))rt3::Vtbl(o)[0x48 / 4])(o, (const void*)rt3::Rdata(0x5dcf70), &ms, 4, 2) == 0 ? 1 : 0;
 }
 RT3_REPLACE(0x521620, Sound_SetBufferMs);
 
@@ -1185,7 +1185,7 @@ RT3_REPLACE(0x521c80, Net_SetPlayerName);
 int32_t __fastcall Engine_DeviceCall68(uint8_t* e, int, int32_t v) {
     if (!g_6d40dc) return 0;
     void* dev = F<void*>(F<uint8_t*>(e, 0x18e), 8);
-    return ((int32_t(__stdcall*)(void*, int32_t, int32_t, int32_t, int32_t))(*(void***)dev)[0x68 / 4])(dev, v, 0, 0, 0);
+    return ((int32_t(__stdcall*)(void*, int32_t, int32_t, int32_t, int32_t))rt3::Vtbl(dev)[0x68 / 4])(dev, v, 0, 0, 0);
 }
 RT3_REPLACE(0x521d10, Engine_DeviceCall68);
 
@@ -1283,7 +1283,7 @@ RT3_NOINLINE int32_t __fastcall Textures_QueryDesc(uint8_t* e, int, int32_t key,
             memset(desc, 0, sizeof desc);
             desc[0] = 0x5c;
             void* dev = F<void*>(F<uint8_t*>(e, 0x18e), 8);
-            if (((HRESULT(__stdcall*)(void*, int32_t, uint32_t*, int32_t))(*(void***)dev)[0x88 / 4])(dev, key, desc, 0) >= 0) {
+            if (((HRESULT(__stdcall*)(void*, int32_t, uint32_t*, int32_t))rt3::Vtbl(dev)[0x88 / 4])(dev, key, desc, 0) >= 0) {
                 memcpy(n + 0x2698, desc, sizeof desc);
                 ok = 1;
             }

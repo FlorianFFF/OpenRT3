@@ -248,7 +248,7 @@ static inline void* Dev(uint8_t* r) { return F<void*>(r, 0x25df); }
 
 static inline int32_t SetTransform(uint8_t* r, int32_t state, void* m) {
     void* d = Dev(r);
-    return ((int32_t(__stdcall*)(void*, int32_t, void*))(*(void***)d)[0x94 / 4])(d, state, m);
+    return ((int32_t(__stdcall*)(void*, int32_t, void*))rt3::Vtbl(d)[0x94 / 4])(d, state, m);
 }
 
 // Row-major 4x4 at r + base: m(row, col).
@@ -257,34 +257,34 @@ static inline double M(uint8_t* r, uint32_t base, int row, int col) { return F<f
 // Texture addressing (SetTextureStageState vtbl +0xfc, ADDRESSU 0xd / ADDRESSV 0xe).
 static inline void SetTss(uint8_t* r, uint32_t stage, uint32_t type, uint32_t v) {
     void* d = F<void*>(r, 0x25df);
-    ((int32_t(__stdcall*)(void*, uint32_t, uint32_t, uint32_t))(*(void***)d)[0xfc / 4])(d, stage, type, v);
+    ((int32_t(__stdcall*)(void*, uint32_t, uint32_t, uint32_t))rt3::Vtbl(d)[0xfc / 4])(d, stage, type, v);
 }
 
 // 0x544d80 / 0x544da0. Texture factor render state (0x3c): raw / background colour with alpha.
 static inline int32_t SetRs(uint8_t* r, uint32_t state, uint32_t v) {
     void* d = F<void*>(r, 0x25df);
-    return ((int32_t(__stdcall*)(void*, uint32_t, uint32_t))(*(void***)d)[0xc8 / 4])(d, state, v);
+    return ((int32_t(__stdcall*)(void*, uint32_t, uint32_t))rt3::Vtbl(d)[0xc8 / 4])(d, state, v);
 }
 
 static inline int32_t SetTss_96(uint8_t* r, uint32_t stage, uint32_t type, uint32_t v) {
     void* d = Dev(r);
-    return ((int32_t(__stdcall*)(void*, uint32_t, uint32_t, uint32_t))(*(void***)d)[0xfc / 4])(d, stage, type, v);
+    return ((int32_t(__stdcall*)(void*, uint32_t, uint32_t, uint32_t))rt3::Vtbl(d)[0xfc / 4])(d, stage, type, v);
 }
 
 static inline int32_t SetRs_96(uint8_t* r, uint32_t state, uint32_t v) {
     void* d = Dev(r);
-    return ((int32_t(__stdcall*)(void*, uint32_t, uint32_t))(*(void***)d)[0xc8 / 4])(d, state, v);
+    return ((int32_t(__stdcall*)(void*, uint32_t, uint32_t))rt3::Vtbl(d)[0xc8 / 4])(d, state, v);
 }
 
 static inline uint8_t* Cfg(uint8_t* r) { return F<uint8_t*>(r, 0x83c); }
 
 static inline int32_t SetTss_97(uint8_t* r, uint32_t stage, uint32_t type, uint32_t v) {
     void* d = Dev(r);
-    return ((int32_t(__stdcall*)(void*, uint32_t, uint32_t, uint32_t))(*(void***)d)[0xfc / 4])(d, stage, type, v);
+    return ((int32_t(__stdcall*)(void*, uint32_t, uint32_t, uint32_t))rt3::Vtbl(d)[0xfc / 4])(d, stage, type, v);
 }
 
 static inline int32_t VbLock(void* vb, uint32_t off, uint32_t size, void* pp, uint32_t flags) {
-    return ((int32_t(__stdcall*)(void*, uint32_t, uint32_t, void*, uint32_t))(*(void***)vb)[0x2c / 4])(vb, off, size, pp, flags);
+    return ((int32_t(__stdcall*)(void*, uint32_t, uint32_t, void*, uint32_t))rt3::Vtbl(vb)[0x2c / 4])(vb, off, size, pp, flags);
 }
 
 // 0x5455e0 / 0x5456d0. Colour / alpha op of a stage (op, arg1, arg2), set on the
@@ -316,18 +316,18 @@ static inline void SetStage3(uint8_t* r, int32_t stage, uint32_t base, uint32_t 
 static inline int32_t& LockCount() { return g_ccd824; }
 
 static inline int32_t Lock(void* b, uint32_t off, uint32_t size, void* pp, uint32_t flags) {
-    return ((int32_t(__stdcall*)(void*, uint32_t, uint32_t, void*, uint32_t))(*(void***)b)[0x2c / 4])(b, off, size, pp, flags);
+    return ((int32_t(__stdcall*)(void*, uint32_t, uint32_t, void*, uint32_t))rt3::Vtbl(b)[0x2c / 4])(b, off, size, pp, flags);
 }
 
-static inline int32_t Unlock(void* b) { return ((int32_t(__stdcall*)(void*))(*(void***)b)[0x30 / 4])(b); }
+static inline int32_t Unlock(void* b) { return ((int32_t(__stdcall*)(void*))rt3::Vtbl(b)[0x30 / 4])(b); }
 
 static inline int32_t DrawPrimitive(void* d, uint32_t type, uint32_t first, uint32_t count) {
-    return ((int32_t(__stdcall*)(void*, uint32_t, uint32_t, uint32_t))(*(void***)d)[0x118 / 4])(d, type, first, count);
+    return ((int32_t(__stdcall*)(void*, uint32_t, uint32_t, uint32_t))rt3::Vtbl(d)[0x118 / 4])(d, type, first, count);
 }
 
 namespace {
 template <typename R = int32_t, typename... A> inline R Com(void* o, uint32_t slot, A... a) {
-    return ((R(__stdcall*)(void*, A...))(*(void***)o)[slot / 4])(o, a...);
+    return ((R(__stdcall*)(void*, A...))rt3::Vtbl(o)[slot / 4])(o, a...);
 }
 inline uint8_t* Eng() { return g_engine; }
 inline void* D3DCreate(uint32_t sdk) { return ((void*(__stdcall*)(uint32_t))0x56c850)(sdk); }
@@ -349,7 +349,7 @@ const int32_t kNotAvailable = (int32_t)0x8876086a, kNotFound = (int32_t)0x887608
 inline bool Unsupported(int32_t r) { return r == kNotAvailable || r == kNotFound; }
 }
 
-static inline void** Vt(void* p) { return *(void***)p; }
+static inline void** Vt(void* p) { return rt3::Vtbl(p); }
 
 static inline int32_t Call0(void* d, uint32_t off) { return ((int32_t(__stdcall*)(void*))Vt(d)[off / 4])(d); }
 
@@ -599,12 +599,12 @@ RT3_REPLACE(0x5443b0, Render_WorldFrom);
 // +0x10e = the stack top before, +0xce = after.
 void __fastcall Render_ApplyLocal(uint8_t* r, int, uint8_t* obj) {
     void* ms = F<void*>(r, 0x33ab);
-    const uint32_t* top = ((uint32_t*(__stdcall*)(void*))(*(void***)ms)[0x44 / 4])(ms);
+    const uint32_t* top = ((uint32_t*(__stdcall*)(void*))rt3::Vtbl(ms)[0x44 / 4])(ms);
     for (int k = 0; k < 16; ++k) F<uint32_t>(obj, 0x10e + k * 4) = top[k];
     ms = F<void*>(r, 0x33ab);
-    ((int32_t(__stdcall*)(void*, void*))(*(void***)ms)[0x18 / 4])(ms, obj + 0x14e);
+    ((int32_t(__stdcall*)(void*, void*))rt3::Vtbl(ms)[0x18 / 4])(ms, obj + 0x14e);
     ms = F<void*>(r, 0x33ab);
-    top = ((uint32_t*(__stdcall*)(void*))(*(void***)ms)[0x44 / 4])(ms);
+    top = ((uint32_t*(__stdcall*)(void*))rt3::Vtbl(ms)[0x44 / 4])(ms);
     for (int k = 0; k < 16; ++k) F<uint32_t>(obj, 0xce + k * 4) = top[k];
 }
 RT3_REPLACE(0x5443f0, Render_ApplyLocal);
@@ -885,7 +885,7 @@ RT3_REPLACE(0x545020, Render_LightingDefault);
 int32_t __fastcall Render_LightingAndSun(uint8_t* r) {
     SetRs_96(r, 0x89, Cfg(r)[0x22]);
     void* d = Dev(r);
-    return ((int32_t(__stdcall*)(void*, uint32_t, int32_t))(*(void***)d)[0xb8 / 4])(d, 0, Cfg(r)[0x22]);
+    return ((int32_t(__stdcall*)(void*, uint32_t, int32_t))rt3::Vtbl(d)[0xb8 / 4])(d, 0, Cfg(r)[0x22]);
 }
 RT3_REPLACE(0x545040, Render_LightingAndSun);
 
@@ -1033,7 +1033,7 @@ RT3_NOINLINE void __fastcall Renderer_SetTexture(uint8_t* r, int, int32_t stage,
             F<uint8_t**>(r, 0x2593)[stage] = tex;
             return;
         }
-        void** vt = *(void***)F<void*>(r, 0x25df);
+        void** vt = rt3::Vtbl(F<void*>(r, 0x25df));
         void* h = Texture_TargetForFrame(tex);
         ((int32_t(__stdcall*)(void*, uint32_t, void*))vt[0x3d])(F<void*>(r, 0x25df), (uint32_t)stage, h);
         ++F<int32_t>(r, 0x370d);
@@ -1043,7 +1043,7 @@ RT3_NOINLINE void __fastcall Renderer_SetTexture(uint8_t* r, int, int32_t stage,
     if (cur) {
         ++F<int32_t>(r, 0x370d);
         void* d = F<void*>(r, 0x25df);
-        ((int32_t(__stdcall*)(void*, uint32_t, void*))(*(void***)d)[0x3d])(d, (uint32_t)stage, nullptr);
+        ((int32_t(__stdcall*)(void*, uint32_t, void*))rt3::Vtbl(d)[0x3d])(d, (uint32_t)stage, nullptr);
     }
     F<uint8_t**>(r, 0x2593)[stage] = nullptr;
 }
@@ -1071,9 +1071,9 @@ void __fastcall Render_SetDefaultMaterial(uint8_t* r, int, uint8_t shiny) {
     for (int k = 0; k < 4; ++k) m[k] = 0x3f800000;
     for (int k = 4; k < 8; ++k) m[k] = 0x3dcccccd;
     void* d = Dev(r);
-    ((int32_t(__stdcall*)(void*, uint32_t, uint32_t))(*(void***)d)[0xc8 / 4])(d, 0x8b, 0xffafafaf);
+    ((int32_t(__stdcall*)(void*, uint32_t, uint32_t))rt3::Vtbl(d)[0xc8 / 4])(d, 0x8b, 0xffafafaf);
     d = Dev(r);
-    ((int32_t(__stdcall*)(void*, void*))(*(void***)d)[0xa8 / 4])(d, m);
+    ((int32_t(__stdcall*)(void*, void*))rt3::Vtbl(d)[0xa8 / 4])(d, m);
 }
 RT3_REPLACE(0x5457c0, Render_SetDefaultMaterial);
 
@@ -1089,7 +1089,7 @@ RT3_REPLACE(0x5458a0, Render_LockVb2);
 int32_t __fastcall Render_UnlockVb2(uint8_t* r) {
     g_ccd824--;
     void* vb = F<void*>(r, 0x265b);
-    return ((int32_t(__stdcall*)(void*))(*(void***)vb)[0x30 / 4])(vb);
+    return ((int32_t(__stdcall*)(void*))rt3::Vtbl(vb)[0x30 / 4])(vb);
 }
 RT3_REPLACE(0x5458d0, Render_UnlockVb2);
 
@@ -1100,7 +1100,7 @@ RT3_NOINLINE void* __fastcall Render_LockVbRange(uint8_t* r, int, int32_t first,
     uint8_t desc[0x18];
     void* vb = F<void*>(r, 0x2643);
     r[0x254e] = 1;
-    ((int32_t(__stdcall*)(void*, void*))(*(void***)vb)[0x34 / 4])(vb, desc);
+    ((int32_t(__stdcall*)(void*, void*))rt3::Vtbl(vb)[0x34 / 4])(vb, desc);
     g_ccd824++;
     uint32_t size = end ? (uint32_t)(end << 5) - (uint32_t)(first << 5) : (uint32_t)(0xffff - first) << 5;
     VbLock(F<void*>(r, 0x2643), (uint32_t)first << 5, size, r + 0x2657, 0x1800);
@@ -1213,7 +1213,7 @@ void __fastcall Render_DrawIndexed(uint8_t* r, int, int32_t indices, uint32_t mi
     if (tri < 1) return;
     F<int32_t>(r, 0x3711) += tri;
     void* d = Dev(r);
-    ((int32_t(__stdcall*)(void*, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t))(*(void***)d)[0x11c / 4])(
+    ((int32_t(__stdcall*)(void*, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t))rt3::Vtbl(d)[0x11c / 4])(
         d, 4, minIndex, vertices, 0, tri);
 }
 RT3_REPLACE(0x545c00, Render_DrawIndexed);
@@ -1233,12 +1233,12 @@ int32_t __fastcall Render_DrawPoints(uint8_t* r, int, int32_t first, int32_t end
         if (*F<int32_t*>(r, 0x2593)) {
             F<int32_t>(r, 0x370d)++;
             void* d = Dev(r);
-            ((int32_t(__stdcall*)(void*, uint32_t, void*))(*(void***)d)[0xf4 / 4])(d, 0, nullptr);
+            ((int32_t(__stdcall*)(void*, uint32_t, void*))rt3::Vtbl(d)[0xf4 / 4])(d, 0, nullptr);
         }
         *F<int32_t*>(r, 0x2593) = 0;
     }
     void* d = Dev(r);
-    ((int32_t(__stdcall*)(void*, uint32_t, uint32_t))(*(void***)d)[0xc8 / 4])(d, 0x9e, 0x3f800000);
+    ((int32_t(__stdcall*)(void*, uint32_t, uint32_t))rt3::Vtbl(d)[0xc8 / 4])(d, 0x9e, 0x3f800000);
     int32_t n = end - first;
     F<int32_t>(r, 0x3711) += n / 3;
     return DrawPrimitive(Dev(r), 1, first, n);
@@ -2115,14 +2115,14 @@ RT3_NOINLINE int32_t __fastcall Render_ValidateStates(uint8_t* r, int, const uin
     Render_PushStages(r, 0, states);
     uint32_t passes = 0;
     void* dev = F<void*>(r, 0x25df);
-    int32_t hr = ((int32_t(__stdcall*)(void*, uint32_t*))(*(void***)dev)[0x40])(dev, &passes);
+    int32_t hr = ((int32_t(__stdcall*)(void*, uint32_t*))rt3::Vtbl(dev)[0x40])(dev, &passes);
     int32_t ok = !hr && passes == 1;
     Render_PopStages(r, 0, 1);
     for (int32_t s = 0; s < F<int32_t>(r, 0x258f); ++s) {
         if (F<uint8_t**>(r, 0x2593)[s]) {
             ++F<int32_t>(r, 0x370d);
             void* d = F<void*>(r, 0x25df);
-            ((int32_t(__stdcall*)(void*, uint32_t, void*))(*(void***)d)[0x3d])(d, (uint32_t)s, nullptr);
+            ((int32_t(__stdcall*)(void*, uint32_t, void*))rt3::Vtbl(d)[0x3d])(d, (uint32_t)s, nullptr);
         }
         F<uint8_t**>(r, 0x2593)[s] = nullptr;
     }
@@ -3183,7 +3183,7 @@ uint8_t* __fastcall Render_Construct(uint8_t* r, int, int32_t, uint8_t fullScree
     }
     if (!g_ccd820) Sky_BuildSunTable(r);
     else memcpy(r + 0x840, (const void*)0xccbb68, 0x72c * 4);
-    if (Eng() && F<void*>(Eng(), 0x28)) ((void(__thiscall*)(void*))(*(void***)F<void*>(Eng(), 0x28))[0x1c / 4])(F<void*>(Eng(), 0x28));
+    if (Eng() && F<void*>(Eng(), 0x28)) ((void(__thiscall*)(void*))rt3::Vtbl(F<void*>(Eng(), 0x28))[0x1c / 4])(F<void*>(Eng(), 0x28));
     return r;
 }
 RT3_REPLACE(0x54bc10, Render_Construct);

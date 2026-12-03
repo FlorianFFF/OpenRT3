@@ -866,7 +866,7 @@ int32_t __fastcall MsgDialog_HandleEvent(uint8_t* d, int, uint32_t* msg) {
         if (mode == 5 || mode == 0xb) {
             uint8_t* view = g_62be68;
             if (view && g_engine && g_engine[0x114226])
-                ((void(__thiscall*)(uint8_t*))(*(void***)view)[7])(view);
+                ((void(__thiscall*)(uint8_t*))rt3::Vtbl(view)[7])(view);
         }
         if (!g_6cfeac) return 1;
         if (F<int32_t>(d, 0x80) == 5 || F<int32_t>(d, 0x80) == 0xb) g_d973e8 = ClockMs();
@@ -1325,7 +1325,7 @@ RT3_NOINLINE uint32_t __fastcall Dialog_RunMessage(const char* text, int32_t typ
     if (type == 5 || type == 0xb) {
         uint8_t* cam = g_62be68;
         uint8_t* eng = g_engine;
-        if (cam && eng && eng[0x114226]) ((void(__thiscall*)(uint8_t*))(*(void***)cam)[0x1c / 4])(cam);
+        if (cam && eng && eng[0x114226]) ((void(__thiscall*)(uint8_t*))rt3::Vtbl(cam)[0x1c / 4])(cam);
         Cursor_Set(g_cursorManager, 0, 0, 0, 0);
     }
     PauseLock_Push(hook::As<int32_t*>(g_app));

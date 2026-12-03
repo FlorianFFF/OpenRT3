@@ -131,8 +131,8 @@ int32_t __fastcall EditBox_HandleEvent(uint8_t* w, int, uint32_t* ev) {
     uint32_t id = F<uint16_t>(w, 4);
     switch (ev[0]) {
     case 6:
-        if (!((int32_t(__thiscall*)(uint8_t*))(*(void***)w)[0x30 / 4])(w)) break;
-        if (!((int32_t(__thiscall*)(uint8_t*, uint32_t, uint32_t, int32_t))(*(void***)w)[0x20 / 4])(w, ev[9], ev[10], 1)) break;
+        if (!((int32_t(__thiscall*)(uint8_t*))rt3::Vtbl(w)[0x30 / 4])(w)) break;
+        if (!((int32_t(__thiscall*)(uint8_t*, uint32_t, uint32_t, int32_t))rt3::Vtbl(w)[0x20 / 4])(w, ev[9], ev[10], 1)) break;
         if (void(__fastcall * cb)(uint32_t, int, float, float) = F<void(__fastcall*)(uint32_t, int, float, float)>(w, 0x9a)) {
             uint8_t* win = F<uint8_t*>(w, 0x86);
             float y = (float)((double)*(float*)&ev[10] - ((double)F<float>(win, 9) + F<float>(w, 0xf)));

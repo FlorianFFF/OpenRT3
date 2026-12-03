@@ -973,7 +973,7 @@ RT3_NOINLINE void __cdecl Footprint_StampImpl(uint8_t* o, int32_t owner) {
     }
     ((uint8_t*)Engine_Renderer(hook::As<void*>(g_engine)))[0x374a] = 1;
     void* view = hook::As<void*>(g_62be68);
-    ((void(__fastcall*)(void*))(*(void***)view)[0])(view);
+    ((void(__fastcall*)(void*))rt3::Vtbl(view)[0])(view);
 }
 
 // 0x4156b0. Object in EAX, owner on the stack.
@@ -1451,7 +1451,7 @@ RT3_REPLACE(0x4168e0, Records_DeleteWithBuffers);
 // (+0x90, +0x8c, with their blocks) and the site globals 0x62ba58..0x62ba74.
 RT3_NOINLINE void __fastcall Sites_DestroyAll(Collection* c) {
     while (Collection_Count(c)) {
-        void** vt = *(void***)c;
+        void** vt = rt3::Vtbl(c);
         ((void(__thiscall*)(Collection*, uint32_t))vt[2])(c, Collection_IdAt(c, 0, 0, 0));
     }
     Collection_Clear(c);
@@ -2268,7 +2268,7 @@ RT3_NOINLINE void __fastcall BuildingTypes_RebuildPortsWarehouses(Collection* c)
             if (exact == -1) {
                 uint8_t tmp[0x1a8];
                 memcpy(tmp, Collection_Get(c, 0, any), 0x1a7);
-                exact = ((int32_t(__thiscall*)(Collection*, void*, int32_t, int32_t, int32_t))(*(void***)c)[1])(c, tmp, 0, 0, 0);
+                exact = ((int32_t(__thiscall*)(Collection*, void*, int32_t, int32_t, int32_t))rt3::Vtbl(c)[1])(c, tmp, 0, 0, 0);
             }
             uint8_t* src = (uint8_t*)Collection_Get(c, 0, any);
             uint8_t* dst = (uint8_t*)Collection_Get(c, 0, exact);

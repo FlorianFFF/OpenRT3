@@ -502,7 +502,7 @@ static inline void MarkWater(uint8_t* t, int32_t x, int32_t y, uint32_t keep2, u
     *rec = (uint16_t)w;
     Terrain_DecCellCount(t, 0, x, y, 6);
     void* cam = hook::As<void*>(g_62be68);
-    ((void(__thiscall*)(void*))(*(void***)cam)[0])(cam);
+    ((void(__thiscall*)(void*))rt3::Vtbl(cam)[0])(cam);
 }
 
 static inline double D(uint32_t a) { return *(const double*)rt3::Rdata(a); }
@@ -1056,14 +1056,14 @@ RT3_NOINLINE uint32_t __fastcall Terrain_PaintVertex(uint8_t* r, int, int32_t x,
     F<uint8_t*>(r, 0x1655)[i] = v;
     F<uint8_t*>(r, 0x165d)[(F<int32_t>(r, 0x15dd) * y + x) * 3] &= 0xf8;
     void* cam = hook::As<void*>(g_62be68);
-    return ((uint32_t(__thiscall*)(void*))(*(void***)cam)[0])(cam);
+    return ((uint32_t(__thiscall*)(void*))rt3::Vtbl(cam)[0])(cam);
 }
 RT3_REPLACE(0x448d40, Terrain_PaintVertex);
 
 RT3_NOINLINE void __fastcall Grid_MarkCell(uint8_t* g, int, int32_t x, int32_t y) {
     *Cell165d(g, x, y) |= 0x10;
     void* o = hook::As<void*>(g_62be68);
-    ((void(__thiscall*)(void*))(*(void***)o)[0])(o);
+    ((void(__thiscall*)(void*))rt3::Vtbl(o)[0])(o);
 }
 RT3_REPLACE(0x448d90, Grid_MarkCell);
 
@@ -1072,7 +1072,7 @@ RT3_REPLACE(0x448d90, Grid_MarkCell);
 RT3_NOINLINE void __fastcall Map_ClearCellFlag10(uint8_t* m, int, int32_t x, int32_t y) {
     (F<uint8_t*>(m, 0x165d) + (F<int32_t>(m, 0x15dd) * y + x) * 3)[2] &= 0xef;
     uint8_t* c = g_62be68;
-    ((void(__fastcall*)(uint8_t*))(*(void***)c)[0])(c);
+    ((void(__fastcall*)(uint8_t*))rt3::Vtbl(c)[0])(c);
 }
 RT3_REPLACE(0x448dc0, Map_ClearCellFlag10);
 
@@ -2369,7 +2369,7 @@ RT3_NOINLINE void __fastcall Map_CellsChangedImpl(uint8_t* m, int, int32_t x0, i
     Terrain_RefreshPointGrids(m, 0, x0, y0, x1, y1);
     Terrain_RefreshQuads(m, 0, x0, y0, x1, y1);
     uint8_t* view = g_62be68;
-    ((void(__fastcall*)(uint8_t*))(*(void***)view)[0])(view);
+    ((void(__fastcall*)(uint8_t*))rt3::Vtbl(view)[0])(view);
     if (g_cities) Objs_DropInRect(g_cities, 0, x0 - 1, y0 - 1, x1 + 1, y1 + 1);
     if (g_6ada80) Objs_DropAllInRect(g_6ada80, 0, x0 - 1, y0 - 1, x1 + 1, y1 + 1);
     Tracks_RefreshArea(x0 - 1, y0 - 1, x1, y1);
@@ -2560,7 +2560,7 @@ RT3_NOINLINE void __fastcall Map_FloodCell(uint8_t* m, int, int32_t x, int32_t y
     CellByte(m, 0x1665, x, y) = 1;
     Terrain_DecCellCount(m, 0, x, y, 6);
     uint8_t* cam = g_62be68;
-    ((void(__thiscall*)(void*))(*(void***)cam)[0])(cam);
+    ((void(__thiscall*)(void*))rt3::Vtbl(cam)[0])(cam);
     ShadeByte(m, x, y) = 0xc4;
     Map_MarkNearKind245(m, 0, x - 1, y - 1, x + 1, y + 1);
 }
@@ -2994,7 +2994,7 @@ RT3_NOINLINE void __fastcall Map_RebuildCoast(uint8_t* m, int, int32_t x0, int32
     Terrain_PasteTexture((uint8_t*)Engine_Get1C(g_engine), 0, px0, py0, px1, py1);
     if (extracted) Terrain_CommitTexture((uint8_t*)Engine_Get1C(g_engine), 0, 0);
     void* cam = hook::As<void*>(g_62be68);
-    ((void(__thiscall*)(void*))(*(void***)cam)[0])(cam);
+    ((void(__thiscall*)(void*))rt3::Vtbl(cam)[0])(cam);
     Map_ReclassifySites(m);
     Territories_Recount(g_territories);
     crt::free(flat);
@@ -3812,7 +3812,7 @@ RT3_NOINLINE void __stdcall Buildings_UpdateFor(int32_t cargo) {
     for (int32_t i = 0; i < Collection_Count(g_buildings); ++i) {
         Collection* c = g_buildings;
         uint8_t* b = (uint8_t*)Collection_Get(c, 0, Collection_IdAt(c, 0, i, 0));
-        void** vt = *(void***)b;
+        void** vt = rt3::Vtbl(b);
         bool active = cargo == -1;
         if (!active && cargo) {
             uint8_t* ind = ((uint8_t*(__thiscall*)(void*))vt[0x80 / 4])(b);

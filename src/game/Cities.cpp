@@ -73,7 +73,7 @@ static int32_t LoadSceneObjects(Collection* t, Stream s, int32_t recordSize, int
         uint8_t tmp[0x400];
         ctor(tmp);
         F<uint32_t>(r, 0) = F<uint32_t>(tmp, 0);
-        n += ((int32_t(__thiscall*)(uint8_t*, Stream))(*(void***)tmp)[0x40 / 4])(r, s);
+        n += ((int32_t(__thiscall*)(uint8_t*, Stream))rt3::Vtbl(tmp)[0x40 / 4])(r, s);
         dtor(tmp);
     }
     return StreamSkip4(s, t2, 0, 0) + n;
@@ -235,7 +235,7 @@ static inline void Obj_Entry41fac0(void* o, int32_t i, char* name, void* out) {
     Obj_Entry37f(o, 0, i, name, (int32_t*)(out));
 }
 
-static inline void* Virtual80(void* o) { return ((void*(__thiscall*)(void*))(*(void***)o)[0x80 / 4])(o); }
+static inline void* Virtual80(void* o) { return ((void*(__thiscall*)(void*))rt3::Vtbl(o)[0x80 / 4])(o); }
 
 // Whether record r (used, or type +0x23e with +0x242 > 0) has an entry
 // named `name` (first letter `first`) among its +0x37f entries.
@@ -423,7 +423,7 @@ RT3_NOINLINE void __fastcall Obj_SumBuildingWeights(void* o) {
     for (uint32_t id = F<uint16_t>(o, 0x383); id; ) {
         uint8_t* b = (uint8_t*)Collection_Get(g_buildings, 0, id);
         id = F<uint16_t>(b, 0x270);
-        uint8_t* t = ((uint8_t*(__thiscall*)(void*))(*(void***)b)[0x80 / 4])(b);
+        uint8_t* t = ((uint8_t*(__thiscall*)(void*))rt3::Vtbl(b)[0x80 / 4])(b);
         switch (F<uint8_t>(t, 0x32)) {
         case 0: {
             double v = ((double)F<int32_t>(Obj_Ref3cc(b), 0x141) + D(0x5c8758)) / D(0x5c87e8);
@@ -492,11 +492,11 @@ RT3_NOINLINE uint32_t __fastcall Obj_SetNamedAmount(void* o, int, const char* na
             while ((*d++ = *s++) != 0) {}
             F<float>(rec, 0x1e) = amount;
             c = F<Collection*>(o, 0x37f);
-            ((void(__thiscall*)(void*, void*, int32_t, int32_t, int32_t))(*(void***)c)[1])(c, rec, 0, 0, 0);
+            ((void(__thiscall*)(void*, void*, int32_t, int32_t, int32_t))rt3::Vtbl(c)[1])(c, rec, 0, 0, 0);
         }
     } else if (amount <= zero) {
         c = F<Collection*>(o, 0x37f);
-        void** vt = *(void***)c;
+        void** vt = rt3::Vtbl(c);
         uint32_t id = Collection_IdAt(c, 0, i, 0);
         ((void(__thiscall*)(void*, uint32_t))vt[2])(F<Collection*>(o, 0x37f), id);
     } else {
@@ -531,10 +531,10 @@ int32_t __fastcall City_Tooltip(uint8_t* c, int, char* dst, int32_t n, uint32_t*
     }
     if (!b) {
         uint8_t* hover = F<uint8_t*>(g_world, 0x66a2);
-        if (hover && ((int32_t(__thiscall*)(uint8_t*))(*(void***)hover)[0x2c / 4])(hover)) b = F<uint8_t*>(g_world, 0x66a2);
+        if (hover && ((int32_t(__thiscall*)(uint8_t*))rt3::Vtbl(hover)[0x2c / 4])(hover)) b = F<uint8_t*>(g_world, 0x66a2);
     }
     bool opaque = false;
-    if (b && ((int32_t(__thiscall*)(uint8_t*))(*(void***)b)[0x70 / 4])(b) && Obj_BuildingStateActive(Obj_Ref2a8(b))) {
+    if (b && ((int32_t(__thiscall*)(uint8_t*))rt3::Vtbl(b)[0x70 / 4])(b) && Obj_BuildingStateActive(Obj_Ref2a8(b))) {
         const int32_t station = F<int32_t>(b, 0x2a8);
         nearStation = true;
         if (Obj_HasKey(Obj_Region(c), 0, (uint16_t)station)) {
@@ -761,7 +761,7 @@ RT3_NOINLINE void __fastcall Collection_SaveWithRecords5209(Collection* t, int, 
     StreamWriteU32(s, 0x520a);
     for (int32_t i = 0; i < Collection_Count(t); ++i) {
         void* r = Collection_Get(t, 0, Collection_IdAt(t, 0, i, 0));
-        ((void(__thiscall*)(void*, Stream))(*(void***)r)[0x44 / 4])(r, s);
+        ((void(__thiscall*)(void*, Stream))rt3::Vtbl(r)[0x44 / 4])(r, s);
     }
     StreamWriteU32(s, 0x520b);
 }
@@ -1078,7 +1078,7 @@ RT3_NOINLINE int32_t __fastcall Obj_CountBuildingsOfKind(void* o, int, int32_t k
     for (uint16_t id = F<uint16_t>(o, 0x383); id; ) {
         uint8_t* b = (uint8_t*)Collection_Get(g_buildings, 0, id);
         id = F<uint16_t>(b, 0x270);
-        void* st = ((void*(__thiscall*)(void*))(*(void***)b)[0x80 / 4])(b);
+        void* st = ((void*(__thiscall*)(void*))rt3::Vtbl(b)[0x80 / 4])(b);
         if (F<uint8_t>(st, 0x32) == kind) ++n;
     }
     return n;
@@ -1160,7 +1160,7 @@ RT3_NOINLINE int32_t __fastcall Owner_PickBuildingToSell(uint8_t* o, int, int32_
     for (uint32_t id = F<uint16_t>(o, 0x383); id;) {
         uint8_t* b = (uint8_t*)Collection_Get(blds, 0, id);
         id = F<uint16_t>(b, 0x270);
-        uint8_t* st = ((StateFn)(*(void***)b)[0x80 / 4])(b);
+        uint8_t* st = ((StateFn)rt3::Vtbl(b)[0x80 / 4])(b);
         if ((int32_t)st[0x32] != kind || F<uint32_t>(b, 0x276) != 0 || b[0x390]) continue;
         float score;
         if (kind == 2) {
@@ -1184,7 +1184,7 @@ RT3_NOINLINE int32_t __fastcall Owner_PickBuildingToSell(uint8_t* o, int, int32_
                 score = (float)((*(const double*)rt3::Rdata(0x5c9b10) - score) * r);
                 if (score < 1.0f) score = (float)SimRand(1, 5);
             }
-            uint8_t* st2 = ((StateFn)(*(void***)b)[0x80 / 4])(b);
+            uint8_t* st2 = ((StateFn)rt3::Vtbl(b)[0x80 / 4])(b);
             if (!F<int32_t>(st2, 0x790)) {
                 int32_t n = F<int32_t>(o, 0x28e);
                 if (n < 1) n = 1;
@@ -1207,7 +1207,7 @@ RT3_NOINLINE int32_t __fastcall Owner_PickBuildingToSell(uint8_t* o, int, int32_
         return value;
     }
     uint8_t* c = hook::As<uint8_t*>(g_buildings);
-    ((void(__thiscall*)(uint8_t*, int32_t))(*(void***)c)[2])(c, bestId);
+    ((void(__thiscall*)(uint8_t*, int32_t))rt3::Vtbl(c)[2])(c, bestId);
     return value;
 }
 RT3_REPLACE(0x422be0, Owner_PickBuildingToSell);

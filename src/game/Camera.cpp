@@ -448,7 +448,7 @@ static __declspec(noinline) float Camera_PitchForZoomMode(uint8_t* c, float zoom
         else
             pitch = FromBits(0x3fbc4303);
     }
-    ((void(__thiscall*)(void*))(*(void***)c)[0xc / 4])(c);
+    ((void(__thiscall*)(void*))rt3::Vtbl(c)[0xc / 4])(c);
     crt::sin(pitch);
     return pitch;
 }
@@ -1087,15 +1087,15 @@ RT3_NOINLINE int32_t __fastcall World_Frame(uint8_t* w) {
     uint8_t* const under = F<uint8_t*>(Engine_Renderer(hook::As<void*>(g_engine)), 0x366e);
     uint8_t* const lit = F<uint8_t*>(w, 0x66a2);
     if (under != lit && (moved || lit)) {
-        if (lit) ((void(__fastcall*)(uint8_t*))(*(void***)lit)[0x64 / 4])(lit);
+        if (lit) ((void(__fastcall*)(uint8_t*))rt3::Vtbl(lit)[0x64 / 4])(lit);
         F<uint8_t*>(w, 0x66a2) = nullptr;
         w[0x89] = 0;
-        if (under && ((int32_t(__fastcall*)(uint8_t*))(*(void***)under)[0x1c / 4])(under)) {
+        if (under && ((int32_t(__fastcall*)(uint8_t*))rt3::Vtbl(under)[0x1c / 4])(under)) {
             if (uint8_t* view = g_gameWindow) {
                 uint8_t* c = Widget_FindChild(view, 0, 0x7d6);
                 if (c && (c[0x6a] & 4)) {
                     F<uint8_t*>(w, 0x66a2) = under;
-                    ((void(__fastcall*)(uint8_t*))(*(void***)under)[0x60 / 4])(under);
+                    ((void(__fastcall*)(uint8_t*))rt3::Vtbl(under)[0x60 / 4])(under);
                     w[0x89] = 1;
                 }
             }
@@ -1271,7 +1271,7 @@ void __fastcall Camera_SetFullView(uint8_t* c, int, int32_t full) {
     F<int32_t>(g_engine, 0x114216) = full == 0;
     Camera_SetBounds(c, 0, 0, 0, 0x3f800000, full ? 0x3f800000 : 0x3f333333);
     void* cam = hook::As<void*>(g_62be68);
-    ((void(__thiscall*)(void*))(*(void***)cam)[0])(cam);
+    ((void(__thiscall*)(void*))rt3::Vtbl(cam)[0])(cam);
     g_62be68[0x65] = 1;
 }
 RT3_REPLACE(0x43a0a0, Camera_SetFullView);
@@ -1463,7 +1463,7 @@ int32_t __fastcall Camera_LoadWithBookmarks(uint8_t* c, int, Stream s) {
     uint8_t pad[0x14];
     r += StreamRead(s, pad, 0x14, 0, 1);
     Camera_SetBounds(c, 0, 0, 0, 0x3f800000, 0x3f333333);
-    ((void(__fastcall*)(uint8_t*))(*(void***)c)[0x10 / 4])(c);
+    ((void(__fastcall*)(uint8_t*))rt3::Vtbl(c)[0x10 / 4])(c);
     const uint64_t wrapBits = 0x401921fb60000000ull;
     double wrap;
     memcpy(&wrap, &wrapBits, 8);
@@ -1875,7 +1875,7 @@ RT3_NOINLINE void __fastcall Camera_Update(uint8_t* c) {
         float q = (float)((double)F<float>(c, 0x18) / (((double)F<float>(c, 0x14) - D(0x5c8628)) * D(0x5c85c8) + D(0x5c8770)));
         steps = (float)((Fl(0x5ca1a4) - (double)q) / Fl(0x5ca06c) * steps);
     }
-    if (!(steps < Fl(0x5c85b4)) || F<int32_t>(c, 0xa2)) ((void(__fastcall*)(uint8_t*))(*(void***)c)[0])(c);
+    if (!(steps < Fl(0x5c85b4)) || F<int32_t>(c, 0xa2)) ((void(__fastcall*)(uint8_t*))rt3::Vtbl(c)[0])(c);
     float limit;
     if (alt < Fl(0x5c9ac0)) limit = 30.0f;
     else if (alt < Fl(0x5ca06c)) limit = 80.0f;
@@ -1939,7 +1939,7 @@ RT3_NOINLINE void __fastcall Camera_SetAngles(uint8_t* c, int, uint32_t yaw, flo
         F<uint32_t>(c, 0x18) = zoom;
         if (FromBits(zoom) < D(0x5ca0d0)) F<uint32_t>(c, 0x18) = 0x42160000;
         else {
-            auto maxZoom = [&] { return ((int32_t(__fastcall*)(uint8_t*))(*(void***)c)[3])(c); };
+            auto maxZoom = [&] { return ((int32_t(__fastcall*)(uint8_t*))rt3::Vtbl(c)[3])(c); };
             float m = (float)maxZoom();
             if (F<float>(c, 0x18) > m) F<float>(c, 0x18) = (float)maxZoom();
         }
@@ -2099,7 +2099,7 @@ RT3_NOINLINE void __fastcall Camera_ResetView(uint8_t* c, int, uint32_t terrain,
     Camera_ApplyZoom_124(c);
     Camera_SetAngles(c, 0, 0x40490fdb, FromBits(0x3e4ccccd), 0x45000000);
     Camera_SetBounds(c, 0, 0, 0, 0x3f800000, 0x3f333333);
-    ((void(__fastcall*)(uint8_t*))(*(void***)c)[4])(c);
+    ((void(__fastcall*)(uint8_t*))rt3::Vtbl(c)[4])(c);
 }
 RT3_REPLACE(0x43cdf0, Camera_ResetView);
 
@@ -2566,7 +2566,7 @@ RT3_NOINLINE void __fastcall Camera_ApplyMomentum(uint8_t* c, int, float dt, int
     if (move) {
         uint8_t* follow = F<uint8_t*>(c, 0x60);
         if (follow) {
-            ((void(__fastcall*)(uint8_t*, int, float*, float*, float*))(*(void***)follow)[2])(follow, 0, &F<float>(c, 4), &F<float>(c, 8), &F<float>(c, 0xc));
+            ((void(__fastcall*)(uint8_t*, int, float*, float*, float*))rt3::Vtbl(follow)[2])(follow, 0, &F<float>(c, 4), &F<float>(c, 8), &F<float>(c, 0xc));
             Camera_ClampToMap(c, 0, 1);
         } else {
             Camera_ClampToMap(c, 0, 1);
@@ -2815,7 +2815,7 @@ RT3_NOINLINE void __fastcall Camera_Step(uint8_t* c, int, float dt, int32_t move
     } else {
         if (uint8_t* follow = F<uint8_t*>(c, 0x60)) {
             float fx, fy, fz;
-            ((void(__fastcall*)(uint8_t*, int, float*, float*, float*))(*(void***)follow)[2])(follow, 0, &fx, &fy, &fz);
+            ((void(__fastcall*)(uint8_t*, int, float*, float*, float*))rt3::Vtbl(follow)[2])(follow, 0, &fx, &fy, &fz);
             fy = (float)((double)fy + Fl(0x5c873c));
             if (crt::fabs((double)fx - F<float>(c, 4)) > D(0x5c85b8) || crt::fabs((double)fy - F<float>(c, 8)) > D(0x5c85b8) ||
                 crt::fabs((double)fz - F<float>(c, 0xc)) > D(0x5c85b8))

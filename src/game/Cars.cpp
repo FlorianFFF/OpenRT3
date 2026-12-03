@@ -66,7 +66,7 @@ static int32_t LoadSceneObjects(Collection* t, Stream s, int32_t recordSize, int
         uint8_t tmp[0x400];
         ctor(tmp);
         F<uint32_t>(r, 0) = F<uint32_t>(tmp, 0);
-        n += ((int32_t(__thiscall*)(uint8_t*, Stream))(*(void***)tmp)[0x40 / 4])(r, s);
+        n += ((int32_t(__thiscall*)(uint8_t*, Stream))rt3::Vtbl(tmp)[0x40 / 4])(r, s);
         dtor(tmp);
     }
     return StreamSkip4(s, t2, 0, 0) + n;
@@ -243,7 +243,7 @@ RT3_NOINLINE uint8_t* __fastcall Model_NextFrame(uint8_t* o);
 
 static inline void* RefNotMinus1(Collection* t, int32_t id) { return id != -1 ? Collection_Get(t, 0, id) : nullptr; }
 
-static inline void Virtual(void* o, uint32_t slot) { ((void(__thiscall*)(void*))(*(void***)o)[slot / 4])(o); }
+static inline void Virtual(void* o, uint32_t slot) { ((void(__thiscall*)(void*))rt3::Vtbl(o)[slot / 4])(o); }
 
 
 
@@ -533,7 +533,7 @@ RT3_REPLACE(0x41b910, Obj_Ref388Float10d);
 uint32_t __fastcall Obj_NodeVirtual5(void* o) {
     if (F<int32_t>(o, 0x356) == -1) return 0;
     void* n = Collection_Get(g_tracks, 0, F<uint32_t>(o, 0x356));
-    return ((uint32_t(__thiscall*)(void*))(*(void***)n)[0x14 / 4])(n);
+    return ((uint32_t(__thiscall*)(void*))rt3::Vtbl(n)[0x14 / 4])(n);
 }
 RT3_REPLACE(0x41b930, Obj_NodeVirtual5);
 
@@ -900,9 +900,9 @@ RT3_NOINLINE int32_t __fastcall Car_Advance(uint8_t* c, int, uint32_t dist, int3
     int32_t accum = 0;
     uint32_t x = 0, z = 0;
     const float len = F<float>(Collection_Get(g_carTypes, 0, F<uint32_t>(c, 0x388)), 0x10d);
-    if (((int32_t(__fastcall*)(uint8_t*))(*(void***)c)[0x14 / 4])(c)) {
+    if (((int32_t(__fastcall*)(uint8_t*))rt3::Vtbl(c)[0x14 / 4])(c)) {
         uint8_t* lead = (uint8_t*)Collection_Get(g_62ba84, 0, F<uint32_t>(c, 0x34e));
-        if (((int32_t(__fastcall*)(uint8_t*))(*(void***)lead)[0x14 / 4])(lead)) return 0;
+        if (((int32_t(__fastcall*)(uint8_t*))rt3::Vtbl(lead)[0x14 / 4])(lead)) return 0;
         uint8_t* n = (uint8_t*)Collection_Get(g_tracks, 0, F<uint32_t>(lead, 0x356));
         const uint32_t leadPos = F<uint32_t>(lead, 0x35e);
         const float leadLen = F<float>(Collection_Get(g_carTypes, 0, F<uint32_t>(lead, 0x388)), 0x10d);
@@ -910,7 +910,7 @@ RT3_NOINLINE int32_t __fastcall Car_Advance(uint8_t* c, int, uint32_t dist, int3
         const float d = (float)(((double)leadLen + len) / Fl(0x5c878c));
         piece = advance(n, 0, leadPos, *(const uint32_t*)&d, &x, &z, &pos, &dir, nullptr, nullptr, -1, -1, 1);
         if (piece == -1) return 0;
-        ((void(__fastcall*)(uint8_t*))(*(void***)c)[0xc / 4])(c);
+        ((void(__fastcall*)(uint8_t*))rt3::Vtbl(c)[0xc / 4])(c);
     } else {
         if (F<int32_t>(c, 0x356) != -1) {
             uint8_t* n = (uint8_t*)Collection_Get(g_tracks, 0, F<uint32_t>(c, 0x356));
@@ -1060,7 +1060,7 @@ int32_t __fastcall Car_Tooltip(uint8_t* o, int, char* dst, int32_t n, int32_t a,
             bool hidden = false;
             if (F<int32_t>(o, 0x356) != -1) {
                 uint8_t* piece = (uint8_t*)Collection_Get(g_tracks, 0, F<uint32_t>(o, 0x356));
-                hidden = ((int32_t(__thiscall*)(uint8_t*))(*(void***)piece)[5])(piece) != 0;
+                hidden = ((int32_t(__thiscall*)(uint8_t*))rt3::Vtbl(piece)[5])(piece) != 0;
             }
             if (!hidden && !hide) {
                 if (F<int32_t>(g_app, 0x22f) != 1 || F<int32_t>(t, 0x51) != Obj_Get21(g_world) || show) {
@@ -1198,7 +1198,7 @@ RT3_NOINLINE void __fastcall Collection_SaveWithRecords(Collection* t, int, Stre
     StreamWriteU32(s, 0x4a3a);
     for (int32_t i = 0; i < Collection_Count(t); ++i) {
         void* r = Collection_Get(t, 0, Collection_IdAt(t, 0, i, 0));
-        ((void(__thiscall*)(void*, Stream))(*(void***)r)[0x44 / 4])(r, s);
+        ((void(__thiscall*)(void*, Stream))rt3::Vtbl(r)[0x44 / 4])(r, s);
     }
     StreamWriteU32(s, 0x4a3b);
 }

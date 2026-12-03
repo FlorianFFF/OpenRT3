@@ -215,7 +215,7 @@ RT3_NOINLINE uint32_t __fastcall Widget_SetFlags(uint8_t* w, int, uint32_t mask,
 
 static inline uint8_t* Engine() { return g_engine; }
 
-static inline void Release(void* com) { ((uint32_t(__stdcall*)(void*))(*(void***)com)[2])(com); }
+static inline void Release(void* com) { ((uint32_t(__stdcall*)(void*))rt3::Vtbl(com)[2])(com); }
 
 static inline uint8_t* Input() { return g_input; }
 
@@ -230,11 +230,11 @@ static inline void RemoveImage(uint8_t* t, int32_t i) {
 static inline void* Dev(uint8_t* r) { return F<void*>(r, 0x25df); }
 
 static inline int32_t Clear(void* d, uint32_t flags, uint32_t colour, uint32_t z) {
-    return ((int32_t(__stdcall*)(void*, uint32_t, void*, uint32_t, uint32_t, uint32_t, uint32_t))(*(void***)d)[0x90 / 4])(
+    return ((int32_t(__stdcall*)(void*, uint32_t, void*, uint32_t, uint32_t, uint32_t, uint32_t))rt3::Vtbl(d)[0x90 / 4])(
         d, 0, nullptr, flags, colour, z, 0);
 }
 
-static inline void** Vt(void* p) { return *(void***)p; }
+static inline void** Vt(void* p) { return rt3::Vtbl(p); }
 
 static inline int32_t Release_139(void* p) { return ((int32_t(__stdcall*)(void*))Vt(p)[2])(p); }
 
@@ -502,8 +502,8 @@ RT3_REPLACE(0x540890, Button_OnPress);
 //   0x8d  add a hot key in the first free slot (then the default handling).
 // Everything else goes to Widget_HandleEvent.
 int32_t __fastcall Button_HandleEvent(uint8_t* w, int, uint32_t* ev) {
-    auto visible = [&] { return ((int32_t(__fastcall*)(uint8_t*))(*(void***)w)[0xc])(w); };
-    auto hit = [&] { return ((int32_t(__fastcall*)(uint8_t*, int, uint32_t, uint32_t, int32_t))(*(void***)w)[8])(w, 0, ev[9], ev[10], 1); };
+    auto visible = [&] { return ((int32_t(__fastcall*)(uint8_t*))rt3::Vtbl(w)[0xc])(w); };
+    auto hit = [&] { return ((int32_t(__fastcall*)(uint8_t*, int, uint32_t, uint32_t, int32_t))rt3::Vtbl(w)[8])(w, 0, ev[9], ev[10], 1); };
     auto hotKey = [&] {
         for (uint32_t off = 0xaa; off <= 0xb0; off += 2) {
             int16_t k = F<int16_t>(w, off);
@@ -798,13 +798,13 @@ RT3_NOINLINE int32_t __fastcall Texture_CreateTarget(uint8_t* t, int, int32_t w,
     F<int32_t>(t, 0xb) = w;
     F<int32_t>(t, 0xf) = h;
     t[0x93] = 1;
-    void** vt = *(void***)dev;
+    void** vt = rt3::Vtbl(dev);
     if (((int32_t(__stdcall*)(void*, int32_t, int32_t, int32_t, int32_t, int32_t, int32_t, void**))vt[0x50 / 4])(
             dev, w, h, 1, 1, fmt, 0, (void**)(t + 0xc0))) {
         F<void*>(t, 0xc0) = nullptr;
         return 0;
     }
-    if (((int32_t(__stdcall*)(void*, int32_t, int32_t, int32_t, int32_t, void**))(*(void***)dev)[0x68 / 4])(
+    if (((int32_t(__stdcall*)(void*, int32_t, int32_t, int32_t, int32_t, void**))rt3::Vtbl(dev)[0x68 / 4])(
             dev, w, h, depthFmt, 0, (void**)(t + 0xc8))) {
         Release(F<void*>(t, 0xc0));
         F<void*>(t, 0xc0) = nullptr;
@@ -812,7 +812,7 @@ RT3_NOINLINE int32_t __fastcall Texture_CreateTarget(uint8_t* t, int, int32_t w,
         return 0;
     }
     void* tex = F<void*>(t, 0xc0);
-    ((int32_t(__stdcall*)(void*, int32_t, void**))(*(void***)tex)[0x3c / 4])(tex, 0, (void**)(t + 0xc4));
+    ((int32_t(__stdcall*)(void*, int32_t, void**))rt3::Vtbl(tex)[0x3c / 4])(tex, 0, (void**)(t + 0xc4));
     Release(F<void*>(t, 0xc4));
     F<int32_t>(t, 7) = F<int32_t>(Engine(), 0x114222);
     t[5] = 0;
@@ -828,7 +828,7 @@ void __fastcall Texture_BindTarget(uint8_t* t, int, void* dev) {
     if (!depth) return;
     void* surf = F<void*>(t, 0xc4);
     if (!surf) return;
-    ((int32_t(__stdcall*)(void*, void*, void*))(*(void***)dev)[0x7c / 4])(dev, surf, depth);
+    ((int32_t(__stdcall*)(void*, void*, void*))rt3::Vtbl(dev)[0x7c / 4])(dev, surf, depth);
 }
 RT3_REPLACE(0x5418f0, Texture_BindTarget);
 
@@ -1621,7 +1621,7 @@ RT3_NOINLINE int32_t __fastcall Texture_Upload(uint8_t* t, int, void* dev, uint8
     F<uint32_t>(t, 0xd4) = F<uint32_t>((uint8_t*)Engine_Renderer(Engine()), 5);
     void** tex = &F<void*>(t, 0xc0);
     if (!*tex || !force)
-        ((int32_t(__stdcall*)(void*, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, void**))(*(void***)dev)[0x14])(
+        ((int32_t(__stdcall*)(void*, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, void**))rt3::Vtbl(dev)[0x14])(
             dev, F<uint32_t>(img, 8), F<uint32_t>(img, 0xc), (uint32_t)levels, 0, format, 1, tex);
     if (!*tex) return 2;
     int32_t w = F<int32_t>(img, 8), h = F<int32_t>(img, 0xc);
@@ -1639,12 +1639,12 @@ RT3_NOINLINE int32_t __fastcall Texture_Upload(uint8_t* t, int, void* dev, uint8
         h >>= 1;
         w >>= 1;
         void* surf;
-        if (((int32_t(__stdcall*)(void*, uint32_t, void**))(*(void***)*tex)[0xf])(*tex, (uint32_t)k, &surf)) Fatal_Exit((const char*)rt3::Rdata(0x5dd900));
+        if (((int32_t(__stdcall*)(void*, uint32_t, void**))rt3::Vtbl(*tex)[0xf])(*tex, (uint32_t)k, &surf)) Fatal_Exit((const char*)rt3::Rdata(0x5dd900));
         struct { int32_t pitch; void* bits; } lr;
-        ((int32_t(__stdcall*)(void*, void*, const void*, uint32_t))(*(void***)surf)[9])(surf, &lr, nullptr, 0);
+        ((int32_t(__stdcall*)(void*, void*, const void*, uint32_t))rt3::Vtbl(surf)[9])(surf, &lr, nullptr, 0);
         uint8_t* src = F<uint8_t*>(F<uint8_t*>(t, 0xa0 + i * 4), 0x22);
         memcpy(lr.bits, src, F<uint32_t>(F<uint8_t*>(t, 0xa0 + i * 4), 4));
-        ((int32_t(__stdcall*)(void*))(*(void***)surf)[0xa])(surf);
+        ((int32_t(__stdcall*)(void*))rt3::Vtbl(surf)[0xa])(surf);
         Release(surf);
     }
     for (int32_t j = 0; j < t[4]; ++j) {
@@ -1746,7 +1746,7 @@ RT3_NOINLINE void __fastcall Mouse_Acquire(uint8_t* m) {
     if (m[8]) return;
     void* dev = F<void*>(m, 4);
     m[8] = 1;
-    ((int32_t(__stdcall*)(void*))(*(void***)dev)[0x1c / 4])(dev);
+    ((int32_t(__stdcall*)(void*))rt3::Vtbl(dev)[0x1c / 4])(dev);
     if (!Input()) return;
     F<float>(m, 9) = F<float>(Input(), 0xa94);
     if (!Input()) return;
@@ -1760,7 +1760,7 @@ RT3_NOINLINE void __fastcall Mouse_Unacquire(uint8_t* m) {
     if (!m[8]) return;
     void* dev = F<void*>(m, 4);
     m[8] = 0;
-    ((int32_t(__stdcall*)(void*))(*(void***)dev)[0x20 / 4])(dev);
+    ((int32_t(__stdcall*)(void*))rt3::Vtbl(dev)[0x20 / 4])(dev);
     uint8_t* e = Engine();
     const int32_t* mode = (const int32_t*)(F<uint8_t*>(e, 0x34) + F<int32_t>(e, 0x11421e) * 0x15);
     int32_t x = (int32_t)((double)mode[0] * F<float>(m, 9));
@@ -1805,7 +1805,7 @@ void __fastcall Mouse_Poll(uint8_t* m) {
         int32_t pad;
     } st = {};
     void* dev = F<void*>(m, 4);
-    if (((int32_t(__stdcall*)(void*, uint32_t, void*))(*(void***)dev)[9])(dev, 0x14, &st)) {
+    if (((int32_t(__stdcall*)(void*, uint32_t, void*))rt3::Vtbl(dev)[9])(dev, 0x14, &st)) {
         m[8] = 0;
         Mouse_Acquire(m);
         return;

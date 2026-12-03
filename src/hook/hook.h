@@ -89,8 +89,20 @@ inline uint32_t ExeOf(const void* p) {
     return d < kRdataSize ? kRdataStart + d : (uint32_t)(uintptr_t)p;
 }
 inline const void* Rdata(uint32_t a) {
+#ifdef RT3_DIFFTESTS
+    // The difftests (build.bat, test DLL only) compare the rewrite's logic with the original's
+    // and patch vtables and import slots in the image for their stubs: there the rewrite reads
+    // the image, as the original does. The game checks run on the copy.
+    return (const void*)(uintptr_t)a;
+#else
     return a - kRdataStart < kRdataSize ? (const void*)(g_rt3Rdata + (a - kRdataStart)) : (const void*)(uintptr_t)a;
+#endif
 }
+// The vtable of object o, read from the copy: objects keep the exe address of
+// their vtable (it is their type, and saved games hold it), and a virtual call
+// takes the entry from the copy. A COM object's table lies outside the image and
+// is used as it is.
+inline void** Vtbl(const void* o) { return (void**)Rdata(*(const uint32_t*)o); }
 }  // namespace rt3
 
 // thiscall methods are reimplemented as __fastcall(this, edx_unused, args...).

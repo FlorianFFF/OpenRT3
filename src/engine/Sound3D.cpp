@@ -251,7 +251,7 @@ static void StorePoint(uint8_t* g, uint8_t* t, uint8_t* blk, uint8_t* cell, int3
 // Terrain vtable slot 1: point k of kind `kind` in cell (x, z) -> (px, pz).
 // Returns 0 without setting them for a hidden tree spot (Map_TreeSpot).
 static inline int32_t PointPos(uint8_t* t, int32_t x, int32_t z, int32_t k, int32_t kind, float* px, float* pz) {
-    return ((int32_t(__thiscall*)(void*, int32_t, int32_t, int32_t, int32_t, float*, float*, int32_t, int32_t))(*(void***)t)[1])(
+    return ((int32_t(__thiscall*)(void*, int32_t, int32_t, int32_t, int32_t, float*, float*, int32_t, int32_t))rt3::Vtbl(t)[1])(
         t, x, z, k, kind, px, pz, 0, 0);
 }
 
@@ -303,9 +303,9 @@ int32_t Count_RecordsOfClass(Collection* c, uint8_t cls) {
     for (int32_t i = 0; i < Collection_Count(c); ++i) {
         if (Obj_Flag3d4(Collection_Get(c, 0, Collection_IdAt(c, 0, (uint32_t)i, 0))) != 1) continue;
         uint8_t* r = (uint8_t*)Collection_Get(c, 0, Collection_IdAt(c, 0, (uint32_t)i, 0));
-        if (!((int32_t(__fastcall*)(uint8_t*))(*(void***)r)[0x70 / 4])(r)) continue;
+        if (!((int32_t(__fastcall*)(uint8_t*))rt3::Vtbl(r)[0x70 / 4])(r)) continue;
         uint8_t* b = (uint8_t*)Obj_Building(Obj_Ref2a8(Collection_Get(c, 0, Collection_IdAt(c, 0, (uint32_t)i, 0))));
-        if (((uint8_t*(__fastcall*)(uint8_t*))(*(void***)b)[0x80 / 4])(b)[0x8c] == cls) ++n;
+        if (((uint8_t*(__fastcall*)(uint8_t*))rt3::Vtbl(b)[0x80 / 4])(b)[0x8c] == cls) ++n;
     }
     return n;
 }
@@ -756,7 +756,7 @@ int32_t __fastcall Sound3D_Open(uint8_t* s, int, const char* name) {
         Sound_Open3DProvider(s);
     }
     if (Sound_OpenPreferredProvider(s) != 1) return 0;
-    ((void(__thiscall*)(void*, uint32_t))(*(void***)s)[0])(s, 0);
+    ((void(__thiscall*)(void*, uint32_t))rt3::Vtbl(s)[0])(s, 0);
     if (!F<int32_t>(s, 0x54)) {
         imp::AIL_close_3D_provider(*F<uint32_t*>(s, 0x28));
         F<void*>(s, 0x28) = nullptr;
@@ -936,7 +936,7 @@ RT3_NOINLINE void __fastcall Sound3D_Close(uint8_t* s) {
         F<void*>(s, 0x2c) = nullptr;
     }
     Hash_Destroy((HashMap*)(s + 0x14));
-    ((void(__thiscall*)(void*))(*(void***)s)[1])(s);
+    ((void(__thiscall*)(void*))rt3::Vtbl(s)[1])(s);
     Hash_Destroy(F<HashMap*>(s, 0x10));
     crt::free(F<void*>(F<uint8_t*>(s, 0xc), 4));
     if (NodePool* p = F<NodePool*>(s, 0xc)) {
@@ -1263,7 +1263,7 @@ int32_t __fastcall Sound2D_Open(uint8_t* s) {
     F<void*>(s, 0x2c) = drv;
     if (!drv) return 0;
     Hash_Init((HashMap*)(s + 0xc), 0, 0x11, 0x40);
-    ((void(__thiscall*)(void*, uint32_t))(*(void***)s)[0])(s, F<uint32_t>(s, 0x28));
+    ((void(__thiscall*)(void*, uint32_t))rt3::Vtbl(s)[0])(s, F<uint32_t>(s, 0x28));
     return 1;
 }
 RT3_REPLACE(0x56a770, Sound2D_Open);
@@ -1503,7 +1503,7 @@ void __fastcall Sound2D_Close(uint8_t* s) {
     if (!F<void*>(s, 0x2c)) return;
     Sound2D_StopAll(s);
     Hash_Destroy((HashMap*)(s + 0xc));
-    ((void(__thiscall*)(void*))(*(void***)s)[1])(s);
+    ((void(__thiscall*)(void*))rt3::Vtbl(s)[1])(s);
     F<void*>(s, 0x2c) = nullptr;
 }
 RT3_REPLACE(0x56aeb0, Sound2D_Close);
@@ -1526,7 +1526,7 @@ void __fastcall Sound2D_Destruct(uint8_t* s) {
     if (F<void*>(s, 0x2c)) {
         Sound2D_StopAll(s);
         Hash_Destroy((HashMap*)(s + 0xc));
-        ((void(__thiscall*)(void*))(*(void***)s)[1])(s);
+        ((void(__thiscall*)(void*))rt3::Vtbl(s)[1])(s);
         F<void*>(s, 0x2c) = nullptr;
     }
     Hash_DestroyThunk((HashMap*)(s + 0xc));
@@ -1686,7 +1686,7 @@ void __fastcall Grid_AddPoint(uint8_t* g, int, uint8_t* t, int32_t x, int32_t z,
         for (int k = 0; k < 0x8a; ++k) blk[k] = 0;
         Block_HeightRange(g, 0, bx, bz, t);
         int32_t x0 = F<int32_t>(g, 0) + bx * 4, z0 = F<int32_t>(g, 4) + bz * 4;
-        ((void(__thiscall*)(void*, int32_t, int32_t, int32_t, int32_t))(*(void***)t)[0])(t, x0, z0, x0 + 3, z0 + 3);
+        ((void(__thiscall*)(void*, int32_t, int32_t, int32_t, int32_t))rt3::Vtbl(t)[0])(t, x0, z0, x0 + 3, z0 + 3);
     }
     uint8_t* blk = *slot;
     uint8_t* cell = blk + 0xa + (z % 4 + (x % 4) * 4) * 8;

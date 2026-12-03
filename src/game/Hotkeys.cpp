@@ -46,7 +46,7 @@ static int32_t LoadSceneObjects(Collection* t, Stream s, int32_t recordSize, int
         uint8_t tmp[0x400];
         ctor(tmp);
         F<uint32_t>(r, 0) = F<uint32_t>(tmp, 0);
-        n += ((int32_t(__thiscall*)(uint8_t*, Stream))(*(void***)tmp)[0x40 / 4])(r, s);
+        n += ((int32_t(__thiscall*)(uint8_t*, Stream))rt3::Vtbl(tmp)[0x40 / 4])(r, s);
         dtor(tmp);
     }
     return StreamSkip4(s, t2, 0, 0) + n;
@@ -357,7 +357,7 @@ static void SaveWithRecords(Collection* t, Stream s, int32_t recordSize, uint32_
     StreamWriteU32(s, tag + 1);
     for (int32_t i = 0; i < Collection_Count(t); ++i) {
         void* r = Collection_Get(t, 0, Collection_IdAt(t, 0, i, 0));
-        ((void(__thiscall*)(void*, Stream))(*(void***)r)[0x44 / 4])(r, s);
+        ((void(__thiscall*)(void*, Stream))rt3::Vtbl(r)[0x44 / 4])(r, s);
     }
     StreamWriteU32(s, tag + 2);
 }
@@ -367,9 +367,9 @@ static inline uint8_t* PartObj(uint8_t* o, int32_t i) { return F<uint8_t*>(o, 0x
 
 static inline uint8_t PartFlag(uint8_t* o, int32_t i) { return o[0x276 + i * 5]; }
 
-static inline void Show(uint8_t* p) { ((void(__thiscall*)(void*))(*(void***)p)[0xc / 4])(p); }
+static inline void Show(uint8_t* p) { ((void(__thiscall*)(void*))rt3::Vtbl(p)[0xc / 4])(p); }
 
-static inline void Hide(uint8_t* p) { ((void(__thiscall*)(void*))(*(void***)p)[0x10 / 4])(p); }
+static inline void Hide(uint8_t* p) { ((void(__thiscall*)(void*))rt3::Vtbl(p)[0x10 / 4])(p); }
 
 // Fog end at the object's cell (Obj_CellX / Obj_CellY truncated).
 static int32_t ObjFogEnd(void* o) {
@@ -581,14 +581,14 @@ RT3_NOINLINE int32_t __fastcall Car_Load(uint8_t* c, int, int32_t s, char* texSe
                 if (!pass)
                     ++count;
                 else
-                    total += ((int32_t(__thiscall*)(uint8_t*, int32_t))(*(void***)o)[0x12])(o, s);
+                    total += ((int32_t(__thiscall*)(uint8_t*, int32_t))rt3::Vtbl(o)[0x12])(o, s);
                 if (!F<PtrList*>(o, 0x75)) continue;
                 PtrList_Rewind(F<PtrList*>(o, 0x75));
                 for (uint8_t* a = (uint8_t*)PtrList_Next(F<PtrList*>(o, 0x75)); a; a = (uint8_t*)PtrList_Next(F<PtrList*>(o, 0x75))) {
                     if (!pass)
                         ++count;
                     else
-                        ((int32_t(__thiscall*)(uint8_t*, int32_t))(*(void***)a)[0x12])(a, s);
+                        ((int32_t(__thiscall*)(uint8_t*, int32_t))rt3::Vtbl(a)[0x12])(a, s);
                 }
             }
             if (!pass) {
@@ -1624,7 +1624,7 @@ RT3_NOINLINE void __fastcall EngineTypes_Load(Collection* t) {
                 break;
             }
             if (!g_world || !IsMultiplayer() || !special) {
-                uint32_t id = ((uint32_t(__fastcall*)(Collection*, int, void*, int32_t, int32_t, int32_t))(*(void***)t)[1])(t, 0, r, 0, 0, 0);
+                uint32_t id = ((uint32_t(__fastcall*)(Collection*, int, void*, int32_t, int32_t, int32_t))rt3::Vtbl(t)[1])(t, 0, r, 0, 0, 0);
                 Collection_Get(t, 0, id);
                 if (id <= 100) {
                     char text[0x110];

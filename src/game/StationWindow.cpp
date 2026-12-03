@@ -539,7 +539,7 @@ RT3_NOINLINE void StationDialog_UpdateButtons() {
     if (!Collection_IsValid(g_stations, 0, sel)) return;
     uint8_t* st = (uint8_t*)Collection_Get(g_stations, 0, F<uint32_t>(g_gameWindow, 0x90));
     uint8_t* b = (uint8_t*)Obj_Building(st);
-    uint8_t kind = ((uint8_t*(__fastcall*)(uint8_t*))(*(void***)b)[0x80 / 4])(b)[0x8c];
+    uint8_t kind = ((uint8_t*(__fastcall*)(uint8_t*))rt3::Vtbl(b)[0x80 / 4])(b)[0x8c];
     uint32_t t1 = kind != 1 ? 0x87 : 0x65, t0 = kind != 0 ? 0x87 : 0x65;
     Window_SendEvent5(g_stationWindow, 0, t1, 0xb3bc, 3, 0, 0);
     Window_SendEvent5(g_stationWindow, 0, t1, 0xb3bf, 3, 0, 0);
@@ -984,7 +984,7 @@ RT3_NOINLINE void __fastcall Buildings_SelectNext(int32_t dir) {
         int32_t mode = F<int32_t>(g_app, 0x315);
         Camera_FollowObject((uint8_t*)Obj_Building(o), mode);
         uint8_t* b = (uint8_t*)Obj_Building(o);
-        ((void(__fastcall*)(uint8_t*))(*(void***)b)[0x17])(b);
+        ((void(__fastcall*)(uint8_t*))rt3::Vtbl(b)[0x17])(b);
         return;
     }
 }
@@ -1191,7 +1191,7 @@ void __fastcall StationDetail_DrawCb(int32_t id, int, float x, float y, float w,
     }
     auto kind = [&]() {
         uint8_t* b = (uint8_t*)Obj_Building(st);
-        return ((uint8_t*(__thiscall*)(uint8_t*))(*(void***)b)[0x80 / 4])(b)[0x8c];
+        return ((uint8_t*(__thiscall*)(uint8_t*))rt3::Vtbl(b)[0x80 / 4])(b)[0x8c];
     };
     if (kind() == 3 || kind() == 4) {
         PendingRows_Clear();
@@ -1274,7 +1274,7 @@ void __fastcall Station_DrawSummary(int32_t, uint32_t id, float x, float y, int3
     for (; bit < 6; ++bit)
         if (mask & 1u << bit) break;
     uint8_t* b = (uint8_t*)Obj_Building(st);
-    uint8_t* rec = ((uint8_t*(__fastcall*)(uint8_t*))(*(void***)b)[0x80 / 4])(b);
+    uint8_t* rec = ((uint8_t*(__fastcall*)(uint8_t*))rt3::Vtbl(b)[0x80 / 4])(b);
     int32_t n = 2 - rec[0x8c];
     double shift = (double)n * D(0x5caad0);
     double dx = (double)x;
@@ -1554,7 +1554,7 @@ RT3_NOINLINE void __fastcall InfoWindow_ClearHighlights(uint8_t* w) {
         int32_t id = F<int32_t>(w, sl[0]);
         if (id != -1) {
             uint8_t* t = hook::Global<uint8_t*>(sl[1]);
-            ((void(__thiscall*)(uint8_t*, int32_t))(*(void***)t)[2])(t, id);
+            ((void(__thiscall*)(uint8_t*, int32_t))rt3::Vtbl(t)[2])(t, id);
         }
         F<int32_t>(w, sl[0]) = -1;
     }
@@ -1669,7 +1669,7 @@ RT3_NOINLINE int32_t __fastcall BuildingDialog_CheckSpot(uint8_t* dlg, int, floa
     }
     uint8_t* o = (uint8_t*)Collection_Get(g_buildings, 0, F<uint32_t>(dlg, 0x7c));
     uint8_t* ref = (uint8_t*)Obj_Ref3cc(o);
-    int32_t side = ((int32_t(__fastcall*)(uint8_t*))(*(void***)o)[0x1c])(o);
+    int32_t side = ((int32_t(__fastcall*)(uint8_t*))rt3::Vtbl(o)[0x1c])(o);
     int32_t onTrack = 0, trackId = 0;
     if (side && ((uint8_t*)Obj_Ref2a8(o))[0x46a]) {
         onTrack = 1;
@@ -1973,10 +1973,10 @@ RT3_NOINLINE int32_t __fastcall BuildingDialog_TrackMouse(uint8_t* dlg, int, uin
     if (g_6d171c) return 1;
     ((uint8_t*)Engine_Renderer(hook::As<void*>(g_engine)))[0x3748] = 1;
     int32_t ret = 1;
-    auto vcall = [](Collection* c, int slot, uint32_t id) { ((void(__fastcall*)(Collection*, int, uint32_t))(*(void***)c)[slot])(c, 0, id); };
+    auto vcall = [](Collection* c, int slot, uint32_t id) { ((void(__fastcall*)(Collection*, int, uint32_t))rt3::Vtbl(c)[slot])(c, 0, id); };
     auto obj = [](uint32_t coll, uint32_t id) { return (uint8_t*)Collection_Get(hook::Global<Collection*>(coll), 0, id); };
-    auto v0 = [](uint8_t* o, int slot) { return ((int32_t(__fastcall*)(uint8_t*))(*(void***)o)[slot])(o); };
-    auto moveTo = [](uint8_t* o, float x, float y) { ((void(__fastcall*)(uint8_t*, int, float, float, int32_t))(*(void***)o)[0x14])(o, 0, x, y, 0); };
+    auto v0 = [](uint8_t* o, int slot) { return ((int32_t(__fastcall*)(uint8_t*))rt3::Vtbl(o)[slot])(o); };
+    auto moveTo = [](uint8_t* o, float x, float y) { ((void(__fastcall*)(uint8_t*, int, float, float, int32_t))rt3::Vtbl(o)[0x14])(o, 0, x, y, 0); };
     if (F<int32_t>(dlg, 0x80) != -1 && F<int32_t>(dlg, 0x8c) != -0x12) {
         vcall(g_6ada80, 2, F<uint32_t>(dlg, 0x80));
         F<int32_t>(dlg, 0x80) = -1;
@@ -2055,7 +2055,7 @@ RT3_NOINLINE int32_t __fastcall BuildingDialog_TrackMouse(uint8_t* dlg, int, uin
                     int32_t owner = Obj_Get21(hook::As<void*>(g_world));
                     F<uint32_t>(dlg, 0x7c) = Buildings_Add(g_buildings, 0, bt, x, y, 0, owner, 0);
                     uint8_t* o = obj(0x62b26c, F<uint32_t>(dlg, 0x7c));
-                    ((void(__fastcall*)(uint8_t*, int, int32_t, int32_t, int32_t))(*(void***)o)[0x16])(o, 0, 0, 0xff, 0);
+                    ((void(__fastcall*)(uint8_t*, int, int32_t, int32_t, int32_t))rt3::Vtbl(o)[0x16])(o, 0, 0, 0xff, 0);
                     Placement_SetRotation(dlg, 0, g_6d172c, 0);
                     RunDebugValidation();
                 } else {

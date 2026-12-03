@@ -957,7 +957,7 @@ void __fastcall DevMenu_Command(HMENU* m, int, uint32_t cmd) {
     } else if (cmd == 0x9e21) {
         // A new player, numbered after the existing ones.
         Collection* players = g_players;
-        const uint32_t id = ((uint32_t(__thiscall*)(Collection*, int32_t, int32_t, int32_t, int32_t))(*(void***)players)[1])(players, 0, 0, 0, 0);
+        const uint32_t id = ((uint32_t(__thiscall*)(Collection*, int32_t, int32_t, int32_t, int32_t))rt3::Vtbl(players)[1])(players, 0, 0, 0, 0);
         uint8_t* p = (uint8_t*)Collection_Get(g_players, 0, id);
         const int32_t n = Collection_Count(g_players) - 1;
         char num[0x100], name[0x2bc], desc[0x100];
@@ -1038,7 +1038,7 @@ int32_t __fastcall Load_Age(uint8_t* l) {
     if (l[0x10] == 1 && (w[0x10] & 1)) {
         uint8_t* b = (uint8_t*)Collection_Get(g_buildings, 0, F<uint16_t>(l, 0xa));
         if (b) {
-            if (((int32_t(__thiscall*)(void*))(*(void***)b)[0x70 / 4])(b)) {
+            if (((int32_t(__thiscall*)(void*))rt3::Vtbl(b)[0x70 / 4])(b)) {
                 if (Obj_Array590(Obj_Ref2a8(b), 0, 3) > 0) l[0x11]++;
             } else {
                 uint8_t* r = Obj_Region(b);

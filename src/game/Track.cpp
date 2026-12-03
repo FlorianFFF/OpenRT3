@@ -584,7 +584,7 @@ void __fastcall Group_ReplaceModel(uint8_t* g, int, const char* model) {
         uint8_t* first = (uint8_t*)PtrList_Next(F<PtrList*>(g, 8));
         SceneObj_GetAngles(first, 0, &a, &b, &c);
         SceneObj_GetPos(first, 0, &x, &y, &z);
-        ((void(__thiscall*)(uint8_t*, int32_t))(*(void***)g)[0x18 / 4])(g, 0);
+        ((void(__thiscall*)(uint8_t*, int32_t))rt3::Vtbl(g)[0x18 / 4])(g, 0);
         uint8_t* o = (uint8_t*)crt::operator_new(0x23a);
         if (o) {
             NamedObj_Construct(o);
@@ -744,7 +744,7 @@ RT3_NOINLINE void __fastcall Container_Save(uint8_t* o, int, int32_t s) {
     if (!F<PtrList*>(o, 8)) return;
     PtrList_Rewind(F<PtrList*>(o, 8));
     for (void* c = PtrList_Next(F<PtrList*>(o, 8)); c; c = PtrList_Next(F<PtrList*>(o, 8)))
-        ((void(__fastcall*)(void*, int, int32_t))(*(void***)c)[0x44 / 4])(c, 0, s);
+        ((void(__fastcall*)(void*, int, int32_t))rt3::Vtbl(c)[0x44 / 4])(c, 0, s);
 }
 RT3_REPLACE(0x48a6c0, Container_Save);
 
@@ -1130,7 +1130,7 @@ RT3_REPLACE(0x48b870, Node_IsRouteEnd);
 RT3_NOINLINE void __fastcall Track_Refresh(uint8_t* t) {
     if (F<int32_t>(hook::As<uint8_t*>(g_tracks), 0xed)) return;
     if (F<int32_t>(t, 0x226) || !F<int32_t>(t, 8)) return;
-    ((void(__thiscall*)(void*, int32_t))(*(void***)t)[0x18 / 4])(t, 1);
+    ((void(__thiscall*)(void*, int32_t))rt3::Vtbl(t)[0x18 / 4])(t, 1);
 }
 RT3_REPLACE(0x48b8d0, Track_Refresh);
 
@@ -1215,7 +1215,7 @@ RT3_REPLACE(0x48bc50, Vehicle_Pitch);
 
 // 0x48bd70. Clears a track piece's class and properties (after virtual slot 6 with 0).
 void __fastcall Track_ClearProps(uint8_t* t) {
-    ((void(__thiscall*)(void*, int32_t))(*(void***)t)[0x18 / 4])(t, 0);
+    ((void(__thiscall*)(void*, int32_t))rt3::Vtbl(t)[0x18 / 4])(t, 0);
     t[0x219] = 0xff;
     t[0x251] = 0xff;
     F<int32_t>(t, 0x226) = 0;
@@ -1881,7 +1881,7 @@ RT3_REPLACE(0x48eb80, Track_Reverse);
 // `flip`.
 RT3_NOINLINE void __fastcall Track_MakeEnd(uint8_t* t, int, int32_t flip) {
     if (F<int32_t>(hook::As<uint8_t*>(g_tracks), 0xed) || F<int32_t>(t, 0x226)) return;
-    if (F<int32_t>(t, 8)) ((void(__fastcall*)(uint8_t*, int, int32_t))(*(void***)t)[6])(t, 0, 1);
+    if (F<int32_t>(t, 8)) ((void(__fastcall*)(uint8_t*, int, int32_t))rt3::Vtbl(t)[6])(t, 0, 1);
     float h;
     if (flip) h = (float)((double)Vehicle_ScreenHeading(t, 0, 1) + Fl_207(0x5c8760));
     else h = Vehicle_ScreenHeading(t, 0, 1);
@@ -2040,7 +2040,7 @@ RT3_NOINLINE uint8_t __fastcall Track_SetState(uint8_t* t, int, uint8_t state, i
     }
     if (old == 1 && state == 4 && (F<int32_t>(t, 0x206) == -1 || F<int32_t>(t, 0x20a) == -1)) Track_MakeEnd(t, 0, F<int32_t>(t, 0x206) == -1);
     if (!spread) return old;
-    auto vis = [](uint8_t* n) { return ((int32_t(__fastcall*)(uint8_t*))(*(void***)n)[5])(n); };
+    auto vis = [](uint8_t* n) { return ((int32_t(__fastcall*)(uint8_t*))rt3::Vtbl(n)[5])(n); };
     bool go = (old == 1 && state == 4) || (!wasOn && on == 1);
     if (go && (vis(t) || F<int32_t>(t, 0x226) == 1 || F<int32_t>(t, 0x226) == 3))
         Track_Propagate(g_tracks, 0, t, state, on, old, notify);
@@ -2111,7 +2111,7 @@ RT3_NOINLINE int32_t __fastcall Track_Connect(uint8_t* t, int, int32_t id) {
         if (F<int32_t>(t, 0x206) == -1 || F<int32_t>(t, 0x206) == id) {
             F<int32_t>(t, 0x206) = id;
             if (!F<int32_t>(hook::As<uint8_t*>(g_tracks), 0xed) && !F<int32_t>(t, 0x226) && F<int32_t>(t, 8))
-                ((void(__fastcall*)(uint8_t*, int, int32_t))(*(void***)t)[6])(t, 0, 1);
+                ((void(__fastcall*)(uint8_t*, int, int32_t))rt3::Vtbl(t)[6])(t, 0, 1);
             if (F<int32_t>(t, 0x20a) == -1) Track_MakeEnd(t, 0, 0);
             return 1;
         }
@@ -2283,7 +2283,7 @@ RT3_NOINLINE void __fastcall Track_SetMode(uint8_t* t, int, int32_t kind, const 
             Track_Resolve((uint8_t*)Collection_Get(g_tracks, 0, F<uint32_t>(t, 0x20a)), 0, 1);
     }
     if (kind < 4) {
-        ((void(__fastcall*)(uint8_t*, int, int32_t))(*(void***)t)[6])(t, 0, 0);
+        ((void(__fastcall*)(uint8_t*, int, int32_t))rt3::Vtbl(t)[6])(t, 0, 0);
         t[0x219] = (uint8_t)v219;
         t[0x251] = (uint8_t)v251;
         t[0x24c] ^= (uint8_t)((((uint8_t)bit5 << 5) ^ t[0x24c]) & 0x20);
@@ -2501,11 +2501,11 @@ RT3_NOINLINE void __fastcall Track_PopUndo(uint8_t* t) {
         if (uint8_t* n = at(0x20a))
             if (F<int32_t>(n, 0x226) != 1) Track_Resolve((uint8_t*)Obj_Node20a(t), 0, 0);
     }
-    if (((int32_t(__fastcall*)(uint8_t*))(*(void***)t)[5])(t)) {
+    if (((int32_t(__fastcall*)(uint8_t*))rt3::Vtbl(t)[5])(t)) {
         if (uint8_t* n = at(0x206))
-            if (!((int32_t(__fastcall*)(uint8_t*))(*(void***)n)[5])(n)) Track_Resolve((uint8_t*)Obj_Node206(t), 0, 0);
+            if (!((int32_t(__fastcall*)(uint8_t*))rt3::Vtbl(n)[5])(n)) Track_Resolve((uint8_t*)Obj_Node206(t), 0, 0);
         if (uint8_t* n = at(0x20a))
-            if (!((int32_t(__fastcall*)(uint8_t*))(*(void***)n)[5])(n)) Track_Resolve((uint8_t*)Obj_Node20a(t), 0, 0);
+            if (!((int32_t(__fastcall*)(uint8_t*))rt3::Vtbl(n)[5])(n)) Track_Resolve((uint8_t*)Obj_Node20a(t), 0, 0);
     }
     if (Collection_IsValid(g_companies, 0, F<uint16_t>(t, 0x22e)) && t[0x218] == 1 && old == 4)
         Company_Add7680(Collection_Get(g_companies, 0, F<uint16_t>(t, 0x22e)), 0, 1);
@@ -2540,7 +2540,7 @@ RT3_NOINLINE void __fastcall Track_Electrify(uint8_t* t, int, int32_t catenary, 
             Obj_CountTrack(hook::As<uint8_t*>(g_tracks), 0, t, 1);
             Trains_Clear1a3(g_trains);
         }
-        auto vis = [](uint8_t* n) { return ((int32_t(__fastcall*)(uint8_t*))(*(void***)n)[5])(n); };
+        auto vis = [](uint8_t* n) { return ((int32_t(__fastcall*)(uint8_t*))rt3::Vtbl(n)[5])(n); };
         bool go = old == 1 && s == 4;
         if (go) {
             if (F<int32_t>(t, 0x206) == -1 || F<int32_t>(t, 0x20a) == -1) Track_MakeEnd(t, 0, F<int32_t>(t, 0x206) == -1);
@@ -3273,7 +3273,7 @@ RT3_NOINLINE void __fastcall Obj_CountTrack(uint8_t* o, int, uint8_t* t, int32_t
     int32_t cls = F<int32_t>(t, 0x226);
     if (cls == 3) F<int32_t>(o, 0xcc) += d;
     else if (cls == 1) F<int32_t>(o, 0xd0) += d;
-    else if (((int32_t(__thiscall*)(void*))(*(void***)t)[0x14 / 4])(t)) F<int32_t>(o, 0xd4) += d;
+    else if (((int32_t(__thiscall*)(void*))rt3::Vtbl(t)[0x14 / 4])(t)) F<int32_t>(o, 0xd4) += d;
     if (t[0x44]) F<int32_t>(o, 0xc8) += d;
     if (Node_Company(t)) Company_CountTrack((uint8_t*)Node_Company(t), 0, t, add);
     Collection* regions = g_territories;
@@ -3366,7 +3366,7 @@ RT3_NOINLINE void __fastcall TrackNet_ElectrifyCompany(Collection* net, int, uin
                 Track_AddCatenary(p, 0, 1);
                 continue;
             }
-            if (((int32_t(__fastcall*)(uint8_t*))(*(void***)p)[5])(p)) continue;
+            if (((int32_t(__fastcall*)(uint8_t*))rt3::Vtbl(p)[5])(p)) continue;
             if (F<int32_t>(p, 0x226) == 1 || F<int32_t>(p, 0x226) == 3) continue;
             if (F<uint32_t>(p, 0x202) % 6) continue;
             Track_AddCatenary(p, 0, 1);

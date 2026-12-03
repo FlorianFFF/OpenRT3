@@ -169,7 +169,7 @@ RT3_NOINLINE void __stdcall Territory_GiveToOwner(int32_t* owner, int32_t* filte
             uint8_t* b = (uint8_t*)Collection_Get(c, 0, Collection_IdAt(c, 0, i, 0));
             if (Obj_Flag3d4(b) != 1) continue;
             if (filter && *filter != (int32_t)Obj_GridByte(b)) continue;
-            int32_t t = ((int32_t(__fastcall*)(uint8_t*))(*(void***)b)[0x70 / 4])(b);
+            int32_t t = ((int32_t(__fastcall*)(uint8_t*))rt3::Vtbl(b)[0x70 / 4])(b);
             if (t ? kind == 0xc : kind == 0xb) continue;
             F<int32_t>(b, 0x276) = *owner;
         }

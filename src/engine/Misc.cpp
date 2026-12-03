@@ -156,7 +156,7 @@ RT3_NOINLINE void __fastcall Scene_Shutdown(uint8_t* s);
 
 
 // COM vtable call helpers (D3D8 interfaces, stdcall with `this` first).
-static inline void** Vt(void* p) { return *(void***)p; }
+static inline void** Vt(void* p) { return rt3::Vtbl(p); }
 
 static inline double D(uint32_t a) { return *(const double*)rt3::Rdata(a); }
 
@@ -201,7 +201,7 @@ static inline void EnqueueUntextured(void* e, uint8_t* item) {
 
 // IDirect3DDevice8::GetAvailableTextureMem is vtable slot 4.
 static inline int32_t AvailableTextureMem(void* dev) {
-    return ((int32_t(__stdcall*)(void*))(*(void***)dev)[4])(dev);
+    return ((int32_t(__stdcall*)(void*))rt3::Vtbl(dev)[4])(dev);
 }
 
 // 0x51e1d0. Terrain height overlay colour for t in 0..1 (heat ramp in special pixel
@@ -873,7 +873,7 @@ RT3_REPLACE(0x493ec0, Tracks_AddPiece);
 void __fastcall Engine_EnumDisplayModes(uint8_t* e) {
     void* d3d = (imp::Direct3DCreate8)(0xdc);
     if (!d3d) Fatal_Exit(GetString(0x17));
-    void** vt = *(void***)d3d;
+    void** vt = rt3::Vtbl(d3d);
     F<int32_t>(e, 0x30) = ((int32_t(__stdcall*)(void*, uint32_t))vt[0x18 / 4])(d3d, 0);
     if (F<int32_t>(e, 0x30) <= 0) Fatal_Exit(GetString(0x18));
     uint32_t mode[4]; // width, height, refresh, format

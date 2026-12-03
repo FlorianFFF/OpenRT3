@@ -285,13 +285,13 @@ namespace {
 template <typename Get> void Map_ClearCollection(Get c) {
     while (Collection_Count(c())) {
         Collection* t = c();
-        auto remove = (void(__fastcall*)(Collection*, int, uint32_t))(*(void***)t)[2];
+        auto remove = (void(__fastcall*)(Collection*, int, uint32_t))rt3::Vtbl(t)[2];
         const uint32_t id = Collection_IdAt(t, 0, 0, 0);
         remove(c(), 0, id);
     }
 }
 // Adds a record through the collection's virtual add (slot 1).
-void Map_AddRecord(Collection* c, void* rec) { ((void(__fastcall*)(Collection*, int, void*, int32_t, int32_t, int32_t))(*(void***)c)[1])(c, 0, rec, 0, 0, 0); }
+void Map_AddRecord(Collection* c, void* rec) { ((void(__fastcall*)(Collection*, int, void*, int32_t, int32_t, int32_t))rt3::Vtbl(c)[1])(c, 0, rec, 0, 0, 0); }
 }
 
  // namespace
@@ -380,7 +380,7 @@ RT3_NOINLINE void __fastcall World_SaveGame(uint8_t* w, int, const char* name, u
     step();
     {
         uint8_t* view = g_62be68;
-        ((void(__fastcall*)(uint8_t*, int, Stream))(*(void***)view)[8 / 4])(view, 0, s);
+        ((void(__fastcall*)(uint8_t*, int, Stream))rt3::Vtbl(view)[8 / 4])(view, 0, s);
     }
     log(0x5ca95c);
     tag(0x32cb);
@@ -548,7 +548,7 @@ RT3_NOINLINE int32_t __fastcall World_Load(uint8_t* w, int, const char* name, ui
     --g_62be6c;
     {
         void* screen = hook::As<void*>(g_62be68);
-        ((void(__fastcall*)(void*))(*(void***)screen)[0])(screen);
+        ((void(__fastcall*)(void*))rt3::Vtbl(screen)[0])(screen);
     }
     F<int32_t>(g_app, 0x501) = 1;
     F<int32_t>(g_input, 0xa8c) = 0;
@@ -1166,7 +1166,7 @@ RT3_NOINLINE void __fastcall World_LoadMap(uint8_t* w, int, const char* name) {
     Loading_Pump(ed(), 0, 1, 1);
     {
         void* cam = hook::As<void*>(g_62be68);
-        ((void(__fastcall*)(void*))(*(void***)cam)[0])(cam);
+        ((void(__fastcall*)(void*))rt3::Vtbl(cam)[0])(cam);
     }
     Loading_Pump(ed(), 0, 1, 1);
     Cities_AssignBlocks(g_cities);

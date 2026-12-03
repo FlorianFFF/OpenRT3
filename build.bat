@@ -35,7 +35,7 @@ if "%RT3_LINK_D3DX%"=="1" if exist "%RT3_DX81SDK%\lib\d3dx8.lib" (
 )
 set LIB_SRC=src\developer_menu.cpp src\hook\*.cpp src\core\*.cpp src\engine\*.cpp src\game\*.cpp src\assets\*.cpp
 cl %CFLAGS% %D3DX_DEF% /LD src\dllmain.cpp src\harness.cpp src\drawtrace.cpp %LIB_SRC% /Foout\obj\ /Fdout\rt3re.pdb /Fe:out\rt3re.dll /link /MAP:out\rt3re.map user32.lib gdi32.lib ole32.lib version.lib %D3DX_LIB% || exit /b 1
-cl %CFLAGS% /LD tests\*.cpp %LIB_SRC% /Foout\objt\ /Fdout\rt3re_test.pdb /Fe:out\rt3re_test.dll /link /MAP:out\rt3re_test.map user32.lib version.lib || exit /b 1
+cl %CFLAGS% /DRT3_DIFFTESTS /LD tests\*.cpp %LIB_SRC% /Foout\objt\ /Fdout\rt3re_test.pdb /Fe:out\rt3re_test.dll /link /MAP:out\rt3re_test.map user32.lib version.lib || exit /b 1
 cl %CFLAGS% src\launcher\launcher.cpp /Foout\obj\ /Fe:out\rt3re.exe || exit /b 1
 rem Standalone: loads RT3.exe's image at 0x400000 itself (see openrt3.cpp).
 cl %CFLAGS% src\launcher\openrt3.cpp /Foout\obj\ /Fe:out\OpenRT3.exe /link /BASE:0x10000 /FIXED /DYNAMICBASE:NO /SAFESEH:NO /SUBSYSTEM:WINDOWS user32.lib || exit /b 1

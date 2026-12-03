@@ -563,7 +563,7 @@ RT3_NOINLINE void __fastcall Company_AiBuyIndustry(uint8_t* c) {
         Collection* bs = g_buildings;
         uint8_t* b = (uint8_t*)Collection_Get(bs, 0, Collection_IdAt(bs, 0, (uint32_t)i, 0));
         if (F<int32_t>(b, 0x276)) continue;
-        uint8_t* st = ((uint8_t*(__thiscall*)(uint8_t*))(*(void***)b)[0x80 / 4])(b);
+        uint8_t* st = ((uint8_t*(__thiscall*)(uint8_t*))rt3::Vtbl(b)[0x80 / 4])(b);
         if (!F<int32_t>(st, 0x3f)) continue;
         if (Obj_StateKindIs4(b)) continue;
         float price = Building_Price(b, 0, F<uint32_t>(c, 0));
@@ -594,7 +594,7 @@ RT3_NOINLINE void __fastcall Company_AiBuyIndustry(uint8_t* c) {
     if (!bestId) return;
     Company_TakeBuilding(c, 0, bestId, *(float*)&bestPrice);
     uint8_t* b = (uint8_t*)Collection_Get(g_buildings, 0, bestId);
-    uint8_t* st = ((uint8_t*(__thiscall*)(uint8_t*))(*(void***)b)[0x80 / 4])(b);
+    uint8_t* st = ((uint8_t*(__thiscall*)(uint8_t*))rt3::Vtbl(b)[0x80 / 4])(b);
     const char* name = LocalizeName((const char*)st + 0x4f);
     float cy = (float)Obj_CellY(b);
     float cx = (float)Obj_CellX(b);
@@ -2199,7 +2199,7 @@ RT3_NOINLINE void __fastcall Player_AiTurn(uint8_t* p) {
         int32_t topUp = base < 1500000 ? 1500000 - base : 0;
         if (topUp >= base * 9) topUp = base * 9;
         Collection* const all = g_companies;
-        const int32_t id = ((int32_t(__fastcall*)(Collection*, int, int32_t, int32_t, int32_t, int32_t))(*(void***)all)[1])(all, 0, 0, 0, 0, 0);
+        const int32_t id = ((int32_t(__fastcall*)(Collection*, int, int32_t, int32_t, int32_t, int32_t))rt3::Vtbl(all)[1])(all, 0, 0, 0, 0, 0);
         uint8_t* const co = (uint8_t*)Collection_Get(g_companies, 0, (uint32_t)id);
         Company_Init(co, 0, id, *(int32_t*)p, -1, nullptr, nullptr, topUp / 1000 * 1000 + base);
         p[0x29e] = 0;
@@ -2809,7 +2809,7 @@ RT3_NOINLINE void __fastcall AI_ReviewTrains(uint8_t* co, int, int32_t built) {
                                                                                                                                             : 0x3f4ccccd);
     auto sell = [&](uint8_t* t) {
         Collection* all = g_trains;
-        ((void(__fastcall*)(Collection*, int, uint32_t))(*(void***)all)[2])(all, 0, F<uint32_t>(t, 0x25));
+        ((void(__fastcall*)(Collection*, int, uint32_t))rt3::Vtbl(all)[2])(all, 0, F<uint32_t>(t, 0x25));
         --trains;
     };
     int32_t sold = 0;

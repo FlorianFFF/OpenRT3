@@ -457,7 +457,7 @@ RT3_REPLACE(0x52d140, Camera_SetBounds);
 // 0x52d160. Changes the mode +0x60 (after virtual slot 4) when different.
 RT3_NOINLINE void __fastcall Camera_SetMode(uint8_t* c, int, int32_t mode) {
     if (F<int32_t>(c, 0x60) == mode) return;
-    ((void(__thiscall*)(void*))(*(void***)c)[0x10 / 4])(c);
+    ((void(__thiscall*)(void*))rt3::Vtbl(c)[0x10 / 4])(c);
     F<int32_t>(c, 0x60) = mode;
 }
 RT3_REPLACE(0x52d160, Camera_SetMode);
@@ -634,7 +634,7 @@ RT3_REPLACE(0x52d5a0, Camera_Init);
 // distance in by the shortfall / sin(pitch) (pitch sine at least 0.01).
 RT3_NOINLINE void __fastcall Camera_KeepAboveGround(uint8_t* c) {
     Camera_UpdateTarget(c);
-    auto limit = (int32_t(__thiscall*)(void*))(*(void***)c)[0xc / 4];
+    auto limit = (int32_t(__thiscall*)(void*))rt3::Vtbl(c)[0xc / 4];
     if (!((double)limit(c) <= F<float>(c, 0x20))) return;
     double s = Fsin(F<float>(c, 0x14));
     if (s < *(const double*)rt3::Rdata(0x5c85b8)) s = 0.01;
@@ -1429,7 +1429,7 @@ int32_t __fastcall SceneObj_SelectLod(uint8_t* o, int, float x, float y, float z
     uint32_t t = tab[a * 0x418 + b];
     uint32_t d = tab[t * 0x418 + cell(y)];
     int32_t dist2 = (int32_t)(d * d * 4 + 1);
-    int32_t layer = ((int32_t(__thiscall*)(void*))(*(void***)o)[0x18 / 4])(o);
+    int32_t layer = ((int32_t(__thiscall*)(void*))rt3::Vtbl(o)[0x18 / 4])(o);
     float r = Render_GetLayerValue(F<uint8_t*>(o, 4), 0, layer);
     if (F<int32_t>(Engine_Renderer(hook::As<void*>(g_engine)), 0x22b63) > 0) r = (float)((double)r * D(0x5d08a0));
     double q = r;

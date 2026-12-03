@@ -526,7 +526,7 @@ void BoatPontoon(uint8_t* b, uint8_t* o, float lat, float* cube, bool first, int
 
 namespace {
 // The industry's type record (vtable slot 0x80) and its localized name.
-inline uint8_t* IndType(uint8_t* ind) { return ((uint8_t*(__fastcall*)(uint8_t*))(*(void***)ind)[0x80 / 4])(ind); }
+inline uint8_t* IndType(uint8_t* ind) { return ((uint8_t*(__fastcall*)(uint8_t*))rt3::Vtbl(ind)[0x80 / 4])(ind); }
 inline const char* IndName(uint8_t* ind) { return LocalizeName((const char*)IndType(ind) + 0x4f); }
 inline uint32_t IndMsg(const char* text, int32_t type) {
     return Dialog_RunMessage(text, type, 0xbf800000, 0xbf800000, 0, nullptr, 0, 0.0f, 0, 0x1e, 0, nullptr, nullptr, 0, 0, nullptr, 0);
@@ -625,7 +625,7 @@ RT3_NOINLINE void __fastcall IndustryFinance_Draw(uint8_t* ind, int, float x, fl
             int32_t c = 0;
             while (c < 6 && !(mask & (1u << c))) ++c;
             uint8_t* b = (uint8_t*)Obj_Building(st);
-            uint8_t* q = ((uint8_t*(__fastcall*)(uint8_t*))(*(void***)b)[0x80 / 4])(b);
+            uint8_t* q = ((uint8_t*(__fastcall*)(uint8_t*))rt3::Vtbl(b)[0x80 / 4])(b);
             int32_t sub = 2 - q[0x8c];
             uint8_t def[0x89];
             memset(def, 0, sizeof def);
@@ -737,7 +737,7 @@ void __fastcall BuildingDetail_DrawCb(int32_t id, int, float x, float y, float w
     char frame[0x13b4];
     char* text = frame + 0x2c;
     char* num = frame + 0xc;
-    auto type = [&]() { return ((uint8_t*(__thiscall*)(uint8_t*))(*(void***)b)[0x80 / 4])(b); };
+    auto type = [&]() { return ((uint8_t*(__thiscall*)(uint8_t*))rt3::Vtbl(b)[0x80 / 4])(b); };
     crt::sprintf(text, LocalizeName((const char*)type() + 0x4f));
     if (F<uint32_t>(b, 0x246)) strcat(text, GetString(0x377));
     Font_DrawTextBox(g_6cfcf8, 0, text, x, y, w, BitsF(0x3ccccccd), 0xffffffff, 0, 1, 0, 1.0f);
@@ -805,12 +805,12 @@ RT3_NOINLINE void __fastcall Trains_SelectNext(int32_t dir) {
     while (i != at) {
         Collection* c = g_buildings;
         uint8_t* o = (uint8_t*)Collection_Get(c, 0, Collection_IdAt(c, 0, (uint32_t)i, 0));
-        if (!((int32_t(__fastcall*)(uint8_t*))(*(void***)o)[0x1c])(o) && F<int32_t>(o, 0x276) == owner) {
+        if (!((int32_t(__fastcall*)(uint8_t*))rt3::Vtbl(o)[0x1c])(o) && F<int32_t>(o, 0x276) == owner) {
             ModelPreview_Close();
             Panel_SetValue90(g_gameWindow, 0, (int32_t)Collection_IdAt(g_buildings, 0, (uint32_t)i, 0));
             if (F<int32_t>(g_62be68, 0x60)) return;
             Camera_FollowObject(o, F<int32_t>(g_app, 0x315));
-            ((void(__fastcall*)(uint8_t*))(*(void***)o)[0x17])(o);
+            ((void(__fastcall*)(uint8_t*))rt3::Vtbl(o)[0x17])(o);
             return;
         }
         i = (Collection_Count(g_buildings) + i + dir) % Collection_Count(g_buildings);
@@ -835,7 +835,7 @@ RT3_NOINLINE void __fastcall IndustryView_UpdateButtons(uint8_t* w) {
     F<int32_t>(w, 0x78) = ClockMs();
     if (!Collection_IsValid(g_buildings, 0, F<uint32_t>(g_gameWindow, 0x90))) return;
     uint8_t* b = (uint8_t*)Collection_Get(g_buildings, 0, F<uint32_t>(g_gameWindow, 0x90));
-    auto type = [&]() { return ((uint8_t*(__fastcall*)(uint8_t*))(*(void***)b)[0x80 / 4])(b); };
+    auto type = [&]() { return ((uint8_t*(__fastcall*)(uint8_t*))rt3::Vtbl(b)[0x80 / 4])(b); };
     auto locked = []() { return F<int32_t>(g_world, 0x4af7) && F<int32_t>(g_app, 0x68); };
     Window_SendEvent5(w, 0, locked() ? 0x65 : 0x87, 0xbd2e, 3, 0, 0);
     if (locked() || F<int32_t>(b, 0x276) || !F<int32_t>(type(), 0x3f) || F<int32_t>(g_world, 0x4ac3) ||
@@ -862,7 +862,7 @@ RT3_REPLACE(0x4b6fe0, IndustryView_UpdateButtons);
 RT3_NOINLINE void __fastcall IndustryWindow_Refresh(uint8_t* w) {
     if (!Collection_IsValid(g_buildings, 0, F<uint32_t>(g_gameWindow, 0x90))) return;
     uint8_t* b = (uint8_t*)Collection_Get(g_buildings, 0, F<uint32_t>(g_gameWindow, 0x90));
-    auto recipe = [&] { return ((uint8_t*(__thiscall*)(uint8_t*))(*(void***)b)[0x80 / 4])(b); };
+    auto recipe = [&] { return ((uint8_t*(__thiscall*)(uint8_t*))rt3::Vtbl(b)[0x80 / 4])(b); };
     uint8_t kind = recipe()[0x32];
     hook::As<uint32_t>(g_6cfd14) = 0;
     int32_t cls = Obj_NameTableIndex(recipe());
@@ -1095,12 +1095,12 @@ void __fastcall Boat_Update(uint8_t* b, int, int32_t now) {
     uint8_t* jet = F<uint8_t*>(b, 0x22e);
     if (F<float>(b, 0x3ec) > BoatD(0x5cf0a0)) {
         if (F<float>(b, 0x3ec) > BoatD(0x5c9cc8)) {
-            ((void(__fastcall*)(uint8_t*))(*(void***)jet)[3])(jet);
+            ((void(__fastcall*)(uint8_t*))rt3::Vtbl(jet)[3])(jet);
             SceneObj_SetAlpha(F<uint8_t*>(b, 0x22e), 0, 0xaf, 0);
         } else {
             SceneObj_SetAlpha(jet, 0, 0xff, 0);
             uint8_t* j2 = F<uint8_t*>(b, 0x22e);
-            ((void(__fastcall*)(uint8_t*))(*(void***)j2)[4])(j2);
+            ((void(__fastcall*)(uint8_t*))rt3::Vtbl(j2)[4])(j2);
         }
         float f = F<float>(b, 0x3ec);
         double sq = (double)f * f;
@@ -1121,7 +1121,7 @@ void __fastcall Boat_Update(uint8_t* b, int, int32_t now) {
         }
         F<float>(b, 0x3ec) = (float)((double)F<float>(b, 0x3ec) * BoatD(0x5cf090));
     } else {
-        ((void(__fastcall*)(uint8_t*))(*(void***)jet)[4])(jet);
+        ((void(__fastcall*)(uint8_t*))rt3::Vtbl(jet)[4])(jet);
         F<uint8_t*>(b, 0x21a)[0x1d8] = 1;
         F<uint32_t>(b, 0x3ec) = 0;
         if (BoatKey(' ')) {
@@ -1186,7 +1186,7 @@ int32_t __fastcall IndustryWindow_HandleEvent(uint8_t* w, int, uint32_t* ev) {
                 if (!F<int32_t>(g_62be68, 0x60)) {
                     int32_t mode = F<int32_t>(g_app, 0x315);
                     Camera_FollowObject((uint8_t*)Obj_Building(st), mode);
-                    ((void(__fastcall*)(uint8_t*))(*(void***)b)[0x5c / 4])(b);
+                    ((void(__fastcall*)(uint8_t*))rt3::Vtbl(b)[0x5c / 4])(b);
                 }
                 View_SetToolMode(g_gameWindow, 0, 5, (int32_t)stations[ev[1]]);
             }
@@ -2134,7 +2134,7 @@ RT3_REPLACE(0x4ba270, OrderEdit_OnSlider);
 // to their track (+0x31a parts); then the wheels roll by `dist`. Off the
 // track ends it keeps the node heading.
 RT3_NOINLINE void __fastcall Car_UpdatePose(uint8_t* car, int, float dist) {
-    if (((int32_t(__fastcall*)(uint8_t*))(*(void***)car)[0x14 / 4])(car)) return;
+    if (((int32_t(__fastcall*)(uint8_t*))rt3::Vtbl(car)[0x14 / 4])(car)) return;
     float lenF = (float)(Obj_Float242(car, 0, 1) / Fl_205(0x5c8700));
     float lenR = (float)(Obj_Float242(car, 0, 0) / Fl_205(0x5c8700));
     Collection* nodes = g_tracks;

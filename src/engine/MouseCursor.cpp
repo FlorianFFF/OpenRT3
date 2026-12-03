@@ -168,7 +168,7 @@ static void Engine_ResetMouse() {
     uint8_t* e = g_engine;
     if (e && F<void*>(e, 0x28)) {
         void* m = F<void*>(e, 0x28);
-        ((void(__fastcall*)(void*))(*(void***)m)[0x1c / 4])(m);
+        ((void(__fastcall*)(void*))rt3::Vtbl(m)[0x1c / 4])(m);
     }
 }
 
@@ -753,7 +753,7 @@ void __fastcall Window_DeleteChild(uint8_t* win, int, uint8_t* w) {
     if (w == F<uint8_t*>(win, 0x74)) F<uint8_t*>(win, 0x74) = F<uint8_t*>(w, 0x8a);
     if (uint8_t* n = F<uint8_t*>(w, 0x8a)) F<uint8_t*>(n, 0x8e) = F<uint8_t*>(w, 0x8e);
     if (uint8_t* p = F<uint8_t*>(w, 0x8e)) F<uint8_t*>(p, 0x8a) = F<uint8_t*>(w, 0x8a);
-    ((void(__fastcall*)(uint8_t*, int, int32_t))(*(void***)w)[0])(w, 0, 1);
+    ((void(__fastcall*)(uint8_t*, int, int32_t))rt3::Vtbl(w)[0])(w, 0, 1);
 }
 RT3_REPLACE(0x53f860, Window_DeleteChild);
 
@@ -772,7 +772,7 @@ RT3_NOINLINE void __fastcall Widget_SetRect(uint8_t* w, int, float x, float y, f
     F<float>(w, 0xd) = wd;
     if (!changed) return;
     for (uint8_t* c = F<uint8_t*>(w, 0x70); c; c = F<uint8_t*>(c, 0x8e))
-        ((void(__thiscall*)(void*, uint32_t, uint32_t, uint32_t, uint32_t))(*(void***)c)[8 / 4])(
+        ((void(__thiscall*)(void*, uint32_t, uint32_t, uint32_t, uint32_t))rt3::Vtbl(c)[8 / 4])(
             c, F<uint32_t>(w, 0x64), F<uint32_t>(w, 0x68), F<uint32_t>(w, 0xd), F<uint32_t>(w, 0x11));
 }
 RT3_REPLACE(0x53f8d0, Widget_SetRect);
@@ -885,7 +885,7 @@ void __fastcall Widget_Redraw(uint8_t* w) {
     Engine_Nop();
     for (uint8_t* c = F<uint8_t*>(w, 0x70); c; c = F<uint8_t*>(c, 0x8e)) {
         if (c[0x42] && F<int32_t>(w, 0x5c)) Engine_ResetTextureQueue(hook::As<void*>(g_engine));
-        ((void(__thiscall*)(void*))(*(void***)c)[0x18 / 4])(c);
+        ((void(__thiscall*)(void*))rt3::Vtbl(c)[0x18 / 4])(c);
     }
     if (F<int32_t>(w, 0x1d)) Engine_ClearRepaint(hook::As<void*>(g_engine));
 }
@@ -924,8 +924,8 @@ RT3_REPLACE(0x53fe70, Widget_Move);
 RT3_NOINLINE int32_t __fastcall Window_HandleEvent(uint8_t* w, int, uint32_t* ev) {
     uint32_t type = ev[0];
     for (uint8_t* c = F<uint8_t*>(w, 0x74); c; c = F<uint8_t*>(c, 0x8a))
-        if (!((int32_t(__fastcall*)(uint8_t*, int, uint32_t*))(*(void***)c)[1])(c, 0, ev)) return 0;
-    auto base = [&]() { return ((int32_t(__fastcall*)(uint8_t*, int, uint32_t*))(*(void***)w)[1])(w, 0, ev); };
+        if (!((int32_t(__fastcall*)(uint8_t*, int, uint32_t*))rt3::Vtbl(c)[1])(c, 0, ev)) return 0;
+    auto base = [&]() { return ((int32_t(__fastcall*)(uint8_t*, int, uint32_t*))rt3::Vtbl(w)[1])(w, 0, ev); };
     if (type != 6 || !F<int32_t>(w, 0x60)) return base();
     double rx = (double)*(float*)&ev[9] - F<float>(w, 5); // compared unrounded, as the original
     float ry = (float)((double)*(float*)&ev[10] - F<float>(w, 9));
