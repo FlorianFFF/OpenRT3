@@ -13,6 +13,11 @@ not only in a difftest.
 | Run inside a real game check | 4348 / 4405 | 98.7% |
 | Run only in difftests so far | 55 | see below |
 
+All 4,416 game functions are rewritten (`tools/progress.py`), the 12 GameSpy callbacks and
+`AppFrameCb` (0x4840d0) included, and `python tools/gamecalls.py` finds no game function our
+code names without a rewrite (only the library functions `_malloc`, `_free` and
+`_AIL_shutdown@0`, and three call sites whose targets the harness wraps).
+
 Done this session (all committed, latest `7c259d6`):
 
 - **No function is kept as the original any more.** Commit `ede362c` rewrote the 16
