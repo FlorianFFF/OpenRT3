@@ -1,0 +1,15 @@
+# A train in the consist editor (simcheck mature.gmc 300 --do=@tools/actions_consist.txt):
+# Train_OpenConsistEditor (0x436820) as the game calls it for a train of a special kind, first
+# with a message (the message box with the train's detail strip, Window_AddTrainDetailStrip;
+# Escape answers no, so the editor stays shut), then without (the editor opens on a copy of the
+# train's orders; Escape cancels it, so nothing changes).
+100 autoenter 0
+102 modal 1
+120 call 436820 f v n0 n0 i6cfcbc.0 sUpgrade   # Train_OpenConsistEditor with a message
+130 shot
+140 key 1b                           Escape: no
+160 call 436820 f v n0 n0 i6cfcbc.0 n0         # Train_OpenConsistEditor without one
+170 shot
+180 key 1b                           Escape cancels the editor
+200 autoenter 1
+202 modal 0

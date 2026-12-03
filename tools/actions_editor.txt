@@ -65,6 +65,9 @@
 1162 click 0.07 0.115  Territories
 1180 move 0.07 0.154
 1182 click 0.07 0.154  Players
+1186 clickid 23154  add a player row (0x5a72)
+1190 clickid 23156  portrait forward (0x5a74)
+1194 clickid 23155  portrait back (0x5a73)
 1200 move 0.07 0.194
 1202 click 0.07 0.194  Player Pool
 1220 move 0.07 0.235

@@ -52,6 +52,9 @@ mature.gmc 300 --do=@tools/actions_options.txt
 mature.gmc 300 --do=@tools/actions_debugmodels.txt
 mature.gmc 400 --do=@tools/actions_reflections.txt
 mature.gmc 400 --do=@tools/actions_detail.txt
+mature.gmc 300 --do=@tools/actions_upgrade.txt
+mature.gmc 300 --do=@tools/actions_consist.txt
+mature.gmc 250 --do=@tools/actions_cityeditor.txt
 mature.gmc 600 --sound
 editor.gmp 2000 --menu --do=@tools/actions_editor.txt
 editor.gmp 1000 --menu --do=@tools/actions_editor_events.txt

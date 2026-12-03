@@ -1,7 +1,7 @@
 # Main-menu screens (simcheck --menu), then into the map editor so a world
 # exists to save: the high scores list (Done 47001), a new campaign on Normal
 # (its screen: the mouse over each of the five scenario pictures 50002..50006,
-# and the arrow 50018), Escape back to the main menu, the credits (Extras
+# over 50067 and the title 50075, and the arrow 50018), Escape back to the main menu, the credits (Extras
 # 3009 -> Credits 3105, Escape), and the editor's new map as in
 # tools/actions_editor.txt.
 #   python tools/simcheck.py editor.gmp 200 --menu --do=@tools/actions_menus.txt
@@ -16,6 +16,8 @@
 285 move 0.60 0.71
 300 move 0.79 0.74
 315 move 0.50 0.20
+318 move 0.0562 0.2740   over 50067 (Campaign_HoverCb4)
+324 move 0.2867 0.1052   over 50075 (Campaign_HoverSoundCb)
 330 click 0.95 0.675
 360 move 0.10 0.75
 375 move 0.79 0.74

@@ -1,0 +1,10 @@
+# A city object picked (simcheck mature.gmc 250 --do=@tools/actions_cityeditor.txt):
+# CityObj_Select (0x41f680) previews the city and opens the editor's city dialog on it (modal);
+# the widgets are dumped, then Escape closes it without a change.
+100 autoenter 0
+102 modal 1
+120 call 41f680 f v o62b26c.1        # CityObj_Select: the second city
+130 dump
+140 key 1b                           Escape closes the dialog
+160 autoenter 1
+162 modal 0

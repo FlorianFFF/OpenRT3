@@ -1,0 +1,17 @@
+# The train upgrade window (simcheck mature.gmc 300 --do=@tools/actions_upgrade.txt): "show
+# train" opens a train's window, its upgrade button (0x65aa) opens the buying window in upgrade
+# mode (ConsistEditor_Run with the train), modal: the company's train list 0x275d with a toggle
+# per row (Dialog_AddFilterToggle) and the engine (0x2759) and age (0x275a) filters, whose
+# callbacks are called here as the lists call them. Escape cancels: nothing is bought.
+100 441040                           show train
+110 autoenter 0
+112 modal 1
+120 clickid 26026                    the upgrade button (0x65aa)
+140 call 510b60 f v n1 x3e8          # TrainList_FilterCb: any engine
+150 call 510cc0 f v n1 n10           # TrainList_AgeFilterCb: at least 10 years old
+160 call 510cc0 f v n0 n0            # TrainList_AgeFilterCb: off
+170 call 510b60 f v n1 n0            # TrainList_FilterCb: engine type 0
+180 shot
+190 key 1b                           Escape cancels
+200 autoenter 1
+202 modal 0
