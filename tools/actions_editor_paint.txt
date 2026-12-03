@@ -61,3 +61,7 @@
 910 click 0.66 0.70
 920 click 0.83 0.70
 930 click 0.43 0.678
+940 click 0.4259 0.8688  tool 3 (10454, 0x28d6), which shows the shape buttons
+950 click 0.5441 0.7629  the fill shape (10402, 0x28a2: Map_SetStyle 1)
+960 click 0.50 0.30  a fill on the map (MapEditor_FillPaint, Map_FloodFill)
+980 click 0.43 0.678  undo
