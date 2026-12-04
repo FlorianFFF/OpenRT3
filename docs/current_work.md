@@ -60,6 +60,22 @@ depends on them too. String pointers stay exe addresses for now.
    rewrites off runs original game code, which needs the exe addresses, so this is a switch that is
    on only when every function is our own; the harness reads globals too and needs the same mapping.
 
+   What is known (2026-12-04):
+   - `python tools/libdata.py` disassembles the library code (C runtime, D3DX 8, GameSpy, the named
+     library functions) and lists the data addresses it uses: 436, none of them a global of
+     `globals.h`. The game's own data lies at 0x5ed080..0x625c88 and 0x62b240..0xdb7df0; the
+     libraries' blocks lie between (0x625c88.., 0x629840.., 0xdb7df0..). The two hits 0x800000 and
+     0x989680 (10,000,000) are numbers, not data.
+   - 23 read-only constants that `globals.h` named by exe address now read the copy.
+   - Our DLL loads before the exe runs any of its own code (the launcher starts it suspended), so a
+     copy of the data made then is the original data. The exe's C++ startup list (0x5ed000..) has
+     three game initialisers outside the function list: 0x5c7e80 (clears the table 0x6acd78 and
+     registers the exit routine 0x5c7ed0), 0x5c7eb0 (registers 0x5c7ee0) and 0x5c7ec0 (constructs
+     the object at 0x6d3ae8 with 0x4b2ba0). They work on exe addresses and need rewrites on the
+     moved data, with their exit routines.
+   - Next: `rt3::Data()` and the switch, `hook::Global` through it; then the raw casts, the tables
+     and the harness.
+
 ## The multiplayer functions no check had run
 
 Status on 2026-11-30: all 139 message handlers have run in a real game. The last
