@@ -10,8 +10,8 @@ not only in a difftest.
 | | Functions | |
 |---|---|---|
 | Checked against the original (game check or difftest) | 4406 / 4408 | 99.95% |
-| Run inside a real game check | 4379 / 4408 | 99.3% |
-| Run only in difftests so far | 27 (17 with a written reason) | see below |
+| Run inside a real game check | 4381 / 4408 | 99.4% |
+| Run only in difftests so far | 25 (19 with a written reason) | see below |
 
 All 4,416 game functions are rewritten (`tools/progress.py`), the 12 GameSpy callbacks and
 `AppFrameCb` (0x4840d0) included, and `python tools/gamecalls.py` finds no game function our
@@ -51,7 +51,7 @@ in sync). ListWidget_Hover is the tree view's vtable slot 14, which the game nev
 Then: a click into the save dialog's name box (`actions_commands.txt`), the terrain painter's
 tool 9 (`actions_editor_paint.txt`: Image_AverageColor), and `actions_menus2.txt` back in the coverage
 (its file had been overwritten) and in the standard suite. 12 functions have neither a game run nor a
-written reason (`actions_effects.txt` added: EffectObj_Load; `actions_crossing.txt`: a tunnel run turned into a crossing, Group_ReplaceModel, Group_SetObject; 10 left).
+written reason (`actions_effects.txt` added: EffectObj_Load; `actions_crossing.txt`: a tunnel run turned into a crossing, Group_ReplaceModel, Group_SetObject; `actions_hotkeys.txt`: a key rebound over another, Models_Unlink; `mp_client_shareholder.txt`: a takeover of the host's company, which the host is asked about, Peer_AnswerRequest49, in sync in all four pairings; reasons for Obj_SetTexture (only with user-made train skins) and WorkerA_Delete (a vtable no object has); 6 left).
 
 Tried and undone at first: moving 468 string reads from the exe image to the rewrite's own
 copy, because the difftests compare string pointers by address. Done since then the other way

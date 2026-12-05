@@ -1,0 +1,7 @@
+# Added to the client's script (tools/mpcheck.py tools/mp_host_play.txt
+# tools/mp_client_play.txt+tools/mp_client_shareholder.txt 3000): a second takeover request after the
+# script's own (whose target, company 1, is the liquidated USRA, in which no human holds shares): the
+# client (player 2) with its company 2 bids $16 a share for company 3, the host's. The host holds
+# shares of it, so it is asked (string 0xb81) and its answer goes back through the box's callback
+# (Peer_AnswerRequest49; the harness's Enter answers).
+2712 call 407870 f v g6cd8d8 n0 x46 n12 y020000000203100000000000

@@ -1,0 +1,17 @@
+# A key rebound on the settings window's hot keys page (simcheck mature.gmc 300
+# --do=@tools/actions_hotkeys.txt): F6 opens it (modal, actions inside with 'modal 1'), page 7 is the
+# key list (30074); a click selects its first row ("Overview - Cargo Supply", F1), then F2 is pressed:
+# F2 already belongs to "Overview - Holdings By Company", so the binding is replaced (OptionsDialog_HandleEvent,
+# Models_AddCopy, Models_Unlink) and the bindings are saved (to the test's game folder, reset before each
+# run). Escape closes the window.
+100 autoenter 0
+102 modal 1
+110 key 75                           F6: the settings window
+120 call 500620 f v n7               # Options_ShowPageCb: page 7, the hot keys
+140 move 0.5160 0.2020
+145 click 0.5160 0.2020              the first row
+160 key 71                           F2
+170 shot
+186 key 1b                           Escape closes it
+195 autoenter 1
+196 modal 0
