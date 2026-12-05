@@ -492,7 +492,7 @@ static inline double Fq(uint32_t a) { return *(const float*)rt3::Rdata(a); }
 
 static inline void StageState(uint8_t* r, uint32_t stage, uint32_t type, uint32_t value) {
     void* dev = F<void*>(r, 0x25df);
-    (*(int32_t(__stdcall**)(void*, uint32_t, uint32_t, uint32_t))(*(uint8_t**)dev + 0xfc))(dev, stage, type, value);
+    (*(int32_t(__stdcall**)(void*, uint32_t, uint32_t, uint32_t))((uint8_t*)rt3::Vtbl(dev) + 0xfc))(dev, stage, type, value);
 }
 
 static inline uint32_t Bits(float f) { return *(uint32_t*)&f; }
@@ -503,7 +503,7 @@ static inline double FcosX(double v) { double r; __asm { fld v } __asm { fcos } 
 
 static inline void RenderState(uint8_t* r, uint32_t state, uint32_t value) {
     void* dev = F<void*>(r, 0x25df);
-    (*(int32_t(__stdcall**)(void*, uint32_t, uint32_t))(*(uint8_t**)dev + 0xc8))(dev, state, value);
+    (*(int32_t(__stdcall**)(void*, uint32_t, uint32_t))((uint8_t*)rt3::Vtbl(dev) + 0xc8))(dev, state, value);
 }
 
 static inline int32_t Clamp255(int32_t v) { return v < 0 ? 0 : v > 0xff ? 0xff : v; }
@@ -518,12 +518,12 @@ static inline double Fl_206(uint32_t a) { return *(const float*)rt3::Rdata(a); }
 
 static inline void DevRenderState(uint8_t* r, uint32_t state, uint32_t value) {
     void* dev = F<void*>(r, 0x25df);
-    (*(int32_t(__stdcall**)(void*, uint32_t, uint32_t))(*(uint8_t**)dev + 0xc8))(dev, state, value);
+    (*(int32_t(__stdcall**)(void*, uint32_t, uint32_t))((uint8_t*)rt3::Vtbl(dev) + 0xc8))(dev, state, value);
 }
 
 static inline void DevStageState(uint8_t* r, uint32_t stage, uint32_t type, uint32_t value) {
     void* dev = F<void*>(r, 0x25df);
-    (*(int32_t(__stdcall**)(void*, uint32_t, uint32_t, uint32_t))(*(uint8_t**)dev + 0xfc))(dev, stage, type, value);
+    (*(int32_t(__stdcall**)(void*, uint32_t, uint32_t, uint32_t))((uint8_t*)rt3::Vtbl(dev) + 0xfc))(dev, stage, type, value);
 }
 
 static inline uint8_t* LitObj_VbEntry(uint8_t* o) {
@@ -1563,11 +1563,11 @@ RT3_NOINLINE void __fastcall Renderer_SetShaderConstants(uint8_t* r) {
     auto dev = [&]() { return F<uint8_t*>(r, 0x25df); };
     auto vs = [&](uint32_t reg, const void* data, uint32_t n) {
         uint8_t* d = dev();
-        (*(int32_t(__stdcall**)(void*, uint32_t, const void*, uint32_t))(*(uint8_t**)d + 0x13c))(d, reg, data, n);
+        (*(int32_t(__stdcall**)(void*, uint32_t, const void*, uint32_t))((uint8_t*)rt3::Vtbl(d) + 0x13c))(d, reg, data, n);
     };
     auto ps = [&](uint32_t reg, const void* data) {
         uint8_t* d = dev();
-        (*(int32_t(__stdcall**)(void*, uint32_t, const void*, uint32_t))(*(uint8_t**)d + 0x16c))(d, reg, data, 1);
+        (*(int32_t(__stdcall**)(void*, uint32_t, const void*, uint32_t))((uint8_t*)rt3::Vtbl(d) + 0x16c))(d, reg, data, 1);
     };
     double a = (double)F<float>(r, 0x25ff) * F<float>(r, 0x24f8) * *(const float*)rt3::Rdata(0x5c8d60);
     double b = (double)F<float>(r, 0x25f7) * F<float>(r, 0x24f0) * *(const double*)rt3::Rdata(0x5c8c18);
@@ -1738,9 +1738,9 @@ RT3_NOINLINE void __fastcall Renderer_SetupStages(uint8_t* r) {
         StageState(r, 1, 0xd, 2);
         StageState(r, 1, 0xe, 2);
         void* dev = F<void*>(r, 0x25df);
-        (*(int32_t(__stdcall**)(void*, uint32_t))(*(uint8_t**)dev + 0x130))(dev, F<uint32_t>(r, 0x2623));
+        (*(int32_t(__stdcall**)(void*, uint32_t))((uint8_t*)rt3::Vtbl(dev) + 0x130))(dev, F<uint32_t>(r, 0x2623));
         dev = F<void*>(r, 0x25df);
-        (*(int32_t(__stdcall**)(void*, uint32_t))(*(uint8_t**)dev + 0x160))(dev, F<uint32_t>(r, 0x2633));
+        (*(int32_t(__stdcall**)(void*, uint32_t))((uint8_t*)rt3::Vtbl(dev) + 0x160))(dev, F<uint32_t>(r, 0x2633));
         return;
     }
     if (e[0x114250]) {
@@ -1752,7 +1752,7 @@ RT3_NOINLINE void __fastcall Renderer_SetupStages(uint8_t* r) {
         StageState(r, 1, 0xb, 0);
         StageState(r, 1, 0x18, 2);
         void* dev = F<void*>(r, 0x25df);
-        (*(int32_t(__stdcall**)(void*, uint32_t, const float*))(*(uint8_t**)dev + 0x94))(dev, 0x11, m);
+        (*(int32_t(__stdcall**)(void*, uint32_t, const float*))((uint8_t*)rt3::Vtbl(dev) + 0x94))(dev, 0x11, m);
         StageState(r, 1, 0xd, 1);
         StageState(r, 1, 0xe, 1);
     }
@@ -1771,7 +1771,7 @@ RT3_NOINLINE void __fastcall Renderer_SetupWaterStages(uint8_t* r) {
     auto dev = [&]() { return F<uint8_t*>(r, 0x25df); };
     auto tss = [&](uint32_t stage, uint32_t type, uint32_t v) {
         uint8_t* d = dev();
-        (*(int32_t(__stdcall**)(void*, uint32_t, uint32_t, uint32_t))(*(uint8_t**)d + 0xfc))(d, stage, type, v);
+        (*(int32_t(__stdcall**)(void*, uint32_t, uint32_t, uint32_t))((uint8_t*)rt3::Vtbl(d) + 0xfc))(d, stage, type, v);
     };
     if (g_engine[0x11422d]) {
         for (uint32_t k = 0; k < 4; ++k) tss(k, 0xb, k);
@@ -1793,9 +1793,9 @@ RT3_NOINLINE void __fastcall Renderer_SetupWaterStages(uint8_t* r) {
         tss(2, 0xd, 3);
         tss(2, 0xe, 3);
         uint8_t* d = dev();
-        (*(int32_t(__stdcall**)(void*, uint32_t))(*(uint8_t**)d + 0x130))(d, F<uint32_t>(r, 0x261b));
+        (*(int32_t(__stdcall**)(void*, uint32_t))((uint8_t*)rt3::Vtbl(d) + 0x130))(d, F<uint32_t>(r, 0x261b));
         d = dev();
-        (*(int32_t(__stdcall**)(void*, uint32_t))(*(uint8_t**)d + 0x160))(d, F<uint32_t>(r, 0x262b));
+        (*(int32_t(__stdcall**)(void*, uint32_t))((uint8_t*)rt3::Vtbl(d) + 0x160))(d, F<uint32_t>(r, 0x262b));
         return;
     }
     uint32_t m[16] = { 0x3edeb852, 0, 0, 0, 0, 0x3f59999a, 0, 0, 0x3f000000, 0, 0x3f800000, 0, 0, 0, 0, 0x3f800000 };
@@ -1804,7 +1804,7 @@ RT3_NOINLINE void __fastcall Renderer_SetupWaterStages(uint8_t* r) {
     tss(0, 0xb, 0x20000);
     tss(0, 0x18, 0x103);
     uint8_t* d = dev();
-    (*(int32_t(__stdcall**)(void*, uint32_t, const void*))(*(uint8_t**)d + 0x94))(d, 0x10, m);
+    (*(int32_t(__stdcall**)(void*, uint32_t, const void*))((uint8_t*)rt3::Vtbl(d) + 0x94))(d, 0x10, m);
 }
 RT3_REPLACE(0x5478a0, Renderer_SetupWaterStages);
 
@@ -2234,7 +2234,7 @@ void __fastcall Render_DrawLitGroups(uint8_t* r, int, PtrList* groups, uint8_t r
         while (o) {
             memcpy(r + 0x34ef, o + 0xce, 0x40);
             void* dev = F<void*>(r, 0x25df);
-            (*(int32_t(__stdcall**)(void*, uint32_t, void*))(*(uint8_t**)dev + 0x94))(dev, 0x100, r + 0x34ef);
+            (*(int32_t(__stdcall**)(void*, uint32_t, void*))((uint8_t*)rt3::Vtbl(dev) + 0x94))(dev, 0x100, r + 0x34ef);
             uint32_t uv[4];
             if (SceneObj_GetUvTransform(o, 0, &uv[0], &uv[1], &uv[2], &uv[3])) {
                 uvMoved = 1;
@@ -2292,7 +2292,7 @@ void __fastcall Render_DrawLitGroups(uint8_t* r, int, PtrList* groups, uint8_t r
                     r[0x254e] = 0;
                     --g_ccd824;
                     void* b = F<void*>(r, 0x2643);
-                    (*(int32_t(__stdcall**)(void*))(*(uint8_t**)b + 0x30))(b);
+                    (*(int32_t(__stdcall**)(void*))((uint8_t*)rt3::Vtbl(b) + 0x30))(b);
                 }
             }
             int32_t first = F<int32_t>(o, 0x1ee);
@@ -2300,7 +2300,7 @@ void __fastcall Render_DrawLitGroups(uint8_t* r, int, PtrList* groups, uint8_t r
             if (n >= 1) {
                 F<int32_t>(r, 0x3711) += n;
                 void* d = F<void*>(r, 0x25df);
-                (*(int32_t(__stdcall**)(void*, uint32_t, int32_t, int32_t))(*(uint8_t**)d + 0x118))(d, 4, first, n);
+                (*(int32_t(__stdcall**)(void*, uint32_t, int32_t, int32_t))((uint8_t*)rt3::Vtbl(d) + 0x118))(d, 4, first, n);
             }
             if (release) {
                 F<int32_t>(LitObj_VbEntry(o), 0x39) = -1;
@@ -3270,7 +3270,7 @@ void __fastcall Renderer_SetTimeOfDay(uint8_t* r, int, int32_t secs, int32_t nig
     for (int32_t k = 0; k < 4; ++k) light[9 + k] = amb;
     F<float>(light, 0x44) = -F<float>(r, 0x251b);
     uint8_t* d = F<uint8_t*>(r, 0x25df);
-    (*(int32_t(__stdcall**)(void*, uint32_t, const void*))(*(uint8_t**)d + 0xb0))(d, 0, light);
+    (*(int32_t(__stdcall**)(void*, uint32_t, const void*))((uint8_t*)rt3::Vtbl(d) + 0xb0))(d, 0, light);
     F<uint32_t>(r, 0x25a3) = (((0xffffff00u | r[0x2510]) << 8 | r[0x2511]) << 8) | r[0x2512];
     Renderer_SetFog(r, 0, 1.0f, 1.0f, 1.0f, 1.0f);
 }

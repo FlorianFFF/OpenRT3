@@ -1141,8 +1141,8 @@ RT3_NOINLINE void __fastcall Camera_ClampToGround(uint8_t* c) {
         }
     }
     typedef int32_t(__thiscall * LimitFn)(void*);
-    float lim = (float)(*(LimitFn*)(*(uint8_t**)c + 0xc))(c);
-    if (t > lim) t = (float)(*(LimitFn*)(*(uint8_t**)c + 0xc))(c);
+    float lim = (float)(*(LimitFn*)((uint8_t*)rt3::Vtbl(c) + 0xc))(c);
+    if (t > lim) t = (float)(*(LimitFn*)((uint8_t*)rt3::Vtbl(c) + 0xc))(c);
     if (!(t == F<float>(c, 0x20))) Camera_SetTarget(c, 0, F<float>(c, 0x1c), t, F<float>(c, 0x24));
 }
 RT3_REPLACE(0x439820, Camera_ClampToGround);

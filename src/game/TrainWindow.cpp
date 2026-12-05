@@ -1123,7 +1123,7 @@ RT3_REPLACE(0x512f80, Window_SetLargeLayout);
 // event 0x3e8 goes out.
 RT3_NOINLINE void __fastcall NetMsg_SellTrain(uint8_t* m) {
     Collection* trains = g_trains;
-    trains->vtbl->release(trains, F<uint32_t>(m, 4));
+    rt3::VtOf(trains)->release(trains, F<uint32_t>(m, 4));
     if (Obj_Get25(hook::As<void*>(g_world)) != F<int32_t>(m, 0)) return;
     Cursor_Set(g_cursorManager, 0, 1, 0, 0);
     View_SetToolMode(g_gameWindow, 0, (uint32_t)(2), 0);

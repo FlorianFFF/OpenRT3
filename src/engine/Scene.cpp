@@ -467,7 +467,7 @@ static void Emitter_SortPoints(uint8_t* e, float x, float y, float z) {
 
 static inline void EngineDevRenderState(uint32_t state, uint32_t value) {
     void* dev = F<void*>(g_engine, 8);
-    (*(int32_t(__stdcall**)(void*, uint32_t, uint32_t))(*(uint8_t**)dev + 0xc8))(dev, state, value);
+    (*(int32_t(__stdcall**)(void*, uint32_t, uint32_t))((uint8_t*)rt3::Vtbl(dev) + 0xc8))(dev, state, value);
 }
 
 static inline float Terrain_Coord(const float* xs, int32_t i) { return i > 0 ? xs[i] : -xs[-i]; }
@@ -2333,7 +2333,7 @@ RT3_NOINLINE void __fastcall Scene_DrawCellBoxes(uint8_t* s, int, uint8_t* c, ui
             int32_t d = *(const uint16_t*)rt3::Data(0x6d9098 - (uint32_t)((ix * 0x418 + iz) << 1));
             if (F<int32_t>(g_engine, 0x114272)) d = 0;
             if (d >= range) continue;
-            if ((*(int32_t(__fastcall**)(uint8_t*))(*(uint8_t**)o + 0xc))(o)) continue;
+            if ((*(int32_t(__fastcall**)(uint8_t*))((uint8_t*)rt3::Vtbl(o) + 0xc))(o)) continue;
             Obj_SetAlpha5b(o, 0, (uint8_t)Ftol((double)d / range * Fl(0x5ca0ec)));
             count = 0;
             Box_EmitVertices(o, 0, vb, &count, col, reflected);

@@ -49,7 +49,7 @@ bool AllOurOwn();
 
 // Moves the game's data into memory of our own (rt3::Data); hook.cpp. Only when every
 // function is our own.
-bool OwnData(bool edgePages);
+bool OwnData(bool edgePages, void (*logFn)(const char*, ...) = nullptr);
 
 // Undoes that JMP for a rewrite that something else calls on purpose (the
 // harness's traced save writers).
@@ -127,6 +127,11 @@ inline const void* Rdata(uint32_t a) {
 // takes the entry from the copy. A COM object's table lies outside the image and
 // is used as it is.
 inline void** Vtbl(const void* o) { return (void**)Rdata(*(const uint32_t*)o); }
+// A pointer read from the game's data: an exe address of a constant or a string (.rdata) or of
+// the game's data is where that lives now; any other pointer is returned as it is.
+template <typename T> inline T* Mapped(T* p) { return (T*)Rdata((uint32_t)(uintptr_t)p); }
+// A typed object's vtable (its member `vtbl`, an exe address), read from the copy.
+template <typename T> inline auto VtOf(T* o) -> decltype(o->vtbl) { return (decltype(o->vtbl))Rdata((uint32_t)(uintptr_t)o->vtbl); }
 }  // namespace rt3
 
 // thiscall methods are reimplemented as __fastcall(this, edx_unused, args...).

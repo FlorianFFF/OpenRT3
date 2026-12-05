@@ -243,14 +243,14 @@ static inline void* Device(uint8_t* r) { return F<void*>(r, 0x25df); }
 static inline void VertexBuffer(uint8_t* r, uint32_t len, uint32_t usage, uint32_t fvf, uint32_t at, int32_t err) {
     F<void*>(r, at) = nullptr;
     void* dev = Device(r);
-    (*(CreateBufFn*)(*(uint8_t**)dev + 0x5c))(dev, len, usage, fvf, 0, &F<void*>(r, at));
+    (*(CreateBufFn*)((uint8_t*)rt3::Vtbl(dev) + 0x5c))(dev, len, usage, fvf, 0, &F<void*>(r, at));
     if (!F<void*>(r, at)) Fatal_Exit(GetString(err));
     F<uint32_t>(r, 0x2543) += len;
 }
 
 static inline void IndexBuffer(uint8_t* r, uint32_t len, uint32_t at, int32_t err) {
     void* dev = Device(r);
-    (*(CreateBufFn*)(*(uint8_t**)dev + 0x60))(dev, len, 0x208, 0x65, 0, &F<void*>(r, at));
+    (*(CreateBufFn*)((uint8_t*)rt3::Vtbl(dev) + 0x60))(dev, len, 0x208, 0x65, 0, &F<void*>(r, at));
     if (!F<void*>(r, at)) Fatal_Exit(GetString(err));
     F<uint32_t>(r, 0x2543) += len;
 }
@@ -1894,10 +1894,10 @@ int32_t __fastcall Renderer_CreateBuffers(uint8_t* r) {
         F<void*>(r, 0x265f) = nullptr;
         void* dev = Device(r);
         if (e[0x114250]) {
-            (*(CreateBufFn*)(*(uint8_t**)dev + 0x5c))(dev, 0x27ffd8, 0x10, 0x2c4, 0, &F<void*>(r, 0x265f));
+            (*(CreateBufFn*)((uint8_t*)rt3::Vtbl(dev) + 0x5c))(dev, 0x27ffd8, 0x10, 0x2c4, 0, &F<void*>(r, 0x265f));
             F<uint32_t>(r, 0x2543) += 0x27ffd8;
         } else {
-            (*(CreateBufFn*)(*(uint8_t**)dev + 0x5c))(dev, 0x1fffe0, 0x10, 0x1c4, 0, &F<void*>(r, 0x265f));
+            (*(CreateBufFn*)((uint8_t*)rt3::Vtbl(dev) + 0x5c))(dev, 0x1fffe0, 0x10, 0x1c4, 0, &F<void*>(r, 0x265f));
             F<uint32_t>(r, 0x2543) += 0x1fffe0;
         }
         if (!F<void*>(r, 0x265f)) Fatal_Exit(GetString(0x6d));
@@ -1907,7 +1907,7 @@ int32_t __fastcall Renderer_CreateBuffers(uint8_t* r) {
     IndexBuffer(r, 0x3e80, 0x2653, 0x70);
     VertexBuffer(r, 0x7800, 0x208, 0x142, 0x264f, 0x71);
     void* dev = Device(r);
-    (*(int32_t(__stdcall**)(void*, uint32_t))(*(uint8_t**)dev + 0x130))(dev, 0x152);
+    (*(int32_t(__stdcall**)(void*, uint32_t))((uint8_t*)rt3::Vtbl(dev) + 0x130))(dev, 0x152);
     return 0;
 }
 RT3_REPLACE(0x543f10, Renderer_CreateBuffers);

@@ -2333,7 +2333,7 @@ uint8_t* __fastcall NameTable_Construct(uint8_t* t) {
             Token(f, rec);
             AddImb(rec);
             Collection* c = F<Collection*>(t, 0x429b0);
-            c->vtbl->allocate(c, rec, 0, 0, 0);
+            rt3::VtOf(c)->allocate(c, rec, 0, 0, 0);
         } else if (!crt::stricmp(kind, (const char*)rt3::Rdata(0x5dd624))) {
             char rec[0x600] = {};
             Token(f, rec);
@@ -2345,7 +2345,7 @@ uint8_t* __fastcall NameTable_Construct(uint8_t* t) {
             AddImb(rec + 0x80);
             Token(f, rec + 0xa0);
             Collection* c = F<Collection*>(t, 0x429b8);
-            c->vtbl->allocate(c, rec, 0, 0, 0);
+            rt3::VtOf(c)->allocate(c, rec, 0, 0, 0);
         } else if (!crt::stricmp(kind, (const char*)rt3::Rdata(0x5dd618))) {
             char rec[0x600] = {};
             Token(f, rec);
@@ -2354,7 +2354,7 @@ uint8_t* __fastcall NameTable_Construct(uint8_t* t) {
             Token(f, rec + 0x40);
             AddImb(rec + 0x40);
             Collection* c = F<Collection*>(t, 0x429b4);
-            c->vtbl->allocate(c, rec, 0, 0, 0);
+            rt3::VtOf(c)->allocate(c, rec, 0, 0, 0);
         }
     }
     return t;

@@ -599,7 +599,7 @@ void __fastcall CargoTypes_Load(Collection* c) {
                                                    : (double)F<float>(rec, 0x1c) / Fl_202(0x5c99fc);
         F<float>(rec, 0x42) = (float)(D(0x5c8770) - x);
         if (Collection_Count(c) >= 0x34) continue;
-        uint32_t id = c->vtbl->allocate(c, rec, 0, 0, 0);
+        uint32_t id = rt3::VtOf(c)->allocate(c, rec, 0, 0, 0);
         uint8_t* r = (uint8_t*)Collection_Get(c, 0, id);
         F<uint32_t>(r, 0x3e) = id;
         F<float>(r, 0x52) = (float)((double)F<float>(r, 0x1c) / Fl_202(0x5c99f8) * D(0x5c8570) / D(0x5c99e8) + D(0x5c8770));
@@ -691,7 +691,7 @@ RT3_REPLACE(0x41f4e0, CargoTypes_Construct);
 
 // 0x41f530. Releases every cargo type and reloads them from the files.
 RT3_NOINLINE void __fastcall CargoTypes_Reload(Collection* c) {
-    while (Collection_Count(c)) c->vtbl->release(c, Collection_IdAt(c, 0, 0, 0));
+    while (Collection_Count(c)) rt3::VtOf(c)->release(c, Collection_IdAt(c, 0, 0, 0));
     F<uint16_t>(c, 0x88) = 0;
     F<uint16_t>(c, 0x8a) = 0;
     F<uint16_t>(c, 0x8c) = 0;

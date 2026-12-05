@@ -176,7 +176,7 @@ RT3_NOINLINE void BuildNameIndex() {
     char cur = 'A';
     int32_t runStart = 0, i = 0;
     for (; i < 0xeb; ++i) {
-        char c = table[i * 2][0];
+        char c = rt3::Mapped(table[i * 2])[0];
         if (c == '2') c = 'A';
         if (c != cur) {
             idx[cur - 'A'].first = runStart;

@@ -259,7 +259,7 @@ RT3_NOINLINE void __fastcall BitmapFont_Destroy(uint8_t* f) {
     uint8_t* mgr = g_windowManager;
     if (mgr && F<Collection*>(mgr, 0xc69)) {
         Collection* fonts = F<Collection*>(mgr, 0xc69);
-        fonts->vtbl->release(fonts, F<uint32_t>(f, 0x36));
+        rt3::VtOf(fonts)->release(fonts, F<uint32_t>(f, 0x36));
     }
 }
 RT3_REPLACE(0x53e2e0, BitmapFont_Destroy);

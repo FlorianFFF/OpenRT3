@@ -1346,13 +1346,13 @@ void __fastcall CarTypes_LoadAll(Collection* t) {
                 uint8_t* e = (uint8_t*)Collection_Get(all, 0, Collection_IdAt(all, 0, (uint32_t)i, 0));
                 if (crt::stricmp((const char*)rec + 0x82, (const char*)e + 0x20)) continue;
                 sounds = F<Collection*>(rec, 0x196);
-                sounds->vtbl->allocate(sounds, e, 0, 0, 0);
+                rt3::VtOf(sounds)->allocate(sounds, e, 0, 0, 0);
                 uint8_t* hnd = Pack_AcquireNamed(g_pack, 0, (const char*)e + 0x40);
                 F<uint8_t*>(rec, 0x196 + Collection_Count(F<Collection*>(rec, 0x196)) * 4) = hnd;
                 pack = g_pack;
             }
             F<int32_t>(rec, 0x262) = -1;
-            t->vtbl->allocate(t, rec, 0, 0, 0);
+            rt3::VtOf(t)->allocate(t, rec, 0, 0, 0);
             crt::fclose(f);
         } while (FindNext(h, fd));
         FindClose_(h);

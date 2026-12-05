@@ -738,7 +738,7 @@ RT3_NOINLINE void __fastcall StationDetail_DrawSummary(uint8_t* st, int, float x
         for (int32_t row = 0; row < 2; ++row) {
             if (col == 0) {
                 uint8_t* b = (uint8_t*)Obj_Building(st);
-                uint8_t* type = (*(uint8_t*(__fastcall**)(uint8_t*))(*(uint8_t**)b + 0x80))(b);
+                uint8_t* type = (*(uint8_t*(__fastcall**)(uint8_t*))((uint8_t*)rt3::Vtbl(b) + 0x80))(b);
                 strcpy(buf, GetString(type[0x8c] == 4 && row == 1 ? 0x2ad : labels[row]));
             } else if (row == 0) {
                 if (col == 4)

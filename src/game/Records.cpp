@@ -1393,7 +1393,7 @@ RT3_NOINLINE void __stdcall Editor_DeleteKind(int32_t* owner, uint32_t* region, 
             if (Distance2D(px, py, sx, sy) > Fl_207(0x5c89a4)) continue;
             if (!Obj_NodeNear8(s, 0, (int32_t)Collection_IdAt(g_tracks, 0, (uint32_t)i, 0))) continue;
             Collection* bs = g_buildings;
-            bs->vtbl->release(bs, F<uint32_t>(s, 4));
+            rt3::VtOf(bs)->release(bs, F<uint32_t>(s, 4));
         }
         for (bool again = true; again;) {
             again = false;
@@ -1405,7 +1405,7 @@ RT3_NOINLINE void __stdcall Editor_DeleteKind(int32_t* owner, uint32_t* region, 
                 if (Distance2D(px, py, cx, cy) > Fl_207(0x5c8900)) continue;
                 if (!Obj_NodeNear356(c, 0, (int32_t)Collection_IdAt(g_tracks, 0, (uint32_t)i, 0))) continue;
                 Collection* ts = g_trains;
-                ts->vtbl->release(ts, F<uint32_t>(c, 0x390));
+                rt3::VtOf(ts)->release(ts, F<uint32_t>(c, 0x390));
                 again = true;
                 break;
             }

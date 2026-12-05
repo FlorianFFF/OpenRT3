@@ -99,7 +99,15 @@ depends on them too. String pointers stay exe addresses for now.
    - Left: strings and constants that tables of the game's data point to are exe addresses in
      `.rdata`. `RT3RE_LOCKRDATA=1` locks the 16 pages of `.rdata` that only game code uses
      (`tools/libdata.py --rdata` lists what library code uses), so each place that still reads
-     through such a pointer faults with its address; the first one is found (0x5d2168).
+     through such a pointer faults with its address; `=2` logs each place ("RDATA", code as an
+     offset in rt3re.dll) and lets it go on, so one suite run lists them all. The first such run
+     found vtables read through typed objects (`c->vtbl->`, now `rt3::VtOf`, 16 places) and raw
+     virtual calls (`*(uint8_t**)o + n`, now through `rt3::Vtbl`, 47 places), and strings read
+     through pointers in the game's tables (`rt3::Mapped(p)`; BuildNameIndex done). Still to do:
+     about 1,860 string addresses that our own source keeps as integers in tables
+     (`static const uint32_t names[] = {...}`, mostly Cities, ScenarioText, Commands, SysInfo)
+     and the remaining reads the run listed (LocalizeName, Names_ApplyRegionVariants, sound and
+     options names).
 
 ## The multiplayer functions no check had run
 

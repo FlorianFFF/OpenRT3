@@ -170,6 +170,19 @@ static bool IsEdgePage(uint32_t a) {
         if (a - page < 0x1000) return true;
     return false;
 }
+// RT3RE_LOCKRDATA=2: a read of a locked .rdata page is logged once per code address ("RDATA
+// <code> <address>") and then allowed, like the edge pages: one run lists every such place.
+static const uint32_t kGameRdataPages[] = { 0x5cc000u, 0x5cd000u, 0x5cf000u, 0x5d1000u, 0x5d2000u, 0x5d3000u,
+                                             0x5d4000u, 0x5d5000u, 0x5d6000u, 0x5d7000u, 0x5d8000u, 0x5d9000u,
+                                             0x5da000u, 0x5db000u, 0x5eb000u, 0x5ec000u };
+static bool g_rdataLog;
+static void (*g_rdataLogFn)(const char*, ...);
+static bool IsLockedRdataPage(uint32_t a) {
+    if (!g_rdataLog) return false;
+    for (uint32_t page : kGameRdataPages)
+        if (a - page < 0x1000) return true;
+    return false;
+}
 static LONG CALLBACK EdgePageHandler(EXCEPTION_POINTERS* x) {
     const DWORD code = x->ExceptionRecord->ExceptionCode;
     if (code == EXCEPTION_SINGLE_STEP && t_openPage) {
@@ -180,7 +193,36 @@ static LONG CALLBACK EdgePageHandler(EXCEPTION_POINTERS* x) {
     }
     if (code != EXCEPTION_ACCESS_VIOLATION || x->ExceptionRecord->NumberParameters < 2) return EXCEPTION_CONTINUE_SEARCH;
     const uint32_t a = (uint32_t)x->ExceptionRecord->ExceptionInformation[1];
-    if (!IsEdgePage(a) || rt3::InGameData(a)) return EXCEPTION_CONTINUE_SEARCH;  // (a miss: logged as a crash)
+    if (IsLockedRdataPage(a)) {
+        static uint32_t seen[512];
+        static int nseen;
+        const uint32_t eip = (uint32_t)x->ContextRecord->Eip;
+        // (code of this DLL as its offset, "+": the DLL's address differs from run to run)
+        MEMORY_BASIC_INFORMATION mi, self;
+        VirtualQuery((void*)(uintptr_t)eip, &mi, sizeof mi);
+        VirtualQuery((void*)&EdgePageHandler, &self, sizeof self);
+        const bool ours = mi.AllocationBase == self.AllocationBase;
+        const uint32_t where = ours ? eip - (uint32_t)(uintptr_t)self.AllocationBase : eip;
+        bool known = false;
+        for (int i = 0; i < nseen; ++i) known |= seen[i] == eip;
+        if (!known && nseen < 512) {
+            seen[nseen++] = eip;
+            if (g_rdataLogFn) g_rdataLogFn(ours ? "RDATA +%x %08x" : "RDATA %08x %08x", where, a);
+            char file[MAX_PATH];  // (RT3RE_RDATALOG: also appended to that file, for a whole suite)
+            if (GetEnvironmentVariableA("RT3RE_RDATALOG", file, sizeof file)) {
+                HANDLE h = CreateFileA(file, FILE_APPEND_DATA, FILE_SHARE_READ | FILE_SHARE_WRITE, nullptr, OPEN_ALWAYS, 0, nullptr);
+                if (h != INVALID_HANDLE_VALUE) {
+                    char line[48];
+                    const int n = wsprintfA(line, ours ? "RDATA +%x %08x\r\n" : "RDATA %08x %08x\r\n", where, a);
+                    DWORD w;
+                    WriteFile(h, line, (DWORD)n, &w, nullptr);
+                    CloseHandle(h);
+                }
+            }
+        }
+    } else if (!IsEdgePage(a) || rt3::InGameData(a)) {
+        return EXCEPTION_CONTINUE_SEARCH;  // (a miss: logged as a crash)
+    }
     DWORD old;
     t_openPage = a & ~0xfffu;
     VirtualProtect((void*)(uintptr_t)t_openPage, 0x1000, PAGE_READWRITE, &old);
@@ -188,7 +230,7 @@ static LONG CALLBACK EdgePageHandler(EXCEPTION_POINTERS* x) {
     return EXCEPTION_CONTINUE_EXECUTION;
 }
 
-bool OwnData(bool edgePages) {
+bool OwnData(bool edgePages, void (*logFn)(const char*, ...)) {
     const uint32_t size = rt3::kDataEnd - rt3::kDataStart;
     uint8_t* copy = (uint8_t*)VirtualAlloc(nullptr, size, MEM_COMMIT | MEM_RESERVE, PAGE_READWRITE);
     if (!copy) return false;
@@ -209,10 +251,14 @@ bool OwnData(bool edgePages) {
     // a table of the game's data holds) faults with its address. The pages library code uses
     // (tools/libdata.py --rdata: 761 addresses on 21 of the 37 pages, and the imports at
     // 0x5c8000) stay open.
-    if (GetEnvironmentVariableA("RT3RE_LOCKRDATA", nullptr, 0)) {
-        static const uint32_t kGameRdataPages[] = { 0x5cc000u, 0x5cd000u, 0x5cf000u, 0x5d1000u, 0x5d2000u, 0x5d3000u,
-                                                     0x5d4000u, 0x5d5000u, 0x5d6000u, 0x5d7000u, 0x5d8000u, 0x5d9000u,
-                                                     0x5da000u, 0x5db000u, 0x5eb000u, 0x5ec000u };
+    char lock[4] = "";
+    if (GetEnvironmentVariableA("RT3RE_LOCKRDATA", lock, sizeof lock)) {
+        // (=2: logged and allowed, see EdgePageHandler)
+        if (lock[0] == '2') {
+            g_rdataLog = true;
+            g_rdataLogFn = logFn;
+            AddVectoredExceptionHandler(1, EdgePageHandler);
+        }
         for (uint32_t page : kGameRdataPages) {
             DWORD old;
             VirtualProtect((void*)(uintptr_t)page, 0x1000, PAGE_NOACCESS, &old);
@@ -223,7 +269,7 @@ bool OwnData(bool edgePages) {
             DWORD old;
             VirtualProtect((void*)(uintptr_t)page, 0x1000, PAGE_NOACCESS, &old);
         }
-        AddVectoredExceptionHandler(1, EdgePageHandler);
+        if (!g_rdataLog) AddVectoredExceptionHandler(1, EdgePageHandler);
     }
     return true;
 }

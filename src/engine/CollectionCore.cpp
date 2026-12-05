@@ -386,7 +386,7 @@ RT3_NOINLINE void __fastcall Collection_Init(Collection* c, int, int32_t inlineR
 RT3_REPLACE(0x518570, Collection_Init);
 
 void __fastcall Collection_Clear(Collection* c) {
-    while (c->count != 0) c->vtbl->release(c, Collection_IdAt(c, 0, 0, 0));
+    while (c->count != 0) rt3::VtOf(c)->release(c, Collection_IdAt(c, 0, 0, 0));
     FreeAndNull((void**)&c->slots);
     FreeAndNull((void**)&c->freeBits);
     for (int k = 0; k < 4; ++k) {
@@ -403,7 +403,7 @@ RT3_REPLACE(0x518600, Collection_Clear);
 
 RT3_NOINLINE int32_t __fastcall Collection_Load(Collection* c, int, Stream s, int32_t recordSize) {
     int32_t keepStride = c->stride;
-    c->vtbl->clear(c); // QUIRK: keeps listEnabled, so Grow below sizes lists from the old flags
+    rt3::VtOf(c)->clear(c); // QUIRK: keeps listEnabled, so Grow below sizes lists from the old flags
     uint32_t savedCap;
     int32_t total = StreamRead(s, &c->inlineRecords, 4, 0, 1);
     total += StreamRead(s, &c->stride, 4, 0, 1);

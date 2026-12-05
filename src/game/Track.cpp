@@ -1230,7 +1230,7 @@ RT3_REPLACE(0x48bd70, Track_ClearProps);
 // cell bit 2).
 RT3_NOINLINE void __fastcall Track_MarkCells(uint8_t* t) {
     if (F<int32_t>(hook::As<uint8_t*>(g_tracks), 0xed)) return;
-    int32_t town = (*(int32_t(__fastcall**)(void*))(*(uint8_t**)t + 0x14))(t);
+    int32_t town = (*(int32_t(__fastcall**)(void*))((uint8_t*)rt3::Vtbl(t) + 0x14))(t);
     int32_t street = F<int32_t>(t, 8) != 0;
     int32_t layer = (F<int32_t>(t, 0x226) == 1 || F<int32_t>(t, 0x226) == 3) ? 0 : 1;
     float a[3], b[3], c[3], d[3];
@@ -1298,7 +1298,7 @@ RT3_NOINLINE void __fastcall Track_UnmarkCells(uint8_t* t, int, int32_t remark) 
         if (xi >= maxX) maxX = xi;
         if (yi <= minY) minY = yi;
         if (yi >= maxY) maxY = yi;
-        int32_t town = (*(int32_t(__fastcall**)(void*))(*(uint8_t**)t + 0x14))(t);
+        int32_t town = (*(int32_t(__fastcall**)(void*))((uint8_t*)rt3::Vtbl(t) + 0x14))(t);
         uint8_t* m = g_map;
         int32_t row = Ftol(py[k]);
         uint8_t& g = F<uint8_t*>(m, 0x2131)[F<int32_t>(m, 0x2155) * row + Ftol(px[k])];
@@ -2377,7 +2377,7 @@ RT3_NOINLINE void __fastcall Track_Remove(uint8_t* t) {
                     Route_ReplaceEnd(route, 0, F<int32_t>(t, 0x20a), F<int32_t>(t, 0x202));
                 }
             }
-            if (!F<int32_t>(route, 0x10)) routes->vtbl->release(routes, F<uint32_t>(t, 0x212));
+            if (!F<int32_t>(route, 0x10)) rt3::VtOf(routes)->release(routes, F<uint32_t>(t, 0x212));
         }
         static const int32_t kLinks[] = { 0x206, 0x20a, 0x20e };
         for (int32_t off : kLinks)

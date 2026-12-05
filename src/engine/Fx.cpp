@@ -72,7 +72,7 @@ static inline double Fl(uint32_t a) { return *(const float*)rt3::Rdata(a); }
 
 static inline void DevRenderState(uint8_t* r, uint32_t state, uint32_t value) {
     void* dev = F<void*>(r, 0x25df);
-    (*(int32_t(__stdcall**)(void*, uint32_t, uint32_t))(*(uint8_t**)dev + 0xc8))(dev, state, value);
+    (*(int32_t(__stdcall**)(void*, uint32_t, uint32_t))((uint8_t*)rt3::Vtbl(dev) + 0xc8))(dev, state, value);
 }
 
 static inline int32_t Ftol(double v) {

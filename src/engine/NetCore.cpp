@@ -924,7 +924,7 @@ RT3_NOINLINE int32_t __stdcall DpAddress_AddString(void* addr, const char* text)
     wchar_t buf[0x80];
     Str_ToWide(buf, text, -1);
     int32_t len = ((int32_t)crt::wcslen(buf));
-    int32_t hr = (*(int32_t(__stdcall**)(void*, const void*, const void*, int32_t, int32_t))(*(uint8_t**)addr + 0x48))(addr, (const void*)rt3::Rdata(0x5dcf5c), buf,
+    int32_t hr = (*(int32_t(__stdcall**)(void*, const void*, const void*, int32_t, int32_t))((uint8_t*)rt3::Vtbl(addr) + 0x48))(addr, (const void*)rt3::Rdata(0x5dcf5c), buf,
                                                                                                               len * 2 + 2, 1);
     return hr >= 0 ? 1 : 0;
 }
@@ -1175,7 +1175,7 @@ RT3_NOINLINE int32_t __fastcall Net_SetPlayerName(uint8_t* o, int, const char* n
     info.size = 0x18;
     info.flags = 1;
     void* peer = F<void*>(F<uint8_t*>(o, 0x18e), 8);
-    int32_t hr = (*(int32_t(__stdcall**)(void*, void*, void*, void*, uint32_t))(*(uint8_t**)peer + 0x50))(peer, &info, nullptr, nullptr, 0x80000000);
+    int32_t hr = (*(int32_t(__stdcall**)(void*, void*, void*, void*, uint32_t))((uint8_t*)rt3::Vtbl(peer) + 0x50))(peer, &info, nullptr, nullptr, 0x80000000);
     return hr >= 0 ? 1 : 0;
 }
 RT3_REPLACE(0x521c80, Net_SetPlayerName);
@@ -1260,7 +1260,7 @@ int32_t __fastcall Net_SendTo(uint8_t* net, int, const uint8_t* data, uint16_t s
         g_6d4104 += desc.size;
         void* peer = F<void*>(F<uint8_t*>(net, 0x18e), 8);
         uint32_t handle = (uint32_t)(uintptr_t)net;
-        (*(int32_t(__stdcall**)(void*, uint32_t, void*, uint32_t, uint32_t, void*, uint32_t*, uint32_t))(*(uint8_t**)peer + 0x1c))(
+        (*(int32_t(__stdcall**)(void*, uint32_t, void*, uint32_t, uint32_t, void*, uint32_t*, uint32_t))((uint8_t*)rt3::Vtbl(peer) + 0x1c))(
             peer, dpnid, &desc, 1, timeout, nullptr, &handle, flags);
     }
     if (pkt != local) crt::operator_delete(pkt);
@@ -1624,7 +1624,7 @@ int32_t __fastcall Net_SendQueueTotals(uint8_t* o, int, int32_t* msgs, int32_t* 
         for (uint8_t* n = q[0]; n; n = F<uint8_t*>(n, 0)) {
             uint32_t m = 0, b = 0;
             void* peer = F<void*>(F<uint8_t*>(o, 0x18e), 8);
-            int32_t hr = (*(int32_t(__stdcall**)(void*, uint32_t, uint32_t*, uint32_t*, uint32_t))(*(uint8_t**)peer + 0x20))(peer, F<uint32_t>(n, 4), &m, &b, 0);
+            int32_t hr = (*(int32_t(__stdcall**)(void*, uint32_t, uint32_t*, uint32_t*, uint32_t))((uint8_t*)rt3::Vtbl(peer) + 0x20))(peer, F<uint32_t>(n, 4), &m, &b, 0);
             if (hr >= 0) {
                 *msgs += (int32_t)m;
                 *bytes += (int32_t)b;
@@ -1663,12 +1663,12 @@ RT3_NOINLINE int32_t __fastcall Net_PlayerJoined(int32_t, uint8_t* msg) {
     typedef int32_t(__stdcall * GetInfo)(void*, int32_t, void*, uint32_t*, uint32_t);
     uint32_t size = 0;
     int32_t result = -1;
-    if ((*(GetInfo*)(*(uint8_t**)peer + 0x54))(peer, F<int32_t>(msg, 4), nullptr, &size, 0) != (int32_t)0x80158100) return result;
+    if ((*(GetInfo*)((uint8_t*)rt3::Vtbl(peer) + 0x54))(peer, F<int32_t>(msg, 4), nullptr, &size, 0) != (int32_t)0x80158100) return result;
     uint32_t* info = (uint32_t*)crt::operator_new(size);
     memset(info, 0, 0x18);
     info[0] = 0x18;
     peer = g_6d40e0;
-    if ((*(GetInfo*)(*(uint8_t**)peer + 0x54))(peer, F<int32_t>(msg, 4), info, &size, 0) >= 0) {
+    if ((*(GetInfo*)((uint8_t*)rt3::Vtbl(peer) + 0x54))(peer, F<int32_t>(msg, 4), info, &size, 0) >= 0) {
         char name[0x40];
         Str_FromWide(name, (const wchar_t*)(uintptr_t)info[2], -1);
         uint32_t hash = Crc32String(name, 1);
@@ -1849,7 +1849,7 @@ void __fastcall Net_FinishReceived(uint8_t* net, int, uint32_t* list) {
         }
         if (uint32_t buffer = F<uint32_t>(m, 0x14)) {
             void* peer = F<void*>(F<uint8_t*>(net, 0x18e), 8);
-            (*(int32_t(__stdcall**)(void*, uint32_t, uint32_t))(*(uint8_t**)peer + 0x6c))(peer, buffer, 0);
+            (*(int32_t(__stdcall**)(void*, uint32_t, uint32_t))((uint8_t*)rt3::Vtbl(peer) + 0x6c))(peer, buffer, 0);
         }
     }
     enter((void*)rt3::Data(0x6d406c));
@@ -2071,7 +2071,7 @@ RT3_NOINLINE int32_t __fastcall Net_Host(uint8_t* o, int, const char* game, cons
     if (Sound_SetBufferMs(o, 0, F<void*>(F<uint8_t*>(o, 0x18e), 0xc), ms) != 1) return 0;
     void* dev = F<void*>(F<uint8_t*>(o, 0x18e), 0xc);
     l.caps = 0;
-    (*(int32_t(__stdcall**)(void*, const void*, void*, int32_t, int32_t))(*(uint8_t**)dev + 0x48))(dev, (const void*)rt3::Rdata(0x5dcf9c), &l.caps, 4, 2);
+    (*(int32_t(__stdcall**)(void*, const void*, void*, int32_t, int32_t))((uint8_t*)rt3::Vtbl(dev) + 0x48))(dev, (const void*)rt3::Rdata(0x5dcf9c), &l.caps, 4, 2);
     F<int32_t>(o, 0x212) = maxPlayers ? maxPlayers : 4;
     Str_ToWide(l.wtitle, l.title, -1);
     strcpy((char*)o + 0x192, l.title);
@@ -2089,7 +2089,7 @@ RT3_NOINLINE int32_t __fastcall Net_Host(uint8_t* o, int, const char* game, cons
     }
     uint8_t* d = F<uint8_t*>(o, 0x18e);
     void* peer = F<void*>(d, 8);
-    int32_t hr = (*(int32_t(__stdcall**)(void*, void*, void*, uint32_t, void*, void*, void*, uint32_t))(*(uint8_t**)peer + 0x24))(
+    int32_t hr = (*(int32_t(__stdcall**)(void*, void*, void*, uint32_t, void*, void*, void*, uint32_t))((uint8_t*)rt3::Vtbl(peer) + 0x24))(
         peer, l.desc, d + 0xc, 1, nullptr, nullptr, nullptr, 0);
     if (hr < 0) return 0;
     g_6d40dc = 1;
@@ -2120,7 +2120,7 @@ RT3_NOINLINE int32_t __fastcall Net_Connect(uint8_t* o, int, const char* host, c
     } l;
     void* dev = F<void*>(F<uint8_t*>(o, 0x18e), 0xc);
     l.caps = 0;
-    (*(int32_t(__stdcall**)(void*, const void*, void*, int32_t, int32_t))(*(uint8_t**)dev + 0x48))(dev, (const void*)rt3::Rdata(0x5dcf9c), &l.caps, 4, 2);
+    (*(int32_t(__stdcall**)(void*, const void*, void*, int32_t, int32_t))((uint8_t*)rt3::Vtbl(dev) + 0x48))(dev, (const void*)rt3::Rdata(0x5dcf9c), &l.caps, 4, 2);
     memset(l.desc, 0, sizeof l.desc);
     l.desc[0] = 0x48;
     const uint32_t* g = Net_GetGuid((uint32_t*)l.guid);

@@ -2274,7 +2274,7 @@ RT3_NOINLINE void __fastcall Train_DetachCar(uint8_t* t, int, uint32_t id) {
         if (cargo && ((uint8_t*)Collection_Get(g_cargoTypes, 0, cargo))[0x47]) --t[0xfb];
     }
     Collection* cars = g_62ba84;
-    cars->vtbl->release(cars, id);
+    rt3::VtOf(cars)->release(cars, id);
     if (!t[0x1ab]) {
         int32_t head = F<int32_t>(t, 0x41);
         if (head != -1) {

@@ -4302,7 +4302,7 @@ RT3_NOINLINE void __fastcall Car_LoadModel(uint8_t* c, int, const char* name, co
             CarFormat(path, 0x5cb7a4, prefix);
             if (CarHas(path)) {
                 uint8_t* col = Pack_AcquireCollision(g_pack, 0, path);
-                const uint32_t* v = **(uint32_t***)(*(uint8_t**)col + 0xc);
+                const uint32_t* v = **(uint32_t***)((uint8_t*)rt3::Vtbl(col) + 0xc);
                 F<uint32_t>(c, 0x31e) = v[0];
                 F<uint32_t>(c, 0x322) = v[1];
                 F<uint32_t>(c, 0x326) = v[2];

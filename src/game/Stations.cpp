@@ -1526,7 +1526,7 @@ RT3_REPLACE(0x47f310, Obj_Node8);
 // cost.
 RT3_NOINLINE void __fastcall Station_BuildCatchment(uint8_t* st, int, int32_t remove, int32_t kindArg) {
     uint8_t* bt = F<uint32_t>(st, 4) ? (uint8_t*)Collection_Get(g_buildings, 0, F<uint32_t>(st, 4)) : nullptr;
-    int32_t kind = ((uint8_t*)(*(uint8_t*(__fastcall**)(void*))(*(uint8_t**)bt + 0x80))(bt))[0x8c];
+    int32_t kind = ((uint8_t*)(*(uint8_t*(__fastcall**)(void*))((uint8_t*)rt3::Vtbl(bt) + 0x80))(bt))[0x8c];
     if (kindArg != -1) kind = kindArg;
     float r, cx, cy;
     if (kind == 0) {

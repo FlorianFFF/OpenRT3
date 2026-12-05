@@ -171,7 +171,7 @@ void AppIdleCb() {
     PumpMessages();
     uint8_t* screen = *(uint8_t**)(app + 0xc);
     if (screen && Widget_FindChild(screen, 0, 0x84d1)) {
-        float rate = *(float*)(*(uint8_t**)(app + 0xc) + 0x78);
+        float rate = *(float*)((uint8_t*)rt3::Vtbl((app) + 0xc) + 0x78);
         if (g_world && IsMultiplayer()) rate = (float)((double)rate + 90.0f);
         if (rate < 1.0f) rate = 1.0f;
         float frames = (float)::hook::Global<int32_t>(0xccb9e8);

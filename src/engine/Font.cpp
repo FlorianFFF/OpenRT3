@@ -214,7 +214,7 @@ static bool Glyph_ExactScale(float s) {
 // ID3DXFont::DrawTextA (vtable slot 6) on the GDI font object at +0.
 static int32_t Font_D3dxDrawText(uint8_t* f, const char* text, RECT* rect, uint32_t format, uint32_t color) {
     void* font = F<void*>(f, 0);
-    return (*(int32_t(__stdcall**)(void*, const char*, int32_t, RECT*, uint32_t, uint32_t))(*(uint8_t**)font + 0x18))(font, text, -1, rect, format,
+    return (*(int32_t(__stdcall**)(void*, const char*, int32_t, RECT*, uint32_t, uint32_t))((uint8_t*)rt3::Vtbl(font) + 0x18))(font, text, -1, rect, format,
                                                                                                                   color);
 }
 

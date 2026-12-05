@@ -6298,7 +6298,7 @@ RT3_NOINLINE void __fastcall Buildings_ApplyQueuedMoves() {
         if (busy == -1) busy = Trains_AnyActive();
         if (busy) return;
         uint8_t* b = (uint8_t*)Collection_Get(g_buildings, 0, e[0]);
-        uint8_t* type = (*(uint8_t*(__fastcall**)(uint8_t*))(*(uint8_t**)b + 0x80))(b);
+        uint8_t* type = (*(uint8_t*(__fastcall**)(uint8_t*))((uint8_t*)rt3::Vtbl(b) + 0x80))(b);
         if (type[0xb9] != 3) Building_MoveTo(b, 0, BitsF(e[1]), BitsF(e[2]), 0, 0.0f);
         e[0] = 0;
     }

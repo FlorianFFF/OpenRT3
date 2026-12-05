@@ -2337,7 +2337,7 @@ RT3_NOINLINE void __fastcall BuildingTypes_LoadFiles(Collection* t) {
         do {
             FormatText(path, (const char*)rt3::Rdata(0x5c8730), (const char*)rt3::Rdata(0x5c93fc), (const char*)fd + 0x2c, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr);
             memset(rec, 0, sizeof rec);
-            if (BuildingType_LoadFootprint(t, 0, rec, path)) t->vtbl->allocate(t, rec, 0, 0, 0);
+            if (BuildingType_LoadFootprint(t, 0, rec, path)) rt3::VtOf(t)->allocate(t, rec, 0, 0, 0);
             more = (imp::FindNextFileA)(h, fd);
             Loading_Pump(g_app, 0, 0, 0);
         } while (more);

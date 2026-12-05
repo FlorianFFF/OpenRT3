@@ -946,7 +946,7 @@ RT3_REPLACE(0x40d4c0, Model_FrameTimeWithAttached);
 // current year scaled by the months elapsed), at least 0.8 x the value, rounded up
 // to 10K / 50K / 100K steps and scaled by the price effects for its region.
 RT3_NOINLINE float __fastcall Building_Price(uint8_t* b, int, uint32_t company) {
-    auto type = [&]() { return (*(uint8_t*(__fastcall**)(void*))(*(uint8_t**)b + 0x80))(b); };
+    auto type = [&]() { return (*(uint8_t*(__fastcall**)(void*))((uint8_t*)rt3::Vtbl(b) + 0x80))(b); };
     float base = (float)F<uint32_t>(type(), 0x22);
     if (F<int32_t>(b, 0x246)) base = (float)((double)(float)F<int32_t>(type(), 0x43) + base);
     uint32_t player = 0;
@@ -1358,7 +1358,7 @@ RT3_REPLACE(0x40e9d0, OwnedObj_Tooltip);
 // (+0x392 / +0x396) and keeps it while the new height stays within half a unit.
 // Its station (+0x2a8) moves along, then it settles on its track node.
 RT3_NOINLINE void __fastcall Building_MoveTo(uint8_t* o, int, float x, float z, int32_t lift, float level) {
-    auto type = [&]() { return (*(uint8_t*(__fastcall**)(uint8_t*))(*(uint8_t**)o + 0x80))(o); };
+    auto type = [&]() { return (*(uint8_t*(__fastcall**)(uint8_t*))((uint8_t*)rt3::Vtbl(o) + 0x80))(o); };
     if (type()[0x32] == 4) Table_RemovePairKey(g_stations, 0, F<int32_t>(o, 0x2a4));
     auto cell = [&]() {
         uint8_t* map = g_map;

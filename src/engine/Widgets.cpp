@@ -1923,7 +1923,7 @@ RT3_NOINLINE void __fastcall EditBox_RunModal(uint8_t* w, int, int32_t caret) {
             lastPump = ClockMs();
         }
         if (ev.v[0] == 6) {
-            if (!(*(int32_t(__fastcall**)(uint8_t*, int, uint32_t, uint32_t, int32_t))(*(uint8_t**)w + 0x20))(w, 0, ev.v[9], ev.v[10], 1)) {
+            if (!(*(int32_t(__fastcall**)(uint8_t*, int, uint32_t, uint32_t, int32_t))((uint8_t*)rt3::Vtbl(w) + 0x20))(w, 0, ev.v[9], ev.v[10], 1)) {
                 uint8_t* win = F<uint8_t*>(w, 0x86);
                 if (!F<int32_t>(win, 0x6c) || !(*(int32_t(__fastcall**)(uint8_t*))(*(uint8_t**)win + 8))(win)) {
                     g_d973ec = ClockMs();

@@ -69,7 +69,7 @@ static void Startup(HMODULE self) {
     GetEnvironmentVariableA("RT3RE_OWNDATA", own, sizeof own);
 #ifndef RT3_DIFFTESTS
     if (own[0] != '0' && hook::AllOurOwn())
-        rt3::Log("rt3re: game data in our own memory: %s", hook::OwnData(own[0] == '2') ? "yes" : "FAILED");
+        rt3::Log("rt3re: game data in our own memory: %s", hook::OwnData(own[0] == '2', &rt3::Log) ? "yes" : "FAILED");
     else
         rt3::Log("rt3re: game data in our own memory: no (%s)", own[0] == '0' ? "RT3RE_OWNDATA=0" : "some functions are the original's");
 #endif
