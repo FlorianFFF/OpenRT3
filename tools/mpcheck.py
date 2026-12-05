@@ -79,7 +79,11 @@ def launch(role, side, script, frames, timeout):
     # --off=Name,...: keep these original on the rewrite side (bisecting a difference)
     off = {n for a in sys.argv if a.startswith("--off=") for n in a[6:].split(",")}
     off |= {n for a in sys.argv if a.startswith("--offfile=") for n in Path(a[10:]).read_text().split(",") if n}
-    ini.write_text("[replace]\n" + ("" if on else "default=0\n") + "".join(f"{n}={1 if on and n not in off else 0}\n" for n in names()))
+    # --on=Name,...: on an original side, only these rewrites (their calls of other functions go to
+    # the original code), e.g. one fixed function in an otherwise original game
+    only = {n for a in sys.argv if a.startswith("--on=") for n in a[5:].split(",")}
+    ini.write_text("[replace]\n" + ("" if on else "default=0\n") +
+                   "".join(f"{n}={1 if (on and n not in off) or (not on and n in only) else 0}\n" for n in names()))
     acts = GAME / f"mp_{role}_actions.txt"
     text = Path(script).read_text()
     if role == "host" and len(roles()) > 2:  # the host starts when everyone is there
@@ -138,6 +142,10 @@ def launch(role, side, script, frames, timeout):
         # behind the host, then catches up (src/harness.cpp LogTable).
         if a.startswith(f"--{role}-behind="):
             spec += ";behind=" + str(int(a.split("=")[1]))
+        if a == f"--{role}-heapguard":  # a guard pattern after each heap block, checked (HEAPGUARD)
+            spec += ";heapguard=1"
+        if a == f"--{role}-heapcheck":  # every heap validated each frame and around session events (HEAPBAD)
+            spec += ";heapcheck=1"
         if a == f"--{role}-watchrec":  # what writes the host record's table pointer (WatchRecord)
             spec += ";watchrec=1"
     env = dict(os.environ, RT3RE_HARNESS=spec,
@@ -278,6 +286,14 @@ def main():
     STUCK_S = 120
     last_frame = {r: time.time() for r in roles()}
     last_box = {}
+    # --kill-client-on=<text>: as soon as a line of the host's log contains <text>, the client's
+    # game is ended (Stop-Process, as a crash or a pulled cable would): a guest that drops out at
+    # that moment, e.g. while the host starts the game. Needs the client in a mirror of its own
+    # (--client-mirror). The run then checks the host alone: it must play on and save.
+    kill_on = next((a[17:] for a in sys.argv if a.startswith("--kill-client-on=")), None)
+    if kill_on and game_of("client") == game_of("host"):
+        sys.exit("--kill-client-on needs --client-mirror")
+    killed = None
     while time.time() - t0 < timeout and not failed:
         if not any(stockgame.games_running(m) for m in {game_of(r) for r in roles()}):
             break
@@ -294,6 +310,10 @@ def main():
             for l in new.decode(errors="replace").splitlines():
                 if "GAMEBOX" in l:
                     last_box[role] = l.split("GAMEBOX", 1)[1].strip()[:120]
+                if kill_on and not killed and role == "host" and kill_on in l:
+                    stockgame.close_games(game_of("client"))
+                    killed = l.strip()
+                    print(f"client's game ended at the host's line: {killed[:100]}")
             if new and time.time() - last_frame[role] > STUCK_S:
                 failed = (f"{role}: STUCK: no frame for {STUCK_S} s while its game runs on"
                           + (f"; last box: {last_box[role]}" if role in last_box else ""))
@@ -320,7 +340,7 @@ def main():
                     break
             if failed:
                 break
-        time.sleep(2)
+        time.sleep(0.2 if kill_on and not killed else 2)
     else:
         if not failed:
             print("timeout")
@@ -350,6 +370,14 @@ def main():
         close_games()
         return 1
     close_games()
+    if kill_on:
+        save = game_of("host") / "Saved Games" / "mp_host.gmc"
+        if not killed:
+            print(f"FAILED: the host never logged {kill_on!r}: the client was not ended")
+            return 1
+        print(f"host: {'saved' if save.exists() else 'no save'} after the client dropped out")
+        print("HOST PLAYED ON" if save.exists() else "FAILED: the host did not finish")
+        return 0 if save.exists() else 1
     for role in roles():
         log = game_of(role) / f"mp_{role}.log"
         text = log.read_text(errors="replace") if log.exists() else ""

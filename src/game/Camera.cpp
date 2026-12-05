@@ -881,7 +881,7 @@ RT3_NOINLINE void __fastcall World_Startup(uint8_t* w, int, int32_t setup, int32
         case 1:
         case 7:
             F<int32_t>(ed(), 0x6c) = 2;
-            World_Load(w, 0, (const char*)(F<int32_t>(g_newGame, 1) == 1 ? 0x5c9f68 : 0x5c9f58), 4, &loaded);
+            World_Load(w, 0, (const char*)(rt3::Rdata(F<int32_t>(g_newGame, 1) == 1 ? 0x5c9f68 : 0x5c9f58)), 4, &loaded);
             F<int32_t>(ed(), 0x6c) = 0;
             break;
         case 2: {

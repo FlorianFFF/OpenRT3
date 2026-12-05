@@ -112,6 +112,12 @@ own sockets send to another address to 127.0.0.1 (DirectPlay has its own: the sc
 Requests to the host must go to the host only (`call 407870`, Net_SendToHost): one sent to every PC is relayed
 by the sender as well. `--client-frames=<n>` / `--host-frames=<n>` let one player leave early
 (`--client-quit` / `--host-quit`: by closing the game; otherwise its process just ends).
+`--kill-client-on=<text>` ends the client's game the moment a line of the host's log contains the text (with
+`--client-mirror`), e.g. `"mouse 3 at 243,427"`, the host's Start click: a guest who drops out while the game starts. The run
+then checks the host alone: it must play on and save. `--on=Name,...` switches on only these rewrites on an original side
+(one fixed function in an otherwise original game). `--host-heapguard` (`--<role>-heapguard`) puts a pattern after every heap
+block and holds freed blocks back, and logs the first damaged one, double free or write after free (`HEAPGUARD`), and every
+block of 256 KB or more (`HEAPBIG`); these need a newer test harness than the one in this repository.
 `--<role>-holdhost=<ms>` (`client`, `client2`, ...) lets that player hear of a new host only after the new host's notice
 (0x58) is stored, or after that time. It forces the order of the host-leave desync in [known_bugs.md](known_bugs.md),
 and needs a newer test harness than the one in this repository.

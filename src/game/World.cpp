@@ -942,7 +942,7 @@ RT3_NOINLINE void __fastcall SaveList_Scan(uint8_t* list, int, int32_t kind) {
     char* file = fd + 0x2c;
     F<int32_t>(list, 0) = 0;
     char pat[0x12c], dir[0x12c], path[0x190], full[0x1f4], path2[0x1f4], base[0x12c];
-    Fmt(pat, (const char*)(Options_Check1bf(hook::As<void*>(g_app)) ? 0x5c9d1c : 0x5c9d14));
+    Fmt(pat, (const char*)(rt3::Rdata(Options_Check1bf(hook::As<void*>(g_app)) ? 0x5c9d1c : 0x5c9d14)));
     Fmt(dir, (const char*)rt3::Rdata(0x5c9d10), Options_SaveFolder(hook::As<void*>(g_app)));
     Fmt(path, (const char*)rt3::Rdata(0x5c9d08), dir, pat);
     Fmt(full, path);

@@ -2222,6 +2222,17 @@ RT3_REPLACE(0x469a50, Net_QueueText);
 // and frees it.
 RT3_NOINLINE void __fastcall NetMessage_ShowNext(uint8_t* s) {
     if (g_6cd980) return;
+    // BUGFIX, ALTERED FROM THE ORIGINAL (game-breaking bug: crash of the host). The original
+    // has no check here. While a world loads (it is there, and the app still shows the loading
+    // screen: App_SetScreen keeps +8 at 4 until the game view opens), the
+    // loading loops call Session_Update, and a notice queued then (a guest who drops out while
+    // the host starts the game: "Player ... has left the game", NetMsg_SessionEvent) ran its
+    // box in the middle of the loading. The box runs the app's events and frames: a switch to
+    // the game view posted once more by the lobby deleted the world that was loading
+    // (App_SetScreen), and game frames ran before the game view was there. The original
+    // crashed in 8 of 8 such games (docs/known_bugs.md, "Fixed on purpose"). The notice now
+    // waits in its queue until the world runs.
+    if (g_world && g_app && F<int32_t>(g_app, 8) == 4) return;
     uint8_t** q = F<uint8_t**>(s, 0x8f2c);
     uint8_t* node = q[0];
     g_6cd980 = 1;

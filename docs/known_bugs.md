@@ -69,6 +69,7 @@ original has none and shows how it goes on.
 | **Desync after the host leaves a game of three or more players.** The new host sends a notice (0x58) to run at a set game minute: every PC then clears the human flag (+0x1e1) of the player who left (`NetMsg_ReleaseSlots`). When another PC handles the host change (`NetMsg_SessionEvent`, event 4), it first deletes every message that waits. If the notice has already arrived, it is lost, and only that PC keeps the flag set: the players checksum (0x46dd10) differs from then on. The released game does not check this, so it would show no pause, but the AI's turn (`0x4073a0`) reads the flag. | When another PC became the host, the messages from that PC are kept (`Net_DropMessagesNotFrom`, not in the original); all others are deleted as before. The new host itself runs the original code. Proven with this order of the messages forced on purpose, with and without the fix (see below). An original guest can still lose the notice: **every guest needs the rewrite**. |
 | **Desync when a client falls more than about 500 game days behind the host.** Each PC keeps the messages that wait for their game minute in a table with room for 512 minutes (made in `Net_PlayerJoined`). The host's clock message (0x67) takes about one place a day. When the table is full, `Hash_Insert` drops the next new minute without an error, and all its messages with it. If one is the month's new buildings (0x72, `NetMsg_PlaceBuildings`), the client never gets them. The buildings (0x46de80) and the random seed (0x46de40) then differ from the host's. The released game does not check this, so it shows no pause. | The table has no limit (size 0, as the game's other tables without one): each entry comes from the heap. Proven with and without the fix (see below). An original guest can still lose messages: **every guest needs the rewrite**. |
 | **Desync when one company or player has a reliability bonus.** A scenario event can give a company, a player or a territory a bonus (effects 0x55, and 0x56 + the engine kind) that changes how often trains break down. `Train_RunningCost` (0x4ac460) gives the chance of a breakdown of every train (`Train_TickWear`), on every PC. It takes the bonuses of the company and the player **of this PC** (`Obj_Get21` / `Obj_Get25`), not of the train's company. So the PCs have different chances for the same train, and one can have a breakdown that another does not. The released game does not check this, so it shows no pause. | In multiplayer (a network session, `g_session`), the bonuses of the train's company, and of the player it belongs to, count. In single player the original code runs: there the result is as in the original, for the trains of other companies too. Proven with and without the fix (see below). An original host or guest still takes its own bonuses: **every player needs the rewrite**. |
+| **Crash of the host when a guest drops out while the game starts.** While the world loads, the host waits for every player in `World_SetupPlayers` (0x437220) and runs the session there (`Session_Update`). The guest's leave is queued as a network notice (`NetMsg_SessionEvent` / `LogLine460`: the world is not running yet) and `NetMessage_ShowNext` (0x469b00) runs its box ("Player ... has left the game") in the middle of the loading. That box runs the app's events and frames. The lobby posts the switch to the game view (input event 0xcc) on every event while its exit count is 5, not once (`MpDialog_HandleEvent`, 0x4f03f0), so the box runs a second switch: `App_SetScreen` deletes the world that is still loading and starts a new one, and the loader goes on in freed memory. The original crashed in 8 of 8 such games: mostly writing to a missing player record at 0x4374c4, else in the heap. | `NetMessage_ShowNext` leaves a queued notice in its queue while a world loads (a world exists and the app still shows the loading screen, +8 == 4); the box shows once the game view is there. Proof: see "Proof: a guest drops out at the start" |
 | **Crash when a texture's image fails to load.** `Texture_Load` (0x543080) removes an image that fails to load: its slot becomes empty and the image count (+4) goes down, but the slots are not moved up. `Texture_Upload` (0x5435d0) then walks slots 0 to count - 1 as if they were packed and reads through the empty slot (+0x20 of a null image, at 0x543837). Seen with the dev menu's "no compressed textures" switch (0x9c63) and a new display mode (the options window's resolution list): the original crashed in 8 of 8 runs. | In both of `Texture_Upload`'s loops over the slots an empty slot is skipped (the levels end there). With the fix the rewrite played to the end in 3 of 3 runs; the standard suite matches the original (proof below) |
 
 ### Proof: the save transfer
@@ -579,6 +580,42 @@ for (int32_t j = 0; j < t[4]; ++j) {
     if (!e[0x20]) continue;                                         // e may be null
     ...
 }
+```
+
+### Proof: a guest drops out at the start
+
+`mpcheck.py tools/mp_host_play.txt tools/mp_client_play.txt 600 --client-mirror=<a second mirror> "--kill-client-on=mouse 3 at 243,427"`:
+the guest's game is ended (Stop-Process, as a crash or a pulled cable) at the moment the host clicks Start. Runs on 2026-12-05:
+
+| Host | Runs | Result |
+|---|---|---|
+| original, original guest | 8 | crashed in 8: 0x4374c4 (writing +4 of a missing player record) |
+| original with only the fixed `NetMessage_ShowNext` (`--on=`), original guest | 8 | played on and saved in 8 |
+| rewrite, rewrite guest | 6 | played on and saved in 6 |
+| rewrite, original guest | 4 | played on and saved in 4 |
+
+With the harness's heap guard (`--host-heapguard`: a pattern after each heap block, freed blocks held back and checked) the
+original host freed the loading world in `App_SetScreen` (0x482ff4) in 3 of 3 runs and once wrote to it after the free (byte +0, the
+world's running flag); with the fix the world is made once and never freed, and the guard reports nothing (14 runs). The box
+"Player 'Guest' has left the game" still shows, after the loading. Fixing the missing record (0x4374c4) or the repeated switch
+alone was tried and not enough: with the world kept, game frames ran inside the box before the game view existed (a crash at
+0x439652, 6 of 6).
+
+### The original code: the network notice
+
+`NetMessage_ShowNext` (0x469b00) as in the original, which runs the box whenever it is called:
+
+```cpp
+if (g_6cd980) return;
+uint8_t** q = F<uint8_t**>(s, 0x8f2c);
+uint8_t* node = q[0];
+g_6cd980 = 1;
+if (node) {
+    ...
+    uint32_t r = Message_Show((const char*)(node + 0x20), F<int32_t>(node, 0x14), F<int32_t>(node, 0x10));
+    ...
+}
+g_6cd980 = 0;
 ```
 
 ## Fixed
