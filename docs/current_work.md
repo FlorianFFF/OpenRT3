@@ -10,8 +10,8 @@ not only in a difftest.
 | | Functions | |
 |---|---|---|
 | Checked against the original (game check or difftest) | 4406 / 4408 | 99.95% |
-| Run inside a real game check | 4355 / 4408 | 98.8% |
-| Run only in difftests so far | 51 | see below |
+| Run inside a real game check | 4356 / 4408 | 98.8% |
+| Run only in difftests so far | 50 | see below |
 
 All 4,416 game functions are rewritten (`tools/progress.py`), the 12 GameSpy callbacks and
 `AppFrameCb` (0x4840d0) included, and `python tools/gamecalls.py` finds no game function our

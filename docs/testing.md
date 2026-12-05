@@ -114,7 +114,8 @@ own sockets send to another address to 127.0.0.1 (DirectPlay has its own: the sc
 Requests to the host must go to the host only (`call 407870`, Net_SendToHost): one sent to every PC is relayed
 by the sender as well. `--client-frames=<n>` / `--host-frames=<n>` let one player leave early
 (`--client-quit` / `--host-quit`: by closing the game; otherwise its process just ends).
-`--kill-client-on=<text>` ends the client's game the moment a line of the host's log contains the text (with
+`tools/mp_host_mapsource.txt` (with `tools/mp_client_play.txt`) has the host pick its map from the lobby's list
+(the "Map" source button, `MpScenarioList_Fill`); it stays in sync in all four pairings. `--kill-client-on=<text>` ends the client's game the moment a line of the host's log contains the text (with
 `--client-mirror`), e.g. `"mouse 3 at 243,427"`, the host's Start click: a guest who drops out while the game starts. The run
 then checks the host alone: it must play on and save. `--on=Name,...` switches on only these rewrites on an original side
 (one fixed function in an otherwise original game). `--host-heapguard` (`--<role>-heapguard`) puts a pattern after every heap

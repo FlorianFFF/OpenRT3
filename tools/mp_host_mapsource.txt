@@ -1,0 +1,27 @@
+# The multiplayer host picks its map from the list (tools/mpcheck.py tools/mp_host_mapsource.txt
+# tools/mp_client_play.txt 600): the lobby's "Map" button (3620, 0xe24) selects the scenario
+# source 0xe15 (MpScenario_SelectSource; it is a toggle and starts on, so the first click turns
+# it off and the second on again), which fills the list of scenarios (MpScenarioList_Fill)
+# and takes its first one; then the game starts and runs as in tools/mp_host_play.txt.
+50 move 0.4988 0.4925
+60 click 0.4988 0.4925   Multi Player
+290 move 0.4988 0.3975
+300 click 0.4988 0.3975  LAN
+590 move 0.4938 0.8025
+599 waitlobby
+600 click 0.4938 0.8025  Host
+890 move 0.5041 0.4500
+900 click 0.5041 0.4500  OK (host name dialog)
+1000 waitplayers 2
+1290 move 0.3350 0.2233
+1299 waitlobby
+1300 click 0.3350 0.2233 Map (off)
+1390 move 0.3350 0.2233
+1399 waitlobby
+1400 click 0.3350 0.2233 Map (on)
+1500 dump
+1590 move 0.3806 0.8900
+1599 waitlobby
+1600 click 0.3806 0.8900 Start
+1899 waitdate 1900 1 23
+1900 clickid 2035  company: found one
