@@ -1,0 +1,9 @@
+# Added to the host's script (tools/mpcheck.py tools/mp_host_play.txt+tools/mp_host_pending.txt
+# tools/mp_client_play.txt 3000 --client-mirror=<a second mirror> "--kill-client-on=H 62be10 "
+# --host-quit): after its scripted calls the host asks for a takeover of company 2, the client's
+# (player 3 with company 3 bids $16 a share). The client holds shares of it, so the host waits for its
+# answer, but one frame later the host's log line of a harmless dump ("H 62be10") ends the client's
+# game. The host keeps the filed request (session map +0x9050) until it closes its game:
+# Session_Close frees it (Obj_FreeBuffer4IfSet).
+3640 call 407870 f v g6cd8d8 n0 x46 n12 y030000000302100000000000
+3641 hex 62be10 0 4
