@@ -1,9 +1,10 @@
-# The sound cache full (simcheck mature.gmc 600 --sound --do=@tools/actions_soundcache.txt). The
+# The sound cache full (simcheck mature.gmc 600 --sound --quit --do=@tools/actions_soundcache.txt). The
 # game's cache of loaded WAV files (**0x6d402c, 1 MB) is used only when its flag +0x14 is set, and
 # nothing sets it: Sound_Construct (0x532150) takes the cache object from operator new and clears
 # only +0x10, and SoundCache_Init leaves +0x14 alone, so whether sounds are cached depends on what
 # that heap memory held (here: not). The harness sets the flag and lowers the capacity (+0x10) to
 # 64 KB at the start, in every run alike: each new sound then evicts the oldest ones until it fits
-# (SoundCache_Load, TimedQueue_Pop).
+# (SoundCache_Load, TimedQueue_Pop). --quit closes the game normally, which empties the full cache
+# (SoundCache_Clear, Obj_FreeChildBuffer).
 5 poke 6d402c.0.14 1
 5 poke 6d402c.0.10 10000

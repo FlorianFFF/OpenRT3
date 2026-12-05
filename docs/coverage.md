@@ -12,7 +12,7 @@ Runs: `After_00_3000`, `After_00_gmc_3000`, `ai_owned_lol_3000`, `ai_owned_lol_g
 
 | | Functions | Code bytes |
 |---|---|---|
-| Ran in simcheck | 4369 / 4408 (99.1%) | 1386260 / 1396288 (99.3%) |
+| Ran in simcheck | 4370 / 4408 (99.1%) | 1386291 / 1396288 (99.3%) |
 | Ran or difftest | 4406 / 4408 (100.0%) | 1396268 / 1396288 (100.0%) |
 
 ## Per source file
@@ -87,7 +87,7 @@ Runs: `After_00_3000`, `After_00_gmc_3000`, `ai_owned_lol_3000`, `ai_owned_lol_g
 | engine/Widgets.cpp | 64/67 | 67/67 | 0 |
 | engine/SysInfo.cpp | 30/30 | 30/30 | 0 |
 | engine/Controls.cpp | 75/76 | 76/76 | 0 |
-| engine/Utilities.cpp | 59/60 | 60/60 | 0 |
+| engine/Utilities.cpp | 60/60 | 60/60 | 0 |
 | engine/Sound3D.cpp | 73/73 | 73/73 | 0 |
 
 ## Unchecked functions
@@ -102,12 +102,12 @@ cannot be run against the original is in `docs/unchecked_reasons.txt`.
 
 ## Not run in a game yet
 
-37 functions ran only in difftests (against the original there), not yet in a
+36 functions ran only in difftests (against the original there), not yet in a
 game check (`docs/simcheck_coverage.txt` lists them with 0 runs):
 
 - 4: network flows two-player checks do not set up yet (internet lobby, map transfer, votes, resync)
 - 9: windows, dialogs and their callbacks in states no script reaches yet
 - 10: files, devices, textures, sound and the registry
-- 14: game logic in situations the saves do not contain
+- 13: game logic in situations the saves do not contain
 
-Listed in `docs/unchecked_reasons.txt` but checked now: 42a970 OpenFileDialog, 4686f0 RegKey_Construct, 468740 HandleObj_Destruct, 468970 HandleObj_Delete, 4689a0 RegKey_SetString, 468a10 RegKey_GetString, 501f20 Shell_OpenCommand, 517d90 Collection_Save, 51e980 Fatal_Exit, 520830 Engine_PosterScreenshot, 531030 StreamWrite, 5423d0 Texture_DecompressDxt3, 546390 Render_CreateDevice, 54b4e0 Terrain_DrawChunksFixed, 55be40 EditBox_Paste, 561050 ListWidget_Hover.
+Listed in `docs/unchecked_reasons.txt` but checked now: 42a970 OpenFileDialog, 4686f0 RegKey_Construct, 468740 HandleObj_Destruct, 468970 HandleObj_Delete, 4689a0 RegKey_SetString, 468a10 RegKey_GetString, 501f20 Shell_OpenCommand, 517d90 Collection_Save, 51e980 Fatal_Exit, 520830 Engine_PosterScreenshot, 521580 Obj_FreeBuffer4, 531030 StreamWrite, 5423d0 Texture_DecompressDxt3, 546390 Render_CreateDevice, 54b4e0 Terrain_DrawChunksFixed, 55be40 EditBox_Paste, 561050 ListWidget_Hover.
