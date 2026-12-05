@@ -1,0 +1,7 @@
+# A scenery effect saved and loaded back (simcheck mature.gmc 300 --do=@tools/actions_effects.txt):
+# the save has none of its own, so one is added as the editor does (SceneryEffects_Add 0x4744a0 on
+# the table 0x6cea50: a vent, kind 10, at tile 48.5 / 20.5), the game is quick-saved and, 120 frames
+# later, quick-loaded: the load reads the effect object back (EffectObj_Load, the vtable's load).
+20 call 4744a0 f i g6cea50 n0 f48.5 f20.5 n10
+30 4408d0       Cmd_SaveWorld1 (quick save)
+150 441af0      Hotkey_QuickLoadAlt (quick load)
