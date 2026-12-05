@@ -10,8 +10,8 @@ not only in a difftest.
 | | Functions | |
 |---|---|---|
 | Checked against the original (game check or difftest) | 4406 / 4408 | 99.95% |
-| Run inside a real game check | 4370 / 4408 | 99.1% |
-| Run only in difftests so far | 36 (17 with a written reason) | see below |
+| Run inside a real game check | 4376 / 4408 | 99.3% |
+| Run only in difftests so far | 30 (17 with a written reason) | see below |
 
 All 4,416 game functions are rewritten (`tools/progress.py`), the 12 GameSpy callbacks and
 `AppFrameCb` (0x4840d0) included, and `python tools/gamecalls.py` finds no game function our
@@ -47,8 +47,11 @@ DetailDialog_AddHeader), `actions_tutorial.txt` (MapPointers_Destruct), `actions
 `actions_dbcs.txt` (the double-byte drawing path for 390 frames: UiList_Draw, Render_DrawFontText),
 game with a 1.02 guest (`mp_oldversion.txt`: Route_FindPlain, Sites_SpreadLevel; all four pairings
 in sync). ListWidget_Hover is the tree view's vtable slot 14, which the game never calls
-(docs/unchecked_reasons.txt). The coverage report had counted 5 difftest-only functions as run (it
-included difftest.txt among the game runs); made again, 36 are difftest-only. Obj_FreeBuffer4 frees entries of a table that never gets one (docs/unchecked_reasons.txt).
+(docs/unchecked_reasons.txt). Obj_FreeBuffer4 frees entries of a table that never gets one (docs/unchecked_reasons.txt).
+Then: a click into the save dialog's name box (`actions_commands.txt`), the terrain painter's
+tool 9 (`actions_editor_paint.txt`: Image_AverageColor), and `actions_menus2.txt` back in the coverage
+(its file had been overwritten) and in the standard suite. 13 functions have neither a game run nor a
+written reason.
 
 Tried and undone at first: moving 468 string reads from the exe image to the rewrite's own
 copy, because the difftests compare string pointers by address. Done since then the other way

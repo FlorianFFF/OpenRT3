@@ -1,5 +1,5 @@
 # The map editor's terrain painter 9003 (simcheck --menu):
-#   python tools/simcheck.py editor.gmp 1200 --menu --do=@tools/actions_editor_paint.txt
+#   python tools/simcheck.py editor.gmp 1400 --menu --do=@tools/actions_editor_paint.txt
 # A new map as in tools/actions_editor.txt, then each of the painter's eight
 # modes (the two columns on the left: paint, ocean / land, fills, ...) with a
 # texture picked from the grid, a click and a drag on the map; the second
@@ -65,3 +65,7 @@
 950 click 0.5441 0.7629  the fill shape (10402, 0x28a2: Map_SetStyle 1)
 960 click 0.50 0.30  a fill on the map (MapEditor_FillPaint, Map_FloodFill)
 980 click 0.43 0.678  undo
+1000 click 0.465 0.9146  tool 9 (10460, 0x28dc), painting with the colours around each point (Image_AverageColor)
+1010 click 0.50 0.40
+1020 drag 0.45 0.40 0.55 0.45 10
+1040 click 0.43 0.678  undo

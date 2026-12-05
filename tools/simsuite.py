@@ -58,9 +58,10 @@ mature.gmc 250 --do=@tools/actions_cityeditor.txt
 mature.gmc 600 --sound
 editor.gmp 2000 --menu --do=@tools/actions_editor.txt
 editor.gmp 1000 --menu --do=@tools/actions_editor_events.txt
-editor.gmp 1200 --menu --do=@tools/actions_editor_paint.txt
+editor.gmp 1400 --menu --do=@tools/actions_editor_paint.txt
 editor.gmp 1000 --menu --do=@tools/actions_editor_terrain.txt
 editor.gmp 200 --menu --do=@tools/actions_menus.txt
+editor.gmp 200 --menu --do=@tools/actions_menus2.txt
 editor.gmp 600 --menu --do=@tools/actions_heightmap.txt
 editor.gmp 600 --menu --do=@tools/actions_video.txt
 editor.gmp 1400 --menu --do=@tools/actions_tutorial.txt

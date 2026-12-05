@@ -28,6 +28,7 @@
 230 4406c0       Cmd_ConsistEditor
 270 key 1b
 290 4408b0       Cmd_SaveWorld (F7: the save dialog)
+295 clickid 8004  a click into its name box (EditBox_ActivateClick: the caret at the clicked character, EditBox_HitTest, Font_HitTest)
 300 type cmdsave
 310 key 0d       (the name)
 320 key 0d       (Save)
