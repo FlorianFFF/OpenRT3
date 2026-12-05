@@ -323,7 +323,7 @@ start:
                             case 1: Num_Format(buf, 5, (double)v / D(0x5c85d8), 10, 1, 0, 0); break;
                             case 2: Num_FormatSimple(buf, 9, (double)v, 0xb); break;
                             case 4:
-                                if (v) strcpy(buf, (const char*)(uintptr_t)v);
+                                if (v) strcpy(buf, (const char*)rt3::Rdata((uint32_t)(uintptr_t)v));
                                 break;
                             }
                         }

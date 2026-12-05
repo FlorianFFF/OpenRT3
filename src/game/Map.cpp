@@ -1820,7 +1820,7 @@ RT3_NOINLINE int32_t __fastcall Map_Bulldoze(uint8_t* map, int, float x, float y
                     if (!(Distance2D(cx, cy, ox, oy) < r)) continue;
                     if (tb == 1 && F<int32_t>(o, 0x23e)) continue;
                     if (pass == 0) {
-                        (*(void(__thiscall**)(uint8_t*, uint32_t, int32_t, int32_t))(F<uint8_t*>(o, 0) + 0x58))(o, 0xff, 0, 0);
+                        (*(void(__thiscall**)(uint8_t*, uint32_t, int32_t, int32_t))((uint8_t*)rt3::Vtbl(o) + 0x58))(o, 0xff, 0, 0);
                     } else {
                         t = hook::Global<Collection*>(kTables[tb]);
                         CollectionVtbl* vt = t->vtbl;
@@ -1840,7 +1840,7 @@ RT3_NOINLINE int32_t __fastcall Map_Bulldoze(uint8_t* map, int, float x, float y
             float bx = (float)Obj_CellX(b);
             if (!(Distance2D(x, y, bx, by) < r)) continue;
             auto vcall = [&](int off) { return (*(int32_t(__thiscall**)(uint8_t*))(F<uint8_t*>(b, 0) + off))(b); };
-            auto mark = [&] { (*(void(__thiscall**)(uint8_t*, uint32_t, int32_t, int32_t))(F<uint8_t*>(b, 0) + 0x58))(b, 0xff, 0, 0); };
+            auto mark = [&] { (*(void(__thiscall**)(uint8_t*, uint32_t, int32_t, int32_t))((uint8_t*)rt3::Vtbl(b) + 0x58))(b, 0xff, 0, 0); };
             if (pass != 0) {
                 F<int32_t>(hook::As<uint8_t*>(g_buildingTypes), 0x98) = 0;
                 bs = g_buildings;
@@ -1921,8 +1921,8 @@ RT3_NOINLINE int32_t __fastcall Map_Bulldoze(uint8_t* map, int, float x, float y
                 ok = 0;
                 uint8_t* o1 = (uint8_t*)Obj_Building(st);
                 uint8_t* o2 = (uint8_t*)Obj_Building(st);
-                uint8_t* n1 = (uint8_t*)(uintptr_t)(*(int32_t(__thiscall**)(uint8_t*))(F<uint8_t*>(o1, 0) + 0x80))(o1);
-                uint8_t* n2 = (uint8_t*)(uintptr_t)(*(int32_t(__thiscall**)(uint8_t*))(F<uint8_t*>(o2, 0) + 0x80))(o2);
+                uint8_t* n1 = (uint8_t*)(uintptr_t)(*(int32_t(__thiscall**)(uint8_t*))((uint8_t*)rt3::Vtbl(o1) + 0x80))(o1);
+                uint8_t* n2 = (uint8_t*)(uintptr_t)(*(int32_t(__thiscall**)(uint8_t*))((uint8_t*)rt3::Vtbl(o2) + 0x80))(o2);
                 const char* a1 = LocalizeName((const char*)n2 + 0x4f);
                 const char* a2 = LocalizeName((const char*)n1 + 0x4f);
                 FormatText(msg, GetString(0x1a8), a1, a2, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr);

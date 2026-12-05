@@ -2385,7 +2385,7 @@ RT3_NOINLINE void __fastcall Track_Remove(uint8_t* t) {
         F<int32_t>(t, 0x206) = -1;
         F<int32_t>(t, 0x20a) = -1;
         F<int32_t>(t, 0x20e) = -1;
-        (*(void(__thiscall**)(uint8_t*, int32_t))(F<uint8_t*>(t, 0) + 0x18))(t, 0);
+        (*(void(__thiscall**)(uint8_t*, int32_t))((uint8_t*)rt3::Vtbl(t) + 0x18))(t, 0);
         if (t[0x216] == 2 && g_trains) Trains_DropWaypoint(g_trains, 0, F<int32_t>(t, 0x202));
     }
     Effect_Destroy(t, 0, t[0x201] & 1);

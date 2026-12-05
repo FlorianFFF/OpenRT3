@@ -1798,7 +1798,7 @@ int32_t __fastcall TrainWindow_HandleEvent(uint8_t* w, int, uint32_t* msg) {
         if (!Collection_IsValid(g_trains, 0, tid)) return 0;
         if (!IsMultiplayer()) {
             Collection* trains = g_trains;
-            ((void(__fastcall**)(Collection*, int, uint32_t))*(void***)trains)[2](trains, 0, tid);
+            ((void(__fastcall**)(Collection*, int, uint32_t))rt3::Vtbl(trains))[2](trains, 0, tid);
             View_SetToolMode(g_gameWindow, 0, 2, 0);
             Game_PostInputEvent(0x3e8, 0, 0, 0, 0);
             return 0;

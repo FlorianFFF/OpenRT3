@@ -2069,7 +2069,7 @@ RT3_NOINLINE void __fastcall Vehicle_LoadParts(uint8_t* v) {
     v[0x240] = 1;
     static const uint32_t parts[4][2] = { { 0x5cb318, 0x2d1 }, { 0x5cb308, 0x2c5 }, { 0x5cb2f8, 0x2b9 }, { 0x5cb2e8, 0x2dd } };
     for (const auto& p : parts) {
-        FormatText(path, (const char*)p[0], name, 0, 0, 0, 0, 0, 0, 0);
+        FormatText(path, (const char*)rt3::Rdata((uint32_t)(uintptr_t)p[0]), name, 0, 0, 0, 0, 0, 0, 0);
         if (!PackHas(path)) {
             v[0x240] = 0;
             return;

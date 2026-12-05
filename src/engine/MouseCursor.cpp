@@ -414,7 +414,7 @@ RT3_NOINLINE int32_t __fastcall Imb_Load(uint8_t* d, int, int32_t id) {
     F<float>(d, 0x32) = (float)((double)F<int32_t>(d, 0xc) / F<int32_t>(d, 4));
     uint8_t* self = d;
     uint8_t* tm = F<uint8_t*>(g_windowManager, 0xc69);
-    F<uint32_t>(d, 0x36) = (*(uint32_t(__fastcall**)(uint8_t*, int, void*, int32_t, int32_t, int32_t))(*(uint8_t**)tm + 4))(tm, 0, &self, 4, 0, 0);
+    F<uint32_t>(d, 0x36) = (*(uint32_t(__fastcall**)(uint8_t*, int, void*, int32_t, int32_t, int32_t))((uint8_t*)rt3::Vtbl(tm) + 4))(tm, 0, &self, 4, 0, 0);
     TextureDesc_Load(d);
     return 1;
 }

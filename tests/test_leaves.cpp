@@ -59,28 +59,57 @@ void Fill() {
 }
 
 // --- the exe's writable data, write-tracked ---------------------------------
+// The originals, fed random data, also write through random indexes to addresses
+// anywhere in the process, and the rewrites do the same on the same input. This
+// DLL's own writable data (about 134 MB, mostly the difftests' objects) was such a
+// target: a write there could change its hook table (seen: Collection_Link's entry,
+// and a list pointer overwritten with text), so that a later leaf called an address
+// of random bits. That data is therefore write-protected for the whole run as well:
+// a write to it during a call is put back afterwards like a global write (and not
+// compared: the rewrites keep some state of their own there); outside a call the
+// page is opened and protected again before the next call. The test's own state
+// that changes during a call lives in a section of its own (.lfinf), never protected.
+#pragma section(".lfinf", read, write)
+#define LEAF_STATE __declspec(allocate(".lfinf"))
 struct Range { uint8_t* at; size_t size; };
-std::vector<Range> g_data;
-struct SavedPage { uint8_t* page; uint8_t copy[0x1000]; };
-std::vector<SavedPage> g_saved;
-volatile bool g_tracking;
+LEAF_STATE std::vector<Range> g_data;
+struct SavedPage { uint8_t* page; bool own; uint8_t copy[0x1000]; };
+LEAF_STATE std::vector<SavedPage> g_saved;
+LEAF_STATE volatile bool g_tracking;
+LEAF_STATE std::vector<Range> g_own;           // this DLL's writable data (but .lfinf)
+LEAF_STATE std::vector<uint8_t*> g_ownOpen;    // own pages opened outside a call
+LEAF_STATE volatile bool g_ownOn;
+LEAF_STATE volatile LONG g_ownWrites;          // own pages written during a call (put back)
 
-bool InData(const uint8_t* p) {
-    for (const Range& r : g_data)
+bool InRanges(const std::vector<Range>& v, const uint8_t* p) {
+    for (const Range& r : v)
         if (p >= r.at && p < r.at + r.size) return true;
     return false;
 }
 
 LONG CALLBACK OnWrite(EXCEPTION_POINTERS* ep) {
     const EXCEPTION_RECORD* er = ep->ExceptionRecord;
-    if (!g_tracking || er->ExceptionCode != EXCEPTION_ACCESS_VIOLATION || er->ExceptionInformation[0] != 1)
-        return EXCEPTION_CONTINUE_SEARCH;
+    if (er->ExceptionCode != EXCEPTION_ACCESS_VIOLATION || er->ExceptionInformation[0] != 1) return EXCEPTION_CONTINUE_SEARCH;
     uint8_t* page = (uint8_t*)(er->ExceptionInformation[1] & ~(ULONG_PTR)0xfff);
-    if (!InData(page)) return EXCEPTION_CONTINUE_SEARCH;
+    DWORD o;
+    if (g_ownOn && InRanges(g_own, page)) {
+        if (g_tracking) {
+            g_saved.emplace_back();
+            g_saved.back().page = page;
+            g_saved.back().own = true;
+            memcpy(g_saved.back().copy, page, 0x1000);
+            InterlockedIncrement(&g_ownWrites);
+        } else {
+            g_ownOpen.push_back(page);
+        }
+        VirtualProtect(page, 0x1000, PAGE_READWRITE, &o);
+        return EXCEPTION_CONTINUE_EXECUTION;
+    }
+    if (!g_tracking || !InRanges(g_data, page)) return EXCEPTION_CONTINUE_SEARCH;
     g_saved.emplace_back();
     g_saved.back().page = page;
+    g_saved.back().own = false;
     memcpy(g_saved.back().copy, page, 0x1000);
-    DWORD o;
     VirtualProtect(page, 0x1000, PAGE_READWRITE, &o);
     return EXCEPTION_CONTINUE_EXECUTION;
 }
@@ -92,12 +121,43 @@ void FindData() {
     for (int i = 0; i < nt->FileHeader.NumberOfSections; ++i)
         if ((s[i].Characteristics & IMAGE_SCN_MEM_WRITE) && !(s[i].Characteristics & IMAGE_SCN_MEM_EXECUTE))
             g_data.push_back({ (uint8_t*)base + s[i].VirtualAddress, (s[i].Misc.VirtualSize + 0xfff) & ~0xfffu });
+    HMODULE self = nullptr;
+    GetModuleHandleExA(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT, (const char*)&FindData,
+                       &self);
+    const uint8_t* me = (const uint8_t*)self;
+    const IMAGE_NT_HEADERS* mn = (const IMAGE_NT_HEADERS*)(me + ((const IMAGE_DOS_HEADER*)me)->e_lfanew);
+    const IMAGE_SECTION_HEADER* ms = IMAGE_FIRST_SECTION(mn);
+    for (int i = 0; i < mn->FileHeader.NumberOfSections; ++i)
+        if ((ms[i].Characteristics & IMAGE_SCN_MEM_WRITE) && !(ms[i].Characteristics & IMAGE_SCN_MEM_EXECUTE) &&
+            strncmp((const char*)ms[i].Name, ".lfinf", 8))
+            g_own.push_back({ (uint8_t*)me + ms[i].VirtualAddress, (ms[i].Misc.VirtualSize + 0xfff) & ~0xfffu });
+}
+
+// This DLL's own data protected (for the whole run) or open again.
+void ProtectOwn(bool on) {
+    DWORD o;
+    g_ownOn = false;
+    for (const Range& r : g_own) VirtualProtect(r.at, r.size, on ? PAGE_READONLY : PAGE_READWRITE, &o);
+    g_ownOpen.clear();
+    g_ownOn = on;
 }
 
 void Protect(bool on) {
     DWORD o;
     for (const Range& r : g_data) VirtualProtect(r.at, r.size, on ? PAGE_READONLY : PAGE_READWRITE, &o);
-    for (const SavedPage& p : g_saved) VirtualProtect(p.page, 0x1000, on ? PAGE_READONLY : PAGE_READWRITE, &o);
+    for (const SavedPage& p : g_saved) {
+        if (p.own && !on) {  // this DLL's own data: put back at once and protected again
+            VirtualProtect(p.page, 0x1000, PAGE_READWRITE, &o);
+            memcpy(p.page, p.copy, 0x1000);
+            VirtualProtect(p.page, 0x1000, PAGE_READONLY, &o);
+            continue;
+        }
+        VirtualProtect(p.page, 0x1000, on ? PAGE_READONLY : PAGE_READWRITE, &o);
+    }
+    if (on) {
+        for (uint8_t* p : g_ownOpen) VirtualProtect(p, 0x1000, PAGE_READONLY, &o);
+        g_ownOpen.clear();
+    }
 }
 
 // The global writes (the first few as text, all of them hashed), then the
@@ -106,6 +166,7 @@ std::string TakeWrites() {
     std::string out;
     uint32_t h = 2166136261u, n = 0;
     for (const SavedPage& p : g_saved) {
+        if (p.own) continue;  // (put back already, by Protect(false); not compared)
         for (int k = 0; k < 0x1000; ++k)
             if (p.page[k] != p.copy[k]) {
                 const uint32_t at = (uint32_t)(uintptr_t)(p.page + k);
@@ -132,9 +193,9 @@ std::string TakeWrites() {
 // as a list walk without an end check) is stopped: the watchdog moves the test
 // thread to TimeoutTrap, whose exception the call's __except takes.
 const DWORD kTimeout = 0xe0001eaf;
-HANDLE g_testThread;
-volatile LONG g_callStart;  // GetTickCount at the call, 0 outside one
-volatile LONG g_limitMs = 2000;  // (30 s when a case that differs is run again)
+LEAF_STATE HANDLE g_testThread;
+LEAF_STATE volatile LONG g_callStart;  // GetTickCount at the call, 0 outside one
+LEAF_STATE volatile LONG g_limitMs = 2000;  // (30 s when a case that differs is run again)
 
 void TimeoutTrap() { RaiseException(kTimeout, 0, 0, nullptr); }
 
@@ -189,11 +250,11 @@ uint32_t CallRaw(const void* fn, uint32_t rc, uint32_t rd, const uint32_t* a, in
 // A read that runs past the buffers can hit a thread stack's guard page,
 // which then stops being one: put back after the call, so both versions meet
 // it alike.
-uintptr_t g_guardHit;
+LEAF_STATE uintptr_t g_guardHit;
 // The last exception taken (for the report of a difference).
-DWORD g_lastCode;
-void* g_lastAt;
-ULONG_PTR g_lastAddr;
+LEAF_STATE DWORD g_lastCode;
+LEAF_STATE void* g_lastAt;
+LEAF_STATE ULONG_PTR g_lastAddr;
 
 DWORD Filter(EXCEPTION_POINTERS* ep, DWORD code) {
     g_lastCode = code;
@@ -276,14 +337,20 @@ DIFFTEST(leaves_all) {
                         DUPLICATE_SAME_ACCESS);
         CreateThread(nullptr, 0, Watchdog, nullptr, 0, nullptr);
     }
+    ProtectOwn(true);
     unsigned cw = 0;
     __asm fnstcw word ptr cw
     cw &= 0xffff;
     int tested = 0, failed = 0;
+    // RT3RE_LEAF=<name>: only that leaf, with every case's result in the log.
+    char only[64] = "";
+    GetEnvironmentVariableA("RT3RE_LEAF", only, sizeof only);
     for (int c = 0; c < kNumLeafCases; ++c) {
         const LeafCase& lc = kLeafCases[c];
         const void* ours = hook::Find(lc.exe);
         if (!ours) continue;
+        if (only[0] && strcmp(only, lc.name)) continue;
+        if (only[0]) fprintf(g_out, "  leaf %s: ours at %p\n", lc.name, ours);
         ++tested;
         if (FILE* f = fopen("leaves_current.txt", "w")) {  // (a hang names its function)
             fprintf(f, "%s 0x%06x %s\n", lc.name, lc.exe, lc.spec);
@@ -356,6 +423,9 @@ DIFFTEST(leaves_all) {
         };
         for (int it = 0; it < 48 && !bad; ++it) {
             std::string out0 = run(it, 0, nullptr), out1 = run(it, 1, nullptr);
+            if (only[0])
+                fprintf(g_out, "    case %d: orig %.120s | ours %.120s | ecx %08x edx %08x stack %08x %08x %08x %08x\n", it,
+                        out0.c_str(), out1.c_str(), regs[0], regs[1], a[0], a[1], a[2], a[3]);
             if (out0 != out1 && (out0 == "invalid" || out1 == "invalid")) {
                 // Maybe only slower: both again with a long time limit.
                 g_limitMs = 30000;
@@ -418,6 +488,8 @@ DIFFTEST(leaves_all) {
         }
         EXPECT_EQ(bad, false, "leaf %s differs", lc.name);
     }
+    ProtectOwn(false);
     RemoveVectoredExceptionHandler(veh);
-    fprintf(g_out, "  %d leaf functions tested, %d differ\n", tested, failed);
+    fprintf(g_out, "  %d leaf functions tested, %d differ (writes into the test's own data put back: %ld pages)\n", tested, failed,
+            g_ownWrites);
 }

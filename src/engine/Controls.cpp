@@ -526,7 +526,7 @@ RT3_NOINLINE uint8_t* __fastcall Scene_Construct(uint8_t* s) {
     Texture_SetD93990((const char*)rt3::Rdata(0x5de124));
     Texture_SetD97ab0((const char*)rt3::Rdata(0x5de118));
     static const uint32_t tex[][2] = { { 0x3659, 0x5de10c }, { 0x3651, 0x5de100 }, { 0x3655, 0x5de0f4 }, { 0x365d, 0x5de0dc }, { 0x3661, 0x5de0cc } };
-    for (const auto& t : tex) F<uint8_t*>(s, t[0]) = TextureCache_Get(g_pack, 0, (const char*)t[1], 0, 0, 0x7f);
+    for (const auto& t : tex) F<uint8_t*>(s, t[0]) = TextureCache_Get(g_pack, 0, (const char*)rt3::Rdata((uint32_t)(uintptr_t)t[1]), 0, 0, 0x7f);
     F<uint8_t*>(s, 0x95) = Scene_NewObject((const char*)rt3::Rdata(0x5de0b4), (const char*)rt3::Rdata(0x5de0c4));
     ((uint8_t*)(uintptr_t)Obj_Get1c(F<uint8_t*>(s, 0x95)))[5] = 0x20;
     Texture_SetCcba20((const char*)rt3::Rdata(0x5de0a4));
@@ -1699,9 +1699,9 @@ RT3_NOINLINE void __fastcall TreeView_AddRow(uint8_t* tv, int, const uint32_t* r
     uint32_t r[8];
     memcpy(r, row, sizeof r);
     r[0] = 0;
-    String_Assign((char**)&r[0], row[0] ? (const char*)row[0] : (const char*)rt3::Rdata(0x5c87a8));
+    String_Assign((char**)&r[0], row[0] ? (const char*)rt3::Rdata((uint32_t)(uintptr_t)row[0]) : (const char*)rt3::Rdata(0x5c87a8));
     r[1] = 0;
-    String_Assign((char**)&r[1], row[1] ? (const char*)row[1] : (const char*)rt3::Rdata(0x5c87a8));
+    String_Assign((char**)&r[1], row[1] ? (const char*)rt3::Rdata((uint32_t)(uintptr_t)row[1]) : (const char*)rt3::Rdata(0x5c87a8));
     r[7] = 0;
     if (r[4]) F<int32_t>(F<uint8_t*>(tv, 0x176) + r[5] * 0x20, 0x1c) = 1;
     uint8_t* rows = (uint8_t*)crt::malloc((F<int32_t>(tv, 0x1d2) + 1) * 0x20);
@@ -2470,8 +2470,8 @@ int32_t __fastcall Toggle_HandleEvent(uint8_t* w, int, int32_t* e) {
     case 0x6f:
     case 0x76:
         if ((uint32_t)e[1] != id) break;
-        if (F<char*>(w, 0xb2) && !strcmp((const char*)(uintptr_t)e[2], F<char*>(w, 0xb2))) break;
-        String_Assign((char**)(w + 0xb2), (const char*)(uintptr_t)e[2]);
+        if (F<char*>(w, 0xb2) && !strcmp((const char*)rt3::Rdata((uint32_t)(uintptr_t)e[2]), F<char*>(w, 0xb2))) break;
+        String_Assign((char**)(w + 0xb2), (const char*)rt3::Rdata((uint32_t)(uintptr_t)e[2]));
         return e[0] != 0x6f ? 1 : 0;
     case 0x74: {
         if ((uint32_t)e[1] != id) break;

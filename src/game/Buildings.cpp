@@ -2253,7 +2253,7 @@ int32_t __fastcall Obj_StaticEntry(void* o, int, char* name, int32_t* a, int32_t
     if (i == -1) return 0;
     const int32_t* rec = (const int32_t*)rt3::Data(0x5ed33c) + i * 9;
     if (rec[1] == 0) return 0;
-    const char* s = (const char*)rec[0];
+    const char* s = (const char*)rt3::Rdata((uint32_t)(uintptr_t)rec[0]);
     while ((*name++ = *s++) != 0) {}
     *a = rec[2];
     *b = rec[3];
@@ -2528,7 +2528,7 @@ RT3_NOINLINE void __fastcall Obj_SetPriority(void* o) {
     if (F<int32_t>(o, 0x78c)) F<int32_t>(o, 0xbc) = 3;
     else if (F<uint8_t>(o, 0x32) == 2) F<int32_t>(o, 0xbc) = 4;
     for (const int32_t* e = (const int32_t*)rt3::Data(0x5edca8); e < (const int32_t*)rt3::Data(0x5edd20); e += 2) {
-        const char* prefix = (const char*)e[0];
+        const char* prefix = (const char*)rt3::Rdata((uint32_t)(uintptr_t)e[0]);
         size_t n = 0;
         while (prefix[n]) ++n;
         if (crt::strnicmp((const char*)o + 4, prefix, n) == 0) F<int32_t>(o, 0xbc) = e[1];
@@ -2781,7 +2781,7 @@ RT3_NOINLINE int32_t __fastcall Buildings_Load(Collection* t, int, Stream s, int
         alignas(8) uint8_t tmp[0x3f0];
         ModelObj40c950_Construct(tmp);
         F<uint32_t>(b, 0) = F<uint32_t>(tmp, 0);
-        total += (*(int32_t(__thiscall**)(uint8_t*, Stream))(F<uint8_t*>(b, 0) + 0x40))(b, s);
+        total += (*(int32_t(__thiscall**)(uint8_t*, Stream))((uint8_t*)rt3::Vtbl(b) + 0x40))(b, s);
         int32_t d = Collection_Count(t) - 1 < 1 ? 1 : Collection_Count(t) - 1;
         g_skipCount = i * 0x14 / d + base;
         Loading_Pump(g_app, 0, 0, 0);
@@ -3013,7 +3013,7 @@ void __fastcall BuildingType_Model2D(uint8_t* o, int, char* out) {
     static const uint32_t pat[3] = { 0x5c94c4, 0x5c94a0, 0x5c947c }, model[3] = { 0x5c94b0, 0x5c948c, 0x5c9468 };
     for (int32_t i = 0; i < 10; ++i)
         for (int k = 0; k < 3; ++k) {
-            crt::sprintf(buf, (const char*)pat[k], i);
+            crt::sprintf(buf, (const char*)rt3::Rdata((uint32_t)(uintptr_t)pat[k]), i);
             if (!crt::stricmp(name, buf)) Format0(out, model[k]);
         }
     if (!NameTable_ContainsName(Packs(), 0, out, 0, nullptr)) Format0(out, 0x5c9450);

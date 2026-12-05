@@ -36,9 +36,10 @@ Done this session (all committed, latest `7c259d6`):
 - **Phase 2 (byte matching):** 170 functions written, 124 byte-identical to the
   original (docs/matching.md).
 
-Tried and undone: moving 468 string reads from the exe image to the rewrite's own
-copy. The difftests compare string pointers by address, and some drawing code
-depends on them too. String pointers stay exe addresses for now.
+Tried and undone at first: moving 468 string reads from the exe image to the rewrite's own
+copy, because the difftests compare string pointers by address. Done since then the other way
+round: the code reads the copy (`rt3::Rdata`) and the difftests compare such pointers as the exe
+address they stand for (`rt3::ExeOf`), see goal 5 below.
 
 ## Game data in our own code (goal 5)
 
@@ -103,11 +104,26 @@ depends on them too. String pointers stay exe addresses for now.
      offset in rt3re.dll) and lets it go on, so one suite run lists them all. The first such run
      found vtables read through typed objects (`c->vtbl->`, now `rt3::VtOf`, 16 places) and raw
      virtual calls (`*(uint8_t**)o + n`, now through `rt3::Vtbl`, 47 places), and strings read
-     through pointers in the game's tables (`rt3::Mapped(p)`; BuildNameIndex done). Still to do:
-     about 1,860 string addresses that our own source keeps as integers in tables
-     (`static const uint32_t names[] = {...}`, mostly Cities, ScenarioText, Commands, SysInfo)
-     and the remaining reads the run listed (LocalizeName, Names_ApplyRegionVariants, sound and
-     options names).
+     through pointers in the game's tables (`rt3::Mapped(p)`; BuildNameIndex done).
+   - Done (2026-12-05): the string addresses our own source keeps as integers in tables
+     (`static const uint32_t names[] = {...}`, about 1,860, mostly Cities, ScenarioText, Commands,
+     SysInfo) are read through the copy where they are cast to a text (`(const char*)rt3::Rdata(..)`,
+     42 places); the names in `LocalizeName` and the hotkey rows go through `rt3::Mapped`; 13 more
+     virtual calls take their entry through `rt3::Vtbl` (among them `Imb_Load` and `Track_Remove`,
+     the last two the collecting run found). Proof on that build: difftests 860 (0 of 1,203 leaf
+     functions differ), the 36 standard checks, the same 36 with `RT3RE_LOCKRDATA=2` (0 reads of a
+     locked page; its sound check is noisy between the two original runs themselves), and the LAN
+     game with the original as host and the rewrite as guest, and with the rewrite on both, in sync.
+     The rewrite host with an original guest went out of sync once, by the original guest's own
+     track-count bug (known_bugs.md, "Desync when a station or track piece is built"); 5 runs of
+     that pairing since were in sync.
+   - A LAN game with the rewrite on both PCs and `RT3RE_LOCKRDATA=2` found what the suite does not
+     reach: the session worker's virtual destructor (`Session_StartWorker_Impl`, and the same in
+     NetCore.cpp) and two train-collection calls (TrainWindow.cpp, `Trains_Advance`) read their
+     vtable from the image; now through `rt3::Vtbl`. On that build the locked suite and the locked
+     LAN game read 0 times from the locked pages; difftests 860 and 1,203 leaves, the 36 checks and
+     the LAN pairings pass (the rewrite host with an original guest in 3 of 4 games; the fourth
+     differed only in a scripted call's DirectPlay id, known_bugs.md "Problems in the checks").
 
 ## The multiplayer functions no check had run
 

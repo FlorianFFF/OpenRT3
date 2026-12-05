@@ -1930,7 +1930,7 @@ RT3_NOINLINE uint8_t* __fastcall Tank_Construct(uint8_t* t, int, const char* nam
     SceneObj_AddChild(t, 0, F<uint8_t*>(t, 0x236));
     static const uint32_t wheels[4][2] = { { 0x5ceff8, 0x23a }, { 0x5cefe4, 0x23e }, { 0x5cefd0, 0x242 }, { 0x5cefbc, 0x246 } };
     for (const auto& w : wheels) {
-        FormatText(path, (const char*)w[0], name, 0, 0, 0, 0, 0, 0, 0);
+        FormatText(path, (const char*)rt3::Rdata((uint32_t)(uintptr_t)w[0]), name, 0, 0, 0, 0, 0, 0, 0);
         uint8_t* o = NewSceneObj(path, name);
         F<uint8_t*>(t, w[1]) = o;
         SceneObj_AddChild(t, 0, o);
@@ -1940,7 +1940,7 @@ RT3_NOINLINE uint8_t* __fastcall Tank_Construct(uint8_t* t, int, const char* nam
     for (const auto& sd : sides) {
         t[sd[1]] = 0;
         for (int32_t i = 1; i < 0xff; ++i) {
-            FormatText(path, (const char*)sd[0], name, Num_Format(num, 1, (double)i, 10, 1, 0, 0), 0, 0, 0, 0, 0, 0);
+            FormatText(path, (const char*)rt3::Rdata((uint32_t)(uintptr_t)sd[0]), name, Num_Format(num, 1, (double)i, 10, 1, 0, 0), 0, 0, 0, 0, 0, 0);
             if (!PackHas(path)) break;
             F<uint8_t*>(t, sd[2] + t[sd[1]] * 4) = NewSceneObj(path, name);
             SceneObj_AddChild(t, 0, F<uint8_t*>(t, sd[2] + t[sd[1]] * 4));
@@ -1995,7 +1995,7 @@ RT3_NOINLINE uint8_t* __fastcall Tank_Construct(uint8_t* t, int, const char* nam
     for (int k = 0; k < 5; ++k) {
         uint8_t* m = (uint8_t*)crt::operator_new(0x141);
         F<uint8_t*>(t, 0x3cc + k * 4) =
-            m ? Channel_Setup(m, 0, (const char*)sounds[k][0], scene, x, y, z, sounds[k][1], sounds[k][2], Bits(0xbf800000)) : nullptr;
+            m ? Channel_Setup(m, 0, (const char*)rt3::Rdata((uint32_t)(uintptr_t)sounds[k][0]), scene, x, y, z, sounds[k][1], sounds[k][2], Bits(0xbf800000)) : nullptr;
     }
     for (int k = 0; k < 5; ++k) Obj_AttachChannel(t, 0, F<uint8_t*>(t, 0x3cc + k * 4));
     F<float>(t, 0x400) = x;

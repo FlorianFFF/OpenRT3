@@ -1101,7 +1101,7 @@ RT3_NOINLINE void __fastcall Train_Whistle(uint8_t* o, int, int32_t n) {
         int32_t level = 10 - F<int32_t>(g_app, 0x31d);
         float vol = (float)((double)level / *(const double*)rt3::Rdata(0x5c85f0) * FromBits(e[0]));
         if (vol <= *(const float*)rt3::Rdata(0x5c8598)) continue;
-        uint32_t key = Sound_Play2D(Snd(), 0, (const char*)e[1], vol, 0x3f000000, 0, 1, nullptr);
+        uint32_t key = Sound_Play2D(Snd(), 0, (const char*)rt3::Rdata((uint32_t)(uintptr_t)e[1]), vol, 0x3f000000, 0, 1, nullptr);
         if (!key) continue;
         uint8_t* p = (uint8_t*)Sound_LookupSample(Snd(), 0, key, 0);
         if (!p) continue;
@@ -4198,7 +4198,7 @@ RT3_NOINLINE void __fastcall Train_Advance(uint8_t* t) {
     float hB = (float)(F<float>(Obj_Ref388(last), 0x10d) / Fl_207(0x5c878c));
     uint8_t* nA = (uint8_t*)Collection_Get(nodes, 0, F<uint32_t>(lead, 0x356));
     uint8_t* nB = nullptr;
-    if (F<int32_t>(last, 0x356) != -1 && !(*(int32_t(__thiscall**)(uint8_t*))(F<uint8_t*>(last, 0) + 0x14))(last))
+    if (F<int32_t>(last, 0x356) != -1 && !(*(int32_t(__thiscall**)(uint8_t*))((uint8_t*)rt3::Vtbl(last) + 0x14))(last))
         nB = (uint8_t*)Collection_Get(nodes, 0, F<uint32_t>(last, 0x356));
     float x, z, pos;
     int32_t dir = F<int32_t>(lead, 0x35a);

@@ -366,7 +366,7 @@ static void __cdecl Session_StartWorker_Impl(int32_t mode) {
     g_6d128c = 0;
     if (mode == 1 || mode == 4) g_6cd8dc = 0;
     if (uint8_t* t = g_6d1294) {
-        (*(void(__fastcall**)(uint8_t*, int, int32_t))F<void**>(t, 0))(t, 0, 1);
+        (*(void(__fastcall**)(uint8_t*, int, int32_t))rt3::Vtbl(t))(t, 0, 1);
         g_6d1294 = nullptr;
     }
     uint32_t* t = (uint32_t*)crt::operator_new(0x10);
@@ -1784,7 +1784,7 @@ RT3_NOINLINE void __fastcall GameList_Fill(uint8_t* w) {
     int32_t sel = -1;
     if (F<int32_t>(Widget_FindChild(w, 0, list), 0x1d6) > -1) {
         int32_t i = F<int32_t>(Widget_FindChild(w, 0, list), 0x1d6);
-        strcpy(name, (const char*)(uintptr_t)TreeView_NodeValue(Widget_FindChild(w, 0, list), 0, i));
+        strcpy(name, (const char*)rt3::Rdata((uint32_t)(uintptr_t)TreeView_NodeValue(Widget_FindChild(w, 0, list), 0, i)));
     }
     int32_t count = 0;
     Window_SendEvent5(w, 0, 0x8b, list, 0, 0, 0);

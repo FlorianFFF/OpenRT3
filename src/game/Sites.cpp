@@ -1073,7 +1073,7 @@ RT3_NOINLINE void __cdecl Site_LevelGroundImpl(int32_t id, const int32_t* r, flo
         steep = type[0x32] == 1;
         const char* name = (const char*)site + 4;
         for (const uint32_t* e = (const uint32_t*)rt3::Data(0x5ee038); e < (const uint32_t*)rt3::Data(0x5ee0f8); e += 2)
-            if (!crt::stricmp(name, (const char*)(uintptr_t)e[1])) memcpy(&upK, e, 4);
+            if (!crt::stricmp(name, (const char*)rt3::Rdata((uint32_t)(uintptr_t)e[1]))) memcpy(&upK, e, 4);
         if (!crt::stricmp(name, (const char*)rt3::Rdata(0x5c8710))) maint = 1;
     }
     if (F<int32_t>(hook::As<uint8_t*>(g_cities), 0x88)) {

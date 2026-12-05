@@ -6260,7 +6260,7 @@ RT3_NOINLINE void RegisterSyncChecks() {
         { 0x5ce3bc, 0x46db50 }, { 0x5ce3ac, 0x46db10 },
     };
     uint8_t* lobby = g_session;
-    for (int i = 0; i < 10; ++i) Obj_AddMessage(lobby, 0, i + 1, 0, (int32_t)kChecks[i][1], (const char*)kChecks[i][0]);
+    for (int i = 0; i < 10; ++i) Obj_AddMessage(lobby, 0, i + 1, 0, (int32_t)kChecks[i][1], (const char*)rt3::Rdata((uint32_t)(uintptr_t)kChecks[i][0]));
 }
 RT3_REPLACE(0x473a60, RegisterSyncChecks);
 

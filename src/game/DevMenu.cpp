@@ -459,7 +459,7 @@ RT3_NOINLINE void __fastcall Menu_UpdateChecks(HMENU* m, int, char relight) {
         if (!*m) continue;
         char text[256];
         getStr(*m, id, text, 0xff, 0);
-        const char* prov = (const char*)(uintptr_t)Sound_ActiveProvider(g_sound);
+        const char* prov = (const char*)rt3::Rdata((uint32_t)(uintptr_t)Sound_ActiveProvider(g_sound));
         bool has = ((const char*)crt::strstr(prov, text)) != nullptr;
         check(id, on(has));
     }
@@ -1286,7 +1286,7 @@ void __fastcall Lot_Create(uint32_t src, uint32_t dst, int32_t kind) {
     F<float>(lot, 0x13) = (float)((double)rate * ((const float*)rt3::Data(0x5f2ad0))[kind]);
     Collection* lots = g_6ada90;
     typedef uint32_t(__thiscall * AddFn)(Collection*, void*, int32_t, int32_t, int32_t);
-    uint32_t id = (*(AddFn*)(*(uint8_t**)lots + 4))(lots, lot, 0, 0, 0);
+    uint32_t id = (*(AddFn*)((uint8_t*)rt3::Vtbl(lots) + 4))(lots, lot, 0, 0, 0);
     uint32_t* o = (uint32_t*)Collection_Get(g_6ada90, 0, id);
     o[0] = id;
     Lot_AttachTo(o, 0, src);

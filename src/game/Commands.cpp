@@ -1474,7 +1474,7 @@ RT3_NOINLINE int32_t __cdecl AnyHasFixedName() {
         Collection* c = g_trains;
         void* x = Obj_City41(Collection_Get(c, 0, Collection_IdAt(c, 0, i, 0)));
         for (int k = 0; k < 8; ++k)
-            if (!crt::stricmp((const char*)Obj_Ref388(x) + 0x82, (const char*)names[k])) return 1;
+            if (!crt::stricmp((const char*)Obj_Ref388(x) + 0x82, (const char*)rt3::Rdata((uint32_t)(uintptr_t)names[k]))) return 1;
     }
     return 0;
 }

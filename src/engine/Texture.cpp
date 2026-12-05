@@ -568,7 +568,7 @@ int32_t __fastcall Button_HandleEvent(uint8_t* w, int, uint32_t* ev) {
         if (ev[1] != F<uint16_t>(w, 4)) break;
         if (void* old = F<void*>(w, 0xce)) crt::free(old);
         F<char*>(w, 0xce) = nullptr;
-        if (ev[2]) String_Assign((char**)(w + 0xce), (const char*)(uintptr_t)ev[2]);
+        if (ev[2]) String_Assign((char**)(w + 0xce), (const char*)rt3::Rdata((uint32_t)(uintptr_t)ev[2]));
         return ev[0] != 0x6f ? 1 : 0;
     case 0x71:
         if (ev[1] != F<uint16_t>(w, 4)) break;

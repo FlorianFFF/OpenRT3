@@ -666,7 +666,7 @@ RT3_REPLACE(0x45e940, Effects_SpawnForModel);
 RT3_NOINLINE void __fastcall Ui_PlaySound(int32_t id, int, uint32_t pan) {
     if (id <= 1 || g_ccba14 || id <= 0 || id >= 0x41) return;
     const uint32_t* e = (const uint32_t*)rt3::Data(0x5f0828 + id * 8);
-    Sound_Play2D(Snd(), 0, (const char*)e[1], FromBits(e[0]), pan, 0, 0, nullptr);
+    Sound_Play2D(Snd(), 0, (const char*)rt3::Rdata((uint32_t)(uintptr_t)e[1]), FromBits(e[0]), pan, 0, 0, nullptr);
 }
 RT3_REPLACE(0x45ea20, Ui_PlaySound);
 
@@ -1367,10 +1367,10 @@ RT3_NOINLINE void __fastcall Names_ApplyRegionVariants(Collection* c, int, char*
     for (int32_t i = 0; i < Collection_Count(c); ++i) {
         uint8_t* e = (uint8_t*)Collection_Get(c, 0, Collection_IdAt(c, 0, i, 0));
         for (const char* const* row = (const char* const*)rt3::Data(0x5f0fe8); (uint32_t)row < (uint32_t)rt3::Data(0x5f2ad0); row += 7) {
-            if ((char)ToUpper(row[0][0]) != (char)ToUpper(key[0])) continue;
-            if (crt::stricmp(row[0], key)) continue;
-            if (crt::stricmp(row[1], (const char*)e + 0x2a2)) continue;
-            StrCopyN((char*)e + 0x2a2, row[col], 0x27);
+            if ((char)ToUpper(rt3::Mapped(row[0])[0]) != (char)ToUpper(key[0])) continue;
+            if (crt::stricmp(rt3::Mapped(row[0]), key)) continue;
+            if (crt::stricmp(rt3::Mapped(row[1]), (const char*)e + 0x2a2)) continue;
+            StrCopyN((char*)e + 0x2a2, rt3::Mapped(row[col]), 0x27);
         }
     }
 }

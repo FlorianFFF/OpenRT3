@@ -538,8 +538,8 @@ RT3_NOINLINE const char* __fastcall LocalizeName(const char* name) {
     const uint8_t* range = (const uint8_t*)rt3::Data(0x6d3950) + c * 9;
     int32_t first = *(const int32_t*)range, last = *(const int32_t*)(range + 4);
     for (int32_t i = first; i <= last; ++i) {
-        if ((char)ToUpper(table[i].name[1]) != (char)ToUpper(name[1])) continue;
-        if (crt::stricmp(table[i].name, name) != 0) continue;
+        if ((char)ToUpper(rt3::Mapped(table[i].name)[1]) != (char)ToUpper(name[1])) continue;
+        if (crt::stricmp(rt3::Mapped(table[i].name), name) != 0) continue;
         if (GetString(table[i].stringId)[0] != '\0') return GetString(table[i].stringId);
     }
     // (The original also formats a "missing name" message into a local buffer

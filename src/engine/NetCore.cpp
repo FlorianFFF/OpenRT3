@@ -384,9 +384,9 @@ RT3_NOINLINE int32_t __fastcall Engine_CreateWindow(uint8_t* e, int, int32_t x, 
     if (uint16_t icon = g_6d4038) {
         auto loadIcon = ((HICON(__stdcall*)(HINSTANCE, const char*))imp::LoadIconA);
         auto send = ((LRESULT(__stdcall*)(HWND, UINT, WPARAM, LPARAM))imp::PostMessageA);
-        send(F<HWND>(e, 0), 0x80, 1, (LPARAM)loadIcon(F<HINSTANCE>(e, 4), (const char*)(uintptr_t)icon));
+        send(F<HWND>(e, 0), 0x80, 1, (LPARAM)loadIcon(F<HINSTANCE>(e, 4), (const char*)rt3::Rdata((uint32_t)(uintptr_t)icon)));
         send(F<HWND>(e, 0), 0x80, 0,
-             (LPARAM)loadIcon(F<HINSTANCE>(e, 4), (const char*)(uintptr_t)g_6d4038));
+             (LPARAM)loadIcon(F<HINSTANCE>(e, 4), (const char*)rt3::Rdata((uint32_t)(uintptr_t)g_6d4038)));
     }
     return 0;
 }
@@ -1058,7 +1058,7 @@ void __fastcall Net_StopListener() {
         g_6d40e8 = 0;
         Thread_Stop(g_6d40d4, 0, 0x1e);
         if (uint8_t* t2 = g_6d40d4) {
-            (*(void(__fastcall**)(uint8_t*, int, int32_t))F<void**>(t2, 0))(t2, 0, 1);
+            (*(void(__fastcall**)(uint8_t*, int, int32_t))rt3::Vtbl(t2))(t2, 0, 1);
             g_6d40d4 = nullptr;
         }
     }

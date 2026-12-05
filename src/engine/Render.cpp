@@ -2548,7 +2548,7 @@ RT3_NOINLINE int32_t __fastcall Render_InitDevice(uint8_t* r, int, uint8_t fullS
             static const uint32_t vertex[3][3] = { { 0x5dda90, 0x2617, 0x261b }, { 0x5dda74, 0x261f, 0x2623 }, { 0x5dda58, 0x260f, 0x2613 } };
             bool ok = true;
             for (const auto& p : pixel) {
-                if (AssembleShader((const char*)p[0], (void**)(r + p[1])) ||
+                if (AssembleShader((const char*)rt3::Rdata((uint32_t)(uintptr_t)p[0]), (void**)(r + p[1])) ||
                     Com(F<void*>(r, 0x25df), 0x15c, Com<void*>(F<void*>(r, p[1]), 0xc), (void*)(r + p[2]))) {
                     Render_ReleaseBuffers(r);
                     ok = false;
@@ -2558,7 +2558,7 @@ RT3_NOINLINE int32_t __fastcall Render_InitDevice(uint8_t* r, int, uint8_t fullS
             if (ok && caps[0xc4 / 4]) {
                 uint32_t decl[5] = { 0x20000000, 0x40020000, 0x40020003, 0x40010007, 0xffffffff };
                 for (const auto& v : vertex) {
-                    if (AssembleShader((const char*)v[0], (void**)(r + v[1])) ||
+                    if (AssembleShader((const char*)rt3::Rdata((uint32_t)(uintptr_t)v[0]), (void**)(r + v[1])) ||
                         Com(F<void*>(r, 0x25df), 0x12c, (void*)decl, Com<void*>(F<void*>(r, v[1]), 0xc), (void*)(r + v[2]), 0u)) {
                         Render_ReleaseBuffers(r);
                         ok = false;

@@ -1632,7 +1632,7 @@ RT3_NOINLINE void __fastcall Anims_LoadPack(uint8_t* o, int, const char* path, i
             const char* dot = ((const char*)crt::strchr(name, '.'));
             if (dot && !crt::stricmp(dot, (const char*)rt3::Rdata(0x5dd56c))) {
                 void* reg = hook::As<void*>(g_ccba50);
-                (*(void(__thiscall**)(void*, const char*, int32_t, int32_t, int32_t))(*(uint8_t**)reg + 4))(reg, name, 0, 0, 0);
+                (*(void(__thiscall**)(void*, const char*, int32_t, int32_t, int32_t))((uint8_t*)rt3::Vtbl(reg) + 4))(reg, name, 0, 0, 0);
             }
         }
     }
@@ -2082,7 +2082,7 @@ RT3_NOINLINE uint8_t* __fastcall TextureCache_Get(uint8_t* t, int, const char* n
             bool missing = false;
             for (int32_t i = first; i < end; ++i) {
                 char* p = paths[i];
-                crt::sprintf(p, (const char*)fmts[f], name, i + 0x41);
+                crt::sprintf(p, (const char*)rt3::Rdata((uint32_t)(uintptr_t)fmts[f]), name, i + 0x41);
                 int32_t id = NameTable_Hash(t, 0, p);
                 int32_t ok = (i == first && f == 0) ? NameTable_Locate(t, 0, id, &b, &a, &w, 0)
                                                     : NameTable_Locate(t, 0, id, &w, &a, &b, 0);

@@ -737,7 +737,7 @@ RT3_NOINLINE int32_t __fastcall Sound_OpenPreferredProvider(uint8_t* s) {
     if (F<void*>(s, 0x28)) return 1;
     static const uint32_t names[4] = { 0x5d14d8, 0x5de468, 0x5de494, 0x5de4b4 };
     for (int i = 0; i < 4; ++i) {
-        F<uint8_t*>(s, 0x28) = Sound_FindProvider((const char*)names[i]);
+        F<uint8_t*>(s, 0x28) = Sound_FindProvider((const char*)rt3::Rdata((uint32_t)(uintptr_t)names[i]));
         Sound_Open3DProvider(s);
         if (F<void*>(s, 0x28)) return 1;
     }

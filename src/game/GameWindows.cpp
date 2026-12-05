@@ -743,7 +743,7 @@ RT3_NOINLINE void __fastcall Dialog_ShowAndSelect(uint8_t* w, int, const char* n
     uint8_t* list = Widget_FindChild(w, 0, 0x1f45);
     int32_t sel = -1;
     for (int32_t i = 0; i < F<int32_t>(list, 0x1d2); ++i)
-        if (!crt::stricmp(name, (const char*)(uintptr_t)TreeView_NodeValue(list, 0, i))) sel = i;
+        if (!crt::stricmp(name, (const char*)rt3::Rdata((uint32_t)(uintptr_t)TreeView_NodeValue(list, 0, i)))) sel = i;
     Window_SendEvent5(w, 0, 0x66, 0x1f45, (uint32_t)sel, 0, 0);
 }
 RT3_REPLACE(0x4dce10, Dialog_ShowAndSelect);
@@ -794,7 +794,7 @@ RT3_REPLACE(0x4dcea0, SaveDialog_HandleEvent);
 void __fastcall ListDialog_PickRow(int32_t row) {
     if (row == -1) return;
     g_6d0804 = 1;
-    const char* text = (const char*)(uintptr_t)TreeView_NodeValue(Widget_FindChild(g_6d0810, 0, 0x1f45), 0, row);
+    const char* text = (const char*)rt3::Rdata((uint32_t)(uintptr_t)TreeView_NodeValue(Widget_FindChild(g_6d0810, 0, 0x1f45), 0, row));
     strcpy(g_6d0808, text);
     Window_SendEvent5(g_6d0810, 0, 0x6f, 0x1f44, (uint32_t)(uintptr_t)g_6d0808, 0, 0);
 }
@@ -2191,7 +2191,7 @@ RT3_NOINLINE void __fastcall PortraitWindow_Layout(uint8_t* w) {
     auto swapFrame = [&](uint32_t name) {
         if (F<void*>(w, 0xb2d)) Pack_Release(g_pack, 0, F<void*>(w, 0xb2d));
         F<void*>(w, 0xb2d) = nullptr;
-        F<uint8_t*>(w, 0xb2d) = Pack_AcquireNamed(g_pack, 0, (const char*)(uintptr_t)name);
+        F<uint8_t*>(w, 0xb2d) = Pack_AcquireNamed(g_pack, 0, (const char*)rt3::Rdata((uint32_t)(uintptr_t)name));
     };
     if (n == 0) {
         swapFrame(0x5d1078);

@@ -425,7 +425,7 @@ void __fastcall Trains_Advance(Collection* c, int, float dt) {
             t[0x1be] = 1;
             Train_Step(t, 0, dt, 0);
             if (F<int32_t>(t, 0xe8) == 0xd) {
-                ((void(__fastcall**)(Collection*, int, uint32_t))*(void***)c)[2](c, 0, Collection_IdAt(c, 0, (uint32_t)i, 0));
+                ((void(__fastcall**)(Collection*, int, uint32_t))rt3::Vtbl(c))[2](c, 0, Collection_IdAt(c, 0, (uint32_t)i, 0));
                 if (i >= 1) --i;
             }
         }
@@ -1344,7 +1344,7 @@ RT3_NOINLINE void __fastcall Industry_DrawProduction(uint8_t* o, int, float x, f
             ++id;
             float iy = py;
             if (nC < 0xf) iy = (float)((double)iy - Fl_207(0x5d0224));
-            Prod_Image(id, (float)((double)bx + Fl_207(0x5d0128)), iy, (const char*)imbs[i], nullptr, tips[i], 0x3fbe6666);
+            Prod_Image(id, (float)((double)bx + Fl_207(0x5d0128)), iy, (const char*)rt3::Rdata((uint32_t)(uintptr_t)imbs[i]), nullptr, tips[i], 0x3fbe6666);
             ++id;
             float ty = ly;
             if (nC < 0xf) ty = (float)((double)ty - Fl_207(0x5d0224));

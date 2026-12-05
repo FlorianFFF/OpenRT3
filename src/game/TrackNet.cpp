@@ -5647,7 +5647,7 @@ void __fastcall Routes_NumberComponents(Collection* c) {
         if (F<int32_t>(b, 0x10) <= 0) {
             void* mgr = hook::As<void*>(g_routes);
             int32_t save = F<int32_t>(c, 0x8c);
-            (*(void(__thiscall**)(void*, int32_t))(*(uint8_t**)mgr + 8))(mgr, cur);
+            (*(void(__thiscall**)(void*, int32_t))((uint8_t*)rt3::Vtbl(mgr) + 8))(mgr, cur);
             F<int32_t>(c, 0x8c) = save;
             continue;
         }

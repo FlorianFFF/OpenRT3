@@ -2688,7 +2688,7 @@ RT3_NOINLINE void __fastcall World_CheatPrompt(uint8_t* w) {
     Dialog_RunMessage(GetString(0xb6a), 0xb, 0xbf800000, 0xbf800000, 0, nullptr, 0, 0.0f, (uint32_t)(uintptr_t)code, 100, 0, nullptr, nullptr, 0, 0, nullptr, 0);
     for (int32_t i = 0; i < 0x1a; ++i) {
         const int32_t* e = (const int32_t*)rt3::Data(0x5ee2c8 + i * 0x14);
-        const char* text = e[0] ? GetString(e[0]) : (const char*)(uintptr_t)e[1];
+        const char* text = e[0] ? GetString(e[0]) : (const char*)rt3::Rdata((uint32_t)(uintptr_t)e[1]);
         if (crt::stricmp(code, text)) continue;
         uint32_t kind = (uint32_t)e[2];
         int32_t value = e[3];
@@ -2706,7 +2706,7 @@ RT3_NOINLINE void __fastcall World_CheatPrompt(uint8_t* w) {
                 Obj_AddDouble154(Obj_Ref25(hook::As<void*>(g_world)), 0, value);
             break;
         case 4: {
-            uint32_t engine = Table_FindByAltName(g_6ada84, 0, (const char*)(uintptr_t)e[4]);
+            uint32_t engine = Table_FindByAltName(g_6ada84, 0, (const char*)rt3::Rdata((uint32_t)(uintptr_t)e[4]));
             if (!engine) break;
             for (int32_t k = Collection_Count(g_trains) - 1; k >= 0; --k) {
                 Collection* ts = g_trains;

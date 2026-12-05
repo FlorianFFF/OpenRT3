@@ -869,14 +869,14 @@ RT3_REPLACE(0x4fda20, OptionsDialog_ShowGeneral);
 // (string 0x584 as data 99, then six names from 0x6229e4; current speakers) and the
 // three volume sliders 0x7549 / 0x754b / 0x754d (range 11, engine +0x1146fa.. x 10).
 RT3_NOINLINE void __fastcall OptionsDialog_ShowSound(uint8_t* w) {
-    const char* p = (const char*)(uintptr_t)Sound_Get3DProvider(0);
+    const char* p = (const char*)rt3::Rdata((uint32_t)(uintptr_t)Sound_Get3DProvider(0));
     if (!p) {
         Window_SendEvent5(w, 0, 0x86, 0x7534, 3, 0, 0);
         Window_SendEvent5(w, 0, 0x6d, 0x753f, 3, 0, 0);
         return;
     }
     Window_SendEvent5(w, 0, 0x8b, 0x7551, 0, 0, 0);
-    for (int32_t i = 1; p; p = (const char*)(uintptr_t)Sound_Get3DProvider(i++))
+    for (int32_t i = 1; p; p = (const char*)rt3::Rdata((uint32_t)(uintptr_t)Sound_Get3DProvider(i++)))
         Window_SendEvent5(w, 0, 0x88, 0x7551, (uint32_t)(uintptr_t)p, 0, 0);
     Window_SendEvent5(w, 0, 0x66, 0x7551, (uint32_t)Sound_ActiveProviderIndex(g_sound), 0, 0);
     int32_t active = Sound_ActiveProviderIndex(g_sound);
@@ -1290,7 +1290,7 @@ void __fastcall OptionsDialog_OnSlider(uint8_t* sl, int32_t v) {
     }
     case 0x7596: {
         static const uint32_t names[] = { 0x5d14cc, 0x5d14c8, 0x5d14c4, 0x5d14c0, 0x5d14b8 };
-        strcpy(text, (const char*)names[v]);
+        strcpy(text, (const char*)rt3::Rdata((uint32_t)(uintptr_t)names[v]));
         if (!g_6d135d) detail(0xd, 4 - v, true);
         break;
     }

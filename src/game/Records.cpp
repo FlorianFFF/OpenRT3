@@ -1351,7 +1351,7 @@ RT3_NOINLINE void __stdcall Editor_DeleteKind(int32_t* owner, uint32_t* region, 
             if (Obj_Flag3d4(b) != 1) continue;
             if (region && *region != Obj_GridByte(b)) continue;
             if (owner && *owner != F<int32_t>(b, 0x276)) continue;
-            int32_t r = (*(int32_t(__thiscall**)(uint8_t*))(F<uint8_t*>(b, 0) + 0x70))(b);
+            int32_t r = (*(int32_t(__thiscall**)(uint8_t*))((uint8_t*)rt3::Vtbl(b) + 0x70))(b);
             if (r ? kind == 0x15 : kind == 0x14) continue;
             bs = g_buildings;
             CollectionVtbl* vt = bs->vtbl;

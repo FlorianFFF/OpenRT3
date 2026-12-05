@@ -162,7 +162,7 @@ int32_t __fastcall EditBox_HandleEvent(uint8_t* w, int, uint32_t* ev) {
     }
     return Widget_HandleEvent(w, 0, (uint8_t*)ev);
 setText : {
-    const char* src = (const char*)ev[2];
+    const char* src = (const char*)rt3::Rdata((uint32_t)(uintptr_t)ev[2]);
     char*& text = F<char*>(w, 0xba);
     if (text) {
         if (!strcmp(src, text)) return ev[0] != 0x6f;
@@ -259,13 +259,13 @@ RT3_NOINLINE void __stdcall Cpu_Name_Impl(char* out, const char* vendor, int32_t
     } else if (!strncmp((const char*)rt3::Rdata(0x5ddee4), vendor, 0xc)) { // GenuineIntel
         if (family == 4) {
             static const uint32_t i486[9] = { 0x5dded8, 0x5dded8, 0x5ddecc, 0x5ddebc, 0x5ddeb0, 0x5ddea0, 0, 0x5dde90, 0x5dde80 };
-            if ((uint32_t)model <= 8) name = (const char*)i486[model];
+            if ((uint32_t)model <= 8) name = (const char*)rt3::Rdata((uint32_t)(uintptr_t)i486[model]);
         } else if (family == 5) {
             if (model > 0 && model <= 3) name = (const char*)rt3::Rdata(0x5dde5c);
             else if (model == 4) name = (const char*)rt3::Rdata(0x5dde6c);
         } else if (family == 6) {
             static const uint32_t p6[10] = { 0x5dde48, 0, 0x5dde34, 0, 0x5dde34, 0x5dde24, 0x5dde10, 0x5dde10, 0, 0x5dde10 };
-            if ((uint32_t)(model - 1) <= 9) name = (const char*)p6[model - 1];
+            if ((uint32_t)(model - 1) <= 9) name = (const char*)rt3::Rdata((uint32_t)(uintptr_t)p6[model - 1]);
         } else if (family == 0xf) {
             name = (const char*)rt3::Rdata(0x5dddfc);
         }

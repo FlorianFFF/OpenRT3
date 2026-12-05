@@ -2642,8 +2642,8 @@ RT3_NOINLINE void __fastcall AiCompany_ReplaceEngine(uint8_t* c, int, uint32_t t
     Collection* types = g_6ada84;
     void* oldT = Collection_Get(types, 0, (uint32_t)old);
     void* newT = Collection_Get(types, 0, engine);
-    const char* newName = (const char*)(uintptr_t)Obj_RefName72(newT);
-    const char* oldName = (const char*)(uintptr_t)Obj_RefName72(oldT);
+    const char* newName = (const char*)rt3::Rdata((uint32_t)(uintptr_t)Obj_RefName72(newT));
+    const char* oldName = (const char*)rt3::Rdata((uint32_t)(uintptr_t)Obj_RefName72(oldT));
     char buf[0x180];
     FormatText(buf, GetString(0xb51), (const char*)c + 4, oldName, newName, nullptr, nullptr, nullptr, nullptr, nullptr);
     Log_Add(g_messageLog, 0, buf, 8, 0, 0);
@@ -2783,7 +2783,7 @@ RT3_NOINLINE void __fastcall AI_BuyTrain(int32_t* co) {
     const uint32_t engine = AI_PickEngineType((uint32_t)*co);
     Train_Create(engine, orders, 1, *co);
     uint8_t* st = (uint8_t*)Collection_Get(g_stations, 0, *(const uint16_t*)(first + 0x29));
-    const char* name = (const char*)(uintptr_t)Obj_RefName72(Collection_Get(g_6ada84, 0, engine));
+    const char* name = (const char*)rt3::Rdata((uint32_t)(uintptr_t)Obj_RefName72(Collection_Get(g_6ada84, 0, engine)));
     FormatText(text, GetString(0xb50), (const char*)(co + 1), name, (const char*)(st + 0x46b), 0, 0, 0, 0, 0);
     Log_Add(g_messageLog, 0, text, 8, 0, 0);
     ((uint8_t*)co)[0xd56] = 1;
