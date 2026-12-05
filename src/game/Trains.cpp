@@ -606,6 +606,11 @@ void StaticInit_Table6acd78() {
     ((int(__cdecl*)(void(__cdecl*)()))0x5a2d10)(&StaticExit_Table6acd78);
 }
 RT3_REPLACE(0x5c7e80, StaticInit_Table6acd78);
+// 0x5c7eb0. Registers the exit routine 0x5c7ee0 (a bare RET) with atexit; its object has
+// nothing to construct.
+static void __cdecl StaticExit_5c7ee0() {}
+void StaticInit_Exit5c7ee0() { ((int(__cdecl*)(void(__cdecl*)()))0x5a2d10)(&StaticExit_5c7ee0); }
+RT3_REPLACE(0x5c7eb0, StaticInit_Exit5c7ee0);
 // 0x5c7ec0. Constructs the order cursor 0x6d3ae8 (the consist editor's working copy).
 void StaticInit_Cursor6d3ae8() { Cursor33_Init((uint8_t*)rt3::Data(0x6d3ae8)); }
 RT3_REPLACE(0x5c7ec0, StaticInit_Cursor6d3ae8);

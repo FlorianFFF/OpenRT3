@@ -81,7 +81,8 @@ depends on them too. String pointers stay exe addresses for now.
      of the game's blocks in the exe inaccessible, so a read or write that was not moved faults at
      once with its address (`=2` also traps the four pages the game shares with library data,
      slowly, one exception per library access there). The three startup routines above are
-     rewritten (`StaticInit_Table6acd78`, `StaticInit_Cursor6d3ae8`).
+     rewritten (`StaticInit_Table6acd78`, `StaticInit_Exit5c7ee0`, `StaticInit_Cursor6d3ae8`; the two exit
+     routines are bare returns, now our own).
    - Proof: the 34 checks of the suite match with the switch on and with it off; a LAN game (3,000
      frames, every message script of `mp_host_play` / `mp_client_play`) stays in sync with the
      switch on for a rewrite host with an original guest, the reverse, and rewrite on both sides.
