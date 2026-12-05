@@ -1,0 +1,11 @@
+# The first tutorial from the main menu (simcheck --menu): Tutorial (3100), then the tutorial
+# button 3951 ("1: Operations" 0xf6f, SetupScreen_HandleEvent: start mode 1, Tutorial_1.gmp). Its "next" link (51102,
+# 0xc79e) moves on to step 4, the first with a picture (Tutorial_ShowStep, Tutorial_ShowPicture).
+#   python tools/simcheck.py editor.gmp 700 --menu --do=@tools/actions_tutorial.txt
+20 clickid 3100   Tutorial
+60 clickid 3951   1: Operations
+300 clickid 51102   next
+360 clickid 51102   next
+420 clickid 51102   next
+480 clickid 51102   next
+540 clickid 51102   next

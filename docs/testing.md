@@ -45,7 +45,9 @@ copied and deleted), `tools/actions_editor_terrain.txt` the terrain height tools
 height change and the ambient sound painter, `tools/actions_editor_paint.txt` each mode of the
 terrain painter (fills, ocean and land, undo); `tools/actions_menus.txt` first visits the high scores, a new campaign's screen
 and the credits, `tools/actions_menus2.txt` the new and saved scenario screens, the LAN screen and
-the settings. `tools/actions_ledger.txt` opens every page of the ledger (the modal report
+the settings. `tools/actions_video.txt` plays a video from the main menu (the dev command 0x9e99) and
+ends it with Escape; `tools/actions_tutorial.txt` starts the first tutorial and follows its "next" link
+to the first step with a picture. `tools/actions_ledger.txt` opens every page of the ledger (the modal report
 window) with its key command, and a player's detail page from the player list. `tools/actions_commands.txt` runs key
 commands no other script does: the cheat and city prompts (with typed names), screenshots, the
 consist editor, a game saved by name in the save dialog, the load dialog, and a quick save with a

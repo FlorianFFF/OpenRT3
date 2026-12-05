@@ -62,6 +62,8 @@ editor.gmp 1200 --menu --do=@tools/actions_editor_paint.txt
 editor.gmp 1000 --menu --do=@tools/actions_editor_terrain.txt
 editor.gmp 200 --menu --do=@tools/actions_menus.txt
 editor.gmp 600 --menu --do=@tools/actions_heightmap.txt
+editor.gmp 600 --menu --do=@tools/actions_video.txt
+editor.gmp 700 --menu --do=@tools/actions_tutorial.txt
 """
 VERDICT = re.compile(r"MATCH|DIFFER|FAILED|TOO NOISY|exception")
 

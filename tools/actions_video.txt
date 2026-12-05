@@ -1,0 +1,15 @@
+# The video screen from the main menu (simcheck --menu): the dev menu's command 0x9e99
+# (DevMenu_Command, only on the main menu: video 0x0b) switches to screen 3 (App_SetScreen,
+# VideoWindow_Construct); Escape ends the video (the player's callback Scenario_Finish asks for
+# the title screen, VideoWindow_Destruct), then into the editor's new map as in
+# tools/actions_menus.txt, so a world exists to save.
+#   python tools/simcheck.py editor.gmp 600 --menu --do=@tools/actions_video.txt
+150 call 464410 f v b5 n0 x9e99   # DevMenu_Command: a video
+250 key 1b
+300 key 1b
+400 clickid 3009   Extras
+430 clickid 3103   Editor
+460 clickid 3530   New Map
+500 clickid 3540  From Scratch
+510 key 0d
+520 key 0d

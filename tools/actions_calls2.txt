@@ -20,7 +20,7 @@
 60 call 546540 f i p6d4024.18.2d                      # Render_ZFuncAlways
 60 call 546560 f i p6d4024.18.2d                      # Render_ZFuncLessEqual
 61 call 544dd0 f i p6d4024.18.2d n0 n0 n0             # Render_SetTexCoordIndex
-62 call 545ac0 f i p6d4024.18.2d                      # Render_LockVb264b
+62 call 545ac0 f v p6d4024.18.2d                      # Render_LockVb264b (its result is where the Direct3D driver maps the buffer: not compared)
 62 call 545af0 f i p6d4024.18.2d                      # Render_UnlockVb264b
 63 call 54bbf0 f v p6d4024.18.2d                      # Render_BindPair2647
 64 call 5207a0 s v b0 b1 b2                        # Textures_MemoryTotals
