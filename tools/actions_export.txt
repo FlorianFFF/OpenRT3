@@ -1,0 +1,12 @@
+# The scenario text export in the map editor (simcheck --menu): main menu -> Extras -> Editor ->
+# New Map -> From Scratch, then ScenarioText_Export (0x4886e0, name in ECX, report in EDX) writes
+# MAPS\ExportTest.lng (in the test's game folder): the translation header, the map's texts and the
+# word count trailer (StreamWriteText); it returns the word count, compared between the runs.
+#   python tools/simcheck.py editor.gmp 600 --menu --do=@tools/actions_export.txt
+30 clickid 3009   Extras
+60 clickid 3103   Editor
+90 clickid 3530   New Map
+130 clickid 3540  From Scratch
+140 key 0d
+150 key 0d
+400 call 4886e0 f i sExportTest n0

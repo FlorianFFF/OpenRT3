@@ -1,0 +1,9 @@
+# A player with an older game, added to a PC's script (tools/mpcheck.py
+# tools/mp_host_play.txt tools/mp_oldversion.txt+tools/mp_client_play.txt 3000): before it
+# joins, this PC's game version (Game_VersionNumber, cached in 0x6cec5c once 0x6cec84 is set;
+# read from RT3.exe's file version, 1.06 here) is set to 1.02 by the harness. The session
+# plays at the lowest version of its players (Net_CommonVersion, Game_EffectiveVersion), so
+# every PC then takes the paths kept for older games: the plain route search below 1.03
+# (Route_FindPlain) and the levelling of touching sites up to 1.03 (Sites_SpreadLevel).
+5 poke 6cec84 1
+5 poke 6cec5c 3f828f5c

@@ -85,7 +85,8 @@ def launch(role, side, script, frames, timeout):
     ini.write_text("[replace]\n" + ("" if on else "default=0\n") +
                    "".join(f"{n}={1 if (on and n not in off) or (not on and n in only) else 0}\n" for n in names()))
     acts = GAME / f"mp_{role}_actions.txt"
-    text = Path(script).read_text()
+    # a+b: the scripts one after the other (the actions go by their frames)
+    text = "\n".join(Path(s).read_text() for s in script.split("+"))
     if role == "host" and len(roles()) > 2:  # the host starts when everyone is there
         for wait in ("waitplayers", "waitjoined"):
             text = text.replace(f"{wait} 2\n", f"waitjoined {len(roles())}\n")

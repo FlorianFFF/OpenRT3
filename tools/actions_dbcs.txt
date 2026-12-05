@@ -1,0 +1,21 @@
+# The 2D drawing of a double-byte language (simcheck mature.gmc 500 --do=@tools/actions_dbcs.txt).
+# Only the English texts are installed; their language file makes Language_Load leave the double-byte
+# option (0x6d4034, text 4040) off. The harness sets it from frame 10 to 400, in every run alike: the
+# 2D items then go to the one sorted queue (Engine_Enqueue), which Scene_DrawOverlay draws with
+# UiList_Draw, and a font first built meanwhile (Font_Construct) is a GDI font, whose text is an
+# engine text item drawn with a D3DX font (Render_DrawFontText). The ledger's pages open with their
+# key commands as in tools/actions_ledger.txt (the harness's Enter closes each).
+10 poke 6d4034 1
+20 440700
+50 440820
+80 440720
+110 440740
+140 440760
+170 440780
+200 440840
+230 440860
+260 4407a0
+290 4407c0
+320 440800
+350 4407e0
+400 poke 6d4034 0

@@ -1,11 +1,21 @@
 # The first tutorial from the main menu (simcheck --menu): Tutorial (3100), then the tutorial
 # button 3951 ("1: Operations" 0xf6f, SetupScreen_HandleEvent: start mode 1, Tutorial_1.gmp). Its "next" link (51102,
 # 0xc79e) moves on to step 4, the first with a picture (Tutorial_ShowStep, Tutorial_ShowPicture).
-#   python tools/simcheck.py editor.gmp 700 --menu --do=@tools/actions_tutorial.txt
+# Step 4 waits for a goal and shows no buttons, so the script then posts what the tutorial's quit
+# button posts (input event 0xcc 2, back to the main menu): the world's teardown removes the tutorial
+# window (MapPointers_Delete, MapPointers_Destruct). Then into the editor's new map as in
+# tools/actions_menus.txt, so a world exists to save.
+#   python tools/simcheck.py editor.gmp 1400 --menu --do=@tools/actions_tutorial.txt
 20 clickid 3100   Tutorial
 60 clickid 3951   1: Operations
 300 clickid 51102   next
 360 clickid 51102   next
 420 clickid 51102   next
 480 clickid 51102   next
-540 clickid 51102   next
+540 call 482150 s v xcc n0 n2 n0 n0   Game_PostInputEvent: back to the main menu
+680 clickid 3009   Extras
+710 clickid 3103   Editor
+740 clickid 3530   New Map
+780 clickid 3540  From Scratch
+790 key 0d
+800 key 0d

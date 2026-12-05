@@ -50,7 +50,7 @@ terrain painter (fills, ocean and land, undo); `tools/actions_menus.txt` first v
 and the credits, `tools/actions_menus2.txt` the new and saved scenario screens, the LAN screen and
 the settings. `tools/actions_video.txt` plays a video from the main menu (the dev command 0x9e99) and
 ends it with Escape; `tools/actions_tutorial.txt` starts the first tutorial and follows its "next" link
-to the first step with a picture. `tools/actions_ledger.txt` opens every page of the ledger (the modal report
+to the first step with a picture, then back to the main menu (the tutorial window is torn down). `tools/actions_export.txt` writes the editor's scenario text file (ScenarioText_Export); `tools/actions_language.txt` has the harness set the game's language to 1 (`poke`; only English texts are installed) before the editor's city dialog opens, so that language's layout code runs; `tools/actions_loadback_jpg.txt` quick-saves with the terrain texture as a JPEG (dev command 0xe101) and loads it back; `tools/actions_soundcache.txt` turns on the sound cache, which no code of the game turns on, with a small capacity, so that sounds are evicted. `tools/actions_dbcs.txt` has the harness switch on the double-byte option (0x6d4034) while ledger pages open, so the one sorted 2D queue and the GDI fonts' text items are drawn; `tools/actions_electrify.txt` electrifies the first four companies' track as the company window does. `tools/actions_ledger.txt` opens every page of the ledger (the modal report
 window) with its key command, and a player's detail page from the player list. `tools/actions_commands.txt` runs key
 commands no other script does: the cheat and city prompts (with typed names), screenshots, the
 consist editor, a game saved by name in the save dialog, the load dialog, and a quick save with a
@@ -118,7 +118,7 @@ Requests to the host must go to the host only (`call 407870`, Net_SendToHost): o
 by the sender as well. `--client-frames=<n>` / `--host-frames=<n>` let one player leave early
 (`--client-quit` / `--host-quit`: by closing the game; otherwise its process just ends).
 `tools/mp_host_mapsource.txt` (with `tools/mp_client_play.txt`) has the host pick its map from the lobby's list
-(the "Map" source button, `MpScenarioList_Fill`); it stays in sync in all four pairings. `--kill-client-on=<text>` ends the client's game the moment a line of the host's log contains the text (with
+(the "Map" source button, `MpScenarioList_Fill`); it stays in sync in all four pairings. It runs 600 frames: that host builds no train, and the client's script sells "the host's first train" at its frame 2694, which crashes every PC when there is none (known_bugs.md). A script argument can be several files joined with `+` (their actions go by frame): `tools/mp_oldversion.txt+tools/mp_client_play.txt` makes the guest report version 1.02 before it joins, so the session plays at that version and every PC takes the paths kept for older games (Route_FindPlain, Sites_SpreadLevel); in sync in all four pairings. `--kill-client-on=<text>` ends the client's game the moment a line of the host's log contains the text (with
 `--client-mirror`), e.g. `"mouse 3 at 243,427"`, the host's Start click: a guest who drops out while the game starts. The run
 then checks the host alone: it must play on and save. `--on=Name,...` switches on only these rewrites on an original side
 (one fixed function in an otherwise original game). `--host-heapguard` (`--<role>-heapguard`) puts a pattern after every heap

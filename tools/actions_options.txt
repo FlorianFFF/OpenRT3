@@ -35,6 +35,24 @@
 184 call 5021c0 f v n2           # Setup_Choice23bCb: on, level 1
 184 call 4dd8d0 f i g6d0818 n0 n1   # Window_EnableControl7f9 (what control 0x7593 does): the game view's 0x7f9 on
 185 call 4dd8d0 f i g6d0818 n0 n0   # and off again
-186 key 1b                           Escape closes it
-195 autoenter 1
-196 modal 0
+# The Autosave Frequency drop-down (30024) on page 0, with time for the page to be laid out
+# before each press (in the modal loop the actions go by real time): a press opens its popup
+# (Dropdown_Open), the pointer goes over the popup's rows (ListWidget_Hover), a press outside
+# closes it (TreeView_ClosePopup).
+187 call 500620 f v n0           # Options_ShowPageCb: page 0
+195 move 0.6075 0.2083
+200 click 0.6075 0.2083
+205 dump
+208 move 0.6075 0.2600
+211 move 0.6075 0.2900
+215 click 0.9000 0.6000
+# The page list (30002, a tree: its rows of depth > 0 are children): a press on the box left of
+# "Graphics" (row 2, the parent of rows 3 to 6) expands it (TreeView_SetExpanded).
+216 move 0.3300 0.2080             the pointer rests on the page list's "Sound" row for about a second:
+#                                   the tooltip query (ListWidget_Hover, the tree view's vtable +0x38)
+250 move 0.2690 0.2440
+253 click 0.2690 0.2440
+256 shot
+260 key 1b                           Escape closes it
+264 autoenter 1
+265 modal 0

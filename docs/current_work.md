@@ -10,8 +10,8 @@ not only in a difftest.
 | | Functions | |
 |---|---|---|
 | Checked against the original (game check or difftest) | 4406 / 4408 | 99.95% |
-| Run inside a real game check | 4356 / 4408 | 98.8% |
-| Run only in difftests so far | 50 | see below |
+| Run inside a real game check | 4369 / 4408 | 99.1% |
+| Run only in difftests so far | 37 (16 with a written reason) | see below |
 
 All 4,416 game functions are rewritten (`tools/progress.py`), the 12 GameSpy callbacks and
 `AppFrameCb` (0x4840d0) included, and `python tools/gamecalls.py` finds no game function our
@@ -35,6 +35,20 @@ Done this session (all committed, latest `7c259d6`):
   functions no script reached before, and all of them match.
 - **Phase 2 (byte matching):** 170 functions written, 124 byte-identical to the
   original (docs/matching.md).
+
+Goal 3, 2026-12-05: 18 more functions run in a real game check against the original, and one
+has a proven reason. New or extended scripts: `actions_export.txt` (StreamWriteText),
+`actions_cityeditor.txt` (CityDialog_SetAmountCb), `actions_options.txt` (a drop-down opened and
+closed, the page tree expanded: Dropdown_Open, TreeView_ClosePopup, TreeView_SetExpanded),
+`actions_language.txt` (Widget_SetFont), `actions_ledger.txt` (the rename prompts:
+DetailDialog_AddHeader), `actions_tutorial.txt` (MapPointers_Destruct), `actions_menus.txt`
+(Campaign_RefreshOpen), `actions_calls3.txt` (RLE packing: StreamB_Put, StreamB_Read),
+`actions_loadback_jpg.txt` (Texture_LoadJpeg), `actions_soundcache.txt` (TimedQueue_Pop) and the LAN
+`actions_dbcs.txt` (the double-byte drawing path for 390 frames: UiList_Draw, Render_DrawFontText),
+game with a 1.02 guest (`mp_oldversion.txt`: Route_FindPlain, Sites_SpreadLevel; all four pairings
+in sync). ListWidget_Hover is the tree view's vtable slot 14, which the game never calls
+(docs/unchecked_reasons.txt). The coverage report had counted 5 difftest-only functions as run (it
+included difftest.txt among the game runs); made again, 37 are difftest-only.
 
 Tried and undone at first: moving 468 string reads from the exe image to the rewrite's own
 copy, because the difftests compare string pointers by address. Done since then the other way

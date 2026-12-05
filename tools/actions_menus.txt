@@ -1,7 +1,8 @@
 # Main-menu screens (simcheck --menu), then into the map editor so a world
 # exists to save: the high scores list (Done 47001), a new campaign on Normal
 # (its screen: the mouse over each of the five scenario pictures 50002..50006,
-# over 50067 and the title 50075, and the arrow 50018), Escape back to the main menu, the credits (Extras
+# over 50067 and the title 50075, and the arrow 50018, whose page movie plays to its end: the
+# movie widget's end callback Campaign_RefreshOpen), Escape back to the main menu, the credits (Extras
 # 3009 -> Credits 3105, Escape), and the editor's new map as in
 # tools/actions_editor.txt.
 #   python tools/simcheck.py editor.gmp 200 --menu --do=@tools/actions_menus.txt
@@ -21,15 +22,15 @@
 330 click 0.95 0.675
 360 move 0.10 0.75
 375 move 0.79 0.74
-400 key 1b
-440 key 1b
-470 key 1b
-500 clickid 3009   Extras
-530 clickid 3105   Credits
-650 key 1b
-700 clickid 3009   Extras
-730 clickid 3103   Editor
-760 clickid 3530   New Map
-800 clickid 3540  From Scratch
-810 key 0d
-820 key 0d
+700 key 1b
+740 key 1b
+770 key 1b
+800 clickid 3009   Extras
+830 clickid 3105   Credits
+950 key 1b
+1000 clickid 3009   Extras
+1030 clickid 3103   Editor
+1060 clickid 3530   New Map
+1100 clickid 3540  From Scratch
+1110 key 0d
+1120 key 0d

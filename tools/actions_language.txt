@@ -1,0 +1,14 @@
+# The layout code of another language (simcheck mature.gmc 300 --do=@tools/actions_language.txt).
+# Only the English texts are installed, so the game's language (0x6d3c84, from text 0x5be at start,
+# Language_Load) is set to 1 by the harness after the start, in every run alike; the texts stay
+# English. Windows built afterwards take that language's layout: the editor's city dialog
+# (EditorDialog_Init) gives three of its controls font 0x12 (event 0x78, Widget_SetFont).
+10 poke 6d3c84 1
+100 autoenter 0
+102 modal 1
+120 call 41f680 f v o62b26c.1        # CityObj_Select: the second city, the city dialog
+130 dump
+140 key 1b                           Escape closes the dialog
+160 autoenter 1
+162 modal 0
+200 poke 6d3c84 0

@@ -1,0 +1,10 @@
+# A save with the terrain texture as a JPEG, and its load back (simcheck mature.gmc 300
+# --do=@tools/actions_loadback_jpg.txt): the developer menu's "terrain texture as JPEG" (command
+# 0xe101, engine +0x11471a, off by default, so no file the game ships has one; DevMenu_Command
+# 0x464410) makes the quick save write the terrain's tile texture as a JPEG (Map_Save, Terrain_Save,
+# Texture_AppendJpeg). After another 120 frames the quick load reads it back as a JPEG
+# (Texture_LoadJpeg), and the option is switched off again.
+20 call 464410 f v b5 n0 xe101    # DevMenu_Command: terrain texture as JPEG
+30 4408d0       Cmd_SaveWorld1 (quick save)
+150 441af0      Hotkey_QuickLoadAlt (quick load)
+200 call 464410 f v b5 n0 xe101   # off again

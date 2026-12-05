@@ -1,0 +1,9 @@
+# Electrifying a company's track (simcheck mature.gmc 200 --do=@tools/actions_electrify.txt), as
+# the company window's "electrify all track" does (TrackNet_ElectrifyCompany 0x493960, the track
+# collection 0x6cfca8): every unpowered piece of the first four companies gets power
+# (Track_Electrify); a bridge, tunnel or overpass passes the change along its run
+# (Track_SetState, Track_Propagate, Group_ReplaceModel, Group_SetObject).
+50 call 493960 f v g6cfca8 n0 i62be10.0 n0 n0 n0
+60 call 493960 f v g6cfca8 n0 i62be10.1 n0 n0 n0
+70 call 493960 f v g6cfca8 n0 i62be10.2 n0 n0 n0
+80 call 493960 f v g6cfca8 n0 i62be10.3 n0 n0 n0

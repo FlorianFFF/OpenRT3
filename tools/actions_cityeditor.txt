@@ -1,10 +1,15 @@
 # A city object picked (simcheck mature.gmc 250 --do=@tools/actions_cityeditor.txt):
 # CityObj_Select (0x41f680) previews the city and opens the editor's city dialog on it (modal);
-# the widgets are dumped, then Escape closes it without a change.
+# the widgets are dumped, one building type's amount is set, then Escape closes it.
 100 autoenter 0
 102 modal 1
 120 call 41f680 f v o62b26c.1        # CityObj_Select: the second city
 130 dump
+# The amount list of a building type row (0x55f0 + type, inside the scrolled frame 20601, which the
+# widget dump does not list) calls CityDialog_SetAmountCb (0x4cbe30) with the row in ECX (type at
+# +0x82) and the value in EDX: called directly with a row record for type id 1 (the first; ids start at 1) and amount 50.
+135 call 4cbe30 f v y0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000 n50
+138 dump
 140 key 1b                           Escape closes the dialog
 160 autoenter 1
 162 modal 0

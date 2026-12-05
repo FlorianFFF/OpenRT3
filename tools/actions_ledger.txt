@@ -29,6 +29,9 @@
 446 click 0.31 0.2125
 470 move 0.33 0.49
 480 move 0.50 0.37
+484 clickid 16312                     the player's rename button: the name prompt with the portrait
+#                                     picker (its header DetailDialog_AddHeader); Escape keeps the name
+487 key 1b
 490 key 1b
 500 modal 0
 502 autoenter 1
@@ -42,6 +45,8 @@
 546 click 0.31 0.2125
 570 clickid 16135                     the next company
 580 clickid 16134                     the previous one
+584 clickid 16313                     the company's rename button (the logo picker), Escape
+587 key 1b
 590 key 1b
 596 modal 0
 598 autoenter 1
