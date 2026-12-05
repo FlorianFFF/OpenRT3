@@ -9,6 +9,19 @@
 #pragma once
 #include <stdint.h>
 
+// The game's own data (the exe's .data and .bss without the libraries' blocks, tools/libdata.py)
+// moved into memory of our own: g_rt3Data is a copy of the exe's data section made at startup
+// (src/hook/hook.cpp OwnData), or null while the game's data stays in the exe (the default; a
+// check that switches rewrites off runs original code, which needs the exe's addresses).
+// rt3::Data(a) is where the value at exe address a is. The mapping keeps the layout, so an
+// address computed from a mapped one stays right.
+extern "C" unsigned char* g_rt3Data;
+namespace rt3 {
+constexpr uint32_t kDataStart = 0x5ed000u, kDataEnd = 0xdbc8e0u;
+inline bool InGameData(uint32_t a) { return a - 0x5ed080u < 0x625c88u - 0x5ed080u || a - 0x62b240u < 0xdb7df0u - 0x62b240u; }
+inline void* Data(uint32_t a) { return g_rt3Data && InGameData(a) ? (void*)(g_rt3Data + (a - kDataStart)) : (void*)(uintptr_t)a; }
+}  // namespace rt3
+
 namespace hook {
 
 struct Entry {
@@ -31,6 +44,10 @@ void* Find(uint32_t addr);
 // Writes all enabled JMPs. Called once from DllMain. A switched-off entry's
 // rewrite gets a JMP to the original (direct calls from rewritten code).
 int InstallAll(const char* iniPath);
+
+// Moves the game's data into memory of our own (rt3::Data); hook.cpp. Only when every
+// function is our own.
+bool OwnData(bool edgePages);
 
 // Undoes that JMP for a rewrite that something else calls on purpose (the
 // harness's traced save writers).
@@ -58,8 +75,8 @@ template <typename T> inline T CallTarget(uint32_t site) {
     return reinterpret_cast<T>(site + 5 + *reinterpret_cast<const int32_t*>(site + 1));
 }
 
-// Raw memory accessors for globals that still live in the exe.
-template <typename T> inline T& Global(uint32_t addr) { return *reinterpret_cast<T*>(addr); }
+// A game global by its exe address (where it is now: rt3::Data).
+template <typename T> inline T& Global(uint32_t addr) { return *reinterpret_cast<T*>(::rt3::Data(addr)); }
 
 // A global used as another type than its listed one (core/globals.h): the
 // same memory, read and written as T.
@@ -84,9 +101,13 @@ extern "C" const unsigned char g_rt3Rdata[];
 namespace rt3 {
 constexpr uint32_t kRdataStart = 0x5c8000u, kRdataSize = 0x24adcu;
 // The exe address a pointer into the copy stands for (other pointers unchanged).
+// (a pointer into the copy of the game's data, rt3::Data, too)
 inline uint32_t ExeOf(const void* p) {
     uint32_t d = (uint32_t)(uintptr_t)p - (uint32_t)(uintptr_t)g_rt3Rdata;
-    return d < kRdataSize ? kRdataStart + d : (uint32_t)(uintptr_t)p;
+    if (d < kRdataSize) return kRdataStart + d;
+    d = (uint32_t)(uintptr_t)p - (uint32_t)(uintptr_t)g_rt3Data;
+    if (g_rt3Data && d < kDataEnd - kDataStart && InGameData(kDataStart + d)) return kDataStart + d;
+    return (uint32_t)(uintptr_t)p;
 }
 inline const void* Rdata(uint32_t a) {
 #ifdef RT3_DIFFTESTS
@@ -95,7 +116,8 @@ inline const void* Rdata(uint32_t a) {
     // the image, as the original does. The game checks run on the copy.
     return (const void*)(uintptr_t)a;
 #else
-    return a - kRdataStart < kRdataSize ? (const void*)(g_rt3Rdata + (a - kRdataStart)) : (const void*)(uintptr_t)a;
+    // (outside .rdata: the game's writable data where it is now, rt3::Data)
+    return a - kRdataStart < kRdataSize ? (const void*)(g_rt3Rdata + (a - kRdataStart)) : Data(a);
 #endif
 }
 // The vtable of object o, read from the copy: objects keep the exe address of

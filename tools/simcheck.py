@@ -229,6 +229,11 @@ def run(tag, enabled, save, days, timeout=None):
     if "--cplog" in sys.argv:  # every Sites_CanPlace call and its result ("CP" lines; src/harness.cpp)
         spec += ";cplog=1"
     env = dict(os.environ, RT3RE_HARNESS=spec)
+    # --owndata: the rewrite run keeps the game's data in memory of its own (src/hook/hook.cpp
+    # OwnData; only with every function rewritten, so not with --off/--offfile).
+    if enabled and "--owndata" in sys.argv:
+        assert not off, "--owndata needs every function rewritten (no --off / --offfile)"
+        env["RT3RE_OWNDATA"] = "1"
     if "--nocoverage" not in sys.argv:  # coverage: counting stubs / one-shot probes (src/hook/hook.cpp)
         env["RT3RE_COVERAGE"] = "1"
     # --standalone: the rewrite runs in OpenRT3.exe (our own process) instead

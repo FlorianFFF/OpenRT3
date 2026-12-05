@@ -309,7 +309,7 @@ RT3_NOINLINE void __fastcall NewGameDialog_ShowRow(uint8_t* w, int, int32_t row)
     F<int32_t>(w, 0x80) = row;
     int32_t portrait = (int8_t)g_world[0x69d8 + row * 9];
     Window_SendEvent5(w, 0, 0x7c, 0x5a7e, (uint32_t)portrait, 0, 0);
-    const uint8_t* s = (const uint8_t*)0x5f2d28 + portrait * 0x27;
+    const uint8_t* s = (const uint8_t*)rt3::Data(0x5f2d28) + portrait * 0x27;
     Window_SendEvent5(w, 0, 0x6c, 0x5a7e, s[1], 0, 0);
     Window_SendEvent5(w, 0, 0x6f, 0x5a7f, (uint32_t)(uintptr_t)GetString(*(const int32_t*)(s + 0x1f)), 0, 0);
     Window_SendEvent5(w, 0, 0x74, g_world[0x69d9 + row * 9] ? 0x5a77 : 0x5a78, 1, 0, 0);
@@ -386,7 +386,7 @@ RT3_NOINLINE void __fastcall EditorDialog_FillCargoList(uint8_t* w) {
     Window_SendEvent5(w, 0, 0x7f, 0x5aa0, 0x4ca430, 0, 0);
     Window_SendEvent5(w, 0, 0x8b, 0x5aa0, 0, 0, 0);
     int32_t selected = 0, i = 1;
-    for (const uint8_t* rec = (const uint8_t*)0x5f2d6e; rec < (const uint8_t*)0x5f3386; rec += 0x27, ++i) {
+    for (const uint8_t* rec = (const uint8_t*)rt3::Data(0x5f2d6e); rec < (const uint8_t*)rt3::Data(0x5f3386); rec += 0x27, ++i) {
         Window_SendEvent5(w, 0, 0x88, 0x5aa0, (uint32_t)(uintptr_t)GetString(*(const int32_t*)rec), (uint32_t)i, 0);
         if (g_world[0x6987 + i]) ++selected;
     }
@@ -551,7 +551,7 @@ RT3_NOINLINE void __fastcall EditorDialog_ShowAchievements(uint8_t* w, int, int3
     Window_SendEvent5(w, 0, 0x7f, 0xa7fa, 0x4cb1a0, 0, 0);
     if (!keep) Window_SendEvent5(w, 0, 0x8b, 0xa7fa, 0, 0, 0);
     int32_t total = 0, selected = 0, i = 0;
-    for (const uint8_t* e = (const uint8_t*)0x5f3ab0; e < (const uint8_t*)0x5f3c69; e += 9, ++i) {
+    for (const uint8_t* e = (const uint8_t*)rt3::Data(0x5f3ab0); e < (const uint8_t*)rt3::Data(0x5f3c69); e += 9, ++i) {
         if (e[0]) continue;
         ++total;
         if (F<int32_t>(g_world, 0x4a7f + i * 4)) ++selected;
@@ -646,7 +646,7 @@ RT3_NOINLINE int32_t __fastcall EditorDialog_OnCargoEvent(uint8_t* w, int, uint3
     }
     if (ev[0] != 0xcb || (int32_t)ev[1] < 0x5aa1 || (int32_t)ev[1] > 0x5aa3) return 1;
     for (int32_t i = 1; i <= 40; ++i)
-        g_world[0x6987 + i] = ((const uint8_t*)0x5f2d28)[i * 0x27 + 2] == ev[1] - 0x5aa1;
+        g_world[0x6987 + i] = ((const uint8_t*)rt3::Data(0x5f2d28))[i * 0x27 + 2] == ev[1] - 0x5aa1;
     EditorDialog_FillCargoList(w);
     return 0;
 }
@@ -1017,7 +1017,7 @@ RT3_NOINLINE void __fastcall CityEditor_Fill(uint8_t* w, int, int32_t id, int32_
     F<int32_t>(list, 0x182) = 0;
     ListView_RefreshVisible(list);
     Window_SendEvent5(w, 0, 0x8b, 0x5083, 0, 0, 0);
-    for (const int32_t* s = (const int32_t*)0x620ce8; s < (const int32_t*)0x620d00; ++s)
+    for (const int32_t* s = (const int32_t*)rt3::Data(0x620ce8); s < (const int32_t*)rt3::Data(0x620d00); ++s)
         Window_SendEvent5(w, 0, 0x88, 0x5083, (uint32_t)(uintptr_t)GetString(*s), 0, 0);
     Window_SendEvent5(w, 0, 0x66, 0x5083, F<uint32_t>(c, 0x272), 0, 0);
     // Cities by name.
@@ -1243,7 +1243,7 @@ RT3_NOINLINE void __fastcall EditorDialog_FillHouses(uint8_t* w, int, int32_t ke
             const char* raw = (const char*)entry(best) + 4;
             FormatText(line, GetString(0x41b), Num_Format(num, 1, (double)cities, 10, 1, 0, 0), raw, 0, 0, 0, 0, 0, 0);
             for (int32_t i = 0; i < (cities > 8 ? 8 : cities); ++i) {
-                memcpy(line + strlen(line), (const void*)(i ? 0x5c9f38 : 0x5c9ce8), i ? 3 : 2);
+                memcpy(line + strlen(line), (const void*)rt3::Rdata(i ? 0x5c9f38 : 0x5c9ce8), i ? 3 : 2);
                 uint8_t* c = (uint8_t*)Table_NthListing(g_cities, 0,
                                                        Collection_IdAt(types(), 0, (uint32_t)best, 0), i + 1);
                 FormatText(city, (const char*)c + 0x356, 0, 0, 0, 0, 0, 0, 0, 0);
@@ -1505,7 +1505,7 @@ RT3_REPLACE(0x4ce820, TerritoryEditor_HandleEvent);
 // stores it for player row +0x80 (world +0x69d8 + row * 9) and, when that player
 // exists, copies portrait, kind (+0x15c), name (+8) and description (+0x27) into it.
 RT3_NOINLINE void __fastcall NewGameDialog_StepPortrait(uint8_t* w, int, int32_t dir) {
-    uint8_t* slots = (uint8_t*)0x5f2d28;
+    uint8_t* slots = (uint8_t*)rt3::Data(0x5f2d28);
     int32_t cur = F<int32_t>(Widget_FindChild(w, 0, 0x5a7e), 0x4f);
     slots[cur * 0x27] = 0;
     for (int32_t tries = 0;;) {
@@ -1587,7 +1587,7 @@ RT3_NOINLINE uint32_t __fastcall NewGameDialog_HandleEvent(uint8_t* w, int, uint
         }
         uint8_t* p = (uint8_t*)Collection_Get(g_players, 0, pid);
         int32_t k = (int8_t)row(i)[0];
-        uint8_t* slot = (uint8_t*)0x5f2d28 + k * 0x27;
+        uint8_t* slot = (uint8_t*)rt3::Data(0x5f2d28) + k * 0x27;
         const char* desc = GetString(F<int32_t>(slot, 0x23));
         const char* name = GetString(F<int32_t>(slot, 0x1f));
         Player_Init(p, 0, (int32_t)pid, slot[1], name, desc, k, 1);
@@ -1610,7 +1610,7 @@ RT3_NOINLINE uint32_t __fastcall NewGameDialog_HandleEvent(uint8_t* w, int, uint
         int32_t sel = F<int32_t>(list, 0x1d6);
         int32_t i = (int32_t)TreeView_SelectedData(list);
         uint8_t* r = row(i);
-        *((uint8_t*)0x5f2d28 + (int8_t)r[0] * 0x27) = 0;
+        *((uint8_t*)rt3::Data(0x5f2d28) + (int8_t)r[0] * 0x27) = 0;
         F<uint32_t>(r, 0) = 0;
         F<uint32_t>(r, 4) = 0;
         r[8] = 0;
@@ -1731,7 +1731,7 @@ RT3_NOINLINE void __fastcall EditorDialog_Init(uint8_t* w, int, int32_t tab, int
     F<int32_t>(w, 0x7c) = 0;
     F<int32_t>(w, 0x78) = tab;
     Window_SendEvent5(w, 0, 0x79, 0x4a3a, 0x4cf530, 0, 0);
-    for (const int32_t* e = (const int32_t*)0x621f58; e < (const int32_t*)0x622048; e += 3) {
+    for (const int32_t* e = (const int32_t*)rt3::Data(0x621f58); e < (const int32_t*)rt3::Data(0x622048); e += 3) {
         uint32_t item[8];
         memset(item, 0, sizeof item);
         String_Assign((char**)&item[0], GetString(e[0]));
@@ -1866,7 +1866,7 @@ RT3_NOINLINE void __fastcall EditorDialog_ShowRegionTypes(uint8_t* w) {
     for (int32_t j = 0, lay = 0; j < 5; ++j, e += 0x30, lay += 0xbe) {
         uint32_t id = 0x5a0a + j;
         Window_SendEvent5(w, 0, 0x8b, id, 0, 0, 0);
-        for (const int32_t* s = (const int32_t*)0x622048; s < (const int32_t*)0x622058; ++s)
+        for (const int32_t* s = (const int32_t*)rt3::Data(0x622048); s < (const int32_t*)rt3::Data(0x622058); ++s)
             Window_SendEvent5(w, 0, 0x88, id, (uint32_t)(uintptr_t)GetString(*s), 0, 0);
         int32_t kind = F<int32_t>(e, 0);
         Window_SendEvent5(w, 0, 0x66, id, (uint32_t)kind, 0, 0);
@@ -2241,7 +2241,7 @@ void __fastcall ScenarioCheck_Draw(void*, int, float x, float y0, float w0, floa
         y = y + *(const float*)rt3::Rdata(0x5d0c00);
         any = 1;
     }
-    char* report = (char*)0x6cffd8;
+    char* report = (char*)rt3::Data(0x6cffd8);
     if (!g_6d07ac) {
         g_6d07ac = 1;
         report[0] = 0;

@@ -563,7 +563,7 @@ static void __cdecl Block3c2_SaveImpl(void* f, const uint8_t* data, int32_t s) {
 // The image file next to path: its base name + "_A.jpg" (jpg) or "_A.tga".
 static void B49ImageName(const char* path, char* out, bool jpg) {
     CopyBaseName(path, out);
-    memcpy(out + strlen(out), (const void*)(jpg ? 0x5ca328 : 0x5ca320), 7);
+    memcpy(out + strlen(out), (const void*)rt3::Rdata(jpg ? 0x5ca328 : 0x5ca320), 7);
 }
 
 // 0x441f70 body. Appends the scenario's image (base name of path + "_A.jpg" when
@@ -1248,7 +1248,7 @@ RT3_NOINLINE const char* __stdcall Save_ProgressText(int32_t total, float done) 
     if (pct > 100) pct = 100;
     char num[16];
     Num_Format(num, 1, (double)pct, 10, 1, 0, 0);
-    return FormatText((char*)0x62c0d8, GetString(0x180), num, 0, 0, 0, 0, 0, 0, 0);
+    return FormatText((char*)rt3::Data(0x62c0d8), GetString(0x180), num, 0, 0, 0, 0, 0, 0, 0);
 }
 RT3_REPLACE(0x441d90, Save_ProgressText);
 
@@ -1295,7 +1295,7 @@ RT3_REPLACE(0x4420f0, Block_ExtractImage);
 RT3_NOINLINE void AppendOptionHistory() {
     int32_t n = g_62bedc;
     uint8_t* opt = g_app;
-    uint8_t* d = (uint8_t*)0x62be90 + n * 5;
+    uint8_t* d = (uint8_t*)rt3::Data(0x62be90) + n * 5;
     d[0] = opt[0x140];
     d[1] = opt[0x13c];
     d[2] = opt[0x138];
@@ -1308,7 +1308,7 @@ RT3_REPLACE(0x4422d0, AppendOptionHistory);
 // 0x442330. Pops the last option history entry (see 0x4422d0) back into the options.
 RT3_NOINLINE void PopOptionHistory() {
     int32_t n = --g_62bedc;
-    const uint8_t* d = (const uint8_t*)0x62be90 + n * 5;
+    const uint8_t* d = (const uint8_t*)rt3::Data(0x62be90) + n * 5;
     uint8_t* opt = g_app;
     F<int32_t>(opt, 0x140) = (int8_t)d[0];
     F<int32_t>(g_app, 0x13c) = (int8_t)d[1];
@@ -1506,8 +1506,8 @@ RT3_REPLACE(0x442ba0, Map_WritePreview);
 RT3_NOINLINE void __fastcall Scenario_ApplyFixes(uint8_t* scn, int, const char* name) {
     auto rule = [](uint32_t id) { return (uint8_t*)Collection_Get(g_events, 0, id); };
     auto city = [](uint32_t id) { return (uint8_t*)Collection_Get(g_cities, 0, id); };
-    auto named = [](uint8_t* r, uint32_t str) { return !crt::stricmp((const char*)(r + 0x18), (const char*)str); };
-    auto is = [&](uint32_t str) { return !crt::stricmp(name, (const char*)str); };
+    auto named = [](uint8_t* r, uint32_t str) { return !crt::stricmp((const char*)(r + 0x18), (const char*)rt3::Rdata(str)); };
+    auto is = [&](uint32_t str) { return !crt::stricmp(name, (const char*)rt3::Rdata(str)); };
     auto cond = [](uint8_t* r) { return F<uint8_t*>(r, 0); };
     if (is(0x5ca838) && !scn[0x66de]) { // Germany
         uint8_t* r = rule(7);
@@ -1543,7 +1543,7 @@ RT3_NOINLINE void __fastcall Scenario_ApplyFixes(uint8_t* scn, int, const char* 
         if (r && named(r, 0x5ca7f8)) {
             static const uint32_t texts[9] = { 0x5ca7c4, 0x5ca78c, 0x5ca748, 0x5ca70c, 0x5ca6d0,
                                                0x5ca6a8, 0x5ca674, 0x5ca640, 0x5ca600 };
-            for (uint32_t t : texts) Str_Replace((char*)(r + 0xe0), 0x320, (const char*)t, (const char*)rt3::Rdata(0x5c87a8), 1);
+            for (uint32_t t : texts) Str_Replace((char*)(r + 0xe0), 0x320, (const char*)rt3::Rdata(t), (const char*)rt3::Rdata(0x5c87a8), 1);
         }
         r = rule(0x10);
         if (r && cond(r) && named(r, 0x5ca5ec)) {
@@ -1567,8 +1567,8 @@ RT3_NOINLINE void __fastcall Scenario_ApplyFixes(uint8_t* scn, int, const char* 
         uint8_t* m = g_map;
         if (Game_EffectiveVersion() >= 0x67 && r && named(r, 0x5ca5bc) && F<int32_t>(m, 0x2155) == 0x1c0 &&
             F<int32_t>(m, 0x2159) == 0x1c0) {
-            const uint16_t* ends = (const uint16_t*)0x5ee508;
-            for (int32_t row = 0; ends + row < (const uint16_t*)0x5ee5cc; ++row)
+            const uint16_t* ends = (const uint16_t*)rt3::Data(0x5ee508);
+            for (int32_t row = 0; ends + row < (const uint16_t*)rt3::Data(0x5ee5cc); ++row)
                 for (int32_t col = 0x15e; col <= (int32_t)ends[row]; ++col) {
                     m = g_map;
                     uint8_t& cell = F<uint8_t*>(m, 0x2131)[F<int32_t>(m, 0x2155) * (row + 0x115) + col];
@@ -1737,7 +1737,7 @@ RT3_NOINLINE void __fastcall World_LoadGame(uint8_t* w, int, const char* name, i
         Window_SendEvent5(win, 0, 0x6f, 0x84d2, (uint32_t)(uintptr_t)GetString(id), 0, 0);
         Loading_Pump(ed(), 0, 0, 1);
     };
-    char* const base = (char*)0x62bee0;
+    char* const base = (char*)rt3::Data(0x62bee0);
     strcpy(base, name);
     if (strlen(base) > 4) base[strlen(base) - 4] = 0;
     g_62bed0 = ClockMs();

@@ -449,7 +449,7 @@ static void FatalFormat(int32_t id, const char* arg) {
 static inline uint8_t* Packs() { return g_pack; }
 
 static inline void Format0(char* dst, uint32_t fmt, const char* a1 = nullptr) {
-    FormatText(dst, (const char*)fmt, a1, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr);
+    FormatText(dst, (const char*)rt3::Rdata(fmt), a1, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr);
 }
 
 static inline double D(uint32_t a) { return *(const double*)rt3::Rdata(a); }
@@ -1405,7 +1405,7 @@ RT3_NOINLINE void __fastcall Obj_Reground(uint8_t* o) {
     float cz = (float)Obj_CellY(o);
     float z = (float)((double)cz * Fl_189(0x5c8700));
     float x = (float)((double)cx * Fl_189(0x5c8700));
-    float y = (float)Terrain_HeightAt((uint8_t*)Engine_Get1C(*(void**)0x6d4024), 0, x, z);
+    float y = (float)Terrain_HeightAt((uint8_t*)Engine_Get1C(*(void**)rt3::Data(0x6d4024)), 0, x, z);
     uint8_t* type = (uint8_t*)Collection_Get(g_buildingTypes, 0, F<uint32_t>(o, 0x3cc));
     uint8_t* kind = (uint8_t*)Collection_Get(g_62b268, 0, F<uint32_t>(type, 0x173));
     if (kind[0xba]) {
@@ -1853,7 +1853,7 @@ RT3_NOINLINE void __fastcall Industry_Produce(uint8_t* ind, int, int32_t bulk) {
         mult = (float)((double)mult + mult);
     }
     for (int32_t i = 0; i < 3; ++i) {
-        float g = (float)((double)F<float>(ind, 0x28a + i * 4) * *(float*)(0x5f3424 + i * 4) * rate);
+        float g = (float)((double)F<float>(ind, 0x28a + i * 4) * *(float*)rt3::Data(0x5f3424 + i * 4) * rate);
         if (!(g > Fl_205(0x5c8598))) continue;
         int32_t k = F<int32_t>(hook::As<uint8_t*>(g_cargoTypes), 0x8e + i * 4) + 0xb4;
         if (k >= 0xb4 && k <= 0xfa)
@@ -1970,7 +1970,7 @@ RT3_NOINLINE void __fastcall Industry_Produce(uint8_t* ind, int, int32_t bulk) {
             wv = g_world;
             if (!F<int32_t>(wv, 0x4af7)) {
                 f = (float)((double)f / x);
-                f = (float)((double)f * *(float*)(0x5f337c + F<int32_t>(wv, 0x2d) * 4));
+                f = (float)((double)f * *(float*)rt3::Data(0x5f337c + F<int32_t>(wv, 0x2d) * 4));
             }
         } else if (F<int32_t>(e, 0x2c) == 0) {
             // No inputs: rate by the region's demand for the output.
@@ -1988,7 +1988,7 @@ RT3_NOINLINE void __fastcall Industry_Produce(uint8_t* ind, int, int32_t bulk) {
                     y = dd * D(0x5c8988) + D(0x5c8770);
                 }
                 f = (float)(y * f);
-                f = (float)((double)f * *(float*)(0x5f3368 + F<int32_t>(w2, 0x2d) * 4));
+                f = (float)((double)f * *(float*)rt3::Data(0x5f3368 + F<int32_t>(w2, 0x2d) * 4));
             }
             f = (float)((double)f * mult);
             int32_t k = F<int32_t>(e, 0x1c) + 0xb4;
@@ -2008,7 +2008,7 @@ RT3_NOINLINE void __fastcall Industry_Produce(uint8_t* ind, int, int32_t bulk) {
                 else {
                     net = (float)((double)net / Fl_205(0x5c8db0));
                     if (net < Fl_205(0x5c85b4)) f = (float)(((double)net / D(0x5c8da8) + D(0x5c8618)) * f);
-                    f = (float)((double)f * *(float*)(0x5f3368 + F<int32_t>(w2, 0x2d) * 4));
+                    f = (float)((double)f * *(float*)rt3::Data(0x5f3368 + F<int32_t>(w2, 0x2d) * 4));
                 }
             }
         }
@@ -2251,7 +2251,7 @@ RT3_REPLACE(0x411d90, Obj_Nop411d90);
 int32_t __fastcall Obj_StaticEntry(void* o, int, char* name, int32_t* a, int32_t* b) {
     int32_t i = F<int32_t>(o, 0x798);
     if (i == -1) return 0;
-    const int32_t* rec = (const int32_t*)0x5ed33c + i * 9;
+    const int32_t* rec = (const int32_t*)rt3::Data(0x5ed33c) + i * 9;
     if (rec[1] == 0) return 0;
     const char* s = (const char*)rec[0];
     while ((*name++ = *s++) != 0) {}
@@ -2265,8 +2265,8 @@ RT3_REPLACE(0x411da0, Obj_StaticEntry);
 // records at 0x5ed34c) gives its value (+0xc) in *out; 0 when none.
 RT3_NOINLINE int32_t __fastcall Obj_TypeValue(uint8_t* o, int, int32_t* out) {
     const int32_t i = F<int32_t>(o, 0x798);
-    if (i == -1 || *(const int32_t*)(0x5ed34c + i * 36) <= 0) return 0;
-    *out = *(const int32_t*)(0x5ed358 + i * 36);
+    if (i == -1 || *(const int32_t*)rt3::Data(0x5ed34c + i * 36) <= 0) return 0;
+    *out = *(const int32_t*)rt3::Data(0x5ed358 + i * 36);
     return 1;
 }
 RT3_REPLACE(0x411e10, Obj_TypeValue);
@@ -2275,11 +2275,11 @@ RT3_REPLACE(0x411e10, Obj_TypeValue);
 // positive count: its name, two values and the count. 0 when none.
 RT3_NOINLINE int32_t __fastcall Obj_TypeRecord(uint8_t* o, int, char* name, int32_t* a, int32_t* b, int32_t* count) {
     const int32_t i = F<int32_t>(o, 0x798);
-    if (i == -1 || *(const int32_t*)(0x5ed34c + i * 36) <= 0) return 0;
-    strcpy(name, *(const char* const*)(0x5ed33c + i * 36));
-    *a = *(const int32_t*)(0x5ed350 + F<int32_t>(o, 0x798) * 36);
-    *b = *(const int32_t*)(0x5ed354 + F<int32_t>(o, 0x798) * 36);
-    *count = *(const int32_t*)(0x5ed34c + F<int32_t>(o, 0x798) * 36);
+    if (i == -1 || *(const int32_t*)rt3::Data(0x5ed34c + i * 36) <= 0) return 0;
+    strcpy(name, *(const char* const*)rt3::Data(0x5ed33c + i * 36));
+    *a = *(const int32_t*)rt3::Data(0x5ed350 + F<int32_t>(o, 0x798) * 36);
+    *b = *(const int32_t*)rt3::Data(0x5ed354 + F<int32_t>(o, 0x798) * 36);
+    *count = *(const int32_t*)rt3::Data(0x5ed34c + F<int32_t>(o, 0x798) * 36);
     return 1;
 }
 RT3_REPLACE(0x411e50, Obj_TypeRecord);
@@ -2403,7 +2403,7 @@ RT3_NOINLINE void __fastcall BuildingType_Load(uint8_t* o, int, const char* path
     else strcpy(name, own);
     int32_t slot = 0;
     for (uint32_t e = 0x5ed338; e < 0x5edca4; e += 0x24, ++slot)
-        if (!crt::stricmp(name, *(const char**)e)) {
+        if (!crt::stricmp(name, *(const char**)rt3::Data(e))) {
             F<int32_t>(o, 0x798) = slot;
             return;
         }
@@ -2527,7 +2527,7 @@ RT3_NOINLINE void __fastcall Obj_SetPriority(void* o) {
     F<int32_t>(o, 0xbc) = 0x1869f;
     if (F<int32_t>(o, 0x78c)) F<int32_t>(o, 0xbc) = 3;
     else if (F<uint8_t>(o, 0x32) == 2) F<int32_t>(o, 0xbc) = 4;
-    for (const int32_t* e = (const int32_t*)0x5edca8; e < (const int32_t*)0x5edd20; e += 2) {
+    for (const int32_t* e = (const int32_t*)rt3::Data(0x5edca8); e < (const int32_t*)rt3::Data(0x5edd20); e += 2) {
         const char* prefix = (const char*)e[0];
         size_t n = 0;
         while (prefix[n]) ++n;
@@ -2688,7 +2688,7 @@ RT3_NOINLINE void __fastcall Industries_RebuildPortsWarehouses(Collection* c) {
             for (int32_t j = 0; j < F<int32_t>(e, 0x33); ++j)
                 memcpy(F<uint8_t*>(e, 0x37) + j * 0xbc, World() + off + 0x1028 + j * 0xbc, 0xbc);
             F<uint32_t>(e, 0x2a) = F<uint32_t>(World(), off + 0x13d4);
-            crt::sprintf((char*)e + 4, (const char*)(e[0xba] ? 0x5c93e8 : 0x5c93d8), k);
+            crt::sprintf((char*)e + 4, (const char*)rt3::Rdata(e[0xba] ? 0x5c93e8 : 0x5c93d8), k);
             Industry_BuildCargoLists(e);
             Obj_UpdateEntryFlags(e);
         }
@@ -2733,8 +2733,8 @@ RT3_NOINLINE void __fastcall BuildingTypes_LoadAll(Collection* t) {
         if (id > 0x6e) continue;
         const char* loc = LocalizeName((const char*)r + 0x4f);
         FormatText(name, GetString(0xb53), loc, 0, 0, 0, 0, 0, 0, 0);
-        StrCopyN((char*)0x61dbc2 + id * 0x6e, name, 0x46);
-        *(uint32_t*)(0x61dc09 + id * 0x6e) = id;
+        StrCopyN((char*)rt3::Data(0x61dbc2) + id * 0x6e, name, 0x46);
+        *(uint32_t*)rt3::Data(0x61dc09 + id * 0x6e) = id;
     }
     Types_RefreshAvailable(t);
 }
@@ -3004,10 +3004,10 @@ void __fastcall BuildingType_Model2D(uint8_t* o, int, char* out) {
     Format0(out, 0x5c9510, name);
     if (NameTable_ContainsName(Packs(), 0, out, 0, nullptr)) return;
     for (uint32_t a = 0x5f3c80; a < 0x5f3c98; a += 4) {
-        const char* style = *(const char* const*)a;
+        const char* style = *(const char* const*)rt3::Data(a);
         crt::sprintf(buf, (const char*)rt3::Rdata(0x5c9504), style);
         if (crt::stricmp((const char*)o + 0x7c, buf)) continue;
-        Format0(out, F<int32_t>(o, 0x141) >= 2 ? 0x5c94ec : 0x5c94d4, *(const char* const*)a);
+        Format0(out, F<int32_t>(o, 0x141) >= 2 ? 0x5c94ec : 0x5c94d4, *(const char* const*)rt3::Data(a));
     }
     if (NameTable_ContainsName(Packs(), 0, out, 0, nullptr)) return;
     static const uint32_t pat[3] = { 0x5c94c4, 0x5c94a0, 0x5c947c }, model[3] = { 0x5c94b0, 0x5c948c, 0x5c9468 };
@@ -3042,12 +3042,12 @@ RT3_REPLACE(0x413dd0, Obj_TypeAvailable);
 // (0x62b7a8..0x62b7b4, in 4-cell blocks). 1 when it was added.
 int32_t __cdecl DirtyCells_AddImpl(int32_t a, int32_t x, int32_t y) {
     uint32_t key = (uint32_t)x << 16 | (uint32_t)y;
-    for (uint32_t* e = (uint32_t*)0x62b318; *e != 0xffffffff; ++e)
+    for (uint32_t* e = (uint32_t*)rt3::Data(0x62b318); *e != 0xffffffff; ++e)
         if ((*e & 0x7fffffff) == key) return 0;
     int32_t& n = g_62b7a4;
-    ((uint32_t*)0x62b318)[n] = ((uint32_t)(x & 0x7fff) | (uint32_t)a << 15) << 16 | (uint32_t)(y & 0x7fff);
+    ((uint32_t*)rt3::Data(0x62b318))[n] = ((uint32_t)(x & 0x7fff) | (uint32_t)a << 15) << 16 | (uint32_t)(y & 0x7fff);
     ++n;
-    ((uint32_t*)0x62b318)[n] = 0xffffffff;
+    ((uint32_t*)rt3::Data(0x62b318))[n] = 0xffffffff;
     int32_t by = y >> 2, bx = x >> 2;
     if (g_62b7a8 > by) g_62b7a8 = by;
     if (g_62b7ac < by) g_62b7ac = by;
@@ -3082,8 +3082,9 @@ RT3_REPLACE(0x413df0, DirtyCells_Add);
 // 0x413eb0. Static record (28 x 0xb0 bytes at 0x5ef3e0) whose name (+0x10) equals obj +0x123.
 void* __fastcall FindStaticRecord(void*, int, uint8_t* obj) {
     for (int k = 0; k < 28; ++k) {
-        const char* name = *(const char**)(0x5ef3f0 + k * 0xb0);
-        if (name && crt::stricmp(name, (const char*)obj + 0x123) == 0) return (void*)(0x5ef3e0 + k * 0xb0);
+        const char* name = *(const char**)rt3::Data(0x5ef3f0 + k * 0xb0);
+        // (the exe address: sites keep it at +0x736 and saved games hold it; readers map it, rt3::Data)
+        if (name && crt::stricmp(name, (const char*)obj + 0x123) == 0) return (void*)(uintptr_t)(0x5ef3e0 + k * 0xb0);
     }
     return nullptr;
 }

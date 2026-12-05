@@ -222,9 +222,9 @@ static inline double BitsD(uint64_t b) { return *(double*)&b; }
 // Report rows (0x622188, 0x16 bytes, 20 per mode; row 0 is the header): stat
 // +0xa (-1: blank / heading), extra gap +0xe, flags +0x12 (underline) / +0x13
 // (has a total), label string +0x14, number style +0x18, tooltip +0x1c.
-static inline int32_t ReportRowInt(int32_t row, uint32_t off) { return *(const int32_t*)(0x622188 + row * 0x16 + off); }
+static inline int32_t ReportRowInt(int32_t row, uint32_t off) { return *(const int32_t*)rt3::Data(0x622188 + row * 0x16 + off); }
 
-static inline uint8_t ReportRowByte(int32_t row, uint32_t off) { return *(const uint8_t*)(0x622188 + row * 0x16 + off); }
+static inline uint8_t ReportRowByte(int32_t row, uint32_t off) { return *(const uint8_t*)rt3::Data(0x622188 + row * 0x16 + off); }
 
 namespace {
 uint32_t Message479(const char* text) {
@@ -372,7 +372,7 @@ RT3_NOINLINE void __fastcall CompanyWindow_ShowTab(uint8_t* w, int, int32_t tab,
     if (tab == -1) tab = F<int32_t>(w, 0x78);
     if (page == -1) page = F<int32_t>(w, 0x7c);
     int32_t cur = F<int32_t>(w, 0x78);
-    auto info = [](int32_t t) { return (uint8_t*)(0x6220a0 + t * 0xd); };
+    auto info = [](int32_t t) { return (uint8_t*)rt3::Data(0x6220a0 + t * 0xd); };
     if (tab == cur && page == F<int32_t>(w, 0x7c) && sel == -1) return;
     bool click = true;
     if (tab == cur || cur == -1) {
@@ -602,7 +602,7 @@ int32_t __fastcall CompanyWindow_OnEvent(uint8_t* w, int, uint32_t* msg) {
             return history(F<int32_t>(w, 0x118));
         }
         case 0x3ef8:
-            if (const int32_t parent = *(const int32_t*)(0x6220a8 + F<int32_t>(w, 0x78) * 0xd)) tab(parent, 0, -1);
+            if (const int32_t parent = *(const int32_t*)rt3::Data(0x6220a8 + F<int32_t>(w, 0x78) * 0xd)) tab(parent, 0, -1);
             return 0;
         case 0x3efb: return tab(F<int32_t>(w, 0x78), F<int32_t>(w, 0x7c) + 1, -1);
         case 0x3efc: return tab(F<int32_t>(w, 0x78), F<int32_t>(w, 0x7c) - 1, -1);
@@ -672,7 +672,7 @@ int32_t __fastcall CompanyWindow_OnEvent(uint8_t* w, int, uint32_t* msg) {
         return tab(r[1], 0, -1);
     }
     if (id >= 0x3efe && id < 0x3f04) {
-        *(uint8_t*)(0x61e19a + id) = (uint8_t)msg[2];
+        *(uint8_t*)rt3::Data(0x61e19a + id) = (uint8_t)msg[2];
         return 0;
     }
     if (id >= 0x4074 && id <= 0x40a5) return tab(1, -1, id - 0x4074);
@@ -921,7 +921,7 @@ RT3_REPLACE(0x4e50d0, Sprite_DrawSecondGlyph);
 RT3_NOINLINE void __fastcall CompanyWindow_DrawStockPage(uint8_t* w, int, float x, float y, float wd, float h) {
     if (Collection_IsValid(g_companies, 0, F<uint32_t>(w, 0x88))) {
         CompanyStock_DrawChart(w, 0x40d8, x, y, wd, h, 1, F<uint32_t>(w, 0x88), F<uint8_t*>(w, 0xb25), (uint8_t**)(w + 0x995), F<int32_t>(w, 0xb29),
-                               (const uint8_t*)0x622098);
+                               (const uint8_t*)rt3::Data(0x622098));
         return;
     }
     Font_DrawTextBox(F<uint8_t*>(w, 0xe55), 0, GetString(0x513), x, y, wd, h, 0xff000000, 0, 0, 2, 1.0f);
@@ -1955,7 +1955,7 @@ RT3_NOINLINE void __fastcall CompanyReport_Draw(uint8_t* w, int, float x, float 
                     text[0] = 0;
                 } else {
                     strcpy(text, GetString(ReportRowInt(row, 0x14)));
-                    if (!strlen(text) && ReportRowInt(row, 0xa) != -1) strcpy(text, GetString(((const int32_t*)0x620b88)[ReportRowInt(row, 0xa)]));
+                    if (!strlen(text) && ReportRowInt(row, 0xa) != -1) strcpy(text, GetString(((const int32_t*)rt3::Data(0x620b88))[ReportRowInt(row, 0xa)]));
                 }
             } else if (r == 0) {
                 if (yr == 0x232a) strcpy(text, GetString(0x263));
@@ -1986,7 +1986,7 @@ RT3_NOINLINE void __fastcall CompanyReport_Draw(uint8_t* w, int, float x, float 
             if ((lang == 4 || lang == 3 || lang == 2) && c == 0) tw = (float)((double)tw + D(0x5d0110));
             TextLink_DrawPlain(w, F<uint8_t*>(w, 0xe55), text, cx, rowY, tw, BitsF(0x3ca3d70a), 0xff000000, align, 0, flags, tip, idBase + r);
             rowY = (float)((double)rowY + D(0x5d10f0));
-            if (r > 0) rowY = (float)((double)rowY + *(const float*)(0x622188 + row * 0x16 + 0xe));
+            if (r > 0) rowY = (float)((double)rowY + *(const float*)rt3::Data(0x622188 + row * 0x16 + 0xe));
         }
     }
 }

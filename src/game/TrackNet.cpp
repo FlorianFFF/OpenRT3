@@ -1264,7 +1264,7 @@ RT3_NOINLINE void __fastcall TrackNet_MarkOverpasses(Collection* net, int, int32
                 float h = (float)((double)Vehicle_ScreenHeading(p, 0, 1) + Fl_207(0x5c8760));
                 uint32_t hb;
                 memcpy(&hb, &h, 4);
-                Track_SetMode(p, 0, 3, (const char*)(p[0x218] == 4 ? 0x5cb168 : 0x5cb180), hb, 0, lift, 1, -1, -1, 0, 0);
+                Track_SetMode(p, 0, 3, (const char*)rt3::Rdata(p[0x218] == 4 ? 0x5cb168 : 0x5cb180), hb, 0, lift, 1, -1, -1, 0, 0);
                 if (mode == 1 || mode == 2) {
                     Track_MarkCells(p);
                     if (q[0x44] && F<void*>(q, 0x248)) Track_DropModel(q);
@@ -1317,7 +1317,7 @@ RT3_NOINLINE void __fastcall TrackNet_FinishStructures(Collection* net, int, int
                         float y = (float)Effect_Blend(p, 0, at);
                         uint32_t hb;
                         memcpy(&hb, &h, 4);
-                        Track_SetMode(q, 0, 0xa, (const char*)(p[0x218] == 4 ? 0x5cb138 : 0x5cb150), hb, 0, y, 1, -1, -1, 0, 0);
+                        Track_SetMode(q, 0, 0xa, (const char*)rt3::Rdata(p[0x218] == 4 ? 0x5cb138 : 0x5cb150), hb, 0, y, 1, -1, -1, 0, 0);
                     }
                 } else {
                     b[0xdb] = 1;
@@ -1365,7 +1365,7 @@ RT3_NOINLINE void __fastcall TrackNet_FinishStructures(Collection* net, int, int
                         yb = F<uint32_t>(PtrList_Next(F<PtrList*>(p, 8)), 0x1e6);
                     } else
                         memcpy(&yb, &y, 4);
-                    Track_SetMode(p, 0, 0xa, (const char*)(p[0x218] == 4 ? 0x5cb138 : 0x5cb150), ab, 0, BitsF(yb), 1, -1, -1, 0, 0);
+                    Track_SetMode(p, 0, 0xa, (const char*)rt3::Rdata(p[0x218] == 4 ? 0x5cb138 : 0x5cb150), ab, 0, BitsF(yb), 1, -1, -1, 0, 0);
                 }
             }
         }
@@ -4117,7 +4117,7 @@ RT3_NOINLINE float __fastcall Track_RampGrade(uint8_t* self, int, float x0, floa
     float grade = (float)crt::atan(((double)hc - ha) / D(0x5cfeb8));
     float prev = (float)Distance2D(bx, by, mx, my);
     float dir = 1.0f;
-    auto limit = [] { return ((const float*)0x5f3404)[F<int32_t>(hook::As<void*>(g_app), 0x140)]; };
+    auto limit = [] { return ((const float*)rt3::Data(0x5f3404))[F<int32_t>(hook::As<void*>(g_app), 0x140)]; };
     if (grade < limit()) {
         for (int32_t i = 0;;) {
             if (i++ >= 300) break;
@@ -4199,7 +4199,7 @@ RT3_NOINLINE int32_t __fastcall TrackNet_LayOverpass(Collection* net, int, uint8
     float h = Vehicle_ScreenHeading(t, 0, 1);
     uint32_t hb;
     memcpy(&hb, &h, 4);
-    const char* model = ((const char* const*)(t[0x218] == 4 ? 0x621a94 : 0x621a64))[late];
+    const char* model = ((const char* const*)rt3::Data(t[0x218] == 4 ? 0x621a94 : 0x621a64))[late];
     Track_SetMode(t, 0, 2, model, hb, 0, deck, 1, -1, late, 1, 0);
     F<int32_t>(net, 0x1e5) = 0;
     F<int32_t>(net, 0x1e9) = 0;
@@ -4244,7 +4244,7 @@ RT3_NOINLINE int32_t __fastcall TrackNet_LayOverpassRun(Collection* net, int, ui
         float a = (float)((double)Vehicle_ScreenHeading(t, 0, 1) + Fl_207(0x5c8760));
         uint32_t ab;
         memcpy(&ab, &a, 4);
-        const char* model = ((const char* const*)(t[0x218] == 4 ? 0x621a94 : 0x621a64))[l];
+        const char* model = ((const char* const*)rt3::Data(t[0x218] == 4 ? 0x621a94 : 0x621a64))[l];
         Track_SetMode(t, 0, 2, model, ab, 0, deck, 1, -1, l, 1, 0);
         F<uint32_t>(net, 0x1d9) = 0xbf800000;
         return 1;
@@ -4281,7 +4281,7 @@ RT3_NOINLINE int32_t __fastcall TrackNet_LayOverpassRun(Collection* net, int, ui
         uint32_t ab, pb;
         memcpy(&ab, &a, 4);
         memcpy(&pb, &pitch, 4);
-        const char* model = ((const char* const*)(t[0x218] == 4 ? 0x621a9c : 0x621a6c))[l];
+        const char* model = ((const char* const*)rt3::Data(t[0x218] == 4 ? 0x621a9c : 0x621a6c))[l];
         Track_SetMode(t, 0, 2, model, ab, pb, y, 1, -1, l, 0, 0);
         r = 1;
     } else
@@ -4308,7 +4308,7 @@ RT3_NOINLINE int32_t __fastcall TrackBuilder_LayPiece(uint8_t* b, int, uint8_t* 
     Effect_GetVectors(t, 0, (uint32_t*)v[3], (uint32_t*)v[2], (uint32_t*)v[1], (uint32_t*)v[0]);
     z = (float)((double)z * Fl_207(0x5c8700));
     x = (float)((double)x * Fl_207(0x5c8700));
-    const float* clear = (const float*)0x5f3414;
+    const float* clear = (const float*)rt3::Data(0x5f3414);
     float y;
     if (bridge) {
         if (Terrain_HeightAt(g_map, 0, x, z) + clear[b[0x1fd]] < minY) y = minY;
@@ -4332,7 +4332,7 @@ RT3_NOINLINE int32_t __fastcall TrackBuilder_LayPiece(uint8_t* b, int, uint8_t* 
     memcpy(&ab, &a, 4);
     memcpy(&pb, &pitch, 4);
     F<uint32_t>(b, 0x206) = ab;
-    const char* const* models = (const char* const*)(t[0x218] == 4 ? 0x621a74 : 0x621a44);
+    const char* const* models = (const char* const*)rt3::Data(t[0x218] == 4 ? 0x621a74 : 0x621a44);
     Track_SetMode(t, 0, 1, models[b[0x1fd]], ab, pb, F<float>(b, 0x1e1), 1, b[0x1fd], -1, 1, 0);
     if (b[0x1fd] == 2) t[0x252] = 0xa;
     F<int32_t>(b, 0x1e5) = 0;
@@ -4391,7 +4391,7 @@ RT3_NOINLINE int32_t __fastcall TrackNet_LayBridgeRun(Collection* net, int, uint
         reshape(t, 0, v[0], v[1], v[2], v[3], 1, 0, 0);
         t[0x59] &= 0xef;
         if (b[0x1fd] != 2) {
-            const char* const* models = (const char* const*)(t[0x218] == 4 ? 0x621a74 : 0x621a44);
+            const char* const* models = (const char* const*)rt3::Data(t[0x218] == 4 ? 0x621a74 : 0x621a44);
             uint32_t a = heading(t, 0);
             Track_SetMode(t, 0, 1, models[b[0x1fd]], a, 0, F<float>(b, 0x1e1), 1, b[0x1fd], -1, 1, 0);
         } else {
@@ -4437,7 +4437,7 @@ RT3_NOINLINE int32_t __fastcall TrackNet_LayBridgeRun(Collection* net, int, uint
     int32_t r = 0;
     if (b[0x1fd] != 2) {
         if (F<int32_t>(b, 0x1e5) % 2 == 1) {
-            const char* const* models = (const char* const*)(t[0x218] == 4 ? 0x621a84 : 0x621a54);
+            const char* const* models = (const char* const*)rt3::Data(t[0x218] == 4 ? 0x621a84 : 0x621a54);
             uint32_t a = heading(t, 0);
             Track_SetMode(t, 0, 1, models[b[0x1fd]], a, 0, F<float>(b, 0x1e1), 1, b[0x1fd], -1, 0, 0);
             r = 1;
@@ -4447,7 +4447,7 @@ RT3_NOINLINE int32_t __fastcall TrackNet_LayBridgeRun(Collection* net, int, uint
         Track_SetMode(t, 0, 1, nullptr, 0, 0, 0.0f, 1, 2, -1, 0, 0);
     else {
         uint32_t a = heading(t, 1);
-        const char* model = *(const char* const*)(uintptr_t)(t[0x218] == 4 ? 0x621a8c : 0x621a5c);
+        const char* model = *(const char* const*)rt3::Data(t[0x218] == 4 ? 0x621a8c : 0x621a5c);
         Track_SetMode(t, 0, 1, model, a, 0, F<float>(b, 0x1e1), 1, 2, -1, 0, 0);
         r = 1;
         if (b[0x1fd] == 2) t[0x252] = 0xa;
@@ -4615,10 +4615,10 @@ RT3_NOINLINE void __fastcall Track_Propagate(Collection* nodes, int, uint8_t* t,
     // block; otherwise the walk compares against stack residue. Modelled as a
     // value no piece kind has, so the walk resolves the first neighbour and stops.
     int32_t kind = old == 1 && state == 4 ? F<int32_t>(t, 0x226) : -1;
-    const char* const* tA74 = (const char* const*)0x621a74;
-    const char* const* tA84 = (const char* const*)0x621a84;
-    const char* const* tA94 = (const char* const*)0x621a94;
-    const char* const* tA9c = (const char* const*)0x621a9c;
+    const char* const* tA74 = (const char* const*)rt3::Data(0x621a74);
+    const char* const* tA84 = (const char* const*)rt3::Data(0x621a84);
+    const char* const* tA94 = (const char* const*)rt3::Data(0x621a94);
+    const char* const* tA9c = (const char* const*)rt3::Data(0x621a9c);
     int32_t ends = 0;
     auto mark = [&](uint8_t* n) {
         if (Game_EffectiveVersion() >= 0x67 && notify) Track_SetKind(n, 0, 1);
@@ -4711,8 +4711,8 @@ RT3_REPLACE(0x4a2c70, Track_Propagate);
 // 0x621a6c by +0x251) and re-resolves the neighbours of other kinds that
 // joined its run.
 RT3_NOINLINE void __fastcall TrackNet_IdleModels(Collection* net, int, uint8_t* t) {
-    const char* const* tA44 = (const char* const*)0x621a44;
-    const char* const* tA54 = (const char* const*)0x621a54;
+    const char* const* tA44 = (const char* const*)rt3::Data(0x621a44);
+    const char* const* tA54 = (const char* const*)rt3::Data(0x621a54);
     int32_t kind = F<int32_t>(t, 0x226);
     if (kind == 3) {
         Group_ReplaceModel(t, 0, (const char*)rt3::Rdata(0x5cb180));
@@ -4760,13 +4760,13 @@ RT3_NOINLINE void __fastcall TrackNet_IdleModels(Collection* net, int, uint8_t* 
     }
     if (!((int32_t(__fastcall*)(uint8_t*))rt3::Vtbl(t)[5])(t)) return;
     if (t[0x24c] & 0x20) {
-        Group_ReplaceModel(t, 0, ((const char* const*)0x621a64)[(int8_t)t[0x251]]);
+        Group_ReplaceModel(t, 0, ((const char* const*)rt3::Data(0x621a64))[(int8_t)t[0x251]]);
         uint8_t* n = (uint8_t*)Obj_Node206(t);
         if (n && F<int32_t>((uint8_t*)Obj_Node206(t), 0x226) != 2) Track_Resolve((uint8_t*)Obj_Node206(t), 0, 1);
         n = (uint8_t*)Obj_Node20a(t);
         if (n && F<int32_t>((uint8_t*)Obj_Node20a(t), 0x226) != 2) Track_Resolve((uint8_t*)Obj_Node20a(t), 0, 1);
     } else
-        Group_ReplaceModel(t, 0, ((const char* const*)0x621a6c)[(int8_t)t[0x251]]);
+        Group_ReplaceModel(t, 0, ((const char* const*)rt3::Data(0x621a6c))[(int8_t)t[0x251]]);
 }
 RT3_REPLACE(0x4a34e0, TrackNet_IdleModels);
 
@@ -4831,7 +4831,7 @@ RT3_NOINLINE int32_t __fastcall TrackNet_ShapePiece(Collection* net, int, uint8_
     int32_t special = Terrain_IsSpecial(g_map, 0, Ftol((double)px), iy);
     uint8_t* opt = g_app;
     int32_t peakSet = *(int32_t*)&peak;
-    if (pitch > ((const float*)0x5f3404)[F<int32_t>(opt, 0x140)] && !neg && peakSet) {
+    if (pitch > ((const float*)rt3::Data(0x5f3404))[F<int32_t>(opt, 0x140)] && !neg && peakSet) {
         if (Track_OnPlainLine(t)) {
             float grade = Track_RampGrade(b, 0, px, py, heading, tx, ty);
             F<float>(b, 0x1dd) = grade;
@@ -4841,7 +4841,7 @@ RT3_NOINLINE int32_t __fastcall TrackNet_ShapePiece(Collection* net, int, uint8_
         power();
         return result;
     }
-    if (((pitch < ((const float*)0x5f33f4)[F<int32_t>(opt, 0x13c)]) || special) && !neg && peakSet) {
+    if (((pitch < ((const float*)rt3::Data(0x5f33f4))[F<int32_t>(opt, 0x13c)]) || special) && !neg && peakSet) {
         if (Track_OnPlainLine(t)) {
             int32_t ok = Route_ProbeLine(b, 0, px, py, heading, x, y, company, isLong ? 0x3c : 0x28, &peak, &isLong, (float*)&n);
             peak = (float)((double)peak + D(0x5c85f0));

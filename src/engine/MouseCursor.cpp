@@ -434,9 +434,9 @@ RT3_REPLACE(0x53ee70, Imb_Construct);
 RT3_NOINLINE void __fastcall Cursor_Load(int32_t colour, int32_t idx) {
     char path[0x12c];
     crt::sprintf(path, colour ? (const char*)rt3::Rdata(0x5dd7f0) : (const char*)rt3::Rdata(0x5dd80c),
-                                                      F<uint32_t>((void*)0x625258, idx * 0x14));
+                                                      F<uint32_t>((void*)rt3::Data(0x625258), idx * 0x14));
     void* h = imp::LoadCursorFromFileA(path);
-    void** slot = (void**)0xccba60 + (colour * 0x17 + idx);
+    void** slot = (void**)rt3::Data(0xccba60) + (colour * 0x17 + idx);
     *slot = h;
     if (!h) *slot = imp::LoadCursorA(nullptr, 0x7f00);
 }
@@ -505,11 +505,11 @@ RT3_NOINLINE void __fastcall Cursor_Set(uint8_t* c, int, int32_t idx, int32_t fo
     }
     if (!F<int32_t>(c, 0x18)) {
         int32_t colour = F<int32_t>(c, 0x14) == 0;
-        void** slot = (void**)0xccba60 + colour * 0x17 + idx;
+        void** slot = (void**)rt3::Data(0xccba60) + colour * 0x17 + idx;
         if (!*slot) Cursor_Load(colour, idx);
         imp::SetCursor(*slot);
     }
-    uint8_t* obj = idx ? Pack_AcquireNamed(g_pack, 0, *(const char**)(0x625248 + idx * 20)) : nullptr;
+    uint8_t* obj = idx ? Pack_AcquireNamed(g_pack, 0, *(const char**)rt3::Data(0x625248 + idx * 20)) : nullptr;
     if (F<void*>(c, 0)) Pack_Release(g_pack, 0, F<void*>(c, 0));
     F<uint8_t*>(c, 0) = obj;
     F<int32_t>(c, 4) = idx;
@@ -595,7 +595,7 @@ uint8_t* __fastcall Cursor_Construct(uint8_t* c) {
         F<int32_t>(c, 0x14) = F<int32_t>(g_engine, 0x11473a) == 0;
     }
     Engine_ResetMouse();
-    memset((void*)0xccba60, 0, 0x2e * 4);
+    memset((void*)rt3::Data(0xccba60), 0, 0x2e * 4);
     return c;
 }
 RT3_REPLACE(0x53f330, Cursor_Construct);

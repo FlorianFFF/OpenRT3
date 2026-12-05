@@ -312,12 +312,12 @@ RT3_NOINLINE int32_t __fastcall ScenarioText_Export(const char* name, int32_t re
                                        0x5cf334 };
     char text[0x2710];
     text[0] = 0;
-    for (uint32_t a : header) strcat(text, (const char*)a);
+    for (uint32_t a : header) strcat(text, (const char*)rt3::Rdata(a));
     strcat(text, name);
     strcat(text, (const char*)rt3::Rdata(0x5cf32c));
     strcat(text, (const char*)rt3::Rdata(0x5cf130));
     auto section = [&](uint32_t title) {
-        strcpy(text, (const char*)title);
+        strcpy(text, (const char*)rt3::Rdata(title));
         StreamWrite(s, text, (uint32_t)strlen(text), 0);
     };
     StreamWrite(s, text, (uint32_t)strlen(text), 0);

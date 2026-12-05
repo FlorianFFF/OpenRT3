@@ -173,7 +173,7 @@ uint32_t Message494(uint32_t text, int32_t type, uint32_t px, int32_t p4) {
 // Shares per click: 1000, with Shift / Ctrl (flags 3) up to 5000, with Alt
 // (flag 4) up to 25000 of the company's lot (by position, 1000 beyond 32).
 int32_t Lot494(uint32_t table, int32_t company, uint32_t flags) {
-    const int32_t lot = company < 0x20 ? *(const int32_t*)(table + company * 8) : 0x3e8;
+    const int32_t lot = company < 0x20 ? *(const int32_t*)rt3::Rdata((table + company * 8)) : 0x3e8;
     if (flags & 3) return lot < 0x1388 ? lot : 0x1388;
     if (flags & 4) return lot < 0x61a8 ? lot : 0x61a8;
     return 0x3e8;
@@ -207,8 +207,8 @@ void __fastcall Stock_DrawChartCb(void*, int, float x, float y, float w, float h
     if (idx < 0 || idx >= Table_CountField3f(g_companies)) return;
     const int32_t a = hook::As<int32_t>(g_6d19dc), b = g_6d19e0;
     const uint32_t co = Table_NthIdField3f(g_companies, 0, g_622b00);
-    CompanyStock_DrawChart(g_stockWindow, 0x3e4e, x, y, w, h, 0, co, (uint8_t*)(uintptr_t)a, (uint8_t**)0x6d1748, b,
-                           (const uint8_t*)0x622b04);
+    CompanyStock_DrawChart(g_stockWindow, 0x3e4e, x, y, w, h, 0, co, (uint8_t*)(uintptr_t)a, (uint8_t**)rt3::Data(0x6d1748), b,
+                           (const uint8_t*)rt3::Data(0x622b04));
 }
 RT3_REPLACE(0x50a570, Stock_DrawChartCb);
 
@@ -451,7 +451,7 @@ void __fastcall StockList_DrawRow(void*, uint32_t id, float x, float y, int32_t,
                     strcat(text, GetString(0xf34));
                 }
             }
-            if (F<int32_t>(co, 0) < 0x20) *(int32_t*)(0x6d18d8 + F<int32_t>(co, 0) * 8) = amount;
+            if (F<int32_t>(co, 0) < 0x20) *(int32_t*)rt3::Data(0x6d18d8 + F<int32_t>(co, 0) * 8) = amount;
         } else if (k == 4) {
             if (Obj_Ref25(g_world) != p) continue;
             int32_t amount = 1000;
@@ -482,7 +482,7 @@ void __fastcall StockList_DrawRow(void*, uint32_t id, float x, float y, int32_t,
                     }
                 }
             }
-            if (F<int32_t>(co, 0) < 0x20) *(int32_t*)(0x6d18dc + F<int32_t>(co, 0) * 8) = amount;
+            if (F<int32_t>(co, 0) < 0x20) *(int32_t*)rt3::Data(0x6d18dc + F<int32_t>(co, 0) * 8) = amount;
         } else {
             int32_t sel = g_622b00;
             if (sel != -1 && Table_NthIdField3f(g_companies, 0, sel) == id) {
@@ -651,7 +651,7 @@ int32_t __fastcall StockWindow_HandleEvent(uint8_t* d, int, uint32_t* msg) {
         return 0;
     }
     if (id >= 0x3aad && id < 0x3ab3) {
-        *(uint8_t*)(0x61f057 + id) = (uint8_t)msg[2];
+        *(uint8_t*)rt3::Data(0x61f057 + id) = (uint8_t)msg[2];
         return 0;
     }
     return id == 0x3a9a ? 0 : 1;

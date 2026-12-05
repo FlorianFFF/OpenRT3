@@ -569,7 +569,7 @@ RT3_NOINLINE void __fastcall ScenarioVars_Draw(void*, int, float x, float y, flo
             if (type >= 0x27 && type <= 0x36) type = 0x37;
             uint32_t flags = 0;
             bool draw = false;
-            const char* name = (const char*)0x6103a0 + type * 0x6e;
+            const char* name = (const char*)rt3::Data(0x6103a0) + type * 0x6e;
             switch (phase) {
             case 0:
                 flags = 1;
@@ -967,7 +967,7 @@ RT3_NOINLINE void __fastcall RulesDialog_ShowEffect(uint8_t* w) {
         Window_SendEvent5(w, 0, 0x69, 0x5032, F<uint32_t>(w, 0x7c), 0, 0);
         return;
     }
-    switch (*(const int32_t*)(0x5f3de4 + F<int32_t>(w, 0x78) * 0x81)) {
+    switch (*(const int32_t*)rt3::Data(0x5f3de4 + F<int32_t>(w, 0x78) * 0x81)) {
     case 0:
     case 2:
     case 3: Window_SendEvent5(w, 0, 0x74, F<int32_t>(e, 9) ? 0x4f60 : 0x4f61, 1, 0, 0); break;
@@ -1004,7 +1004,7 @@ RT3_NOINLINE void __fastcall RulesDialog_FillEffectTypes(uint8_t* w, int, int32_
     int32_t filter = F<int32_t>(Widget_FindChild(w, 0, 0x5034), 0xcc);
     g_6d07bc = filter;
     Window_SendEvent5(w, 0, 0x8b, 0x4f56, 0, 0, 0);
-    uint8_t* const table = (uint8_t*)0x5f3d90;
+    uint8_t* const table = (uint8_t*)rt3::Data(0x5f3d90);
     char used[0x385];
     memset(used, 0, sizeof used);
     for (int32_t n = 0; n < 0x385; ++n) {
@@ -1065,7 +1065,7 @@ RT3_NOINLINE void __fastcall RulesDialog_ShowEffectType(uint8_t* w) {
         send(0x87, 0x4f88);
         send(0x87, 0x4f89);
     }
-    auto rec = [w]() { return (const uint8_t*)0x5f3d90 + F<int32_t>(w, 0x78) * 0x81; };
+    auto rec = [w]() { return (const uint8_t*)rt3::Data(0x5f3d90) + F<int32_t>(w, 0x78) * 0x81; };
     int32_t kind = *(const int32_t*)(rec() + 0x54);
     bool b1 = kind == 2 || kind == 3;
     for (uint32_t id = 0x4f74; id <= 0x4f76; ++id) send(b1 ? 0x65 : 0x87, id);
@@ -1142,7 +1142,7 @@ RT3_NOINLINE int32_t __fastcall RuleDialog_StoreCondition(uint8_t* d) {
     const uint32_t cmp = ev[2] - 0x4f57;
     if (cmp > 7) return 0;
     F<uint8_t*>(d, 0x84)[4] = (uint8_t)cmp;
-    const int32_t kind = *(const int32_t*)(0x5f3de4 + F<int32_t>(d, 0x78) * 0x81);
+    const int32_t kind = *(const int32_t*)rt3::Data(0x5f3de4 + F<int32_t>(d, 0x78) * 0x81);
     if (kind == 0 || kind == 2 || kind == 3) {
         ev[0] = 0x94, ev[1] = 0x4f62;
         Window_HandleEvent(d, 0, ev);
@@ -1217,7 +1217,7 @@ RT3_NOINLINE uint8_t* __fastcall RulesDialog_Construct(uint8_t* w, int, uint32_t
         Window_SendEvent5(w, 0, 0x78, 0x4fd1, 0x12, 0, 0);
     }
     Widget_FindChild(w, 0, 0x5034);
-    if (g_6d07bc && rule[0] >= 0 && F<int32_t>((uint8_t*)0x5f3d90 + rule[0] * 0x81, 0x58) == 1)
+    if (g_6d07bc && rule[0] >= 0 && F<int32_t>((uint8_t*)rt3::Data(0x5f3d90) + rule[0] * 0x81, 0x58) == 1)
         F<int32_t>(Widget_FindChild(w, 0, 0x5034), 0xcc) = 1;
     Window_SendEvent5(w, 0, 0x86, 0x4e48, 3, 0, 0);
     Window_SendEvent5(w, 0, 0x79, 0x4f56, 0x4d5790, 0, 0);
@@ -1226,8 +1226,8 @@ RT3_NOINLINE uint8_t* __fastcall RulesDialog_Construct(uint8_t* w, int, uint32_t
     int32_t pos = 0;
     int32_t i = 0;
     for (uint32_t r = 0x6103a0; r < 0x620b74; r += 0x6e, ++i) {
-        if (F<int32_t>((void*)r, 0x57) || !F<int32_t>((void*)r, 0x4f)) continue;
-        Window_SendEvent5(w, 0, 0x88, 0x5032, r, (uint32_t)i, r);
+        if (F<int32_t>((void*)rt3::Data(r), 0x57) || !F<int32_t>((void*)rt3::Data(r), 0x4f)) continue;
+        Window_SendEvent5(w, 0, 0x88, 0x5032, (uint32_t)(uintptr_t)rt3::Data(r), (uint32_t)i, (uint32_t)(uintptr_t)rt3::Data(r));
         if (i == F<int32_t>(w, 0x7c)) selPos = pos;
         ++pos;
     }
@@ -1333,7 +1333,7 @@ RT3_NOINLINE void __fastcall RulesDialog_FillConditionTypes(uint8_t* w, int, int
     Window_SendEvent5(w, 0, 0x8b, 0x4fb2, 0, 0, 0);
     uint8_t used[0x266];
     memset(used, 0, sizeof used);
-    const uint8_t* table = (const uint8_t*)0x610398;
+    const uint8_t* table = (const uint8_t*)rt3::Data(0x610398);
     int32_t listed = 0, selRow = 0;
     for (int32_t round = 0; round < 0x266; ++round) {
         int32_t best = -1;
@@ -1367,7 +1367,7 @@ RT3_REPLACE(0x4d5d00, RulesDialog_FillConditionTypes);
 // 0x4d5f50. Enables buttons 0x4ff7..0x4ffc (0x65, else 0x87) when box 0x4ff6 is
 // ticked and condition type +0x7c (table 0x6103eb, 0x6e-byte records) allows it.
 RT3_NOINLINE void __fastcall RulesDialog_UpdateButtons4ff7(uint8_t* w) {
-    bool on = F<int32_t>(Widget_FindChild(w, 0, 0x4ff6), 0xcc) && *(const int32_t*)(0x6103eb + F<int32_t>(w, 0x7c) * 0x6e);
+    bool on = F<int32_t>(Widget_FindChild(w, 0, 0x4ff6), 0xcc) && *(const int32_t*)rt3::Data(0x6103eb + F<int32_t>(w, 0x7c) * 0x6e);
     for (uint32_t id = 0x4ff7; id <= 0x4ffc; ++id) Window_SendEvent5(w, 0, on ? 0x65 : 0x87, id, 3, 0, 0);
 }
 RT3_REPLACE(0x4d5f50, RulesDialog_UpdateButtons4ff7);
@@ -1387,7 +1387,7 @@ RT3_NOINLINE void __fastcall ConditionDialog_ShowValue(uint8_t* w) {
                                     0x4fcd, 0x4fce, 0x4fcc, 0x4fcb, 0x4fc6, 0x4fca, 0x4fc9, 0x4fc5 };
     for (uint16_t id : off) Window_SendEvent5(w, 0, 0x87, id, 3, 0, 0);
     for (uint32_t id = 0x503c; id <= 0x5047; ++id) Window_SendEvent5(w, 0, 0x87, id, 3, 0, 0);
-    auto rec = [w]() { return (const uint8_t*)0x610398 + F<int32_t>(w, 0x7c) * 0x6e; };
+    auto rec = [w]() { return (const uint8_t*)rt3::Data(0x610398) + F<int32_t>(w, 0x7c) * 0x6e; };
     auto on = [w](uint32_t id) { Window_SendEvent5(w, 0, 0x65, id, 3, 0, 0); };
     auto tick = [w](uint32_t id) { Window_SendEvent5(w, 0, 0x74, id, 1, 0, 0); };
     char buf[0xc8];
@@ -1455,7 +1455,7 @@ RT3_NOINLINE int32_t __fastcall ConditionDialog_Store(uint8_t* w) {
     g_6d07d0 = 1;
     F<int32_t>(F<uint8_t*>(w, 0x78), 0) = F<int32_t>(w, 0x7c);
     auto num = [w](uint32_t id) { return crt::atoi(F<const char*>(Widget_FindChild(w, 0, id), 0xba)); };
-    auto flags = [w]() { return ((const uint8_t*)0x6103fc)[F<int32_t>(w, 0x7c) * 0x6e]; };
+    auto flags = [w]() { return ((const uint8_t*)rt3::Data(0x6103fc))[F<int32_t>(w, 0x7c) * 0x6e]; };
     uint32_t ev[12] = {};
     auto query = [&](uint32_t id) {
         ev[0] = 0x94;
@@ -1562,7 +1562,7 @@ RT3_NOINLINE uint8_t* __fastcall ConditionDialog_Construct(uint8_t* w, int, uint
     }
     if (g_6d07c8) {
         int32_t t = F<int32_t>(r, 0);
-        if (t < 0 || F<int32_t>((uint8_t*)0x610398, t * 0x6e + 0x5b)) F<int32_t>(Widget_FindChild(w, 0, 0x5033), 0xcc) = 1;
+        if (t < 0 || F<int32_t>((uint8_t*)rt3::Data(0x610398), t * 0x6e + 0x5b)) F<int32_t>(Widget_FindChild(w, 0, 0x5033), 0xcc) = 1;
     }
     Window_SendEvent5(w, 0, 0x79, 0x4fb2, 0x4d6d30, 0, 0);
     RulesDialog_FillConditionTypes(w, 0, F<int32_t>(w, 0x7c));
@@ -1652,7 +1652,7 @@ void __fastcall TextTag_Pick(void*, char* out) {
     const char** names = (const char**)crt::malloc(0xfa0);
     uint8_t used[0x385];
     memset(used, 0, sizeof used);
-    uint8_t* tags = (uint8_t*)0x5f3d90;
+    uint8_t* tags = (uint8_t*)rt3::Data(0x5f3d90);
     int32_t count = 0;
     for (int32_t pass = 0; pass < 0x385; ++pass) {
         int32_t best = -1;
@@ -1669,7 +1669,7 @@ void __fastcall TextTag_Pick(void*, char* out) {
     int32_t sel = 0;
     if (Dialog_RunMessage(GetString(0x46e), 2, 0xbf800000, 0xbf800000, 0, nullptr, 0, 0.0f, 0, 0, count, names, &sel, 0, 0, nullptr, 0) == 0x3f2) {
         char* variants[6] = {};
-        for (int32_t k = 0; k < 6; ++k) String_Assign(&variants[k], GetString(((const int32_t*)0x620b6c)[k]));
+        for (int32_t k = 0; k < 6; ++k) String_Assign(&variants[k], GetString(((const int32_t*)rt3::Data(0x620b6c))[k]));
         int32_t pick = 0;
         if (F<int32_t>(tags + sel * 0x81, 0x60))
             Dialog_RunMessage(GetString(0xbbd), 1, 0xbf800000, 0xbf800000, 0, nullptr, 0, 0.0f, 0, 0, 6, (const char**)variants, &pick, 1, 0, nullptr, 0);
@@ -1931,7 +1931,7 @@ RT3_NOINLINE void __fastcall RulesDialog_FillTriggers(uint8_t* w) {
             Window_SendEvent5(w, 0, 0x88, 0x4eaf, (uint32_t)(uintptr_t)text, 0, 0);
             continue;
         }
-        const uint8_t* rec = (const uint8_t*)0x5f3d90 + type * 0x81;
+        const uint8_t* rec = (const uint8_t*)rt3::Data(0x5f3d90) + type * 0x81;
         const char* name = (const char*)rec + 0xc;
         char unit[0x14] = { 0 }, unit2[2] = { 0 }, sep[0x2c];
         if (rec[0x53] == 2) strcpy(unit, "$");
@@ -1957,7 +1957,7 @@ RT3_NOINLINE void __fastcall RulesDialog_FillTriggers(uint8_t* w) {
         if (kind == 1) {
             if (n[4] == 6 || n[4] == 7) FormatText(text, (const char*)rt3::Rdata(0x5d0d5c), name, op, sep, 0, 0, 0, 0, 0);
             else if (F<int32_t>(n, 5)) {
-                const char* cond = (const char*)0x6103a0 + F<int32_t>(n, 9) * 0x6e;
+                const char* cond = (const char*)rt3::Data(0x6103a0) + F<int32_t>(n, 9) * 0x6e;
                 FormatText(text, (const char*)rt3::Rdata(0x5d0d78), name, op, cond, sep, 0, 0, 0, 0);
             } else {
                 char num[0x40];
@@ -2030,7 +2030,7 @@ RT3_NOINLINE void __fastcall RulesDialog_FillConditions(uint8_t* w) {
     text[0] = 0;
     for (; n; n = F<uint8_t*>(n, 0x24)) {
         char pct[2] = { 0, 0 }, cur[2] = { 0, 0 };
-        const uint8_t* type = (const uint8_t*)0x610398 + F<int32_t>(n, 0) * 0x6e;
+        const uint8_t* type = (const uint8_t*)rt3::Data(0x610398) + F<int32_t>(n, 0) * 0x6e;
         if (type[0x63] == 1) pct[0] = '%';
         else if (type[0x63] == 2) cur[0] = '$';
         const char* name = (const char*)type + 8;

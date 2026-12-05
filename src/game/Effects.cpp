@@ -665,9 +665,9 @@ uint8_t* __fastcall Emitters_NextFile(const char* prefix, int32_t restart) {
             g_6ceb94 = idx;
             g_5f2c30 = n + 1;
             g_6cea90 = e;
-            char* d = (char*)0x6cea94;
+            char* d = (char*)rt3::Data(0x6cea94);
             for (const char* s = buf; (*d++ = *s++) != 0;) {}
-            return (uint8_t*)0x6cea90;
+            return (uint8_t*)rt3::Data(0x6cea90);
         }
         data = g_effects;
         n = 1;

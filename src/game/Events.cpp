@@ -208,7 +208,7 @@ RT3_REPLACE(0x430040, Territory_GiveToOwner);
 // +0x88 is held up meanwhile.
 RT3_NOINLINE void __stdcall Event_BuildIndustries(const uint8_t* rec) {
     int32_t count = rec[0x11];
-    uint8_t* type = (uint8_t*)Collection_Get(g_62b268, 0, *(int32_t*)(0x61039c + F<int32_t>((void*)rec, 0) * 0x6e) - 0x1f7);
+    uint8_t* type = (uint8_t*)Collection_Get(g_62b268, 0, *(int32_t*)rt3::Data(0x61039c + F<int32_t>((void*)rec, 0) * 0x6e) - 0x1f7);
     if (!type) return;
     uint32_t bt = Obj_FindRecord62b2fc(type);
     if (!bt) return;
@@ -292,7 +292,7 @@ start:
                         StrCopyN(fmt, f, (size_t)(p - f));
                         if (strlen(fmt) >= 1)
                             for (int32_t i = 0; i < 6; ++i)
-                                if (!crt::stricmp(fmt, GetString(*(int32_t*)(0x620b6c + i * 4)))) mode = i;
+                                if (!crt::stricmp(fmt, GetString(*(int32_t*)rt3::Data(0x620b6c + i * 4)))) mode = i;
                         ++p;
                     }
                     scanned = true;
@@ -303,14 +303,14 @@ start:
             if (scanned) {
                 char up = (char)ToUpper(name[0]);
                 int32_t var = 0;
-                const char* e = (const char*)0x5f3d9c;
-                for (; (uint32_t)e < 0x6103a1; e += 0x81, ++var)
+                const char* e = (const char*)rt3::Data(0x5f3d9c);
+                for (; (uint32_t)e < (uint32_t)rt3::Data(0x6103a1); e += 0x81, ++var)
                     if ((char)ToUpper(*e) == up && !crt::stricmp(name, e)) break;
-                if ((uint32_t)e < 0x6103a1) {
+                if ((uint32_t)e < (uint32_t)rt3::Data(0x6103a1)) {
                     int32_t v = RuleVar_Get(var, pl, co, st, 0, 0, 0, 0);
-                    buf[0] = *(char*)0x5c87a8;
+                    buf[0] = *(char*)rt3::Rdata(0x5c87a8);
                     if (mode == 0) {
-                        uint8_t* info = (uint8_t*)0x5f3d98 + var * 0x81;
+                        uint8_t* info = (uint8_t*)rt3::Data(0x5f3d98) + var * 0x81;
                         int32_t type = F<int32_t>(info, 0x4c);
                         if (type == 0 || type == 2 || type == 3) strcpy(buf, GetString(v > 0 ? 0x6ce : 0x6cf));
                         else {
@@ -564,13 +564,13 @@ RT3_NOINLINE void __fastcall Effects_Apply(uint8_t* fx, int, const int32_t* rec,
     uint32_t kind = fx[0x7fb + slot];
     if (id >= 0x27 && id <= 0x2a) kind = 1;
     if (kind > 8) return;
-    uint8_t flags = ((const uint8_t*)0x6103fd)[id * 0x6e];
+    uint8_t flags = ((const uint8_t*)rt3::Data(0x6103fd))[id * 0x6e];
     switch (kind) {
     case 0:
         if (company && (flags & 1)) return Obj_SetSlot35b(company, 0, id, value, key, add);
-        if (player && (((const uint8_t*)0x6103fd)[id * 0x6e] & 2)) return Obj_SetSlot2ab(player, 0, id, value, key, add);
-        if (region && (((const uint8_t*)0x6103fd)[id * 0x6e] & 4)) return Obj_SetSlot3b5(region, 0, id, value, key, add);
-        if (((const uint8_t*)0x6103fd)[id * 0x6e] & 8) Obj_SetSlot8a(World(), 0, id, value, key, add);
+        if (player && (((const uint8_t*)rt3::Data(0x6103fd))[id * 0x6e] & 2)) return Obj_SetSlot2ab(player, 0, id, value, key, add);
+        if (region && (((const uint8_t*)rt3::Data(0x6103fd))[id * 0x6e] & 4)) return Obj_SetSlot3b5(region, 0, id, value, key, add);
+        if (((const uint8_t*)rt3::Data(0x6103fd))[id * 0x6e] & 8) Obj_SetSlot8a(World(), 0, id, value, key, add);
         return;
     case 1:
         if (flags & 8) Obj_SetSlot8a(World(), 0, id, value, key, add);
@@ -660,7 +660,7 @@ RT3_REPLACE(0x4317c0, Event_ShowText);
 // shakes; 29 the scenario texts (+0xe0) become the world's. Others go to
 // Effects_Apply.
 RT3_NOINLINE void __fastcall Effects_Dispatch(uint8_t* fx, int, const int32_t* rec, uint8_t* region, uint8_t* company, uint8_t* player, int32_t slot) {
-    int32_t kind = *(int32_t*)(0x61039c + rec[0] * 0x6e);
+    int32_t kind = *(int32_t*)rt3::Data(0x61039c + rec[0] * 0x6e);
     if (kind >= 0x1f7 && kind <= 0x265) {
         Event_BuildIndustries((const uint8_t*)rec);
         return;
@@ -674,7 +674,7 @@ RT3_NOINLINE void __fastcall Effects_Dispatch(uint8_t* fx, int, const int32_t* r
         if (F<int32_t>(w, 0x4a73)) return;
         if (mp) {
             F<int32_t>(w, 0x4a73) = 4;
-            if (*(int32_t*)(0x61039c + rec[0] * 0x6e) == 7) {
+            if (*(int32_t*)rt3::Data(0x61039c + rec[0] * 0x6e) == 7) {
                 F<int32_t>(g_world, 0x4a73) = 1;
             } else if (player) {
                 if (F<int32_t>(player, 0) != Obj_Get25(hook::As<void*>(g_world))) F<int32_t>(g_world, 0x4a73) = 1;
@@ -689,7 +689,7 @@ RT3_NOINLINE void __fastcall Effects_Dispatch(uint8_t* fx, int, const int32_t* r
             return;
         }
         static const int32_t kEnd[] = { 2, 3, 4, 1 };
-        F<int32_t>(w, 0x4a73) = kEnd[*(int32_t*)(0x61039c + rec[0] * 0x6e) - 4];
+        F<int32_t>(w, 0x4a73) = kEnd[*(int32_t*)rt3::Data(0x61039c + rec[0] * 0x6e) - 4];
         w = g_world;
         if (F<int32_t>(w, 0x4a73)) {
             F<int32_t>(w, 0x4d) = 0;

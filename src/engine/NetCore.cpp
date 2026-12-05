@@ -321,10 +321,10 @@ template <typename P, typename Fn> int32_t NetMsg_Forward(uint8_t* m, Fn handler
 namespace {
 // Win32 / Winsock imports, called through their IAT slots.
 // fn: imp::EnterCriticalSection / LeaveCriticalSection / Interlocked*.
-template <typename Fn> static void Lock456(Fn fn, uint32_t cs) { ((void(__stdcall*)(void*))fn)((void*)cs); }
+template <typename Fn> static void Lock456(Fn fn, uint32_t cs) { ((void(__stdcall*)(void*))fn)(rt3::Data(cs)); }
 }
 
-template <typename Fn> static inline void Enter(uint32_t cs, Fn fn) { ((CsFn)fn)((LPCRITICAL_SECTION)cs); }
+template <typename Fn> static inline void Enter(uint32_t cs, Fn fn) { ((CsFn)fn)((LPCRITICAL_SECTION)rt3::Data(cs)); }
 
 // The pool pop shared by the functions below.
 static void* Pool_Take(uint8_t* pool) {
@@ -370,12 +370,12 @@ RT3_NOINLINE int32_t __fastcall Engine_CreateWindow(uint8_t* e, int, int32_t x, 
     if (!fullscreen) {
         RECT r = { 0, 0, w - 1, h - 1 };
         ((BOOL(__stdcall*)(RECT*, DWORD, BOOL))imp::AdjustWindowRect)(&r, 0x4cb0000, FALSE);
-        F<HWND>(e, 0) = create(0, (const char*)rt3::Rdata(0x5dcee8), (const char*)0x624b68, 0x4cb0000, F<int32_t>(e, 0x4d),
+        F<HWND>(e, 0) = create(0, (const char*)rt3::Rdata(0x5dcee8), (const char*)rt3::Data(0x624b68), 0x4cb0000, F<int32_t>(e, 0x4d),
                                F<int32_t>(e, 0x51), r.right - r.left + 1, r.bottom - r.top + 1, nullptr, nullptr,
                                F<HINSTANCE>(e, 4), nullptr);
     } else {
         F<HWND>(e, 0) = nullptr;
-        HWND wnd = create(0, (const char*)rt3::Rdata(0x5dcee8), (const char*)0x624b68, 0x4000000, 0, 0, w, h, nullptr, nullptr,
+        HWND wnd = create(0, (const char*)rt3::Rdata(0x5dcee8), (const char*)rt3::Data(0x624b68), 0x4000000, 0, 0, w, h, nullptr, nullptr,
                           F<HINSTANCE>(e, 4), nullptr);
         F<HWND>(e, 0) = wnd;
         ((LONG(__stdcall*)(HWND, int, LONG))imp::SetWindowLongA)(wnd, -16, 0x4000000);
@@ -911,10 +911,10 @@ RT3_REPLACE(0x521580, Obj_FreeBuffer4);
 // 0x521590. Deletes the four network critical sections.
 void Net_DeleteLocks() {
     auto del = imp::DeleteCriticalSection;
-    del((void*)0x6d4090);
-    del((void*)0x6d406c);
-    del((void*)0x6d4048);
-    del((void*)0x6d40b4);
+    del((void*)rt3::Data(0x6d4090));
+    del((void*)rt3::Data(0x6d406c));
+    del((void*)rt3::Data(0x6d4048));
+    del((void*)rt3::Data(0x6d40b4));
 }
 RT3_REPLACE(0x521590, Net_DeleteLocks);
 
@@ -945,7 +945,7 @@ RT3_REPLACE(0x521670, Global6d4100);
 // 0x521680 / 0x5216a0. Locks / unlocks the network queue (critical section
 // 0x6d4090, depth 0x6d40a8); lock returns the queue 0x6d408c.
 RT3_NOINLINE int32_t Net_LockQueue() {
-    imp::EnterCriticalSection((void*)0x6d4090);
+    imp::EnterCriticalSection((void*)rt3::Data(0x6d4090));
     g_6d40a8++;
     return hook::As<int32_t>(g_6d408c);
 }
@@ -953,7 +953,7 @@ RT3_REPLACE(0x521680, Net_LockQueue);
 
 RT3_NOINLINE void Net_UnlockQueue() {
     g_6d40a8--;
-    imp::LeaveCriticalSection((void*)0x6d4090);
+    imp::LeaveCriticalSection((void*)rt3::Data(0x6d4090));
 }
 RT3_REPLACE(0x5216a0, Net_UnlockQueue);
 
@@ -963,7 +963,7 @@ RT3_REPLACE(0x5216c0, Global6d40e4);
 // 0x5216d0. Unlock variant that pops one (unused) argument.
 RT3_NOINLINE void __stdcall Net_UnlockQueueArg(int32_t) {
     g_6d40a8--;
-    imp::LeaveCriticalSection((void*)0x6d4090);
+    imp::LeaveCriticalSection((void*)rt3::Data(0x6d4090));
 }
 RT3_REPLACE(0x5216d0, Net_UnlockQueueArg);
 
@@ -986,8 +986,8 @@ RT3_REPLACE(0x5216f0, Net_LocalAddress);
 // 0x521750. Text for a network error code (table 0x624c60: {code, string id, ..}).
 RT3_NOINLINE const char* __fastcall Net_ErrorText(int32_t code) {
     for (int32_t i = 0; i < 0xd8 / 12; ++i)
-        if (((const int32_t*)0x624c60)[i * 3] == code) return GetString(((const int32_t*)0x624c64)[i * 3]);
-    return GetString(((const int32_t*)0x624c58)[(0xd8 / 12) * 3]);
+        if (((const int32_t*)rt3::Data(0x624c60))[i * 3] == code) return GetString(((const int32_t*)rt3::Data(0x624c64))[i * 3]);
+    return GetString(((const int32_t*)rt3::Data(0x624c58))[(0xd8 / 12) * 3]);
 }
 RT3_REPLACE(0x521750, Net_ErrorText);
 
@@ -1003,7 +1003,7 @@ RT3_REPLACE(0x5217b0, Nop5217b0);
 // 0x5217c0 / 0x5217e0. Lock / unlock the second network list (critical
 // section 0x6d4048, depth 0x6d4060); lock returns the list 0x6d4044.
 RT3_NOINLINE int32_t Net_LockList2() {
-    imp::EnterCriticalSection((void*)0x6d4048);
+    imp::EnterCriticalSection((void*)rt3::Data(0x6d4048));
     g_6d4060++;
     return hook::As<int32_t>(g_6d4044);
 }
@@ -1011,7 +1011,7 @@ RT3_REPLACE(0x5217c0, Net_LockList2);
 
 RT3_NOINLINE void Net_UnlockList2() {
     g_6d4060--;
-    imp::LeaveCriticalSection((void*)0x6d4048);
+    imp::LeaveCriticalSection((void*)rt3::Data(0x6d4048));
 }
 RT3_REPLACE(0x5217e0, Net_UnlockList2);
 
@@ -1077,15 +1077,15 @@ RT3_NOINLINE const char* Net_SocketErrorText() {
     default: id = 0xffd; break;
     }
     const char* s = GetString(id);
-    char* d = (char*)0x6d4120;
+    char* d = (char*)rt3::Data(0x6d4120);
     while ((*d++ = *s++) != 0) {}
-    return (const char*)0x6d4120;
+    return (const char*)rt3::Data(0x6d4120);
 }
 RT3_REPLACE(0x521990, Net_SocketErrorText);
 
 // 0x521aa0. Copies the session GUID 0x6257e8.
 RT3_NOINLINE uint32_t* __stdcall Net_GetGuid(uint32_t* out) {
-    for (int k = 0; k < 4; ++k) out[k] = ((const uint32_t*)0x6257e8)[k];
+    for (int k = 0; k < 4; ++k) out[k] = ((const uint32_t*)rt3::Data(0x6257e8))[k];
     return out;
 }
 RT3_REPLACE(0x521aa0, Net_GetGuid);
@@ -1238,7 +1238,7 @@ int32_t __fastcall Net_SendTo(uint8_t* net, int, const uint8_t* data, uint16_t s
     uint32_t dpnid = 0;
     bool send = true;
     if (to) {
-        imp::EnterCriticalSection((void*)0x6d4090);
+        imp::EnterCriticalSection((void*)rt3::Data(0x6d4090));
         ++g_6d40a8;
         uint32_t crc = Crc32String(to, 1);
         send = false;
@@ -1250,7 +1250,7 @@ int32_t __fastcall Net_SendTo(uint8_t* net, int, const uint8_t* data, uint16_t s
             }
         }
         --g_6d40a8;
-        imp::LeaveCriticalSection((void*)0x6d4090);
+        imp::LeaveCriticalSection((void*)rt3::Data(0x6d4090));
     }
     if (send) {
         if (serial)
@@ -1307,8 +1307,8 @@ RT3_NOINLINE uint8_t* __stdcall Textures_Lookup(uint8_t* t, int32_t keep) {
     for (uint8_t* n = *g_6d408c; n; n = F<uint8_t*>(n, 0))
         if (F<int32_t>(n, 4) == F<int32_t>(t, 0x18)) {
             if (keep == 1) return n;
-            memcpy((void*)0x6d4220, n, 0x9bd * 4);
-            result = (uint8_t*)0x6d4220;
+            memcpy((void*)rt3::Data(0x6d4220), n, 0x9bd * 4);
+            result = (uint8_t*)rt3::Data(0x6d4220);
             break;
         }
     --g_6d40a8;
@@ -1423,14 +1423,14 @@ RT3_REPLACE(0x522340, Net_OpenChannel);
 // 0x5223d0. Empties the outgoing message list 0x6d4044 (under 0x6d4048; the
 // nodes are not freed) and clears 0x6d40ec.
 void __fastcall Net_ResetOutgoing() {
-    imp::EnterCriticalSection((void*)0x6d4048);
+    imp::EnterCriticalSection((void*)rt3::Data(0x6d4048));
     ++g_6d4060;
     uint32_t* list = g_6d4044;
     list[0] = 0;
     list[1] = 0;
     list[2] = 0;
     --g_6d4060;
-    imp::LeaveCriticalSection((void*)0x6d4048);
+    imp::LeaveCriticalSection((void*)rt3::Data(0x6d4048));
     g_6d40ec = 0;
 }
 RT3_REPLACE(0x5223d0, Net_ResetOutgoing);
@@ -1440,7 +1440,7 @@ RT3_REPLACE(0x5223d0, Net_ResetOutgoing);
 // the pool 0x6d4040 and deleting the rest. The unused argument is real: the
 // original reuses its slot to tail-call LeaveCriticalSection (RET 4).
 RT3_NOINLINE void __stdcall Net_PurgeSentMessages(int32_t) {
-    imp::EnterCriticalSection((void*)0x6d4048);
+    imp::EnterCriticalSection((void*)rt3::Data(0x6d4048));
     ++g_6d4060;
     for (;;) {
         uint32_t* list = g_6d4044;
@@ -1472,7 +1472,7 @@ RT3_NOINLINE void __stdcall Net_PurgeSentMessages(int32_t) {
         }
     }
     --g_6d4060;
-    imp::LeaveCriticalSection((void*)0x6d4048);
+    imp::LeaveCriticalSection((void*)rt3::Data(0x6d4048));
 }
 RT3_REPLACE(0x522430, Net_PurgeSentMessages);
 
@@ -1485,8 +1485,8 @@ RT3_NOINLINE uint8_t* __fastcall Net_FindFlaggedPlayer() {
     uint8_t** q = (uint8_t**)(uintptr_t)Net_LockQueue();
     for (uint8_t* n = q[0]; n; n = F<uint8_t*>(n, 0)) {
         if (F<int32_t>(n, 0x50)) {
-            memcpy((void*)0x6d6918, n, 0x9bd * 4);
-            found = (uint8_t*)0x6d6918;
+            memcpy((void*)rt3::Data(0x6d6918), n, 0x9bd * 4);
+            found = (uint8_t*)rt3::Data(0x6d6918);
             break;
         }
     }
@@ -1497,7 +1497,7 @@ RT3_REPLACE(0x522510, Net_FindFlaggedPlayer);
 
 // 0x522580. Name of player `id` (in the buffer 0x6d9010, empty if none).
 RT3_NOINLINE char* __stdcall Net_PlayerNameById(int32_t id) {
-    char* out = (char*)0x6d9010;
+    char* out = (char*)rt3::Data(0x6d9010);
     out[0] = 0;
     uint8_t** q = (uint8_t**)(uintptr_t)Net_LockQueue();
     for (uint8_t* n = q[0]; n; n = F<uint8_t*>(n, 0)) {
@@ -1801,7 +1801,7 @@ RT3_REPLACE(0x522e30, Net_FreePlayerRecord);
 uint32_t* __stdcall Net_TakeChannelMessages(uint8_t id) {
     uint32_t* taken = nullptr;
     if (!hook::As<void*>(g_6d408c)) return nullptr;
-    imp::EnterCriticalSection((void*)0x6d406c);
+    imp::EnterCriticalSection((void*)rt3::Data(0x6d406c));
     ++g_6d4084;
     for (uint8_t* n = *g_6d40b0; n; n = F<uint8_t*>(n, 0)) {
         if (n[0x1c] != id) continue;
@@ -1813,7 +1813,7 @@ uint32_t* __stdcall Net_TakeChannelMessages(uint8_t id) {
         break;
     }
     --g_6d4084;
-    imp::LeaveCriticalSection((void*)0x6d406c);
+    imp::LeaveCriticalSection((void*)rt3::Data(0x6d406c));
     return taken;
 }
 RT3_REPLACE(0x522f70, Net_TakeChannelMessages);
@@ -1831,9 +1831,9 @@ void __fastcall Net_FinishReceived(uint8_t* net, int, uint32_t* list) {
     auto leave = imp::LeaveCriticalSection;
     for (uint8_t* m = (uint8_t*)(uintptr_t)list[0]; m; m = F<uint8_t*>(m, 0)) {
         if (F<int32_t>(m, 0x10) == 6) {
-            enter((void*)0x6d406c);
+            enter((void*)rt3::Data(0x6d406c));
             ++g_6d4084;
-            enter((void*)0x6d4090);
+            enter((void*)rt3::Data(0x6d4090));
             ++g_6d40a8;
             uint32_t* p = F<uint32_t*>(m, 8);
             if (--F<int32_t>(p, 0x4c) == 0) {
@@ -1843,16 +1843,16 @@ void __fastcall Net_FinishReceived(uint8_t* net, int, uint32_t* list) {
                 Pool_Return(g_6d4088, p);
             }
             --g_6d40a8;
-            leave((void*)0x6d4090);
+            leave((void*)rt3::Data(0x6d4090));
             --g_6d4084;
-            leave((void*)0x6d406c);
+            leave((void*)rt3::Data(0x6d406c));
         }
         if (uint32_t buffer = F<uint32_t>(m, 0x14)) {
             void* peer = F<void*>(F<uint8_t*>(net, 0x18e), 8);
             (*(int32_t(__stdcall**)(void*, uint32_t, uint32_t))(*(uint8_t**)peer + 0x6c))(peer, buffer, 0);
         }
     }
-    enter((void*)0x6d406c);
+    enter((void*)rt3::Data(0x6d406c));
     ++g_6d4084;
     uint32_t* node = (uint32_t*)(uintptr_t)list[0];
     if (node) {
@@ -1869,7 +1869,7 @@ void __fastcall Net_FinishReceived(uint8_t* net, int, uint32_t* list) {
         --list[2];
     }
     --g_6d4084;
-    leave((void*)0x6d406c);
+    leave((void*)rt3::Data(0x6d406c));
 }
 RT3_REPLACE(0x523010, Net_FinishReceived);
 
@@ -2018,17 +2018,17 @@ RT3_REPLACE(0x523380, Net_HandleMessage);
 RT3_NOINLINE int32_t __fastcall Net_InitShared(uint8_t* net) {
     if (hook::As<void*>(g_6d408c)) return 0;
     F<uint32_t>(net, 0x18e) = hook::As<uint32_t>(g_d973b4);
-    memset((void*)0x6d4088, 0, 9 * 4);
-    memset((void*)0x6d4064, 0, 9 * 4);
-    memset((void*)0x6d4040, 0, 9 * 4);
-    memset((void*)0x6d40ac, 0, 9 * 4);
+    memset((void*)rt3::Data(0x6d4088), 0, 9 * 4);
+    memset((void*)rt3::Data(0x6d4064), 0, 9 * 4);
+    memset((void*)rt3::Data(0x6d4040), 0, 9 * 4);
+    memset((void*)rt3::Data(0x6d40ac), 0, 9 * 4);
     g_6d40f0 = 0;
     g_6d40f4 = 0;
     auto init = imp::InitializeCriticalSection;
-    init((void*)0x6d4090);
-    init((void*)0x6d406c);
-    init((void*)0x6d4048);
-    init((void*)0x6d40b4);
+    init((void*)rt3::Data(0x6d4090));
+    init((void*)rt3::Data(0x6d406c));
+    init((void*)rt3::Data(0x6d4048));
+    init((void*)rt3::Data(0x6d40b4));
     auto newPool = [](uint32_t poolAt, uint32_t listAt, int32_t size, int32_t count) {
         uint32_t* p = (uint32_t*)crt::operator_new(0x1c);
         if (p) memset(p, 0, 0x1c);
@@ -2076,7 +2076,7 @@ RT3_NOINLINE int32_t __fastcall Net_Host(uint8_t* o, int, const char* game, cons
     Str_ToWide(l.wtitle, l.title, -1);
     strcpy((char*)o + 0x192, l.title);
     memset(l.desc, 0, sizeof l.desc);
-    for (int k = 0; k < 4; ++k) l.desc[6 + k] = ((const uint32_t*)0x6257e8)[k];
+    for (int k = 0; k < 4; ++k) l.desc[6 + k] = ((const uint32_t*)rt3::Data(0x6257e8))[k];
     l.desc[0] = 0x48;
     l.desc[0xc] = (uint32_t)(uintptr_t)l.wtitle;
     l.desc[0xa] = F<uint32_t>(o, 0x212);

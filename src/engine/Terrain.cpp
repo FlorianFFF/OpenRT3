@@ -2512,7 +2512,7 @@ RT3_NOINLINE void __fastcall Weather_LoadSounds(uint8_t* s) {
     for (int32_t i = 0; i < 0x1b; ++i) F<uint8_t*>(s, 0x40c + i * 4) = nullptr;
     F<int32_t>(s, 0x408) = 0;
     static const uint32_t names[] = { 0x5dd378, 0x5dd364, 0x5dd350, 0x5dd33c, 0x5dd328, 0x5dd314, 0x5dd300 };
-    for (uint32_t n : names) Sound_StartInSlot(s, 0, (const char*)n);
+    for (uint32_t n : names) Sound_StartInSlot(s, 0, (const char*)rt3::Rdata(n));
 }
 RT3_REPLACE(0x5373b0, Weather_LoadSounds);
 

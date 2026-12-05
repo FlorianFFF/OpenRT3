@@ -1095,7 +1095,7 @@ RT3_NOINLINE void __fastcall Train_Whistle(uint8_t* o, int, int32_t n) {
     if (n <= 0) return;
     if (IsMultiplayer() && Obj_Get21(hook::As<void*>(g_world)) != F<int32_t>(o, 0x51)) return;
     int32_t idx = Rand(0, 3) + 0x3a;
-    const uint32_t* e = (const uint32_t*)(0x5f0828 + idx * 8);
+    const uint32_t* e = (const uint32_t*)rt3::Data(0x5f0828 + idx * 8);
     int32_t delay = 0;
     for (; n; --n, delay += 0x7d) {
         int32_t level = 10 - F<int32_t>(g_app, 0x31d);
@@ -1960,7 +1960,7 @@ void __fastcall Train_DefaultName(uint8_t* t) {
         uint8_t* reg = (uint8_t*)Collection_Get(g_cities, 0, r);
         if (reg) name = (const char*)reg + 0x356;
     }
-    const char* suffix = GetString(((const int32_t*)0x621aa8)[Rand(0, 4)]);
+    const char* suffix = GetString(((const int32_t*)rt3::Data(0x621aa8))[Rand(0, 4)]);
     char buf[0x7c];
     FormatText(buf, (const char*)rt3::Rdata(0x5d0070), name, suffix, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr);
     StrCopyN((char*)t + 0x69, buf, 0x1e);
@@ -2598,7 +2598,7 @@ RT3_NOINLINE void __fastcall Vehicle_PassSignal(uint8_t* o) {
 }
 RT3_REPLACE(0x4aad20, Vehicle_PassSignal);
 
-void __fastcall Train_LeaveSite(uint8_t* t) {
+RT3_NOINLINE void __fastcall Train_LeaveSite(uint8_t* t) {
     uint8_t* s = StationSite(t);
     if (!s || F<int32_t>(s, 0x58c) <= 0) return;
     s = (uint8_t*)Collection_Get(g_stations, 0, F<uint32_t>(t, 0xa4));
@@ -2606,7 +2606,7 @@ void __fastcall Train_LeaveSite(uint8_t* t) {
 }
 RT3_REPLACE(0x4aadd0, Train_LeaveSite);
 
-void __fastcall Train_EnterSite(uint8_t* t) {
+RT3_NOINLINE void __fastcall Train_EnterSite(uint8_t* t) {
     if (uint8_t* s = StationSite(t)) F<int32_t>(s, 0x58c)++;
 }
 RT3_REPLACE(0x4aae40, Train_EnterSite);
@@ -3093,7 +3093,7 @@ RT3_NOINLINE float __fastcall Train_RunningCost(uint8_t* t) {
     int32_t step = F<int32_t>(et, 0x18) + b;
     if (step < 0) step = 0;
     if (step > 10) step = 10;
-    v = (float)(v * (double)((const float*)0x5f3430)[step]);
+    v = (float)(v * (double)((const float*)rt3::Data(0x5f3430))[step]);
     if (t[0x197]) v = (float)(v * D(0x5c8628));
     return (float)(v * D(0x5c8640));
 }
@@ -4095,7 +4095,7 @@ RT3_NOINLINE void __fastcall Train_RandomMishap(uint8_t* t) {
     int32_t base = year >= 0x7b2 ? 0x8c : (year < 0x780 ? 0xc8 : 0xaa);
     int32_t n = Collection_Count(g_trains);
     uint32_t k = n > 0x2bc ? 0x5c8988 : n > 0x1f4 ? 0x5c9c50 : n > 0xfa ? 0x5c88c8 : n > 0x50 ? 0x5c8628 : n > 0x28 ? 0x5c8680 : n > 0x14 ? 0x5c85a0 : 0;
-    if (k) base = (int32_t)((double)base * *(const double*)k);
+    if (k) base = (int32_t)((double)base * *(const double*)rt3::Rdata(k));
     int32_t chance = (int32_t)((double)base * *(const double*)rt3::Rdata(0x5c8680));
     if ((int32_t)F<uint16_t>(g_world, 0xd) <= F<int32_t>(t, 0xd4) + 3) chance = -1;
     if (F<int32_t>(g_world, 0x4aff) || IsMultiplayer()) {
@@ -4425,7 +4425,7 @@ RT3_NOINLINE void __fastcall Train_Run(uint8_t* t, int, float slice) {
                 for (uint8_t* car = head;;) {
                     if (F<int32_t>(car, 0x356) != -1) {
                         uint8_t* p = (uint8_t*)Collection_Get(g_tracks, 0, F<uint32_t>(car, 0x356));
-                        if (F<int32_t>(p, 0x226) == 1) sum = (float)((double)sum + ((const float*)0x5f3a50)[(int8_t)p[0x219]]);
+                        if (F<int32_t>(p, 0x226) == 1) sum = (float)((double)sum + ((const float*)rt3::Data(0x5f3a50))[(int8_t)p[0x219]]);
                         else sum = (float)((double)sum + D(0x5c8770));
                         ++n;
                     }
@@ -4473,7 +4473,7 @@ RT3_NOINLINE void __fastcall Train_Run(uint8_t* t, int, float slice) {
             if (Game_EffectiveVersion() >= 0x67 && !Company_OwnerFlag1e1(Collection_Get(g_companies, 0, company)))
                 m = (float)((double)m * D(0x5c8660));
             const double md = (double)m > D(0x5c85b8) ? (double)m : 0.01;
-            float acc = (float)((double)((const float*)0x5f345c)[F<int32_t>(engine, 0x1c)] / md);
+            float acc = (float)((double)((const float*)rt3::Data(0x5f345c))[F<int32_t>(engine, 0x1c)] / md);
             if (tilt < Fl(0x5c8598)) {
                 const float g = (float)((double)tilt * Fl(0x5c9aa8) + D(0x5c8770));
                 const float gf = (float)((double)g > D(0x5c86b8) ? (double)g : 0.1);

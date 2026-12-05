@@ -701,7 +701,7 @@ RT3_NOINLINE void Language_Select() {
     }
     char lng[0x190];
     FormatText(lng, (const char*)rt3::Rdata(0x5d2188), f.lang, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr);
-    if (FileExists(lng)) String_Assign((char**)0x6d3c90, f.lang);
+    if (FileExists(lng)) String_Assign((char**)rt3::Data(0x6d3c90), f.lang);
 }
 RT3_REPLACE(0x518fa0, Language_Select);
 

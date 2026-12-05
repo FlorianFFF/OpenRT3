@@ -72,8 +72,8 @@ int32_t Option2bbActive();
 int32_t __fastcall Map_ClampRect(void* m, int, int32_t* x0, int32_t* y0, int32_t* x1, int32_t* y1);
 int32_t __fastcall Map_Contains(void* m, int, float x, float y);
 void __fastcall Map_MarkTileDirty(uint8_t* m, int, int32_t x, int32_t y);
-static const int32_t* const kDirX = (const int32_t*)0x624b28;
-static const int32_t* const kDirY = (const int32_t*)0x624b48;
+#define kDirX ((const int32_t*)rt3::Data(0x624b28))  // (evaluated at use: the data may move at startup)
+#define kDirY ((const int32_t*)rt3::Data(0x624b48))
 void __fastcall Map_MarkNearKind245(uint8_t* m, int, int32_t x0, int32_t y0, int32_t x1, int32_t y1);
 void __fastcall Map_UpdateBlockMask(uint8_t* m, int, int32_t x, int32_t y);
 Collection* __fastcall Tracks_Construct(Collection* c, int, int32_t columns, int32_t);
@@ -479,9 +479,9 @@ static inline uint32_t VertexCount(uint8_t* r) {
 static inline uint8_t* Map() { return g_map; }
 
 // Eight neighbour directions (dx 0x624b28, dy 0x624b48).
-static inline int32_t DirX(int32_t d) { return ((const int32_t*)0x624b28)[d]; }
+static inline int32_t DirX(int32_t d) { return ((const int32_t*)rt3::Data(0x624b28))[d]; }
 
-static inline int32_t DirY(int32_t d) { return ((const int32_t*)0x624b48)[d]; }
+static inline int32_t DirY(int32_t d) { return ((const int32_t*)rt3::Data(0x624b48))[d]; }
 
 // Terrain vertex record (+0x165d, 3 bytes, stride +0x15dd).
 static inline uint8_t* Rec(uint8_t* r, int32_t x, int32_t y) {
@@ -829,7 +829,7 @@ static void Overview_ShowPlain(uint8_t* m) {
         Buildings_UpdateFor(-1);
         Overview_SetOverlay(m, 0);
     }
-    const uint32_t* modes = (const uint32_t*)0x5ee5e8;
+    const uint32_t* modes = (const uint32_t*)rt3::Data(0x5ee5e8);
     if (modes[F<int32_t>(m, 0x2175) * 3]) --Overview_Count(0x11426e);
     if (modes[0x15 * 3]) ++Overview_Count(0x11426e);
     F<int32_t>(m, 0x2175) = 0x15;
@@ -1346,8 +1346,8 @@ RT3_NOINLINE int32_t __fastcall Map_NearFeature(uint8_t* m, int, int32_t x, int3
     int32_t stride = F<int32_t>(m, 0x15dd);
     const uint8_t* cells = F<uint8_t*>(m, 0x165d);
     if (cells[(stride * y + x) * 3] & 7) return 1;
-    const int32_t* dx = (const int32_t*)0x624b28;
-    const int32_t* dy = (const int32_t*)0x624b48;
+    const int32_t* dx = (const int32_t*)rt3::Data(0x624b28);
+    const int32_t* dy = (const int32_t*)rt3::Data(0x624b48);
     for (int d = 0; d < 8; ++d) {
         int32_t ny = dy[d] + y, nx = dx[d] + x;
         if (edge) {
@@ -1976,9 +1976,9 @@ RT3_REPLACE(0x44bdb0, Map_CountShoreNeighbours);
 // cell's direction toward its first diagonal-adjacent pair of orthogonal water
 // neighbours.
 void __fastcall Water_FloodFill(uint8_t* m, int, int32_t x, int32_t y, int32_t dir, int32_t flag) {
-    const int32_t* dx = (const int32_t*)0x624b28;
-    const int32_t* dy = (const int32_t*)0x624b48;
-    const uint8_t* codes = (const uint8_t*)0x5ee5cc;
+    const int32_t* dx = (const int32_t*)rt3::Data(0x624b28);
+    const int32_t* dy = (const int32_t*)rt3::Data(0x624b48);
+    const uint8_t* codes = (const uint8_t*)rt3::Data(0x5ee5cc);
     if (F<int32_t>(m, 0x21ad) >= x) F<int32_t>(m, 0x21ad) = x;
     if (F<int32_t>(m, 0x21b1) >= y) F<int32_t>(m, 0x21b1) = y;
     if (F<int32_t>(m, 0x21b5) <= x) F<int32_t>(m, 0x21b5) = x;
@@ -2041,8 +2041,8 @@ RT3_REPLACE(0x44be20, Water_FloodFill);
 // qualifying neighbour in turn (the first one fixing the main direction), then the
 // cell itself, entered from opposite the last neighbour.
 void __fastcall Water_FloodFrom(uint8_t* m, int, int32_t x, int32_t y) {
-    const int32_t* dx = (const int32_t*)0x624b28;
-    const int32_t* dy = (const int32_t*)0x624b48;
+    const int32_t* dx = (const int32_t*)rt3::Data(0x624b28);
+    const int32_t* dy = (const int32_t*)rt3::Data(0x624b48);
     if (!Terrain_KindIs2Or4Or5(m, 0, x, y)) return;
     F<int32_t>(m, 0x21bd) = F<int32_t>(g_input, 0xa8c) & 4;
     int32_t cells = F<int32_t>(m, 0x2159) * F<int32_t>(m, 0x2155);
@@ -2054,7 +2054,7 @@ void __fastcall Water_FloodFrom(uint8_t* m, int, int32_t x, int32_t y) {
     g_62c128 = visited;
     memset(visited, 0, cells);
     g_62c128[F<int32_t>(m, 0x2155) * y + x] = 1;
-    int32_t dir = ((const uint8_t*)0x5ee5d4)[((Terrain_Rec(m, 0, x, y)[0] >> 3) - 4) & 7];
+    int32_t dir = ((const uint8_t*)rt3::Data(0x5ee5d4))[((Terrain_Rec(m, 0, x, y)[0] >> 3) - 4) & 7];
     int32_t last = dir, flag = 0, first = 1;
     for (int32_t i = 0; i < 8; ++i) {
         int32_t nx = dx[i] + x, ny = dy[i] + y;
@@ -2742,7 +2742,7 @@ RT3_NOINLINE int32_t __fastcall Map_TidyWater(uint8_t* m, int, int32_t x0, int32
                 uint8_t wet[8] = {};
                 int32_t n = 0, orth = 0, diag = 0;
                 for (int k = 0; k < 8; ++k) {
-                    int32_t nx = ((const int32_t*)0x624b28)[k] + x, ny = ((const int32_t*)0x624b48)[k] + y;
+                    int32_t nx = ((const int32_t*)rt3::Data(0x624b28))[k] + x, ny = ((const int32_t*)rt3::Data(0x624b48))[k] + y;
                     if (nx < 0 || nx >= F<int32_t>(m, 0x2155) || ny < 0 || ny >= F<int32_t>(m, 0x2159)) continue;
                     wet[k] = (uint8_t)Terrain_KindIs2Or4Or5(m, 0, nx, ny);
                     if (!wet[k]) continue;
@@ -3010,8 +3010,8 @@ RT3_NOINLINE void __fastcall Map_RebuildCoast(uint8_t* m, int, int32_t x0, int32
     if (y0 < 1) y0 = 1;
     if (F<int32_t>(m, 0x2155) - 2 < x1) x1 = F<int32_t>(m, 0x2155) - 2;
     if (F<int32_t>(m, 0x2159) - 2 < y1) y1 = F<int32_t>(m, 0x2159) - 2;
-    const int32_t* dx = (const int32_t*)0x624b28;
-    const int32_t* dy = (const int32_t*)0x624b48;
+    const int32_t* dx = (const int32_t*)rt3::Data(0x624b28);
+    const int32_t* dy = (const int32_t*)rt3::Data(0x624b48);
     for (int32_t y = y0; y <= y1; ++y)
         for (int32_t x = x0; x <= x1; ++x) {
             int32_t stride = F<int32_t>(m, 0x15dd);
@@ -3088,8 +3088,8 @@ RT3_REPLACE(0x44faf0, Map_ImportHeightmap);
 // a shore penalty; the total is scaled by the blocks' +0xe6 & 2/1 flags and stored
 // as u16 (max 65000) in the record's +0xf3 table.
 RT3_NOINLINE void __fastcall Routes_BuildCosts(uint8_t* t) {
-    const int32_t* dxs = (const int32_t*)0x624b28;
-    const int32_t* dys = (const int32_t*)0x624b48;
+    const int32_t* dxs = (const int32_t*)rt3::Data(0x624b28);
+    const int32_t* dys = (const int32_t*)rt3::Data(0x624b48);
     for (int32_t by = 0, cy = 2; by < F<int32_t>(t, 0x2149); ++by, cy += 4) {
         for (int32_t bx = 0, cx = 2; bx < F<int32_t>(t, 0x2145); ++bx, cx += 4) {
             uint8_t* rec = F<uint8_t*>(t, 0x2129) + (F<int32_t>(t, 0x2145) * by + bx) * 0x1d7;
@@ -3897,7 +3897,7 @@ RT3_NOINLINE void __fastcall Overview_SetMode(uint8_t* t, int, int32_t mode, int
             Overview_SetOverlay(t, 0);
         }
     }
-    const uint32_t* modes = (const uint32_t*)0x5ee5e8;
+    const uint32_t* modes = (const uint32_t*)rt3::Data(0x5ee5e8);
     if (modes[F<int32_t>(t, 0x2175) * 3]) --Overview_Count(0x11426e);
     if (modes[mode * 3]) ++Overview_Count(0x11426e);
     F<int32_t>(t, 0x217d) = opt;
@@ -3955,7 +3955,7 @@ RT3_NOINLINE void __fastcall Overview_Close(uint8_t* t) {
         Buildings_UpdateFor(-1);
         Overview_SetOverlay(t, 0);
     }
-    if (((const uint32_t*)0x5ee5e8)[F<int32_t>(t, 0x2175) * 3]) --Overview_Count(0x11426e);
+    if (((const uint32_t*)rt3::Data(0x5ee5e8))[F<int32_t>(t, 0x2175) * 3]) --Overview_Count(0x11426e);
     if (F<int32_t>(t, 0x2171) == 1) Overview_SetOverlay(t, 0);
     F<int32_t>(t, 0x2171) = 0;
     Render_DisableFog(t);
@@ -4003,7 +4003,7 @@ RT3_REPLACE(0x453840, Map_SetCellLow);
 
 // 0x453890. Frees the four buffers 0x6acd20..0x6acd2c.
 RT3_NOINLINE void FreeBuffers6acd20() {
-    for (void** p = (void**)0x6acd20; p < (void**)0x6acd30; ++p) {
+    for (void** p = (void**)rt3::Data(0x6acd20); p < (void**)rt3::Data(0x6acd30); ++p) {
         if (*p) crt::free(*p);
         *p = nullptr;
     }
@@ -4018,14 +4018,14 @@ RT3_REPLACE(0x453890, FreeBuffers6acd20);
 int32_t __fastcall Map_TreeSpot(uint8_t* m, int, int32_t x, int32_t y, int32_t blk, uint8_t spot, uint32_t* outX, uint32_t* outY, uint32_t* outV, uint8_t* outFlags) {
     const int32_t cell = (y * 8 | x) & 0x3f;
     if (const int32_t season = F<int32_t>(m, 0x21fd))
-        if (*(const uint8_t*)((((season * 0xc4 + spot - 0xc4) * 6) + blk) * 64 + cell + 0x62c258)) return 0;
-    if (F<int32_t>(g_engine, 0x11425a) && *(const uint8_t*)(((spot * 6) + blk) * 64 + cell + 0x675a58)) return 0;
-    const uint8_t* table = ((const uint8_t* const*)0x6acd20)[*(const uint8_t*)(0x688058 + spot)];
+        if (*(const uint8_t*)rt3::Data((((season * 0xc4 + spot - 0xc4) * 6) + blk) * 64 + cell + 0x62c258)) return 0;
+    if (F<int32_t>(g_engine, 0x11425a) && *(const uint8_t*)rt3::Data(((spot * 6) + blk) * 64 + cell + 0x675a58)) return 0;
+    const uint8_t* table = ((const uint8_t* const*)rt3::Data(0x6acd20))[*(const uint8_t*)rt3::Data(0x688058 + spot)];
     const uint8_t* rec = table + ((blk << 4 | y) << 4 | x) * 9;
     *outX = F<uint32_t>((uint8_t*)rec, 0);
     *outY = F<uint32_t>((uint8_t*)rec, 4);
     if (outV) {
-        const uint32_t k = *(const uint16_t*)(0x688120 + (((spot * 6) + blk) * 64 + cell) * 2);
+        const uint32_t k = *(const uint16_t*)rt3::Data(0x688120 + (((spot * 6) + blk) * 64 + cell) * 2);
         *outV = F<uint32_t>(m, k * 9 + 0x1695);
         *outFlags = rec[8];
     }
@@ -4058,15 +4058,15 @@ RT3_NOINLINE void Vegetation_BuildTables() {
     int32_t saved = GetSeed();
     SetSeed(0x7b);
     Loading_Pump(g_app, 0, 1, 0);
-    for (uint8_t* row = (uint8_t*)0x5ef3e0; row < (uint8_t*)0x5f0720; row += 0xb0) {
+    for (uint8_t* row = (uint8_t*)rt3::Data(0x5ef3e0); row < (uint8_t*)rt3::Data(0x5f0720); row += 0xb0) {
         F<int32_t>(row, 0) = 0;
         for (int j = 0; j < 20; ++j) F<float>(row, 0) = (float)((double)F<float>(row, 0x14 + 8 * j) + F<float>(row, 0));
     }
-    uint8_t* flags = (uint8_t*)0x62c258;
+    uint8_t* flags = (uint8_t*)rt3::Data(0x62c258);
     for (int32_t r = 0; r < 28; ++r) {
-        uint8_t* row = (uint8_t*)0x5ef3e0 + r * 0xb0;
-        uint8_t* kept = (uint8_t*)0x675a58 + r * 0xa80;
-        uint16_t* models = (uint16_t*)0x688120 + r * 0xa80;
+        uint8_t* row = (uint8_t*)rt3::Data(0x5ef3e0) + r * 0xb0;
+        uint8_t* kept = (uint8_t*)rt3::Data(0x675a58) + r * 0xa80;
+        uint16_t* models = (uint16_t*)rt3::Data(0x688120) + r * 0xa80;
         for (int32_t y = 0; y < 6; ++y) {
             int32_t keyA = r * 7 + y, keyB = r * 7 + y * 0x1b;
             for (int32_t x = 0; x < 0x40; ++x, keyA += 0x100, keyB += 0x29, ++kept, ++models) {
@@ -4084,23 +4084,23 @@ RT3_NOINLINE void Vegetation_BuildTables() {
                     }
                 }
                 if (!hit || sp >= 20) sp = 0;
-                const char* name = *(const char**)(0x5ef3f0 + (r * 0x16 + sp) * 8);
+                const char* name = *(const char**)rt3::Data(0x5ef3f0 + (r * 0x16 + sp) * 8);
                 int32_t idx = 0;
                 {
                     int32_t i = 0;
-                    uint8_t* p = (uint8_t*)0x5ee8e0;
-                    for (; p < (uint8_t*)0x5ef24f; p += 0x45, ++i)
+                    uint8_t* p = (uint8_t*)rt3::Data(0x5ee8e0);
+                    for (; p < (uint8_t*)rt3::Data(0x5ef24f); p += 0x45, ++i)
                         if (!crt::stricmp(name, *(const char**)p)) break;
-                    idx = p < (uint8_t*)0x5ef24f ? i : 0;
+                    idx = p < (uint8_t*)rt3::Data(0x5ef24f) ? i : 0;
                 }
-                uint8_t* rec = (uint8_t*)0x5ee8e0 + idx * 0x45;
+                uint8_t* rec = (uint8_t*)rt3::Data(0x5ee8e0) + idx * 0x45;
                 uint8_t* k8 = kept;
                 uint16_t* m16 = models;
                 for (int32_t band = 0; band < 7; ++band, k8 += 0x180, m16 += 0x180) {
                     float v = (float)((double)HashRand(keyA, 0, 0x2710) / D(0x5c8d18));
                     int32_t var = 0;
                     for (; var < 7; ++var) {
-                        const float* w = F<int32_t>(rec, 8) ? (const float*)0x5ef318 : (const float*)0x5ef250;
+                        const float* w = F<int32_t>(rec, 8) ? (const float*)rt3::Data(0x5ef318) : (const float*)rt3::Data(0x5ef250);
                         v = (float)((double)v - w[band * 7 + var]);
                         if (v < 0.0f && rec[0x14 + var]) break;
                     }
@@ -4111,7 +4111,7 @@ RT3_NOINLINE void Vegetation_BuildTables() {
                     if (n > 1) k = SimRand(0, n - 1);
                     *m16 = F<uint16_t>(rec, 0x1b + (k + var * 3) * 2);
                     for (int32_t d = 1; d < 5; ++d) {
-                        float f = (float)((double)F<float>(rec, 4) * ((const float*)0x5ee8c0)[var]);
+                        float f = (float)((double)F<float>(rec, 4) * ((const float*)rt3::Data(0x5ee8c0))[var]);
                         if (d == 4) f = (float)(f * D(0x5c8878));
                         float roll = (float)HashRand(keyB, 0, 100);
                         uint8_t on = (double)(float)d * f * Fl_207(0x5c873c) > roll ? 1 : 0;

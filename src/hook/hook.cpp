@@ -5,6 +5,9 @@
 #include <string.h>
 #include <stdlib.h>
 
+// The game's data in memory of our own (hook.h rt3::Data); null: still in the exe.
+extern "C" unsigned char* g_rt3Data = nullptr;
+
 namespace hook {
 
 static Entry* g_head;
@@ -151,6 +154,63 @@ static bool SafeToRedirect(Entry* off, const char* iniPath) {
     if (p[0] == 0xE9) return true;
     for (int i = 0; i < 5; ++i)
         if (p[i] == 0xC3 || p[i] == 0xC2 || p[i] == 0xEB || p[i] == 0xE9 || p[i] == 0xFF || p[i] == 0xCC) return false;
+    return true;
+}
+
+// Moves the game's data into memory of our own (hook.h rt3::Data): a copy of the exe's data
+// section, made before the exe runs any code of its own (the launcher loads us into the
+// suspended process), so it is the original data. Every page that lies wholly in the game's
+// blocks is then made inaccessible in the exe: an access by an exe address that was not
+// moved faults at once, with its address in the log. Only for runs in which every function
+// is our own (original code works on the exe's addresses).
+static const uint32_t kEdgePages[] = { 0x5ed000u, 0x625000u, 0x62b000u, 0xdb7000u };
+static __declspec(thread) uint32_t t_openPage;  // edge page opened for one library instruction
+static bool IsEdgePage(uint32_t a) {
+    for (uint32_t page : kEdgePages)
+        if (a - page < 0x1000) return true;
+    return false;
+}
+static LONG CALLBACK EdgePageHandler(EXCEPTION_POINTERS* x) {
+    const DWORD code = x->ExceptionRecord->ExceptionCode;
+    if (code == EXCEPTION_SINGLE_STEP && t_openPage) {
+        DWORD old;
+        VirtualProtect((void*)(uintptr_t)t_openPage, 0x1000, PAGE_NOACCESS, &old);
+        t_openPage = 0;
+        return EXCEPTION_CONTINUE_EXECUTION;
+    }
+    if (code != EXCEPTION_ACCESS_VIOLATION || x->ExceptionRecord->NumberParameters < 2) return EXCEPTION_CONTINUE_SEARCH;
+    const uint32_t a = (uint32_t)x->ExceptionRecord->ExceptionInformation[1];
+    if (!IsEdgePage(a) || rt3::InGameData(a)) return EXCEPTION_CONTINUE_SEARCH;  // (a miss: logged as a crash)
+    DWORD old;
+    t_openPage = a & ~0xfffu;
+    VirtualProtect((void*)(uintptr_t)t_openPage, 0x1000, PAGE_READWRITE, &old);
+    x->ContextRecord->EFlags |= 0x100;  // trap after this one instruction
+    return EXCEPTION_CONTINUE_EXECUTION;
+}
+
+bool OwnData(bool edgePages) {
+    const uint32_t size = rt3::kDataEnd - rt3::kDataStart;
+    uint8_t* copy = (uint8_t*)VirtualAlloc(nullptr, size, MEM_COMMIT | MEM_RESERVE, PAGE_READWRITE);
+    if (!copy) return false;
+    memcpy(copy, (const void*)(uintptr_t)rt3::kDataStart, size);
+    g_rt3Data = copy;
+    static const uint32_t kBlocks[2][2] = { { 0x5ed080u, 0x625c88u }, { 0x62b240u, 0xdb7df0u } };
+    for (const auto& b : kBlocks) {
+        const uint32_t lo = (b[0] + 0xfff) & ~0xfffu, hi = b[1] & ~0xfffu;
+        DWORD old;
+        if (hi > lo) VirtualProtect((void*)(uintptr_t)lo, hi - lo, PAGE_NOACCESS, &old);
+    }
+    // The pages the game's blocks share with library data: inaccessible too. An access there
+    // by a library (its own data) runs that one instruction with the page open (single step);
+    // one to the game's data faults as a miss, like the other pages.
+    // (a diagnosis, RT3RE_OWNDATA=2: slow, one exception per library access there)
+    if (edgePages) {
+        for (uint32_t page : kEdgePages) {
+            DWORD old;
+            VirtualProtect((void*)(uintptr_t)page, 0x1000, PAGE_NOACCESS, &old);
+        }
+        AddVectoredExceptionHandler(1, EdgePageHandler);
+    }
     return true;
 }
 

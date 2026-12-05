@@ -586,11 +586,11 @@ void __fastcall Rain_Update(uint8_t* s, int, uint8_t* w) {
         return;
     }
     float level = (float)(((double)F<int32_t>(s, 0x19) - Fl(0x5ddb68)) * Fl(0x5ddb28));
-    float* drops = (float*)0xd8d828;
+    float* drops = (float*)rt3::Data(0xd8d828);
     if (!g_d8d820) {
         g_d8d820 = 1;
         uint32_t seed = g_lcg;
-        for (float* d = drops; d < (float*)0xd93828; d += 3) {
+        for (float* d = drops; d < (float*)rt3::Data(0xd93828); d += 3) {
             seed = seed * 0x19660d + 0x3c6ef35f;
             d[0] = (float)((int32_t)(seed & 0xff) - 0x7f);
             seed = seed * 0x19660d + 0x3c6ef35f;

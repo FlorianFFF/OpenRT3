@@ -588,7 +588,7 @@ int32_t __fastcall CreditsScreen_HandleEvent(uint8_t* d, int, uint32_t* msg) {
         F<uint32_t>(d, 0x3ed70) |= 1u << (r & 31);
         char frame[0x204];
         char* file = frame + 4;
-        FormatText(file, (const char*)rt3::Rdata(0x5d05a8), *(const char* const*)(0x621f30 + r * 4), 0, 0, 0, 0, 0, 0, 0);
+        FormatText(file, (const char*)rt3::Rdata(0x5d05a8), *(const char* const*)rt3::Data(0x621f30 + r * 4), 0, 0, 0, 0, 0, 0, 0);
         const float vol = (float)((double)F<float>(g_engine, 0x114702) * D(0x5c8640));
         Music_SetVolume(g_6cfea0, 0, vol);
         void* digital = (void*)(uintptr_t)Sound_Get2c(g_sound);
@@ -1381,7 +1381,7 @@ uint8_t* __fastcall PortraitDialog_Construct(uint8_t* d) {
     for (int32_t i = 0; i < 0x29; ++i) {
         char name[0x40];
         crt::sprintf(name, (const char*)rt3::Rdata(0x5d0ab0), i);
-        ((uint8_t**)0x6cfed0)[i] = Pack_AcquireNamed(g_pack, 0, name);
+        ((uint8_t**)rt3::Data(0x6cfed0))[i] = Pack_AcquireNamed(g_pack, 0, name);
     }
     F<int32_t>(d, 0x84) = -1;
     return d;
@@ -1400,7 +1400,7 @@ void __fastcall SetupWindow_Destroy(uint8_t* w) {
         if (v) Pack_Release(g_pack, 0, v);
     }
     hook::As<void*>(g_6cff90) = nullptr;
-    for (uint32_t* p = (uint32_t*)0x6cfed0; (uint32_t)(uintptr_t)p < 0x6cff74; ++p) Pack_Release(g_pack, 0, (void*)(uintptr_t)*p);
+    for (uint32_t* p = (uint32_t*)rt3::Data(0x6cfed0); (uint32_t)(uintptr_t)p < (uint32_t)rt3::Data(0x6cff74); ++p) Pack_Release(g_pack, 0, (void*)(uintptr_t)*p);
     Types_RefreshAvailable((Collection*)(hook::As<void*>(g_62b268)));
     Widget_SetVtbl(w);
 }
@@ -1416,7 +1416,7 @@ RT3_CLEAR_CHILDREN(0x4c9d80, Dialog_ClearChildrenA028, 0xa028, 0xa40f)
 // connection state (0xbb7 / 0xbb8 with +2 and +3, else 0xbb9).
 void __fastcall PlayerList_DrawRowCb(void*, int32_t slot, float x, float y, float w, float h, int32_t) {
     const uint8_t* row = g_world + 0x69d8 + slot * 9;
-    const char* kind = GetString(*(const int32_t*)(0x5f2d47 + (int8_t)row[0] * 0x27));
+    const char* kind = GetString(*(const int32_t*)rt3::Data(0x5f2d47 + (int8_t)row[0] * 0x27));
     char frame[0x148];
     char* text = frame + 8;
     char* num = frame + 0x108;
@@ -1437,8 +1437,8 @@ RT3_REPLACE(0x4c9da0, PlayerList_DrawRowCb);
 // 0x5f2d29) at (x, y).
 void __fastcall CityEditor_DrawKindGlyph(void*, int, float x, float y, int32_t, int32_t, int32_t) {
     uint8_t* w = Widget_FindChild(g_cityDialog, 0, 0x5a7e);
-    const uint8_t k = *(const uint8_t*)(0x5f2d29 + F<int32_t>(w, 0x4f) * 0x27);
-    uint8_t* g = (uint8_t*)(uintptr_t)Table_Entry(((uint8_t**)0x6cfed0)[k], 0, 0);
+    const uint8_t k = *(const uint8_t*)rt3::Data(0x5f2d29 + F<int32_t>(w, 0x4f) * 0x27);
+    uint8_t* g = (uint8_t*)(uintptr_t)Table_Entry(((uint8_t**)rt3::Data(0x6cfed0))[k], 0, 0);
     Glyph_Queue(g, 0, x, y, 0x3f800000, 1.0f, 1.0f, 0xffffffff, 0, 1, 0, 0.0f, 0.0f, 1.0f, 1.0f);
 }
 RT3_REPLACE(0x4c9fa0, CityEditor_DrawKindGlyph);

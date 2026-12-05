@@ -628,9 +628,9 @@ void __fastcall DevMenu_Command(HMENU* m, int, uint32_t cmd) {
         Options_SetDefaults(app(), 0, kind);
         Options_AutoDetail(app());
     } else if (cmd == 0x7541) {
-        if (strlen((const char*)0x62bee0)) ScenarioText_Export((const char*)0x62bee0, 1);
+        if (strlen((const char*)rt3::Data(0x62bee0))) ScenarioText_Export((const char*)rt3::Data(0x62bee0), 1);
     } else if (cmd == 0x7540) {
-        if (strlen((const char*)0x62bee0)) ScenarioText_Import((const char*)0x62bee0, 1);
+        if (strlen((const char*)rt3::Data(0x62bee0))) ScenarioText_Import((const char*)rt3::Data(0x62bee0), 1);
     } else if (cmd == 0x7542 || cmd == 0x7543) {
         Maps_BatchScenarioText(cmd == 0x7542);
     } else if (cmd == 0x7533) {
@@ -1030,7 +1030,7 @@ RT3_REPLACE(0x464410, DevMenu_Command);
 int32_t __fastcall Load_Age(uint8_t* l) {
     uint8_t* w = g_world;
     if (F<uint16_t>(l, 8)) {
-        int32_t limit = ((const int32_t*)0x5f2adc)[l[0x10]];
+        int32_t limit = ((const int32_t*)rt3::Data(0x5f2adc))[l[0x10]];
         if ((int8_t)l[0x11] < limit && w[0x10] == 2) l[0x11]++;
         return 0;
     }
@@ -1115,7 +1115,7 @@ int32_t __fastcall Station_LoadShare(uint8_t* o, int, uint8_t* from, uint8_t* to
     if (!o[0x10] && city) {
         uint8_t* p = (uint8_t*)Obj_CityRef(city);
         if (p) {
-            const float* tab = (const float*)(Game_EffectiveVersion() >= 0x67 ? 0x5f349c : 0x5f348c);
+            const float* tab = (const float*)rt3::Data(Game_EffectiveVersion() >= 0x67 ? 0x5f349c : 0x5f348c);
             *out = tab[F<int32_t>(p, 0x14)] * *out;
         }
         if (city[0x1a1]) *out = (float)(*out * D(0x5c8698));
@@ -1136,7 +1136,7 @@ RT3_NOINLINE void __fastcall Route_ChargeRandomBuilding(uint8_t* o, int, uint8_t
     if (o[0x10]) return;
     if (!Pairs_Total(r)) return;
     float v = (float)((double)SimRand(1, 0x63) / D(0x5c85d8));
-    const float* w = (const float*)0x5f2ae8 + kind;
+    const float* w = (const float*)rt3::Data(0x5f2ae8) + kind;
     int32_t list = 0;
     for (;; ++list, w += 3) {
         if (list >= 5) return;
@@ -1268,7 +1268,7 @@ void __fastcall Lot_Create(uint32_t src, uint32_t dst, int32_t kind) {
     memset(lot, 0, sizeof lot);
     F<uint16_t>(lot, 0xa) = 0;
     F<uint32_t>(lot, 4) = 0;
-    lot[0x11] = ((const uint8_t*)0x5f2adc)[kind * 4];
+    lot[0x11] = ((const uint8_t*)rt3::Data(0x5f2adc))[kind * 4];
     uint8_t flags = lot[0x12] & 0xfc;
     F<uint16_t>(lot, 0xc) = (uint16_t)src;
     F<uint16_t>(lot, 0xe) = (uint16_t)dst;
@@ -1283,7 +1283,7 @@ void __fastcall Lot_Create(uint32_t src, uint32_t dst, int32_t kind) {
     int32_t d = (uint16_t)DistanceInt(x1, y1, x2, y2);
     float k = F<float>(g_world, 0x7d + kind * 4);
     float rate = (float)((double)(float)d * k + Fl(0x5c86a0));
-    F<float>(lot, 0x13) = (float)((double)rate * ((const float*)0x5f2ad0)[kind]);
+    F<float>(lot, 0x13) = (float)((double)rate * ((const float*)rt3::Data(0x5f2ad0))[kind]);
     Collection* lots = g_6ada90;
     typedef uint32_t(__thiscall * AddFn)(Collection*, void*, int32_t, int32_t, int32_t);
     uint32_t id = (*(AddFn*)(*(uint8_t**)lots + 4))(lots, lot, 0, 0, 0);

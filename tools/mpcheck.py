@@ -142,6 +142,11 @@ def launch(role, side, script, frames, timeout):
             spec += ";watchrec=1"
     env = dict(os.environ, RT3RE_HARNESS=spec,
                RT3RE_INI=str(ini), RT3RE_LOG=f"mp_{role}.log", RT3RE_COVERAGE="1")
+    # --owndata: a rewrite player keeps the game's data in memory of its own (src/hook/hook.cpp
+    # OwnData; only with every function rewritten).
+    if on and "--owndata" in sys.argv:
+        assert not off, "--owndata needs every function rewritten (no --off / --offfile)"
+        env["RT3RE_OWNDATA"] = "1"
     # --railty3: exactly as the Railty3 launcher starts the game (see railty3_server);
     # --lobby=gamespy: the same with a name (-n); else the script drives the menus (LAN).
     if "--railty3" in sys.argv:

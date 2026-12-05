@@ -135,7 +135,7 @@ void __fastcall PtrList_Destroy(PtrList* l);
 
 // --- CRC32 (table 0x624e48, init 0, no final xor) -------------------------
 
-static const uint32_t* const kCrcTable = (const uint32_t*)0x624e48;
+#define kCrcTable ((const uint32_t*)rt3::Data(0x624e48))  // (evaluated at use: the data may move at startup)
 
 // Functions of this file, in exe order.
 RT3_NOINLINE uint32_t __fastcall Dialog_RunMessage(const char* text, int32_t type, uint32_t px, uint32_t py, int32_t p4, void(__fastcall* place)(uint8_t*, int, uint32_t, uint32_t, uint32_t, float), int32_t pic, float extraH, uint32_t buttonText, uint32_t a8, int32_t count, const char** choices, int32_t* selected, int32_t radio, int32_t check, int32_t* checked, int32_t timeout);
@@ -951,10 +951,10 @@ RT3_NOINLINE void __fastcall Effect_SetStyle(uint8_t* e, int, uint8_t kind, uint
     else if (kind == 4) k = 2;
     else k = kind;
     uint32_t i = k;
-    F<uint32_t>(e, 0x1f5) = ((const uint32_t*)0x624d68)[i];
-    F<uint32_t>(e, 0x1f9) = ((const uint32_t*)0x624d78)[i];
+    F<uint32_t>(e, 0x1f5) = ((const uint32_t*)rt3::Data(0x624d68))[i];
+    F<uint32_t>(e, 0x1f9) = ((const uint32_t*)rt3::Data(0x624d78))[i];
     e[0x44] = on ? (uint8_t)(k + 1) : 0;
-    const uint32_t* a = (const uint32_t*)(0x624d88 + i * 20);
+    const uint32_t* a = (const uint32_t*)rt3::Data(0x624d88 + i * 20);
     F<uint32_t>(e, 0x17b) = a[0];
     F<uint32_t>(e, 0x17f) = a[1];
     F<uint32_t>(e, 0x163) = a[2];
@@ -963,7 +963,7 @@ RT3_NOINLINE void __fastcall Effect_SetStyle(uint8_t* e, int, uint8_t kind, uint
     F<uint32_t>(e, 0x137) = a[3];
     F<uint32_t>(e, 0x14b) = a[0];
     F<uint32_t>(e, 0x14f) = a[3];
-    const uint32_t* b = (const uint32_t*)(0x624dc4 + i * 20);
+    const uint32_t* b = (const uint32_t*)rt3::Data(0x624dc4 + i * 20);
     F<uint32_t>(e, 0x1db) = b[0];
     F<uint32_t>(e, 0x1df) = b[1];
     F<uint32_t>(e, 0x1c3) = b[2];
@@ -1074,7 +1074,7 @@ void __fastcall Track_BuildGeometry(uint8_t* e) {
     P(0x10f) = (float)Terrain_HeightAt(t, 0, P(0x10b), P(0x113));
     P(0x67) = (float)Terrain_HeightAt(t, 0, P(0x63), P(0x6b));
     P(0xc7) = (float)Terrain_HeightAt(t, 0, P(0xc3), P(0xcb));
-    X87Copy((void*)0x624e00, e + 0x67 + g_ccba24 * 0x18);
+    X87Copy((void*)rt3::Data(0x624e00), e + 0x67 + g_ccba24 * 0x18);
 
     double Z = f(0x1fd);
     double t0 = d0 * Z, t1 = d1 * Z, t2 = d2 * Z, t3 = d3 * Z, t4 = d4 * Z, t5 = d5 * Z;
@@ -1953,7 +1953,7 @@ FILE* __fastcall NameTable_OpenFile(uint8_t* t, int, int32_t id, uint8_t text) {
     int32_t p = F<int32_t>(t, 0x427bc);
     if (!F<FILE*>(t, 0x2144c + p * 4))
         F<FILE*>(t, 0x2144c + F<int32_t>(t, 0x427bc) * 4) =
-            Fdopen(F<int32_t>(t, 0x204ac + p * 4), (const char*)(text ? 0x5c89e8 : 0x5c9678));
+            Fdopen(F<int32_t>(t, 0x204ac + p * 4), (const char*)rt3::Rdata(text ? 0x5c89e8 : 0x5c9678));
     if (*crt::errno_() && !text) return nullptr;
     return F<FILE*>(t, 0x2144c + F<int32_t>(t, 0x427bc) * 4);
 }
@@ -2174,7 +2174,7 @@ RT3_REPLACE(0x53c710, NameTable_Add);
 RT3_NOINLINE void __fastcall NameTable_ScanDirs(uint8_t* t) {
     auto findFirst = ((void*(__stdcall*)(const char*, void*))imp::FindFirstFileA);
     auto findNext = imp::FindNextFileA;
-    for (const char* const* dir = (const char* const*)0x624e14; dir < (const char* const*)0x624e48; ++dir) {
+    for (const char* const* dir = (const char* const*)rt3::Data(0x624e14); dir < (const char* const*)rt3::Data(0x624e48); ++dir) {
         char pattern[0x11c];
         uint8_t fd[0x140];
         FormatText(pattern, (const char*)rt3::Rdata(0x5dd610), *dir, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr);
@@ -2295,7 +2295,7 @@ uint8_t* __fastcall NameTable_Construct(uint8_t* t) {
     NameTable_Grow(t);
     memset(t + 0x2144c, 0, 1000 * 4);
     for (uint32_t dir = 0x624e14; dir < 0x624e48; dir += 4) {
-        const char* folder = *(const char**)dir;
+        const char* folder = *(const char**)rt3::Data(dir);
         char limit[0x130];
         memcpy(limit, (const void*)rt3::Rdata(0x5dd64c), 9);
         for (;;) {

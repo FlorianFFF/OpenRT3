@@ -1292,7 +1292,7 @@ void __fastcall CarTypes_LoadAll(Collection* t) {
             const char* file = (const char*)fd + 0x2c;
             int32_t base = 0;
             for (uint32_t n : kBase)
-                if (!crt::stricmp(file, (const char*)n)) {
+                if (!crt::stricmp(file, (const char*)rt3::Rdata(n))) {
                     base = 1;
                     break;
                 }

@@ -402,7 +402,7 @@ uint8_t* __fastcall StockBuy_Construct(uint8_t* w) {
     for (int32_t i = 0; i < Collection_Count(F<Collection*>(g_pack, 0x429b4)); ++i) {
         Collection* c = F<Collection*>(g_pack, 0x429b4);
         const char* name = (const char*)Collection_Get(c, 0, Collection_IdAt(c, 0, (uint32_t)i, 0)) + 0x20;
-        ((uint8_t**)0x6d1748)[i] = Pack_AcquireNamed(g_pack, 0, name);
+        ((uint8_t**)rt3::Data(0x6d1748))[i] = Pack_AcquireNamed(g_pack, 0, name);
     }
     g_6d19e4 = Pack_AcquireFont(g_pack, 0, 3);
     g_6d19e8 = Pack_AcquireFont(g_pack, 0, 2);
@@ -411,7 +411,7 @@ uint8_t* __fastcall StockBuy_Construct(uint8_t* w) {
     Window_SendEvent5(w, 0, 0x7a, 0x3a9f, 0x50a730, 0, 0);
     Window_SendEvent5(w, 0, 0x7a, 0x3aa0, 0x50a570, 0, 0);
     Window_SendEvent5(w, 0, 0x82, 0x3aa4, 0x50b910, 0, 0);
-    for (int32_t k = 0; k < 6; ++k) Window_SendEvent5(w, 0, 0x74, 0x3aad + k, ((const uint8_t*)0x622b04)[k], 0, 0);
+    for (int32_t k = 0; k < 6; ++k) Window_SendEvent5(w, 0, 0x74, 0x3aad + k, ((const uint8_t*)rt3::Data(0x622b04))[k], 0, 0);
     int32_t sel = g_622b00;
     if (sel >= Table_CountField3f(g_companies)) sel = -1;
     g_622b00 = sel;
@@ -423,7 +423,7 @@ uint8_t* __fastcall StockBuy_Construct(uint8_t* w) {
 RT3_REPLACE(0x50c290, StockBuy_Construct);
 
 RT3_NOINLINE void __fastcall Obj_CopyTo6d1a08(const uint32_t* o) {
-    for (int k = 0; k < 10; ++k) ((uint32_t*)0x6d1a08)[k] = o[k];
+    for (int k = 0; k < 10; ++k) ((uint32_t*)rt3::Data(0x6d1a08))[k] = o[k];
 }
 RT3_REPLACE(0x50c4e0, Obj_CopyTo6d1a08);
 
@@ -457,7 +457,7 @@ void __fastcall StockWindow_DrawHolders(void*, int, float x, float y, float w, f
             uint8_t* p = (uint8_t*)Table_NthField4(g_players, 0, i);
             int32_t n = F<int32_t>(p, 0x15d + g_6d1a0c * 4);
             if (n <= 0) continue;
-            bool flagged = ((const uint8_t*)0x6d1a20)[i] != 0;
+            bool flagged = ((const uint8_t*)rt3::Data(0x6d1a20))[i] != 0;
             if (k == 0 ? !flagged : flagged) continue;
             Num_Format(num, 1, (double)n, 10, 1, 0, 0);
             Font_DrawTextBox(g_6d1a34, 0, (const char*)(p + 8), xs, cy, ws, h, 0xffffffff, 2, 1, 0, 1.0f);
@@ -493,7 +493,7 @@ RT3_REPLACE(0x50c500, StockWindow_DrawHolders);
 RT3_NOINLINE void ProxyFight_Resolve() {
     int32_t waiting = 0;
     for (int32_t i = 0; i < Collection_Count(g_players); ++i)
-        if (!*(uint8_t*)(0x6d1a10 + i)) waiting = 1;
+        if (!*(uint8_t*)rt3::Data(0x6d1a10 + i)) waiting = 1;
     if (waiting) return;
     g_6d1a30 = 0;
     uint8_t* co = (uint8_t*)Collection_Get(g_companies, 0, g_6d1a0c);
@@ -510,7 +510,7 @@ RT3_NOINLINE void ProxyFight_Resolve() {
     g_6d1a00 = won;
     for (int32_t i = 0; i < Table_CountField4(g_players); ++i) {
         uint8_t* p = (uint8_t*)Table_NthField4(g_players, 0, i);
-        uint8_t* side = (uint8_t*)(0x6d1a20 + i);
+        uint8_t* side = (uint8_t*)rt3::Data(0x6d1a20 + i);
         if (!F<int32_t>(p, 0x1e1) && F<int32_t>(p, 0x15d + g_6d1a0c * 4) > 0) {
             if (F<int32_t>(p, 0x1dd) != F<int32_t>(co, 0)) {
                 float x = (float)((double)SimRand(-20, 20) / D(0x5c85d8) + pull);
@@ -580,10 +580,10 @@ RT3_NOINLINE void __fastcall ProxyFight_Start(uint32_t company) {
     g_6d1a34 = Pack_AcquireFont(g_pack, 0, 2);
     g_6d1a38 = Pack_AcquireFont(g_pack, 0, 1);
     if (!IsMultiplayer()) {
-        memset((void*)0x6d1a08, 0, 0x28);
+        memset((void*)rt3::Data(0x6d1a08), 0, 0x28);
         g_6d1a0c = (uint16_t)company;
         g_6d1a0e = (uint16_t)Obj_Get25(hook::As<void*>(g_world));
-        for (int i = 0; i < 0x10; ++i) *(uint8_t*)(0x6d1a10 + i) = 1, *(uint8_t*)(0x6d1a20 + i) = 1;
+        for (int i = 0; i < 0x10; ++i) *(uint8_t*)rt3::Data(0x6d1a10 + i) = 1, *(uint8_t*)rt3::Data(0x6d1a20 + i) = 1;
         ProxyFight_Resolve();
     } else {
         uint8_t m[0xa];
@@ -842,7 +842,7 @@ RT3_NOINLINE void __fastcall Net_SendSettings(uint8_t* w) {
     g_6d1a8a = F<uint8_t>(g_world, 0x4c74);
     uint8_t* s = g_session;
     g_6d1a82 = 0;
-    Net_Send(s, 0, (const char*)s + 0x8f48, 0x14, 0x4b, (const uint8_t*)0x6d1a40, 5, 0);
+    Net_Send(s, 0, (const char*)s + 0x8f48, 0x14, 0x4b, (const uint8_t*)rt3::Data(0x6d1a40), 5, 0);
 }
 RT3_REPLACE(0x50d9d0, Net_SendSettings);
 
@@ -1034,7 +1034,7 @@ RT3_REPLACE(0x50e070, TrackTool_Suspend);
 RT3_NOINLINE void __fastcall TrackTool_Resume(uint8_t* t) {
     if (--F<int32_t>(t, 0x87) > 0) return;
     if (g_622b0c == 0x40) {
-        g_6d1a98 = Scene_FocusFlagIs1((float*)0x622b10, (float*)0x622b14);
+        g_6d1a98 = Scene_FocusFlagIs1((float*)rt3::Data(0x622b10), (float*)rt3::Data(0x622b14));
         const int32_t a = F<int32_t>(t, 0x7e);
         TrackTool_Bulldoze(t, 0, a == 0x7d6 ? 1 : 0, a != 0x7d6 && a != 0 ? 1 : 0);
         return;
@@ -1377,10 +1377,10 @@ RT3_NOINLINE int32_t __fastcall TrackTool_HandleEvent(uint8_t* t, int, uint32_t*
                 F<int32_t>(netNow(), 0x125) = Tracks_AddPieceRotated(g_tracks, 0, cx, cy, 0.0f, 0, owner, style, 0);
             }
             if (IsMultiplayer()) {
-                Table_FillCursor(g_tracks, 0, (uint8_t*)0x6d1a40);
+                Table_FillCursor(g_tracks, 0, (uint8_t*)rt3::Data(0x6d1a40));
                 g_6d1a5a = xb;
                 g_6d1a5e = yb;
-                Company_TrackBounds((int32_t*)0x6d1a72, company());
+                Company_TrackBounds((int32_t*)rt3::Data(0x6d1a72), company());
                 if (F<int32_t>(netNow(), 0x118)) {
                     Tracks_UndoPendingEdit();
                     TrackNet_EndBuild(g_tracks);
@@ -1415,7 +1415,7 @@ RT3_NOINLINE int32_t __fastcall TrackTool_HandleEvent(uint8_t* t, int, uint32_t*
     }
     if (F<int32_t>(g_windowManager, 0xc64) > 0) return 1;
     if (!Collection_IsValid(g_companies, 0, company())) return 1;
-    g_6d1a98 = Scene_FocusFlagIs1((float*)0x622b10, (float*)0x622b14);
+    g_6d1a98 = Scene_FocusFlagIs1((float*)rt3::Data(0x622b10), (float*)rt3::Data(0x622b14));
     const uint32_t release = button != 0x7d6 && button != 0 ? 1 : 0;
     if (kind() == 0x40) {
         TrackTool_Bulldoze(t, 0, button == 0x7d6 ? 1 : 0, release);
@@ -1428,10 +1428,10 @@ RT3_NOINLINE int32_t __fastcall TrackTool_HandleEvent(uint8_t* t, int, uint32_t*
 }
 RT3_REPLACE(0x50e5c0, TrackTool_HandleEvent);
 
-RT3_NOINLINE void* Get6d3ae8() { return (void*)0x6d3ae8; }
+RT3_NOINLINE void* Get6d3ae8() { return (void*)rt3::Data(0x6d3ae8); }
 RT3_REPLACE(0x50f5f0, Get6d3ae8);
 
-RT3_NOINLINE void* Get6d3ae8b() { return (void*)0x6d3ae8; }
+RT3_NOINLINE void* Get6d3ae8b() { return (void*)rt3::Data(0x6d3ae8); }
 RT3_REPLACE(0x50f600, Get6d3ae8b);
 
 // 0x50f610 (callback). Shows the pick tooltip of train list child 0x2afc
@@ -1449,11 +1449,11 @@ RT3_REPLACE(0x50f640, Thunk50f640);
 // 0x50f650 (callback). Adds the cargo buttons of kind `type` (EDX) to the
 // list 0x6d3ae8 of row w; the first stack argument is replaced.
 void __fastcall BuildingRow_AddCargoButtonsTo6d3ae8(uint8_t* w, int32_t type, int32_t, float x, float y, int32_t a, int32_t b) {
-    BuildingRow_AddCargoButtons(w, (uint8_t*)0x6d3ae8, type, x, y, a, b);
+    BuildingRow_AddCargoButtons(w, (uint8_t*)rt3::Data(0x6d3ae8), type, x, y, a, b);
 }
 RT3_REPLACE(0x50f650, BuildingRow_AddCargoButtonsTo6d3ae8);
 
-void __fastcall StopList_DrawLabelCb(void*, int32_t idx, float x, float y, int32_t a, float h, int32_t) { StopList_DrawLabel((void*)0x6d3ae8, idx, x, y, a, h); }
+void __fastcall StopList_DrawLabelCb(void*, int32_t idx, float x, float y, int32_t a, float h, int32_t) { StopList_DrawLabel((void*)rt3::Data(0x6d3ae8), idx, x, y, a, h); }
 RT3_REPLACE(0x50f660, StopList_DrawLabelCb);
 
 void __fastcall TrainList_ClearChildren(void*, int, int32_t) { Window_DeleteChildren(g_6d3ac8, 0, 0x28a0, 0x2968, 0); }
@@ -1504,7 +1504,7 @@ RT3_NOINLINE void __fastcall Editor_SelectionCost(int32_t* total, int32_t* count
     if (!sel) return;
     int32_t n = 0;
     for (int k = 0; k < 0x2000; ++k)
-        if (((const uint8_t*)0x6d1aa8)[k]) ++n;
+        if (((const uint8_t*)rt3::Data(0x6d1aa8))[k]) ++n;
     uint8_t* t = (uint8_t*)Collection_Get(g_6ada84, 0, sel);
     uint8_t* w = g_world;
     int32_t player = Obj_Get25(w);

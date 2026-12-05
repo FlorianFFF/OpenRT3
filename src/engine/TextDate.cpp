@@ -166,8 +166,8 @@ int32_t __fastcall IsSingleByte(uint16_t c) {
 RT3_REPLACE(0x51b630, IsSingleByte);
 
 RT3_NOINLINE void BuildNameIndex() {
-    LetterRange* idx = (LetterRange*)0x6d3b98;
-    const char* const* table = (const char* const*)0x6243c8; // {name, id} pairs
+    LetterRange* idx = (LetterRange*)rt3::Data(0x6d3b98);
+    const char* const* table = (const char* const*)rt3::Data(0x6243c8); // {name, id} pairs
     for (int i = 0; i < 26; ++i) {
         idx[i].letter = (char)('A' + i);
         idx[i].first = -1;
@@ -532,10 +532,10 @@ RT3_REPLACE(0x51c900, HasString);
 // ranges at 0x6d3b99 built by 0x51b660). Unknown names come back unchanged.
 RT3_NOINLINE const char* __fastcall LocalizeName(const char* name) {
     struct Entry { const char* name; int32_t stringId; };
-    const Entry* table = (const Entry*)0x6243c8;
+    const Entry* table = (const Entry*)rt3::Data(0x6243c8);
     char c = (char)ToUpper(name[0]);
     if (c < 'A' || c > 'Z') c = 'A';
-    const uint8_t* range = (const uint8_t*)0x6d3950 + c * 9;
+    const uint8_t* range = (const uint8_t*)rt3::Data(0x6d3950) + c * 9;
     int32_t first = *(const int32_t*)range, last = *(const int32_t*)(range + 4);
     for (int32_t i = first; i <= last; ++i) {
         if ((char)ToUpper(table[i].name[1]) != (char)ToUpper(name[1])) continue;
@@ -556,8 +556,8 @@ RT3_REPLACE(0x51c920, LocalizeName);
 // marks. Other modes leave `buf` alone. Returns `buf`.
 RT3_NOINLINE char* __fastcall Date_Format(char* buf, const uint8_t* d, int32_t mode) {
     int32_t lang = g_language;
-    const int32_t* shortNames = (const int32_t*)0x62435c;
-    const int32_t* longNames = (const int32_t*)0x62438c;
+    const int32_t* shortNames = (const int32_t*)rt3::Data(0x62435c);
+    const int32_t* longNames = (const int32_t*)rt3::Data(0x62438c);
     char ya[0x40], yb[0x40];
     auto num = [](char* t, int32_t style, int32_t v) { return Num_Format(t, style, (double)v, 10, 1, 0, 0); };
     switch (mode) {
@@ -637,7 +637,7 @@ RT3_NOINLINE void Language_Load() {
     DebugLog_WriteHeader();
     if (g_6d3c94) {
         StringList_Free(g_6d3c94);
-        FreeAndNull((void**)0x6d3c94);
+        FreeAndNull((void**)rt3::Data(0x6d3c94));
     }
     g_6d3c94 = Strings_LoadFile(path);
     DebugLog_SetFile((const char*)rt3::Rdata(0x5dcddc));
@@ -755,7 +755,7 @@ RT3_NOINLINE void __fastcall DebugLog(const char* text, int32_t a, int32_t b, in
         strcat(line, num);
     }
     char path[499];
-    crt::sprintf(path, ".\\data\\log\\%s", (const char*)0x6d3ca8);
+    crt::sprintf(path, ".\\data\\log\\%s", (const char*)rt3::Data(0x6d3ca8));
     int fd = crt::open(path, 0x4009, 0x80); // _O_WRONLY | _O_APPEND | _O_TEXT
     if (fd != -1) {
         crt::write(fd, line, (unsigned)strlen(line));
@@ -918,7 +918,7 @@ RT3_NOINLINE int32_t __fastcall DistanceInt(int32_t x1, int32_t y1, int32_t x2, 
     int32_t dx = x1 > x2 ? x1 - x2 : x2 - x1;
     int32_t dy = y1 > y2 ? y1 - y2 : y2 - y1;
     if (dx < 0x418 && dy < 0x418)
-        return (int32_t)(((uint32_t)dy & 0xffff0000u) | ((const uint16_t*)0x6d9098)[dx * 0x418 + dy]);
+        return (int32_t)(((uint32_t)dy & 0xffff0000u) | ((const uint16_t*)rt3::Data(0x6d9098))[dx * 0x418 + dy]);
     return (int32_t)sqrt((double)(dy * dy + dx * dx));
 }
 RT3_REPLACE(0x51dc00, DistanceInt);

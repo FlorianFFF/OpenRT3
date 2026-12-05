@@ -60,6 +60,12 @@ static void Startup(HMODULE self) {
     rt3::LogOpen(log);
     int n = hook::InstallAll(ini);
     rt3::Log("rt3re: %d functions replaced", n);
+    // RT3RE_OWNDATA=1: the game's data in memory of our own (goal 5; only with every
+    // function our own, which the caller sees to).
+    char own[4] = "";
+    // =2: also the pages the game's data shares with library data trap every access (slow).
+    if (GetEnvironmentVariableA("RT3RE_OWNDATA", own, sizeof own) && (own[0] == '1' || own[0] == '2'))
+        rt3::Log("rt3re: game data in our own memory: %s", hook::OwnData(own[0] == '2') ? "yes" : "FAILED");
     hook::TraceFromEnv(&rt3::Log);
     developer_menu::Install(ini);
     harness::Install();

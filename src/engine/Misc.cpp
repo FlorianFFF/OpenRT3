@@ -80,7 +80,7 @@ template <typename T> static inline T& F_engine(void* e, uint32_t off) { return 
 
  // DBCS language: text goes to the sorted queue
 
-static const int32_t* const kTexMemOverride = (const int32_t*)0x624c34;
+#define kTexMemOverride ((const int32_t*)rt3::Data(0x624c34))  // (evaluated at use: the data may move at startup)
 
 // Functions of this file, in exe order.
 RT3_NOINLINE char* __fastcall Num_Format(char* buf, int32_t style, double v, int32_t width, int32_t unused, int32_t inK, int32_t inM);
@@ -338,7 +338,7 @@ RT3_REPLACE(0x51e6e0, Str_IsNumber);
 
 // 0x51e720. Sets the debug log file name (0x6d3ca8, 100 chars) and resets its state.
 RT3_NOINLINE void __fastcall DebugLog_SetFile(const char* name) {
-    crt::strncpy((char*)0x6d3ca8, name, 100);
+    crt::strncpy((char*)rt3::Data(0x6d3ca8), name, 100);
     g_6d3d0c = 0;
     g_6d3d10 = 0;
 }
@@ -352,11 +352,11 @@ RT3_NOINLINE void DebugLog_WriteHeader() {
     for (int k = 0; k < 0x14; ++k) line[k] = ((const char*)rt3::Rdata(0x5dce90))[k];
     g_6d3d10 = 1;
     if (!g_6d3ca8) {
-        crt::strncpy((char*)0x6d3ca8, (const char*)rt3::Rdata(0x5dcddc), 100);
+        crt::strncpy((char*)rt3::Data(0x6d3ca8), (const char*)rt3::Rdata(0x5dcddc), 100);
         g_6d3d0c = 0;
     }
     char path[0x1f0];
-    crt::sprintf(path, (const char*)rt3::Rdata(0x5dce44), (const char*)0x6d3ca8);
+    crt::sprintf(path, (const char*)rt3::Rdata(0x5dce44), (const char*)rt3::Data(0x6d3ca8));
     int32_t fd = crt::open(path, 0x4301, 0x80);
     if (fd == -1) return;
     size_t len = 0;

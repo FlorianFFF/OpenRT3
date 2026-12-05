@@ -415,7 +415,7 @@ static void Event_dialog_selection(uint8_t* dialog, uint32_t message, uint32_t i
 // 11 and 13 have none, unknown ones say 0x4b3.
 RT3_NOINLINE void __fastcall CompanyWindow_Draw(uint8_t* p, int, float x, float y, float w, float h) {
     const int32_t page = F<int32_t>(p, 0x78);
-    Font_DrawTextBox(F<uint8_t*>(p, 0xe55), 0, GetString(F<int32_t>((void*)0x6220a4, page * 0xd)), x, y, w, 0.05f, 0xff000000, 0, 1, 2, 1.0f);
+    Font_DrawTextBox(F<uint8_t*>(p, 0xe55), 0, GetString(F<int32_t>((void*)rt3::Data(0x6220a4), page * 0xd)), x, y, w, 0.05f, 0xff000000, 0, 1, 2, 1.0f);
     uint8_t* glyphs = F<uint8_t*>(p, 0xb31);
     float top = (float)((double)y - *(const double*)rt3::Rdata(0x5d1178));
     double left = (double)x + *(const double*)rt3::Rdata(0x5c8590);
@@ -424,7 +424,7 @@ RT3_NOINLINE void __fastcall CompanyWindow_Draw(uint8_t* p, int, float x, float 
     double right = (double)x + w - *(const double*)rt3::Rdata(0x5c8590);
     float rx = (float)(right - *(const double*)rt3::Rdata(0x5d1170));
     Glyph_Queue((uint8_t*)(uintptr_t)Table_Entry(F<uint8_t*>(p, 0xb31), 0, 0xd), 0, rx, top, 0x3f800000, 1.0f, 1.0f, 0x2fffffff, 0, 1, 0, 0.0f, 0.0f, 1.0f, 1.0f);
-    if (((const uint8_t*)0x6220ac)[page * 0xd] && Collection_IsValid(g_companies, 0, F<uint32_t>(p, 0x88))) {
+    if (((const uint8_t*)rt3::Data(0x6220ac))[page * 0xd] && Collection_IsValid(g_companies, 0, F<uint32_t>(p, 0x88))) {
         uint8_t* co = (uint8_t*)Collection_Get(g_companies, 0, F<uint32_t>(p, 0x88));
         float lx = (float)(left - *(const double*)rt3::Rdata(0x5d1170) - *(const double*)rt3::Rdata(0x5c86b0));
         Glyph_Queue((uint8_t*)(uintptr_t)Company_Logo(co), 0, lx, top, 0x3f800000, 0.5f, 0.5f, 0xffffffff, 0, 1, 0, 0.0f, 0.0f, 1.0f, 1.0f);
@@ -683,7 +683,7 @@ RT3_REPLACE(0x4eb220, Value_IsSet);
 
 // 0x4eb230. Copies 0x2a bytes of this object into the global 0x6d10d8.
 RT3_NOINLINE void __fastcall Obj_CopyTo6d10d8(const uint8_t* o) {
-    uint8_t* d = (uint8_t*)0x6d10d8;
+    uint8_t* d = (uint8_t*)rt3::Data(0x6d10d8);
     for (int k = 0; k < 0x2a; ++k) d[k] = o[k];
 }
 RT3_REPLACE(0x4eb230, Obj_CopyTo6d10d8);
@@ -816,7 +816,7 @@ void __fastcall MergerWindow_DrawVotes(void*, int, float x, float y, float w, fl
             uint8_t* p = (uint8_t*)Table_NthField4(g_players, 0, i);
             int32_t n = F<int32_t>(p, 0x15d + g_6d10de * 4);
             if (n <= 0) continue;
-            bool flagged = ((const uint8_t*)0x6d10f2)[i] != 0;
+            bool flagged = ((const uint8_t*)rt3::Data(0x6d10f2))[i] != 0;
             if (k == 0 ? !flagged : flagged) continue;
             Num_Format(num, 1, (double)n, 10, 1, 0, 0);
             Font_DrawTextBox(g_6d111c, 0, (const char*)(p + 8), xs, cy, ws, h, 0xffffffff, 2, 1, 0, 1.0f);
@@ -856,14 +856,14 @@ RT3_REPLACE(0x4eb890, MergerWindow_DrawVotes);
 // message 0xbf3 with 0xbf4 / 0xbf5, then the takeover (0x427e20) or the
 // buyer's last-offer time +0x15f.
 RT3_NOINLINE void Merger_ResolveVote() {
-    uint8_t* voted = (uint8_t*)0x6d10e2;
-    uint8_t* yes = (uint8_t*)0x6d10f2;
+    uint8_t* voted = (uint8_t*)rt3::Data(0x6d10e2);
+    uint8_t* yes = (uint8_t*)rt3::Data(0x6d10f2);
     if (!IsMultiplayer()) {
-        uint16_t price = F<uint16_t>((void*)0x6d10cc, 0), target = F<uint16_t>((void*)0x6d10d0, 0);
-        memset((void*)0x6d10d8, 0, 0x2a);
-        F<uint16_t>((void*)0x6d10dc, 0) = F<uint16_t>((void*)0x6d10d4, 0);
-        F<uint16_t>((void*)0x6d10de, 0) = target;
-        F<uint16_t>((void*)0x6d10e0, 0) = price;
+        uint16_t price = F<uint16_t>((void*)rt3::Data(0x6d10cc), 0), target = F<uint16_t>((void*)rt3::Data(0x6d10d0), 0);
+        memset((void*)rt3::Data(0x6d10d8), 0, 0x2a);
+        F<uint16_t>((void*)rt3::Data(0x6d10dc), 0) = F<uint16_t>((void*)rt3::Data(0x6d10d4), 0);
+        F<uint16_t>((void*)rt3::Data(0x6d10de), 0) = target;
+        F<uint16_t>((void*)rt3::Data(0x6d10e0), 0) = price;
         for (int32_t k = 0; k < 0x10; ++k) voted[k] = 1, yes[k] = 1;
     }
     bool waiting = false;
@@ -871,17 +871,17 @@ RT3_NOINLINE void Merger_ResolveVote() {
         if (!voted[i]) waiting = true;
     if (waiting) return;
     g_6d110c = 0;
-    uint8_t* tgt = (uint8_t*)Collection_Get(g_companies, 0, F<uint16_t>((void*)0x6d10de, 0));
-    uint8_t* buyer = (uint8_t*)Collection_Get(g_companies, 0, F<uint16_t>((void*)0x6d10dc, 0));
+    uint8_t* tgt = (uint8_t*)Collection_Get(g_companies, 0, F<uint16_t>((void*)rt3::Data(0x6d10de), 0));
+    uint8_t* buyer = (uint8_t*)Collection_Get(g_companies, 0, F<uint16_t>((void*)rt3::Data(0x6d10dc), 0));
     if (!F<int32_t>(tgt, 0x3f) || !F<int32_t>(buyer, 0x3f)) return;
     Company_LiveIndex(tgt);
     g_6d1104 = Company_FreeShares(tgt);
     float value = Company_SharePrice(tgt, 0, 0, 0);
     value = (float)(((double)Company_BookValue(tgt) + value) / *(const float*)rt3::Rdata(0x5c878c));
     if (value < *(const float*)rt3::Rdata(0x5c85b4)) value = 1.0f;
-    float fprice = (float)(int32_t)F<uint16_t>((void*)0x6d10e0, 0);
+    float fprice = (float)(int32_t)F<uint16_t>((void*)rt3::Data(0x6d10e0), 0);
     float premium = (float)((double)fprice / value - *(const double*)rt3::Rdata(0x5c8770));
-    float m = Effects_Multiplier(g_world, 0, 0x3a, F<uint16_t>((void*)0x6d10dc, 0), F<uint32_t>(buyer, 0x3b), 0);
+    float m = Effects_Multiplier(g_world, 0, 0x3a, F<uint16_t>((void*)rt3::Data(0x6d10dc), 0), F<uint32_t>(buyer, 0x3b), 0);
     double scale = m < *(const double*)rt3::Rdata(0x5c85b8) ? 0.01 : (double)m;
     premium = (float)((double)premium / scale);
     float appeal = (float)((double)premium * *(const double*)rt3::Rdata(0x5c8680) + *(const double*)rt3::Rdata(0x5c86b8));
@@ -889,7 +889,7 @@ RT3_NOINLINE void Merger_ResolveVote() {
     appeal = (float)((double)SimRand(-10, 10) / *(const double*)rt3::Rdata(0x5c85d8) + appeal);
     for (int32_t i = 0; i < Table_CountField4(g_players); ++i) {
         uint8_t* pl = (uint8_t*)Table_NthField4(g_players, 0, i);
-        int32_t held = F<int32_t>(pl, F<uint16_t>((void*)0x6d10de, 0) * 4 + 0x15d);
+        int32_t held = F<int32_t>(pl, F<uint16_t>((void*)rt3::Data(0x6d10de), 0) * 4 + 0x15d);
         if (!F<int32_t>(pl, 0x1e1) && held > 0) {
             float will = (float)((double)appeal - *(const double*)rt3::Rdata(0x5c86b8));
             if (F<int32_t>(pl, 0x1dd) == F<int32_t>(tgt, 0)) will = (float)((double)will - *(const double*)rt3::Rdata(0x5c8c18));
@@ -897,7 +897,7 @@ RT3_NOINLINE void Merger_ResolveVote() {
             float roll = (float)SimRand(0, 100);
             yes[i] = (double)will * *(const float*)rt3::Rdata(0x5c8c28) > roll ? 1 : 0;
         }
-        if (yes[i] && (held = F<int32_t>(pl, F<uint16_t>((void*)0x6d10de, 0) * 4 + 0x15d)) > 0) g_6d110c += held;
+        if (yes[i] && (held = F<int32_t>(pl, F<uint16_t>((void*)rt3::Data(0x6d10de), 0) * 4 + 0x15d)) > 0) g_6d110c += held;
     }
     if (appeal < *(const float*)rt3::Rdata(0x5c8598)) appeal = 0.0f;
     if (appeal > *(const double*)rt3::Rdata(0x5c8770)) appeal = 1.0f;
@@ -912,18 +912,18 @@ RT3_NOINLINE void Merger_ResolveVote() {
                           nullptr, 0);
     } else {
         const char* verdict = GetString(pass ? 0xbf4 : 0xbf5);
-        uint8_t* t = (uint8_t*)Collection_Get(g_companies, 0, F<uint16_t>((void*)0x6d10de, 0));
-        uint8_t* b = (uint8_t*)Collection_Get(g_companies, 0, F<uint16_t>((void*)0x6d10dc, 0));
+        uint8_t* t = (uint8_t*)Collection_Get(g_companies, 0, F<uint16_t>((void*)rt3::Data(0x6d10de), 0));
+        uint8_t* b = (uint8_t*)Collection_Get(g_companies, 0, F<uint16_t>((void*)rt3::Data(0x6d10dc), 0));
         char text[0x100];
         const char* fmt = GetString(0xbf3);
         FormatText(text, fmt, (const char*)b + 4, (const char*)t + 4, verdict, nullptr, nullptr, nullptr, nullptr, nullptr);
         Net_QueueText(g_session, 0, text, 1, 0, 0, 0);
     }
     if (pass) {
-        Company_Absorb(buyer, 0, F<uint16_t>((void*)0x6d10de, 0), F<uint16_t>((void*)0x6d10e0, 0));
+        Company_Absorb(buyer, 0, F<uint16_t>((void*)rt3::Data(0x6d10de), 0), F<uint16_t>((void*)rt3::Data(0x6d10e0), 0));
         return;
     }
-    F<int32_t>(Collection_Get(g_companies, 0, F<uint16_t>((void*)0x6d10dc, 0)), 0x15f) =
+    F<int32_t>(Collection_Get(g_companies, 0, F<uint16_t>((void*)rt3::Data(0x6d10dc), 0)), 0x15f) =
         F<int32_t>(g_world, 0x15);
 }
 RT3_REPLACE(0x4ebd10, Merger_ResolveVote);
@@ -1315,7 +1315,7 @@ void __fastcall Dialog_AddTwoEntryFields(uint8_t* win, int, float x, float y, fl
             F<int32_t>(d, 0x5f) = 1;
             F<int32_t>(d, 0x63) = 1;
             F<int32_t>(d, 0x67) = 0x1b;
-            String_Assign(&F<char*>(d, 0x77), (const char*)buf);
+            String_Assign(&F<char*>(d, 0x77), (const char*)rt3::Data(buf));
             d[0x33] = 3;
         });
     };
@@ -1336,11 +1336,11 @@ RT3_REPLACE(0x4ed100, Dialog_AddTwoEntryFields);
 // on release of 0x3f3. Always 1.
 int32_t __fastcall NameFields_CopyCb(uint8_t* w, const uint32_t* ev) {
     if (ev[0] == 0xca) {
-        if (ev[1] == 0xe5f) StrCopyN((char*)0x6d1128, F<const char*>(F<uint8_t*>((uint8_t*)ev, 0x2c), 0xba), 0x1b);
-        else if (ev[1] == 0xe60) StrCopyN((char*)0x6d1228, F<const char*>(F<uint8_t*>((uint8_t*)ev, 0x2c), 0xba), 0x1b);
+        if (ev[1] == 0xe5f) StrCopyN((char*)rt3::Data(0x6d1128), F<const char*>(F<uint8_t*>((uint8_t*)ev, 0x2c), 0xba), 0x1b);
+        else if (ev[1] == 0xe60) StrCopyN((char*)rt3::Data(0x6d1228), F<const char*>(F<uint8_t*>((uint8_t*)ev, 0x2c), 0xba), 0x1b);
     } else if (ev[0] == 0xcb && ev[1] == 0x3f3) {
-        StrCopyN((char*)0x6d1128, F<const char*>(Widget_FindChild(w, 0, 0xe5f), 0xba), 0x1b);
-        StrCopyN((char*)0x6d1228, F<const char*>(Widget_FindChild(w, 0, 0xe60), 0xba), 0x1b);
+        StrCopyN((char*)rt3::Data(0x6d1128), F<const char*>(Widget_FindChild(w, 0, 0xe5f), 0xba), 0x1b);
+        StrCopyN((char*)rt3::Data(0x6d1228), F<const char*>(Widget_FindChild(w, 0, 0xe60), 0xba), 0x1b);
     }
     return 1;
 }
@@ -1608,7 +1608,7 @@ void __fastcall Lobby_DrawPlayerLabel(int32_t id, int32_t key, float x, float y,
     else if (form == 1) FormatText(text, (const char*)rt3::Rdata(0x5d1294), name, v, 0, 0, 0, 0, 0, 0);
     else {
         const char* m = Num_Format(ping, 1, (double)ms, 10, 1, 0, 0);
-        FormatText(text, (const char*)(form == 2 ? 0x5d1280 : 0x5d1270), name, m, v, 0, 0, 0, 0, 0);
+        FormatText(text, (const char*)rt3::Rdata(form == 2 ? 0x5d1280 : 0x5d1270), name, m, v, 0, 0, 0, 0, 0);
     }
     float tw = (float)((double)w - D(0x5d1268));
     float tx = (float)((double)x + D(0x5d1268));
@@ -1626,7 +1626,7 @@ RT3_NOINLINE void __fastcall MpDialog_Connect(uint8_t* w) {
     Options_Save(g_app, 0, 0);
     char line[0x80];
     FormatText(line, GetString(0x2ce), F<const char*>(box, 0xba), 0, 0, 0, 0, 0, 0, 0);
-    strcpy((char*)0x6d1128, line);
+    strcpy((char*)rt3::Data(0x6d1128), line);
     g_6d1228 = 0;
     Dialog_RunMessage((const char*)rt3::Rdata(0x5c87a8), 1, 0xbf800000, 0xbf800000, 0x4ed4c0,
                       (void(__fastcall*)(uint8_t*, int, uint32_t, uint32_t, uint32_t, float))0x4ed100, 0, 0.0f, 0, 0x1e, 0, nullptr, nullptr, 0, 0, nullptr, 0);
@@ -1649,7 +1649,7 @@ RT3_NOINLINE void __fastcall MpDialog_Join(uint8_t* w, int, const char* address)
     uint8_t* name = Widget_FindChild(w, 0, F<int32_t>(w, 0x7c) == 0xe13 ? 0xe5d : 0xe48);
     strcpy((char*)g_app + 0x1ef, F<const char*>(name, 0xba));
     Options_Save(g_app, 0, 0);
-    char* target = (char*)0x6d11a8;
+    char* target = (char*)rt3::Data(0x6d11a8);
     if (!address) {
         uint8_t* box = Widget_FindChild(w, 0, 0xe47);
         if (Str_IsBlank(F<const char*>(box, 0xba))) {
@@ -1667,8 +1667,8 @@ RT3_NOINLINE void __fastcall MpDialog_Join(uint8_t* w, int, const char* address)
     if (hook::As<uint32_t>(g_6cd920)) {
         if (g_6ae3c8 <= 1) {
             if (g_6ae3cc) {
-                memset((void*)0x6d1228, 0, 0x40);
-                crt::strncpy((char*)0x6d1228, (const char*)0x6ae3cc, 0x3f);
+                memset((void*)rt3::Data(0x6d1228), 0, 0x40);
+                crt::strncpy((char*)rt3::Data(0x6d1228), (const char*)rt3::Data(0x6ae3cc), 0x3f);
             } else
                 g_6d1228 = 0;
         }
@@ -2107,7 +2107,7 @@ RT3_NOINLINE int32_t MpSession_ReportEvent() {
             if (gameSpyRetry()) {
                 // QUIRK: the random name is made but the dialog gets 0x6ae2c4.
                 randomName();
-                NameDialog_ShowName(g_6d1268, 0, (const char*)0x6ae2c4);
+                NameDialog_ShowName(g_6d1268, 0, (const char*)rt3::Data(0x6ae2c4));
                 g_lobbyMode = 0;
                 g_6ae3c4 = 2;
                 return 1;
@@ -2193,7 +2193,7 @@ uint32_t __fastcall SessionWorker_Run(uint8_t* thr) {
     case 2: {
         imp::SetThreadPriority(F<void*>(thr, 4), 2);
         NewGameConfig_ClearSlots();
-        Lobby_HostGame(s(), 0, (const char*)0x6d1128, name(), (const char*)0x6d1228, 0);
+        Lobby_HostGame(s(), 0, (const char*)rt3::Data(0x6d1128), name(), (const char*)rt3::Data(0x6d1228), 0);
         if (F<int32_t>(s(), 0x985c)) Peer_Think((int32_t)(uintptr_t)GetString(0xe60));
         F<uint32_t>(Engine_FirstListEntry(), 0x2690) = hook::As<uint32_t>(g_6226d0);
         g_newGame[0x87] = 1;
@@ -2205,7 +2205,7 @@ uint32_t __fastcall SessionWorker_Run(uint8_t* thr) {
         break;
     }
     case 3: {
-        Lobby_JoinGame(s(), 0, (const char*)0x6d11a8, name(), (const char*)0x6d1228);
+        Lobby_JoinGame(s(), 0, (const char*)rt3::Data(0x6d11a8), name(), (const char*)rt3::Data(0x6d1228));
         int32_t state = F<int32_t>(s(), 0xc);
         ClockMs();
         if (state != 3) {
@@ -2394,7 +2394,7 @@ uint8_t* __fastcall MpDialog_Construct(uint8_t* d) {
     Window_SendEvent5(d, 0, 0x87, 0xe73, 3, 0, 0);
     if (!(uint8_t)IsEnglish()) Window_SendEvent5(d, 0, 0x78, 0xe2e, 1, 0, 0);
     if (g_6cd920)
-        crt::strncpy((char*)g_app + 0x1ef, (const char*)0x6ae2c4, 0x3f);
+        crt::strncpy((char*)g_app + 0x1ef, (const char*)rt3::Data(0x6ae2c4), 0x3f);
     const char* name = (const char*)g_app + 0x1ef;
     char computer[0x10];
     if (!*name) {
@@ -2459,7 +2459,7 @@ int32_t __fastcall MpDialog_HandleEvent(uint8_t* d, int, uint32_t* msg) {
     if (MpSession_ReportEvent() == 1) {
         if (g_6d1280 == 0xa) {
             if (!g_6d1292) {
-                Dialog_RunMessage(GetString(0xe68), 5, 0xbf800000, 0xbf800000, 0, nullptr, 0, 0.0f, 0x6d1228, 0x1b, 0, nullptr, nullptr, 0, 0,
+                Dialog_RunMessage(GetString(0xe68), 5, 0xbf800000, 0xbf800000, 0, nullptr, 0, 0.0f, (uint32_t)(uintptr_t)rt3::Data(0x6d1228), 0x1b, 0, nullptr, nullptr, 0, 0,
                                   nullptr, 0);
                 g_6d1292 = 1;
                 Session_StartWorkerMode(3);
@@ -2475,7 +2475,7 @@ int32_t __fastcall MpDialog_HandleEvent(uint8_t* d, int, uint32_t* msg) {
         // GameSpy: take the chosen name, then join the chosen server.
         const int32_t step = g_6ae3c4;
         if (step == 1) {
-            if (g_6ae2c4) NameDialog_ShowName(d, 0, (const char*)0x6ae2c4);
+            if (g_6ae2c4) NameDialog_ShowName(d, 0, (const char*)rt3::Data(0x6ae2c4));
             g_6ae3c4 = 2;
             Session_Restart(d, 0, 1);
             return 0;
@@ -2488,7 +2488,7 @@ int32_t __fastcall MpDialog_HandleEvent(uint8_t* d, int, uint32_t* msg) {
             }
             if (g_6ae3c8 >= 3) return 0;
             ++g_6ae3c8;
-            MpDialog_Join(d, 0, (const char*)0x6ae1c4);
+            MpDialog_Join(d, 0, (const char*)rt3::Data(0x6ae1c4));
             return 0;
         }
     }
@@ -2571,8 +2571,8 @@ int32_t __fastcall MpDialog_HandleEvent(uint8_t* d, int, uint32_t* msg) {
         case 0xe5d:
             return rename(text(Widget_FindChild(d, 0, (int32_t)id)));
         case 0xe47:
-            strcpy((char*)0x6d11a8, text(Widget_FindChild(d, 0, 0xe47)));
-            if (strlen((const char*)0x6d11a8) <= 5) return clearAddress();
+            strcpy((char*)rt3::Data(0x6d11a8), text(Widget_FindChild(d, 0, 0xe47)));
+            if (strlen((const char*)rt3::Data(0x6d11a8)) <= 5) return clearAddress();
             Session_StartWorkerMode(3);
             return 0;
         default:
@@ -2774,7 +2774,7 @@ int32_t __fastcall MpDialog_HandleEvent(uint8_t* d, int, uint32_t* msg) {
             if (FileDialog_Run(file, 0xc)) {
                 g_6ce9bc = 1;
                 strcpy(base, file);
-                strcpy((char*)0x6ce630, file);
+                strcpy((char*)rt3::Data(0x6ce630), file);
                 StripExtension(base);
                 FormatText(label, GetString(0x10da), base, 0, 0, 0, 0, 0, 0, 0);
                 MpScenarioPanel_Update(d, 0, file, label, 1);
@@ -2811,11 +2811,11 @@ RT3_NOINLINE void __fastcall MpDialog_Refresh(int32_t reselect) {
     }
     uint8_t* d = g_6d1268;
     int32_t mode = F<int32_t>(d, 0x7c), source = F<int32_t>(d, 0x78);
-    uint8_t held = *(uint8_t*)0x6d1291;
-    *(uint8_t*)0x6d1291 = 1;
+    uint8_t held = *(uint8_t*)rt3::Data(0x6d1291);
+    *(uint8_t*)rt3::Data(0x6d1291) = 1;
     MpDialog_SelectMode(d, 0, mode);
     MpScenario_SelectSource(g_6d1268, 0, source);
-    *(uint8_t*)0x6d1291 = held;
+    *(uint8_t*)rt3::Data(0x6d1291) = held;
     if (hook::As<int32_t>(g_6d40d0) && g_6d40dc) GameSpy_Pump();
 }
 RT3_REPLACE(0x4f13e0, MpDialog_Refresh);

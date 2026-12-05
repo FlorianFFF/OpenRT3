@@ -1260,7 +1260,7 @@ int32_t __fastcall MinimapWidget_HandleEvent(uint8_t* w, int, uint32_t* msg) {
 RT3_REPLACE(0x47b720, MinimapWidget_HandleEvent);
 
 RT3_NOINLINE void ClearGlobals6ceba4() {
-    for (int i = 0; i < 10; ++i) ((int32_t*)0x6ceba4)[i] = 0;
+    for (int i = 0; i < 10; ++i) ((int32_t*)rt3::Data(0x6ceba4))[i] = 0;
 }
 RT3_REPLACE(0x47ba60, ClearGlobals6ceba4);
 
@@ -1269,7 +1269,7 @@ RT3_REPLACE(0x47ba60, ClearGlobals6ceba4);
 // `lift` above the ground, scaled 0.8 and shown (+0x20 bit 5 cleared).
 // QUIRK: a failed allocation still uses the null model (crash).
 RT3_NOINLINE void __fastcall MapPointer_Place(int32_t slot, int32_t kind, float x, float z, float lift) {
-    uint8_t** p = (uint8_t**)0x6ceba4 + slot;
+    uint8_t** p = (uint8_t**)rt3::Data(0x6ceba4) + slot;
     if (*p) {
         ModelObj_Release(*p);
         if (uint8_t* m = *p) {
@@ -1294,7 +1294,7 @@ RT3_REPLACE(0x47ba80, MapPointer_Place);
 
 // 0x47bb90. Releases and deletes the ten preview models (0x6ceba4..0x6cebcc).
 RT3_NOINLINE void PreviewModels_Free() {
-    for (uint8_t** p = (uint8_t**)0x6ceba4; p < (uint8_t**)0x6cebcc; ++p) {
+    for (uint8_t** p = (uint8_t**)rt3::Data(0x6ceba4); p < (uint8_t**)rt3::Data(0x6cebcc); ++p) {
         if (!*p) continue;
         ModelObj_Release(*p);
         if (uint8_t* m = *p) {
@@ -1346,8 +1346,8 @@ RT3_REPLACE(0x47bc50, NewGameConfig_FirstOpenSlot);
 // needed; 0x5f2d28 (41 x 0x27 bytes) marks slots taken. Not in the editor (+0x68).
 RT3_NOINLINE void __fastcall Obj_AssignRandomSlots(uint8_t* o) {
     if (F<int32_t>(g_app, 0x68)) return;
-    uint8_t* taken = (uint8_t*)0x5f2d28;
-    for (uint32_t a = 0x5f2d28; a < 0x5f3367; a += 0x27) *(uint8_t*)a = 0;
+    uint8_t* taken = (uint8_t*)rt3::Data(0x5f2d28);
+    for (uint32_t a = 0x5f2d28; a < 0x5f3367; a += 0x27) *(uint8_t*)rt3::Data(a) = 0;
     for (int32_t i = 0; i < F<int32_t>(o, 0x3ae); ++i) {
         int8_t s = (int8_t)o[0x31a + i * 9];
         if (s) taken[s * 0x27] = 1;

@@ -542,7 +542,7 @@ int32_t __fastcall NewCompanyDialog_HandleEvent(uint8_t* d, uint32_t* msg) {
     if (msg[0] == 0xca) {
         if (msg[1] == 0x714b) {
             const char* text = F<const char*>((void*)(uintptr_t)msg[0xb], 0xba);
-            if (*text) StrCopyN((char*)0x6cebd8, text, 0x32);
+            if (*text) StrCopyN((char*)rt3::Data(0x6cebd8), text, 0x32);
         }
         return 1;
     }
@@ -575,7 +575,7 @@ int32_t __fastcall NewCompanyDialog_HandleEvent(uint8_t* d, uint32_t* msg) {
         return 0;
     }
     uint8_t* box = Widget_FindChild(d, 0, 0x714b);
-    if (box && *F<const char*>(box, 0xba)) StrCopyN((char*)0x6cebd8, F<const char*>(box, 0xba), 0x32);
+    if (box && *F<const char*>(box, 0xba)) StrCopyN((char*)rt3::Data(0x6cebd8), F<const char*>(box, 0xba), 0x32);
     return 1;
 }
 RT3_REPLACE(0x47c3a0, NewCompanyDialog_HandleEvent);
@@ -675,7 +675,7 @@ void __fastcall PlayerSetup_Build(uint8_t* w, int, float x, float y, float wd, f
         Window_AddChild(w, 0, b, 0);
     }
     editBox(0x714b, FBits((float)((double)x - D(0x5ce8d0))), FBits(row), FBits((float)((double)wd + D(0x5cab68))), 0x3d23d70a, 0, 3,
-            (const char*)0x6cebd8, true);
+            (const char*)rt3::Data(0x6cebd8), true);
     row = (float)((double)row + D(0x5c9b98));
     row = (float)((double)row + D(0x5ca1a8));
     {
@@ -744,7 +744,7 @@ RT3_NOINLINE void Player_FoundCompanyDialog() {
     if (g_5f2c48 == -1) g_5f2c48 = Rand(0, CountFreeCompanySlots() - 1);
     int32_t count = F<int32_t>(g_world, 0x41);
     int32_t pick = (Obj_Get25(g_world) * 0x11 + count) % 0x28;
-    StrCopyN((char*)0x6cebd8, GetString(((const int32_t*)0x5f2c58)[pick]), 0x32);
+    StrCopyN((char*)rt3::Data(0x6cebd8), GetString(((const int32_t*)rt3::Data(0x5f2c58))[pick]), 0x32);
     ++F<int32_t>(g_world, 0x41);
     uint32_t extraBits = 0x3ea3d70a;
     uint32_t r = Dialog_RunMessage(GetString(0x23e), 2, 0xbf800000, 0xbf800000, 0x47c3a0, (void(__fastcall*)(uint8_t*, int, uint32_t, uint32_t, uint32_t, float))0x47c590,
@@ -770,7 +770,7 @@ RT3_NOINLINE void Player_FoundCompanyDialog() {
         uint32_t id = ((uint32_t(__fastcall*)(Collection*, int, int32_t, int32_t, int32_t, int32_t))rt3::Vtbl(cos)[1])(cos, 0, 0, 0, 0, 0);
         uint8_t* co = (uint8_t*)Collection_Get(g_companies, 0, id);
         int32_t cash = g_6cec10 + g_6cec14;
-        Company_Init(co, 0, (int32_t)id, Obj_Get25(g_world), logo, (const char*)0x6cebd8, logoName, cash);
+        Company_Init(co, 0, (int32_t)id, Obj_Get25(g_world), logo, (const char*)rt3::Data(0x6cebd8), logoName, cash);
         int32_t price = (int32_t)F<float>(co, 0x57);
         int32_t shares = (g_6cec14 / price + 0x1f4) / 0x3e8 * 0x3e8;
         if (shares < 0) shares = 0;
@@ -785,7 +785,7 @@ RT3_NOINLINE void Player_FoundCompanyDialog() {
     }
     int32_t msg[0x14];
     msg[0] = F<int32_t>(pl, 0), msg[1] = logo, msg[2] = g_6cec14, msg[3] = g_6cec10;
-    strcpy((char*)(msg + 4), (const char*)0x6cebd8);
+    strcpy((char*)(msg + 4), (const char*)rt3::Data(0x6cebd8));
     Cursor_Set(g_cursorManager, 0, 6, 0, 0);
     uint8_t* s = g_session;
     Net_Send(s, 0, (const char*)(s + 0x8f48), 0x19, 0x43, (const uint8_t*)msg, 5, 0);
@@ -2027,7 +2027,7 @@ RT3_NOINLINE void __fastcall Station_Place(uint8_t* s, int, float x, float y) {
         strcpy(name, (const char*)c + 0x356);
         suffix[0] = 0;
         if (F<int32_t>(c, 0x266)) {
-            FormatText(suffix, (const char*)rt3::Rdata(0x5ce908), GetString(((const int32_t*)0x5f2d18)[F<int32_t>(c, 0x266)]), nullptr, nullptr, nullptr, nullptr, nullptr,
+            FormatText(suffix, (const char*)rt3::Rdata(0x5ce908), GetString(((const int32_t*)rt3::Data(0x5f2d18))[F<int32_t>(c, 0x266)]), nullptr, nullptr, nullptr, nullptr, nullptr,
                        nullptr, nullptr);
             if (strlen(suffix) + strlen(name) < 0x3b) strcat(name, suffix);
         }
@@ -2049,7 +2049,7 @@ RT3_NOINLINE void __fastcall Station_Place(uint8_t* s, int, float x, float y) {
             crt::sprintf(suffix, GetString(0x24e));
             numbered(F<int32_t>(c, 0x26e));
         } else {
-            FormatText(suffix, (const char*)rt3::Rdata(0x5ce908), GetString(((const int32_t*)0x5f2cf8)[F<int32_t>(c, 0x262)]), nullptr, nullptr, nullptr, nullptr, nullptr,
+            FormatText(suffix, (const char*)rt3::Rdata(0x5ce908), GetString(((const int32_t*)rt3::Data(0x5f2cf8))[F<int32_t>(c, 0x262)]), nullptr, nullptr, nullptr, nullptr, nullptr,
                        nullptr, nullptr);
             if (++F<int32_t>(c, 0x262) == 9) {
                 F<int32_t>(c, 0x262) = 0;
@@ -2310,7 +2310,7 @@ RT3_REPLACE(0x493cf0, Tracks_AddPieceRotated);
 // cycle counter text, video card, total and free memory and the disk reads /
 // writes (always 0) in MB.
 const char* SysInfo_Report() {
-    char* out = (char*)0x6cec88;
+    char* out = (char*)rt3::Data(0x6cec88);
     auto yesNo = [](uint32_t f) { return GetString(f ? 0xb : 0xc); };
     char speed[0x50], minor[0x50], major[0x50];
     const char* mmx = yesNo(SysInfo_HasFeature0());
@@ -2328,7 +2328,7 @@ const char* SysInfo_Report() {
     char freeMb[0x50], totalMb[0x50];
     Num_Format(freeMb, 1, (double)(SysInfo_FreeMemory() >> 20), 10, 1, 0, 0);
     Num_Format(totalMb, 1, (double)(SysInfo_TotalMemory() >> 20), 10, 1, 0, 0);
-    FormatText(out, GetString(0x2f2), out, f1, f2, f3, (const char*)0xd97668, SysInfo_DisplayName(), totalMb, freeMb);
+    FormatText(out, GetString(0x2f2), out, f1, f2, f3, (const char*)rt3::Data(0xd97668), SysInfo_DisplayName(), totalMb, freeMb);
     char writes[0x50], reads[0x50];
     Num_Format(writes, 1, (double)(SysInfo_Zero64b() >> 20), 10, 1, 0, 0);
     Num_Format(reads, 1, (double)(SysInfo_Zero64a() >> 20), 10, 1, 0, 0);
@@ -2367,27 +2367,27 @@ void __fastcall Cmdline_Parse(const char* p) {
                     g_6cd920 = 1;
                     g_6ae3c4 = 0;
                     g_6ae1c0 = 1;
-                    if (!named) memset((void*)0x6ae2c4, 0, 0x100);
-                    if (!passworded) memset((void*)0x6ae3cc, 0, 0x100);
+                    if (!named) memset((void*)rt3::Data(0x6ae2c4), 0, 0x100);
+                    if (!passworded) memset((void*)rt3::Data(0x6ae3cc), 0, 0x100);
                     break;
                 case 'N': case 'n':
-                    memset((void*)0x6ae2c4, 0, 0x100);
+                    memset((void*)rt3::Data(0x6ae2c4), 0, 0x100);
                     named = 1;
-                    if (!passworded) memset((void*)0x6ae3cc, 0, 0x100);
-                    if (!(p = SwitchName(p, (char*)0x6ae2c4))) goto done;
+                    if (!passworded) memset((void*)rt3::Data(0x6ae3cc), 0, 0x100);
+                    if (!(p = SwitchName(p, (char*)rt3::Data(0x6ae2c4)))) goto done;
                     break;
                 case 'P': case 'p':
-                    memset((void*)0x6ae3cc, 0, 0x100);
+                    memset((void*)rt3::Data(0x6ae3cc), 0, 0x100);
                     passworded = 1;
-                    if (!(p = SwitchName(p, (char*)0x6ae3cc))) goto done;
+                    if (!(p = SwitchName(p, (char*)rt3::Data(0x6ae3cc)))) goto done;
                     break;
                 case 'C': case 'c': {
                     g_6ae3c4 = 0;
                     g_6ae1c0 = 0;
                     g_6cd920 = 1;
-                    memset((void*)0x6ae1c4, 0, 0x100);
-                    if (!passworded) memset((void*)0x6ae3cc, 0, 0x100);
-                    if (!named) memset((void*)0x6ae2c4, 0, 0x100);
+                    memset((void*)rt3::Data(0x6ae1c4), 0, 0x100);
+                    if (!passworded) memset((void*)rt3::Data(0x6ae3cc), 0, 0x100);
+                    if (!named) memset((void*)rt3::Data(0x6ae2c4), 0, 0x100);
                     int32_t n = 0;
                     char ch = *p;
                     if (!ch) goto done;
@@ -2398,9 +2398,9 @@ void __fastcall Cmdline_Parse(const char* p) {
                                 stop = true;
                                 break;
                             }
-                            ((char*)0x6ae1c4)[0] = *++p;
+                            ((char*)rt3::Data(0x6ae1c4))[0] = *++p;
                             n = 1;
-                        } else if (n) ((char*)0x6ae1c4)[n++] = ch;
+                        } else if (n) ((char*)rt3::Data(0x6ae1c4))[n++] = ch;
                         ch = *++p;
                     } while (ch);
                     if (!stop) goto done;
@@ -2458,7 +2458,7 @@ RT3_NOINLINE uint8_t* __fastcall Game_InitStart(uint8_t* g) {
     memset(g + 0x1c, 0, 0x11 * 4);
     StreamInit();
     Language_Load();
-    if (StrFind(GetString(0x5be), (const char*)rt3::Rdata(0x5cec80), 0)) memset((void*)0x5ee8e0, 0x63, 0x25b * 4 + 3);
+    if (StrFind(GetString(0x5be), (const char*)rt3::Rdata(0x5cec80), 0)) memset((void*)rt3::Data(0x5ee8e0), 0x63, 0x25b * 4 + 3);
     if (g_language == 0xc) Fatal_Exit((const char*)rt3::Rdata(0x5cec20));
     return g;
 }

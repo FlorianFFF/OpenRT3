@@ -282,7 +282,7 @@ static inline int32_t Ftol(double v) {
 // The placement message 0x62b270 = string id.
 static void Site_SetMessage(int32_t id) {
     const char* s = GetString(id);
-    char* d = (char*)0x62b270;
+    char* d = (char*)rt3::Data(0x62b270);
     while ((*d++ = *s++) != 0) {}
 }
 
@@ -724,8 +724,8 @@ RT3_REPLACE(0x414cd0, Map_NearestFlag2);
 // 0x414e10. Snapshots the terrain flags (low nibble | counter << 4) and cell bytes
 // of the rectangle 0x62b7a8..0x62b7b4 into 0x62b96c / 0x62b9d1 (count 0x62ba36).
 RT3_NOINLINE void __fastcall Terrain_SnapshotFlags() {
-    uint8_t* flags = (uint8_t*)0x62b96c;
-    uint8_t* bytes = (uint8_t*)0x62b9d1;
+    uint8_t* flags = (uint8_t*)rt3::Data(0x62b96c);
+    uint8_t* bytes = (uint8_t*)rt3::Data(0x62b9d1);
     int32_t& n = g_62ba36;
     n = 0;
     for (int32_t y = g_62b7b0; y <= g_62b7b4; ++y)
@@ -808,7 +808,7 @@ RT3_NOINLINE int32_t __stdcall Site_CheckFlatness(int32_t allowSteep, int32_t ig
                     hook::As<float>(g_62b7c4) = h;
                 } else if (fabs((double)h - hook::As<float>(g_62b7c4)) > tol && !allowSteep) {
                     const char* s = GetString(0xb8);
-                    char* d = (char*)0x62b270;
+                    char* d = (char*)rt3::Data(0x62b270);
                     while ((*d++ = *s++) != 0) {}
                     return 0;
                 }
@@ -882,7 +882,7 @@ RT3_NOINLINE int32_t __stdcall Site_FootprintFlat(const int32_t* pos, int32_t sh
             uint32_t x = (uint32_t)(pos[0] + i - 3);
             int32_t w = F<int32_t>(Map(), 0x2155);
             if (x >= (uint32_t)(w - 1)) return 0;
-            if (((const uint8_t*)0x5edd30)[(j + shape * 8) * 8 + i]) {
+            if (((const uint8_t*)rt3::Data(0x5edd30))[(j + shape * 8) * 8 + i]) {
                 uint32_t* occ = hook::As<uint32_t*>(g_cellOwners);
                 uint32_t o = occ ? occ[w * (int32_t)y + (int32_t)x] : 0;
                 if (Map_CellFlag(Map(), 0, (int32_t)x * 4, (int32_t)y * 4, 0)) return 0;
@@ -914,7 +914,7 @@ RT3_NOINLINE int32_t __stdcall Site_ChooseShape(uint8_t* obj) {
     void* rec = FindStaticRecord(nullptr, 0, obj);
     g_62ba3e = rec;
     if (!rec) return 0;
-    const int32_t* pos = (const int32_t*)0x62b7a8;
+    const int32_t* pos = (const int32_t*)rt3::Data(0x62b7a8);
     int32_t pref = g_5ee030;
     if (pref != -1) {
         if (!Site_FootprintFlat(pos, pref)) {
@@ -957,18 +957,18 @@ RT3_NOINLINE void __cdecl Footprint_StampImpl(uint8_t* o, int32_t owner) {
         hook::As<void*>(g_cellOwners) = p;
         memset(p, 0, n);
     }
-    if (!o) o = (uint8_t*)0x62b308;
+    if (!o) o = (uint8_t*)rt3::Data(0x62b308);
     if (F<int32_t>(o, 0x732) == -1) return;
     int32_t kind = (int32_t)(F<uint32_t>(o, 0x736) - 0x5ef3e0) / 0xb0 * 7 + 6;
     for (int32_t dy = 0; dy < 8; ++dy) {
         int32_t y = F<int32_t>(o, 0x4a8) + dy;
         for (int32_t dx = 0; dx < 8; ++dx) {
             int32_t x = F<int32_t>(o, 0x4a0) + dx;
-            if (!*(uint8_t*)(0x5edd30 + (dy + F<int32_t>(o, 0x732) * 8) * 8 + dx)) continue;
+            if (!*(uint8_t*)rt3::Data(0x5edd30 + (dy + F<int32_t>(o, 0x732) * 8) * 8 + dx)) continue;
             if (Map_CellFlag(hook::As<void*>(g_map), 0, x * 4, y * 4, 0)) continue;
             uint8_t* m = g_map;
             g_cellOwners[F<int32_t>(m, 0x2155) * y + x] = owner;
-            Terrain_AddPoints(g_map, 0, x, y, (uint8_t)kind, F<int32_t>(F<uint8_t*>(o, 0x736), 4) == 3 ? 4 : 0x3e7);
+            Terrain_AddPoints(g_map, 0, x, y, (uint8_t)kind, F<int32_t>((uint8_t*)rt3::Data(F<uint32_t>(o, 0x736)), 4) == 3 ? 4 : 0x3e7);
         }
     }
     ((uint8_t*)Engine_Renderer(hook::As<void*>(g_engine)))[0x374a] = 1;
@@ -996,7 +996,7 @@ RT3_REPLACE(0x4156b0, Footprint_Stamp);
 RT3_NOINLINE int32_t __cdecl DirtyCells_ApplyImpl(uint8_t* list, uint32_t** cursor) {
     int32_t lastX = -1, lastY = -1;
     ++g_62ba78;
-    uint32_t* e = list ? (uint32_t*)(list + 0x10) : (uint32_t*)0x62b318;
+    uint32_t* e = list ? (uint32_t*)(list + 0x10) : (uint32_t*)rt3::Data(0x62b318);
     *cursor = e;
     for (; *e != 0xffffffff; *cursor = ++e) {
         uint32_t v = *e;
@@ -1072,7 +1072,7 @@ RT3_NOINLINE void __cdecl Site_LevelGroundImpl(int32_t id, const int32_t* r, flo
         uint8_t* type = (uint8_t*)Collection_Get(g_62b268, 0, F<uint32_t>(site, 0x173));
         steep = type[0x32] == 1;
         const char* name = (const char*)site + 4;
-        for (const uint32_t* e = (const uint32_t*)0x5ee038; e < (const uint32_t*)0x5ee0f8; e += 2)
+        for (const uint32_t* e = (const uint32_t*)rt3::Data(0x5ee038); e < (const uint32_t*)rt3::Data(0x5ee0f8); e += 2)
             if (!crt::stricmp(name, (const char*)(uintptr_t)e[1])) memcpy(&upK, e, 4);
         if (!crt::stricmp(name, (const char*)rt3::Rdata(0x5c8710))) maint = 1;
     }
@@ -1330,7 +1330,7 @@ RT3_REPLACE(0x4162d0, Site_ReleaseCells);
 // 0x416590. Resets the global block 0x62b308 (and allocates the per-cell
 // buffer 0x62b300 if missing).
 RT3_NOINLINE void ResetGlobals62b308() {
-    uint8_t* b = (uint8_t*)0x62b308;
+    uint8_t* b = (uint8_t*)rt3::Data(0x62b308);
     for (int i = 0; i < 0x1d3 * 4 + 2; ++i) b[i] = 0;
     g_62b318 = -1;
     g_62ba3a = -1;
@@ -1367,7 +1367,7 @@ RT3_NOINLINE int32_t __cdecl Site_CheckPlacementImpl(uint8_t* type, uint32_t a, 
     uint8_t* map = g_map;
     if (x1 < F<int32_t>(map, 0x2155) - 1) ++x1;
     if (y1 < F<int32_t>(map, 0x2159) - 1) ++y1;
-    ((int32_t*)0x62b318)[g_62b7a4] = -1;
+    ((int32_t*)rt3::Data(0x62b318))[g_62b7a4] = -1;
     int32_t special = F<int32_t>(hook::As<uint8_t*>(g_cities), 0x88) <= 0 ? 1 : 0;
     if (!Track_RectIsFree(hook::As<void*>(g_tracks), 0, x0 - 1, x1 + 1, y0 - 1, y1 + 1, special)) {
         Site_SetMessage(0xb9);
@@ -1900,10 +1900,10 @@ RT3_NOINLINE uint32_t* __fastcall Map_ScorchTexture(uint8_t* o, int, const uint3
             if (Fl(0x5c9704) > bright) bright = 0.25f;
             const uint8_t* tc;
             if (ratio < Fl(0x5c9700)) {
-                tc = (const uint8_t*)0x5edd24;
+                tc = (const uint8_t*)rt3::Data(0x5edd24);
             } else {
                 if (innerOnly == 1) continue;
-                tc = (const uint8_t*)0x5edd20;
+                tc = (const uint8_t*)rt3::Data(0x5edd20);
             }
             float k = (float)(Fl(0x5c85b4) - fd / maxd);
             float o3 = (float)b3, e3 = (float)(b3 - tc[3]);
@@ -1970,7 +1970,7 @@ RT3_REPLACE(0x4185a0, Map_MaskRect);
 RT3_NOINLINE int32_t __fastcall Sites_PrepareGround(uint8_t* mgr, int, uint32_t id, int32_t level, int32_t mask, int32_t force, uint32_t* height) {
     uint8_t* site = (uint8_t*)Collection_Get((Collection*)mgr, 0, id);
     if (height) *height = 0;
-    int32_t* r = (int32_t*)0x62b7a8;
+    int32_t* r = (int32_t*)rt3::Data(0x62b7a8);
     auto unset = [&] {
         float f = (float)r[1];
         return *(uint32_t*)&f == 0xc97423f0;
@@ -1990,7 +1990,7 @@ RT3_NOINLINE int32_t __fastcall Sites_PrepareGround(uint8_t* mgr, int, uint32_t 
         g_62b964 = 0;
         for (int32_t y = r[2]; y <= r[3]; ++y)
             for (int32_t x = r[0]; x <= r[1]; ++x)
-                ((float*)0x62b7d0)[g_62b964++] = (float)Map_GridFloat(g_map, 0, x, y);
+                ((float*)rt3::Data(0x62b7d0))[g_62b964++] = (float)Map_GridFloat(g_map, 0, x, y);
         uint8_t* type = (uint8_t*)Collection_Get(g_62b268, 0, F<uint32_t>(site, 0x173));
         bool skip = type[0x32] == 1 && type[0x8c] == 3;
         if (!skip) skip = ((uint8_t*)Collection_Get(g_62b268, 0, F<uint32_t>(site, 0x173)))[0xba] != 0;
@@ -2028,7 +2028,7 @@ RT3_NOINLINE int32_t __fastcall Sites_PrepareGround(uint8_t* mgr, int, uint32_t 
         Map_CellsChangedImpl(g_map, 0, r[0], r[2], r[1], r[3]);
     }
     g_62b968 = mask;
-    if (mask == 1) Map_MaskRect(mgr, 0, r, (const uint32_t*)0x62b7d0, 1);
+    if (mask == 1) Map_MaskRect(mgr, 0, r, (const uint32_t*)rt3::Data(0x62b7d0), 1);
     return 1;
 }
 RT3_REPLACE(0x418610, Sites_PrepareGround);
@@ -2110,8 +2110,8 @@ RT3_NOINLINE uint8_t* __fastcall Sites_Create(uint8_t* mgr, int, const char* nam
     if (g_62ba3a != -1) Footprint_StampImpl(nullptr, (int32_t)(uintptr_t)s);
     Sites_PrepareGround(mgr, 0, (uint32_t)id, 1, 1, 0, height);
     if (g_62b7a4)
-        g_62b7c8 = Map_ScorchTexture(mgr, 0, (const uint32_t*)0x62b318, 0, 0);
-    memcpy(s, (const void*)0x62b308, 0x74e);
+        g_62b7c8 = Map_ScorchTexture(mgr, 0, (const uint32_t*)rt3::Data(0x62b318), 0, 0);
+    memcpy(s, (const void*)rt3::Data(0x62b308), 0x74e);
     F<float>(s, 0xc) = angle;
     F<float>(s, 8) = y;
     F<float>(s, 4) = x;
@@ -2283,7 +2283,7 @@ RT3_NOINLINE void __fastcall BuildingTypes_RebuildPortsWarehouses(Collection* c)
                 }
             }
             F<int32_t>(dst, 0x187) = k;
-            crt::sprintf((char*)dst + 0x22, (const char*)(pass ? 0x5c93d8 : 0x5c93e8), k);
+            crt::sprintf((char*)dst + 0x22, (const char*)rt3::Rdata(pass ? 0x5c93d8 : 0x5c93e8), k);
             strcpy((char*)dst + 4, (const char*)dst + 0x22);
             int32_t link = -1;
             for (int32_t i = 0; i < Collection_Count(g_62b268); ++i) {
@@ -2300,8 +2300,8 @@ RT3_REPLACE(0x419230, BuildingTypes_RebuildPortsWarehouses);
 // 0x5c8730 from the tables 0x5f3c80[a] and 0x5f3c6c[b]); 0 when none.
 RT3_NOINLINE uint32_t __fastcall Records_FindComposedName(Collection* c, int, int32_t a, int32_t b) {
     char name[0x12c], composed[0x12c];
-    FormatText(name, ((const char* const*)0x5f3c6c)[b], 0, 0, 0, 0, 0, 0, 0, 0);
-    FormatText(composed, (const char*)rt3::Rdata(0x5c8730), ((const char* const*)0x5f3c80)[a], name, 0, 0, 0, 0, 0, 0);
+    FormatText(name, ((const char* const*)rt3::Data(0x5f3c6c))[b], 0, 0, 0, 0, 0, 0, 0, 0);
+    FormatText(composed, (const char*)rt3::Rdata(0x5c8730), ((const char* const*)rt3::Data(0x5f3c80))[a], name, 0, 0, 0, 0, 0, 0);
     FormatText(name, composed, 0, 0, 0, 0, 0, 0, 0, 0);
     for (int32_t i = 0; i < Collection_Count(c); ++i)
         if (!crt::stricmp(name, (const char*)Collection_Get(c, 0, Collection_IdAt(c, 0, (uint32_t)i, 0)) + 4)) return Collection_IdAt(c, 0, (uint32_t)i, 0);
@@ -2382,7 +2382,7 @@ RT3_NOINLINE int32_t __fastcall Sites_CanPlace(Collection* mgr, int, uint32_t id
         ret = 0;
         if (!msg) return 0;
         if (shortMsg) copy(GetString(shortId));
-        else if (*(const char*)0x62b270) copy((const char*)0x62b270);
+        else if (*(const char*)rt3::Data(0x62b270)) copy((const char*)rt3::Data(0x62b270));
         else copy(GetString(sid));
         return 0;
     };
@@ -2555,8 +2555,8 @@ RT3_NOINLINE int32_t __fastcall Sites_CanPlace(Collection* mgr, int, uint32_t id
                         uint8_t* mp = g_map;
                         if (o != -4) {
                             double d = (double)ring;
-                            qx = (float)((double)*(int32_t*)(0x624b28 + o) * d * D(0x5c9740) + qx);
-                            qy = (float)((double)*(int32_t*)(0x624b48 + o) * d * D(0x5c9740) + qy);
+                            qx = (float)((double)*(int32_t*)rt3::Data(0x624b28 + o) * d * D(0x5c9740) + qx);
+                            qy = (float)((double)*(int32_t*)rt3::Data(0x624b48 + o) * d * D(0x5c9740) + qy);
                         }
                         if (qx < g_5c8598 || qy < g_5c8598) return fail(0xbe);
                         float wf = (float)F<int32_t>(mp, 0x2155);
@@ -2585,7 +2585,7 @@ RT3_NOINLINE int32_t __fastcall Sites_CanPlace(Collection* mgr, int, uint32_t id
                     Type_RotatedCell(g_buildingTypes, 0, id, &ox, &oy, angle);
                     base = (float)Terrain_HeightAtTile(g_map, 0, (float)(x - ox), (float)(oy + y));
                 }
-                for (const uint32_t* p = (const uint32_t*)0x5ee0f8; p < (const uint32_t*)0x5ee138; p += 2) {
+                for (const uint32_t* p = (const uint32_t*)rt3::Data(0x5ee0f8); p < (const uint32_t*)rt3::Data(0x5ee138); p += 2) {
                     float rx, ry;
                     RotateNegated(BitsF(p[0]), BitsF(p[1]), angle, &rx, &ry);
                     float qx = (float)(x - rx), qy = (float)(y - ry);
@@ -2601,7 +2601,7 @@ RT3_NOINLINE int32_t __fastcall Sites_CanPlace(Collection* mgr, int, uint32_t id
         int32_t land = 0, sea = 0;
         uint8_t* mp = g_map;
         for (int32_t o = 0; o < 0x20; o += 4) {
-            int32_t tx = *(int32_t*)(0x624b28 + o) + gx, ty = *(int32_t*)(0x624b48 + o) + gy;
+            int32_t tx = *(int32_t*)rt3::Data(0x624b28 + o) + gx, ty = *(int32_t*)rt3::Data(0x624b48 + o) + gy;
             if (tx < 0 || tx >= F<int32_t>(mp, 0x2145) || ty < 0 || ty >= F<int32_t>(mp, 0x2149)) continue;
             if (F<uint8_t*>(mp, 0x2129)[(F<int32_t>(mp, 0x2145) * ty + tx) * 0x1d7 + 0xe6] & 1) land = 1;
             else sea = 1;

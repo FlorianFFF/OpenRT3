@@ -771,8 +771,8 @@ RT3_NOINLINE void __fastcall World_Startup(uint8_t* w, int, int32_t setup, int32
     memcpy(name, "XXX", 4);
     ++g_skipCount;
     if (F<int32_t>(g_newGame, 1) == 2) {
-        NameTable_AddPath(pack(), 0, (const char*)0x6d1370);
-        strcpy(name, (const char*)0x6d1370);
+        NameTable_AddPath(pack(), 0, (const char*)rt3::Data(0x6d1370));
+        strcpy(name, (const char*)rt3::Data(0x6d1370));
         const int32_t n = (int32_t)strlen(name);
         if (n > 0) {
             int32_t i = n;
@@ -1188,7 +1188,7 @@ RT3_NOINLINE int32_t Options_Get10c() { return F<int32_t>(g_app, 0x10c); }
 RT3_REPLACE(0x439ba0, Options_Get10c);
 
 // 0x439bb0. Byte of table 0x5ee4d0 for option +0x10c.
-RT3_NOINLINE int32_t OptionTable10c() { return ((const uint8_t*)0x5ee4d0)[F<int32_t>(g_app, 0x10c)]; }
+RT3_NOINLINE int32_t OptionTable10c() { return ((const uint8_t*)rt3::Data(0x5ee4d0))[F<int32_t>(g_app, 0x10c)]; }
 RT3_REPLACE(0x439bb0, OptionTable10c);
 
 RT3_NOINLINE double __fastcall Obj_Float18(void* o) { return F<float>(o, 0x18); }
@@ -1229,7 +1229,7 @@ RT3_REPLACE(0x439d30, Camera_TargetAboveGround);
 // (+0x14) and kept at least ground height + 0x5c88e0 when zoomed in.
 int32_t __fastcall Camera_DrawDistance(uint8_t* c) {
     const int32_t mode = F<int32_t>(g_app, 0x10c);
-    if (mode != 2 && *(const uint8_t*)(0x5ee4d0 + mode)) return F<int32_t>(c, 0x28);
+    if (mode != 2 && *(const uint8_t*)rt3::Data(0x5ee4d0 + mode)) return F<int32_t>(c, 0x28);
     float t = (float)((D(0x5ca028) - (double)F<float>(c, 0x14)) / D(0x5c8660));
     if ((double)t > D(0x5c8888)) t = BitsF(0x3f666666);
     const int32_t n = Ftol((D(0x5c8770) - (double)t) * (double)F<int32_t>(c, 0x28));
@@ -2062,7 +2062,7 @@ RT3_REPLACE(0x43cb00, Camera_SnapTurn);
 // position on the ladder (fractions past 0.9 / below 0.1 snap), plus `dir`;
 // the bottom is 37.5, the top 1e6.
 RT3_NOINLINE void __fastcall Camera_ZoomStep(uint8_t* c, int, int32_t dir) {
-    float* roots = (float*)0x62be4c;
+    float* roots = (float*)rt3::Data(0x62be4c);
     for (int32_t i = 0; i < 7; ++i) roots[i] = (float)crt::sqrt((double)hook::Global<int32_t>(0x5ee4dc + i * 4));
     float s = Fl(0x5c85b4) > F<float>(c, 0x18) ? 1.0f : F<float>(c, 0x18);
     float q = (float)crt::sqrt(s);
@@ -2111,7 +2111,7 @@ void __fastcall Camera_UpdateGround(uint8_t* c) {
         Camera_ClampToGround(c);
         return;
     }
-    if (!((const uint8_t*)0x5ee4d0)[F<int32_t>(g_app, 0x10c)]) return;
+    if (!((const uint8_t*)rt3::Data(0x5ee4d0))[F<int32_t>(g_app, 0x10c)]) return;
     Camera_FollowGround(c);
     F<uint32_t>(c, 0x2ee) = F<uint32_t>(c, 8);
 }
@@ -2123,7 +2123,7 @@ RT3_REPLACE(0x43ce80, Camera_UpdateGround);
 // 1250 blends the eye height between them (fully the eye's below zoom 1000).
 RT3_NOINLINE void __fastcall Camera_SmoothHeight(uint8_t* c) {
     if (F<int32_t>(c, 0x60)) return;
-    if (!((const uint8_t*)0x5ee4d0)[F<int32_t>(g_app, 0x10c)]) return;
+    if (!((const uint8_t*)rt3::Data(0x5ee4d0))[F<int32_t>(g_app, 0x10c)]) return;
     Camera_TargetGround(c);
     float reach = (float)(crt::sin(F<float>(c, 0x14)) * F<float>(c, 0x18));
     Camera_FollowGround(c);
@@ -2357,11 +2357,11 @@ RT3_NOINLINE void __fastcall Camera_KeyControl(uint8_t* c, int, uint32_t* zoom) 
         return !F<int32_t>(c, mod) || Input_Key(g_input, 0, F<int32_t>(c, mod)) ? 1 : 0;
     };
     int32_t k = held(0xb6, 0xba);
-    if (k == 1) dx = (float)((double)((const float*)0x5f34b0)[F<int32_t>(g_app, 0x11c)] * D(0x5c9bf0));
-    else if (k < 0 && held(0xbe, 0xc2) == 1) dx = ((const float*)0x5f34b0)[F<int32_t>(g_app, 0x11c)];
+    if (k == 1) dx = (float)((double)((const float*)rt3::Data(0x5f34b0))[F<int32_t>(g_app, 0x11c)] * D(0x5c9bf0));
+    else if (k < 0 && held(0xbe, 0xc2) == 1) dx = ((const float*)rt3::Data(0x5f34b0))[F<int32_t>(g_app, 0x11c)];
     k = held(0xa6, 0xaa);
-    if (k == 1) dz = (float)((double)((const float*)0x5f34b0)[F<int32_t>(g_app, 0x11c)] * D(0x5c9bf0));
-    else if (k < 0 && held(0xae, 0xb2) == 1) dz = ((const float*)0x5f34b0)[F<int32_t>(g_app, 0x11c)];
+    if (k == 1) dz = (float)((double)((const float*)rt3::Data(0x5f34b0))[F<int32_t>(g_app, 0x11c)] * D(0x5c9bf0));
+    else if (k < 0 && held(0xae, 0xb2) == 1) dz = ((const float*)rt3::Data(0x5f34b0))[F<int32_t>(g_app, 0x11c)];
     k = held(0xd6, 0xda);
     if (k == 1) {
         dx = -1.0f;
@@ -2673,7 +2673,7 @@ RT3_NOINLINE void __fastcall Camera_Drag(uint8_t* c, int, float dx, float dy, in
     }
     if (F<int32_t>(c, 0x33e)) F<float>(c, 0x8a) = (float)((double)dx / Fl(0x5ca19c) + F<float>(c, 0x8a));
     if (F<int32_t>(c, 0x342)) {
-        float speed = ((const float*)0x5f34b0)[F<int32_t>(g_app, 0x118)];
+        float speed = ((const float*)rt3::Data(0x5f34b0))[F<int32_t>(g_app, 0x118)];
         F<float>(c, 0x92) = (float)(F<float>(c, 0x92) - (double)dy * speed * D(0x5ca278));
     }
     F<int32_t>(c, 0x306) = 1;

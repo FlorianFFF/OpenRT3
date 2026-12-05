@@ -233,7 +233,7 @@ static inline char* Prod_Num(char* buf, int32_t style, double v) { return Num_Fo
 // div() of the exe's CRT: quotient in the low, remainder in the high half.
 static inline int32_t Prod_Rem(int32_t a, int32_t b) { return (int32_t)(crt::div(a, b) >> 32); }
 
-static inline bool Prod_KindIs(uint8_t* o, uint32_t name) { return !crt::stricmp((const char*)Obj_Ref3cc(o) + 4, (const char*)name); }
+static inline bool Prod_KindIs(uint8_t* o, uint32_t name) { return !crt::stricmp((const char*)Obj_Ref3cc(o) + 4, (const char*)rt3::Rdata(name)); }
 
 // A text label (0xf0 widget) of the production panel.
 static void Prod_Label(uint32_t id, float x, float y, uint32_t h, uint8_t b27, uint8_t b33, const char* text) {
@@ -595,6 +595,21 @@ RT3_NOINLINE void* __fastcall Cursor33_Init(uint8_t* c) {
 }
 RT3_REPLACE(0x4b2ba0, Cursor33_Init);
 
+// The game's entries in the exe's C++ startup list (0x5ed000..0x5ed014), outside the
+// function list. They run after our DLL is in place, so on the game's data where it is
+// now (rt3::Data).
+// 0x5c7e80. Clears the 256 entries (12 bytes) of the table 0x6acd78 and registers the
+// exit routine 0x5c7ed0 (a bare RET) with the C runtime's atexit (0x5a2d10).
+static void __cdecl StaticExit_Table6acd78() {}  // 0x5c7ed0 (a bare RET)
+void StaticInit_Table6acd78() {
+    memset(rt3::Data(0x6acd78), 0, 0x100 * 12);
+    ((int(__cdecl*)(void(__cdecl*)()))0x5a2d10)(&StaticExit_Table6acd78);
+}
+RT3_REPLACE(0x5c7e80, StaticInit_Table6acd78);
+// 0x5c7ec0. Constructs the order cursor 0x6d3ae8 (the consist editor's working copy).
+void StaticInit_Cursor6d3ae8() { Cursor33_Init((uint8_t*)rt3::Data(0x6d3ae8)); }
+RT3_REPLACE(0x5c7ec0, StaticInit_Cursor6d3ae8);
+
 // 0x4b2bd0 / 0x4b2b60. Elements of a 0x33-byte record array {base, ?, current}.
 RT3_NOINLINE void* __fastcall Array33_Current(void* a) {
     int32_t i = F<int32_t>(a, 8);
@@ -847,7 +862,7 @@ RT3_REPLACE(0x4b3360, TrainOrders_NextStop);
 RT3_NOINLINE int32_t __fastcall Obj_NameTableIndex(uint8_t* o) {
     int32_t found = 0;
     for (int32_t i = 0; i < 0x17; ++i)
-        if (crt::stricmp(((const char**)0x621ac0)[i], (const char*)o + 4) == 0) found = i;
+        if (crt::stricmp(((const char**)rt3::Data(0x621ac0))[i], (const char*)o + 4) == 0) found = i;
     return found;
 }
 RT3_REPLACE(0x4b34e0, Obj_NameTableIndex);
@@ -1021,7 +1036,7 @@ RT3_NOINLINE void __fastcall BuildingPanel_DrawLine(uint8_t* b, int32_t kind, fl
     char text[0x1f4];
     text[0] = 0;
     auto fmt1 = [&](uint32_t table, int32_t format) {
-        const char* s = GetString(*(const int32_t*)(table + F<int32_t>(b, 0x3d9) * 4));
+        const char* s = GetString(*(const int32_t*)rt3::Rdata(table + F<int32_t>(b, 0x3d9) * 4));
         FormatText(text, GetString(format), s, 0, 0, 0, 0, 0, 0, 0);
     };
     switch (kind) {
@@ -1034,8 +1049,8 @@ RT3_NOINLINE void __fastcall BuildingPanel_DrawLine(uint8_t* b, int32_t kind, fl
     case 8: fmt1(0x621be4, 0x363); break;
     case 9: fmt1(0x621c0c, 0x364); break;
     case 10: {
-        const char* a = GetString(*(const int32_t*)(0x621c5c + F<int32_t>(b, 0x3dd) * 4));
-        const char* s = GetString(*(const int32_t*)(0x621c34 + F<int32_t>(b, 0x3d9) * 4));
+        const char* a = GetString(*(const int32_t*)rt3::Data(0x621c5c + F<int32_t>(b, 0x3dd) * 4));
+        const char* s = GetString(*(const int32_t*)rt3::Data(0x621c34 + F<int32_t>(b, 0x3d9) * 4));
         FormatText(text, GetString(0x365), s, a, 0, 0, 0, 0, 0, 0);
         break;
     }

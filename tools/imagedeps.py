@@ -31,6 +31,7 @@ CALL_RES = [
 ]
 DATA_RE = re.compile(r"\b(?:D|Fl|F_?\w*|Fl_\d+|D\w*|BoatF|BoatD|RowD)\s*\(\s*(0x(?:5|6)[0-9a-fA-F]{5})\s*\)|"
                      r"\(\s*const\s+[\w\s\*]+\*\s*\)\s*(0x(?:5|6)[0-9a-fA-F]{5})")
+DATAFN_RE = re.compile(r"(?<![\w])(?:rt3::)?Data\s*\(\s*(0x[0-9a-fA-F]{6})\s*\)")
 RDATA_RE = re.compile(r"\bRdata\s*\(\s*(0x[0-9a-fA-F]{6})\s*\)")
 ACC_DEF_RE = re.compile(r"\b(\w+)\s*\((?:uint32_t|uintptr_t|unsigned) \w+\)\s*\{\s*return \*\s*\(const [\w ]+\*\)\s*rt3::Rdata\(")
 RDATA_START, RDATA_END = 0x5c8000, 0x5ecadc  # the exe's .rdata section
@@ -84,7 +85,7 @@ def main():
             if 0x401000 <= a < RDATA_START and a not in have:
                 others[a] += 1
                 where[a].add(p.name)
-    calls_own, data, own = Counter(), Counter(), Counter()
+    calls_own, data, own, owndata = Counter(), Counter(), Counter(), Counter()
     for p in sorted((ROOT / "src").rglob("*.cpp")):
         if p.name in ("harness.cpp", "drawtrace.cpp") or "launcher" in p.parts:
             continue
@@ -102,13 +103,22 @@ def main():
         # Accessors of this file that read through rt3::Rdata (the rewrite's own
         # copy of .rdata, src/core/rdata.cpp): their .rdata reads are not image reads.
         own_acc = set(ACC_DEF_RE.findall(text))
+        # Rdata of an address outside .rdata, and rt3::Data, read the game's writable data
+        # through the rewrite's own memory (hook.h; with RT3RE_OWNDATA=1 a copy).
         for m in RDATA_RE.finditer(text):
             a = int(m.group(1), 16)
-            (own if in_rdata(a) else data)[a] += 1
+            (own if in_rdata(a) else owndata)[a] += 1
+        for m in DATAFN_RE.finditer(text):
+            owndata[int(m.group(1), 16)] += 1
         for m in DATA_RE.finditer(text):
             a = int(m.group(1) or m.group(2), 16)
             name = re.match(r"\w+", m.group(0)).group(0) if m.group(1) else None
-            (own if name in own_acc and in_rdata(a) else data)[a] += 1
+            if name == "Data":
+                continue
+            if name in own_acc:
+                (own if in_rdata(a) else owndata)[a] += 1
+            else:
+                data[a] += 1
     globs = GLOBAL_RE.findall((ROOT / "src" / "core" / "globals.h").read_text(encoding="utf-8"))
     lib = {a: n for a, n in others.items() if a not in NOT_GAME_CODE and band(a) not in ("game", "data")}
     unknown = sorted(a for a in others if a not in NOT_GAME_CODE and a not in lib)
@@ -120,7 +130,8 @@ def main():
              f"| Library functions in the exe that the source uses (below) | {sum(lib.values())} | {len(lib)} |",
              f"| Reads of constants, tables and strings in the image | {sum(data.values())} | {len(data)} |",
              f"| Reads of .rdata constants from the rewrite's own copy (src/core/rdata.cpp) | {sum(own.values())} | {len(own)} |",
-             f"| Game globals at their exe addresses (src/core/globals.h) | | {len(globs)} |", "",
+             f"| Reads of the game's writable data through `rt3::Data` (own memory with RT3RE_OWNDATA=1) | {sum(owndata.values())} | {len(owndata)} |",
+             f"| Game globals, through `rt3::Data` (src/core/globals.h) | | {len(globs)} |", "",
              "Library functions (called, or passed on as callbacks), by part of the exe:", "",
              "| Part | Places | Distinct |", "|---|---|---|"]
     for part in ("D3DX 8", "GameSpy SDK", "C runtime", "imports"):

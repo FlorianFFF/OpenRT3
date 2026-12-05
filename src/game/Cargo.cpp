@@ -525,7 +525,7 @@ RT3_NOINLINE void __fastcall CargoTypes_MarkAvailable(Collection* c) {
         if (F<int32_t>(World(), 0x4afb)) {
             bool keep = false;
             for (uint32_t s : six)
-                if (!crt::stricmp((const char*)e + 4, (const char*)s)) {
+                if (!crt::stricmp((const char*)e + 4, (const char*)rt3::Rdata(s))) {
                     keep = true;
                     break;
                 }
@@ -636,13 +636,13 @@ void __fastcall CargoTypes_Load(Collection* c) {
         char text[0x200];
         if (id <= 0x46) {
             FormatText(text, GetString(0xc7), LocalizeName(nm), 0, 0, 0, 0, 0, 0, 0);
-            StrCopyN((char*)0x61312c + id * 0x6e, text, 0x46);
-            F<uint32_t>((void*)0x613173, id * 0x6e) = id;
+            StrCopyN((char*)rt3::Data(0x61312c) + id * 0x6e, text, 0x46);
+            F<uint32_t>((void*)rt3::Data(0x613173), id * 0x6e) = id;
             FormatText(text, GetString(0xc8), LocalizeName(nm), 0, 0, 0, 0, 0, 0, 0);
-            StrCopyN((char*)0x6150f8 + id * 0x6e, text, 0x46);
-            F<uint32_t>((void*)0x61513f, id * 0x6e) = id;
+            StrCopyN((char*)rt3::Data(0x6150f8) + id * 0x6e, text, 0x46);
+            F<uint32_t>((void*)rt3::Data(0x61513f), id * 0x6e) = id;
         }
-        char* e = (char*)0x5f7f9f + id * 0x81;
+        char* e = (char*)rt3::Data(0x5f7f9f) + id * 0x81;
         for (int32_t k2 = 0; k2 < 0xc; ++k2, e += 0x1ebd) {
             FormatText(text, GetString(F<int32_t>(e, 0x69)), LocalizeName(nm), 0, 0, 0, 0, 0, 0, 0);
             StrCopyN(e, text, 0x46);
@@ -903,8 +903,8 @@ RT3_REPLACE(0x41fac0, Obj_Entry37f);
 // cleared (inside 3) or capped by distance, keeping each cell's flag.
 void __fastcall City_LayStreets(uint8_t* c) {
     if (F<int32_t>(c, 0x23e)) return;
-    const int32_t* dxs = (const int32_t*)0x624b28;
-    const int32_t* dys = (const int32_t*)0x624b48;
+    const int32_t* dxs = (const int32_t*)rt3::Data(0x624b28);
+    const int32_t* dys = (const int32_t*)rt3::Data(0x624b48);
     int32_t cx = Ftol(Obj_CellX(c) * *(const float*)rt3::Rdata(0x5c8568));
     int32_t cy = Ftol(Obj_CellY(c) * *(const float*)rt3::Rdata(0x5c8568));
     int32_t pat = (cx + cy) & 3;

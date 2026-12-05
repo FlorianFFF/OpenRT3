@@ -153,7 +153,7 @@ void __fastcall Lobby_DrawSlotCb(void*, int32_t slot, float x, float y, float w,
     const int8_t kind = *(const int8_t*)(g_6d14bc + slot * 9 + 0x31a);
     const int32_t glyph = (slot < F<uint16_t>(g_newGame, 0x79) ? 1 : 0) + 0x18;
     char text[0x170];
-    FormatText(text, GetString(*(const int32_t*)(0x5f2d47 + kind * 0x27)), 0, 0, 0, 0, 0, 0, 0, 0);
+    FormatText(text, GetString(*(const int32_t*)rt3::Data(0x5f2d47 + kind * 0x27)), 0, 0, 0, 0, 0, 0, 0, 0);
     const float gy = (float)((double)y + D(0x5d1178));
     const float gx = (float)((double)x + D(0x5c9bc0));
     Glyph_Queue((uint8_t*)(uintptr_t)Table_Entry(g_6d14b0, 0, glyph), 0, gx, gy, 0x3f800000, 1.0f, 1.0f, 0xffffffff, 0, 1, 0, 0.0f, 0.0f, 1.0f, 1.0f);
@@ -226,12 +226,12 @@ RT3_NOINLINE void __fastcall MpNewGameDialog_Show(uint8_t* w) {
     Window_SendEvent5(w, 0, 0x6f, 0xe84, (uint32_t)(uintptr_t)buf, 0, 0);
     Window_SendEvent5(w, 0, 0x8b, 0xe86, 0, 0, 0);
     for (int32_t i = 0; i < 0x19; ++i)
-        Window_SendEvent5(w, 0, 0x88, 0xe86, (uint32_t)(uintptr_t)GetString(((const int32_t*)0x620dd8)[i]), (uint32_t)i, 0);
+        Window_SendEvent5(w, 0, 0x88, 0xe86, (uint32_t)(uintptr_t)GetString(((const int32_t*)rt3::Data(0x620dd8))[i]), (uint32_t)i, 0);
     uint8_t* o = g_app;
     Window_SendEvent5(w, 0, 0x66, 0xe86, F<int32_t>(o, 0x233) ? F<uint32_t>(o, 0x237) + 1 : 0, 0, 0);
     Window_SendEvent5(w, 0, 0x8b, 0xe87, 0, 0, 0);
     for (int32_t i = 0; i < 0xa; ++i)
-        Window_SendEvent5(w, 0, 0x88, 0xe87, (uint32_t)(uintptr_t)GetString(((const int32_t*)0x620e3c)[i]), (uint32_t)i, 0);
+        Window_SendEvent5(w, 0, 0x88, 0xe87, (uint32_t)(uintptr_t)GetString(((const int32_t*)rt3::Data(0x620e3c))[i]), (uint32_t)i, 0);
     o = g_app;
     Window_SendEvent5(w, 0, 0x66, 0xe87, F<int32_t>(o, 0x23b) ? F<uint32_t>(o, 0x23f) + 1 : 0, 0, 0);
     Window_SendEvent5(w, 0, 0x74, 0xe88, F<uint32_t>(g_app, 0x247), 0, 0);
@@ -646,7 +646,7 @@ int32_t __fastcall SetupScreen_HandleEvent(uint8_t* s, int, uint32_t* msg) {
             F<uint32_t>(g_newGame, 1) = 3;
             return mode(9);
         case 0xdd4:
-            if (!MapSize_Prompt((uint32_t*)0x6d14cc, (uint32_t*)0x6d14d0)) return 0;
+            if (!MapSize_Prompt((uint32_t*)rt3::Data(0x6d14cc), (uint32_t*)rt3::Data(0x6d14d0))) return 0;
             F<uint32_t>(g_newGame, 1) = 4;
             return start(1);
         case 0xddf: {
@@ -656,10 +656,10 @@ int32_t __fastcall SetupScreen_HandleEvent(uint8_t* s, int, uint32_t* msg) {
             }
             Section_Enter(g_cursorManager);
             Cursor_UseSystem(g_cursorManager);
-            const int32_t picked = OpenFileDialog((char*)0x6d1370, (const char*)rt3::Rdata(0x5d1674), (const char*)rt3::Rdata(0x5d1690));
+            const int32_t picked = OpenFileDialog((char*)rt3::Data(0x6d1370), (const char*)rt3::Rdata(0x5d1674), (const char*)rt3::Rdata(0x5d1690));
             Cursor_PopWindowsMode(g_cursorManager);
             if (!picked) return 0;
-            if (!Tga_IsPlain((const char*)0x6d1370)) {
+            if (!Tga_IsPlain((const char*)rt3::Data(0x6d1370))) {
                 Message476(GetString(0xe13));
                 return 0;
             }

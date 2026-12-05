@@ -432,7 +432,7 @@ RT3_REPLACE(0x4240f0, Company_QualityRaw);
 // and lo/hi from the tables 0x5f3cd8/0x5f3ce8 by difficulty (config +0x7d).
 RT3_NOINLINE float __fastcall Company_QualityFactor(void* c) {
     uint32_t d = g_newGame[0x7d];
-    double lo = ((const float*)0x5f3cd8)[d], hi = ((const float*)0x5f3ce8)[d];
+    double lo = ((const float*)rt3::Data(0x5f3cd8))[d], hi = ((const float*)rt3::Data(0x5f3ce8))[d];
     double q = F<float>(c, 0xd31);
     float r = (float)(lo * (*(const double*)rt3::Rdata(0x5c8770) - q) + hi * q);
     return r;
@@ -442,8 +442,8 @@ RT3_REPLACE(0x424100, Company_QualityFactor);
 // 0x424140. Blend of the difficulty tables 0x5f3cf8 / 0x5f3d08 by +0xd31.
 float __fastcall Obj_DifficultyBlend(void* o) {
     uint32_t d = F<uint8_t>(g_newGame, 0x7d);
-    const float* lo = (const float*)0x5f3cf8;
-    const float* hi = (const float*)0x5f3d08;
+    const float* lo = (const float*)rt3::Data(0x5f3cf8);
+    const float* hi = (const float*)rt3::Data(0x5f3d08);
     double x = F<float>(o, 0xd31);
     return (float)((D(0x5c8770) - x) * lo[d] + (double)hi[d] * x);
 }
@@ -1105,7 +1105,7 @@ RT3_REPLACE(0x4266c0, Company_CountIdleBuildings);
 // 0x426740. ID of the n-th such building; served from the cache 0x62baf0
 // (filled by 0x4267f0) while 0x62bae8 is set and n is 1..400.
 RT3_NOINLINE uint32_t __fastcall Company_NthBuilding(int32_t* o, int, int32_t n) {
-    if (n - 1 < 400 && g_62bae8) return ((const uint16_t*)0x62baee)[n];
+    if (n - 1 < 400 && g_62bae8) return ((const uint16_t*)rt3::Data(0x62baee))[n];
     int32_t count = Collection_Count(g_buildings);
     for (int32_t i = 0; i < count; ++i) {
         if (!OwnedIdleBuilding(o, (uint8_t*)Collection_Get(g_buildings, 0, Collection_IdAt(g_buildings, 0, i, 0)))) continue;
@@ -1119,10 +1119,10 @@ RT3_REPLACE(0x426740, Company_NthBuilding);
 RT3_NOINLINE void __fastcall Company_CacheBuildings(int32_t* o) {
     int32_t count = Collection_Count(g_buildings);
     Collection_PositionOf(g_companies, 0, o[0], 0); // result unused in the original
-    uint16_t* p = (uint16_t*)0x62baf0;
+    uint16_t* p = (uint16_t*)rt3::Data(0x62baf0);
     for (int32_t i = 0; i < count; ++i) {
         if (!OwnedIdleBuilding(o, (uint8_t*)Collection_Get(g_buildings, 0, Collection_IdAt(g_buildings, 0, i, 0)))) continue;
-        if (p < (uint16_t*)0x62be10) *p = (uint16_t)Collection_IdAt(g_buildings, 0, i, 0);
+        if (p < (uint16_t*)rt3::Data(0x62be10)) *p = (uint16_t)Collection_IdAt(g_buildings, 0, i, 0);
         ++p;
     }
 }
@@ -1814,8 +1814,8 @@ RT3_NOINLINE void __fastcall Company_Init(uint8_t* c, int, int32_t id, int32_t p
     F<int32_t>(c, 0x163) = 0, F<int32_t>(c, 0x15f) = 0, F<int32_t>(c, 0x34b) = 0, F<int32_t>(c, 0x34f) = 0;
     memset(c + 0xd7f, 0, 0x3b2 * 4);
     memset(c + 0x1c47, 0, 0x56 * 4);
-    memset((void*)0x62baf0, 0, 0xc8 * 4);
-    *(uint8_t*)0x62bae8 = 0;
+    memset((void*)rt3::Data(0x62baf0), 0, 0xc8 * 4);
+    *(uint8_t*)rt3::Data(0x62bae8) = 0;
     F<int32_t>(c, 0x353) = 0;
     F<int32_t>(c, 0x14f) = 0x2710;
     F<int32_t>(c, 0xd59) = 0x2710;
@@ -1839,7 +1839,7 @@ RT3_NOINLINE void __fastcall Company_Init(uint8_t* c, int, int32_t id, int32_t p
         FormatText((char*)c + 4, name, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr);
     } else {
         int32_t n = F<int32_t>(g_world, 0x41) % 0x28;
-        StrCopyN((char*)c + 4, GetString(*(int32_t*)(0x5f2c58 + n * 4)), 0x32);
+        StrCopyN((char*)c + 4, GetString(*(int32_t*)rt3::Data(0x5f2c58 + n * 4)), 0x32);
         ++F<int32_t>(g_world, 0x41);
     }
     F<int32_t>(c, 0x47) = 0;
@@ -2785,8 +2785,8 @@ void __fastcall Station_UpdateEdgeFlag(uint8_t* o) {
     uint8_t* map = g_map;
     int32_t x = F<int16_t>(o, 0xe7), y = F<int16_t>(o, 0xe9);
     int32_t found = ~flags & 1;
-    const int32_t* dx = (const int32_t*)0x624b28;
-    const int32_t* dy = (const int32_t*)0x624b48;
+    const int32_t* dx = (const int32_t*)rt3::Data(0x624b28);
+    const int32_t* dy = (const int32_t*)rt3::Data(0x624b48);
     for (int d = 0; d < 8; ++d) {
         int32_t nx = x + dx[d], ny = y + dy[d];
         if (nx < 0 || nx >= F<int32_t>(map, 0x2145) || ny < 0 || ny >= F<int32_t>(map, 0x2149)) continue;

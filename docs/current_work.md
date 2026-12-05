@@ -73,8 +73,26 @@ depends on them too. String pointers stay exe addresses for now.
      registers the exit routine 0x5c7ed0), 0x5c7eb0 (registers 0x5c7ee0) and 0x5c7ec0 (constructs
      the object at 0x6d3ae8 with 0x4b2ba0). They work on exe addresses and need rewrites on the
      moved data, with their exit routines.
-   - Next: `rt3::Data()` and the switch, `hook::Global` through it; then the raw casts, the tables
-     and the harness.
+   - Done (2026-12-05): `rt3::Data(addr)` maps a game data address to our copy (`g_rt3Data`); the
+     968 globals, every raw cast, the address tables and loops, and the harness go through it.
+     Without the copy it returns the address itself, so the switch changes nothing when it is
+     off. The switch is the environment variable `RT3RE_OWNDATA=1` (`simcheck.py` / `mpcheck.py
+     --owndata`): `hook::OwnData` copies the data section when the DLL loads and makes every page
+     of the game's blocks in the exe inaccessible, so a read or write that was not moved faults at
+     once with its address (`=2` also traps the four pages the game shares with library data,
+     slowly, one exception per library access there). The three startup routines above are
+     rewritten (`StaticInit_Table6acd78`, `StaticInit_Cursor6d3ae8`).
+   - Proof: the 34 checks of the suite match with the switch on and with it off; a LAN game (3,000
+     frames, every message script of `mp_host_play` / `mp_client_play`) stays in sync with the
+     switch on for a rewrite host with an original guest, the reverse, and rewrite on both sides.
+     The multiplayer runs found what the suite does not reach: the send lock 0x6cd960, the
+     locks of `Enter` in Network.cpp, the lobby name buffers 0x6d1128 / 0x6d1228 and the file
+     transfer table, all given as numbers; fixed. A search for every game address that is not
+     mapped (as a number to a helper, in a table, a loop or a cast of a `uint32_t`) found no more.
+   - Objects keep the exe address of their vtable and of their static record (0x5ef3e0 +
+     k * 0xb0), as saved games hold them; such records are read through `rt3::Data`.
+   - Left: the switch is on only when asked for (a run with single rewrites off needs the exe's
+     addresses); strings that data tables point to stay exe addresses in `.rdata`.
 
 ## The multiplayer functions no check had run
 

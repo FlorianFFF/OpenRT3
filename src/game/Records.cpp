@@ -45,8 +45,8 @@ uint8_t* __fastcall Grid_RegionAt(void* g, int, int32_t x, int32_t y);
 void __fastcall City_TransferCargo(uint8_t* c, int, uint8_t* dst, int32_t i, int32_t amount);
 double __fastcall Industry_OutputTotal(uint8_t* ind, int, int32_t cargo, int32_t p);
 float __fastcall Industry_InputShare(uint8_t* ind, int, int32_t cargo, int32_t p);
-static const int32_t* const kDirX = (const int32_t*)0x624b28;
-static const int32_t* const kDirY = (const int32_t*)0x624b48;
+#define kDirX ((const int32_t*)rt3::Data(0x624b28))  // (evaluated at use: the data may move at startup)
+#define kDirY ((const int32_t*)rt3::Data(0x624b48))
 void __fastcall Obj_Set2a2(void* o, int, uint16_t v);
 void __fastcall City_UpdateCargoFlags(uint8_t* c);
 void __fastcall Obj_UpdateFlagE6(void* o);
@@ -200,7 +200,7 @@ static inline void* Chain_FirstActive(void* o) { return Obj_FirstActiveInChain(o
 static inline int32_t AnyKind(uint8_t* r, uint8_t mask, int anyCond) {
     for (uint8_t* e = F<uint8_t*>(r, 0); e; e = F<uint8_t*>(e, 0x1a)) {
         int32_t k = F<int32_t>(e, 0);
-        if (k >= 0 && (((const uint8_t*)0x5f3e04)[k * 0x81] & mask)) return 1;
+        if (k >= 0 && (((const uint8_t*)rt3::Data(0x5f3e04))[k * 0x81] & mask)) return 1;
         if (k == -1 && anyCond) return 1;
     }
     return 0;
@@ -402,8 +402,8 @@ float __fastcall Station_PathCost(void* o, int, int32_t x, int32_t y) {
     uint8_t* map = g_map;
     int32_t w = F<int32_t>(map, 0x2145);
     uint8_t* cells = F<uint8_t*>(map, 0x2129);
-    const int32_t* dx = (const int32_t*)0x624b28;
-    const int32_t* dy = (const int32_t*)0x624b48;
+    const int32_t* dx = (const int32_t*)rt3::Data(0x624b28);
+    const int32_t* dy = (const int32_t*)rt3::Data(0x624b48);
     for (; steps; --steps) {
         int32_t dir;
         if (cx < x) dir = cy > y ? 1 : (cy != y) + 2;
@@ -631,7 +631,7 @@ RT3_NOINLINE void __fastcall Region_UpdateCargoEconomy(uint8_t* r) {
     int32_t frozen = F<int32_t>(world, 0x46c38);
     int32_t n = Collection_Count(g_cargoTypes);
     world = g_world;
-    float base = *(const float*)(0x5f33a4 + F<int32_t>(world, 0x2d) * 4);
+    float base = *(const float*)rt3::Data(0x5f33a4 + F<int32_t>(world, 0x2d) * 4);
     int32_t age = F<uint16_t>(world, 0xd) - F<uint16_t>(world, 0x5);
     float decay;
     if (age > 0x14) age = 0x14;
@@ -819,7 +819,7 @@ RT3_NOINLINE uint8_t __fastcall Load_CargoFlags(void* o) {
     uint8_t flags = 0;
     for (int32_t* n = F<int32_t*>(o, 0); n; n = *(int32_t**)((uint8_t*)n + 0x1a)) {
         if (*n < 0) return *n == -1 ? 0x7f : 0;
-        flags |= *((const uint8_t*)0x5f3e04 + *n * 0x81);
+        flags |= *((const uint8_t*)rt3::Data(0x5f3e04) + *n * 0x81);
     }
     return flags;
 }
@@ -830,7 +830,7 @@ RT3_REPLACE(0x42d700, Load_CargoFlags);
 RT3_NOINLINE uint8_t __fastcall Obj_ListFlags(void* o, int, int32_t i, int32_t classify) {
     uint8_t flags = 0;
     for (int32_t* n = F<int32_t*>(o, 4 + i * 4); n; n = *(int32_t**)((uint8_t*)n + 0x24)) {
-        uint8_t k = *((const uint8_t*)0x6103fd + *n * 0x6e);
+        uint8_t k = *((const uint8_t*)rt3::Data(0x6103fd) + *n * 0x6e);
         if (classify && (k == 11 || k == 13 || k == 15 || k == 127)) flags |= 8;
         else flags |= k;
     }
@@ -867,11 +867,11 @@ RT3_NOINLINE void __stdcall Text_ConvertTags(char* text, int32_t maxLen, int32_t
             strcpy(buf, tag);
             if (encode) {
                 int32_t idx = 0;
-                for (const char* e = (const char*)0x5f3d9c; (uint32_t)e < 0x6103a1; e += 0x81, ++idx)
+                for (const char* e = (const char*)rt3::Data(0x5f3d9c); (uint32_t)e < (uint32_t)rt3::Data(0x6103a1); e += 0x81, ++idx)
                     if ((char)ToUpper(*e) == first && !crt::stricmp(tag, e)) crt::sprintf(buf, (const char*)rt3::Rdata(0x5c9cd0), idx + 10000);
             } else {
                 int32_t v = crt::atoi(tag) - 10000;
-                if (v >= 0 && v < 0x385) crt::sprintf(buf, (const char*)0x5f3d9c + v * 0x81);
+                if (v >= 0 && v < 0x385) crt::sprintf(buf, (const char*)rt3::Data(0x5f3d9c) + v * 0x81);
             }
             *p = term;
             int32_t start = (int32_t)(tag - text);
@@ -895,7 +895,7 @@ RT3_NOINLINE void __stdcall Text_ConvertTags(char* text, int32_t maxLen, int32_t
     for (int32_t i = 0; i < 6; ++i) {
         char num[0x134], name[0x124];
         crt::sprintf(num, (const char*)rt3::Rdata(0x5c9cdc), i + 20000);
-        crt::sprintf(name, (const char*)rt3::Rdata(0x5c9cd4), GetString(((const int32_t*)0x620b6c)[i]));
+        crt::sprintf(name, (const char*)rt3::Rdata(0x5c9cd4), GetString(((const int32_t*)rt3::Data(0x620b6c))[i]));
         if (encode) Str_Replace(text, maxLen, name, num, 1);
         else Str_Replace(text, maxLen, num, name, 1);
     }

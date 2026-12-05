@@ -466,7 +466,7 @@ RT3_NOINLINE void __fastcall BuildingRow_AddCargoButtons(uint8_t* w, uint8_t* li
         F<float>(def, 0xb) = rowY;
         F<uint32_t>(def, 0x2f) = 0x810;
         String_Assign(&F<char*>(def, 0x3f), GetString(str));
-        String_Assign(&F<char*>(def, 0x43), (const char*)image);
+        String_Assign(&F<char*>(def, 0x43), (const char*)rt3::Rdata(image));
         addButton();
     };
     if (e[0x28] & 0x10) {
@@ -744,7 +744,7 @@ RT3_NOINLINE int32_t __fastcall TrainRunMode_StepCb(uint8_t* w, int32_t button, 
     }
     const int32_t base = button - ev + 0x332c;
     for (int32_t i = 0; i < 4; ++i) Window_SendEvent5(w, 0, mode != i ? 0x87 : 0x65, (uint32_t)(base + i), 3, 0, 0);
-    Ui_ShowTooltip(g_windowManager, 0, GetString(((const int32_t*)0x621f20)[mode]), 1, 1, -1);
+    Ui_ShowTooltip(g_windowManager, 0, GetString(((const int32_t*)rt3::Data(0x621f20))[mode]), 1, 1, -1);
     return 0;
 }
 RT3_REPLACE(0x4bfa20, TrainRunMode_StepCb);
@@ -1323,7 +1323,7 @@ void __fastcall CompanyCredit_DrawCb(void*, int, float x, float y, float w, floa
     y = (float)((double)y + D(0x5d0868));
     Font_DrawTextBox(g_6cfe50, 0, GetString(0x3b8), x, y, tw, rh, 0xffffffff, 2, 1, 0, 1.0f);
     const uint32_t color = Ftol(Company_CreditRating(c, 0, 0)) > 4 ? 0xffffffff : 0xffff5f5f;
-    const char* word = *(const char* const*)(0x620d00 + Ftol(Company_CreditRating(c, 0, 0)) * 4);
+    const char* word = *(const char* const*)rt3::Data(0x620d00 + Ftol(Company_CreditRating(c, 0, 0)) * 4);
     Font_DrawTextBox(g_6cfe50, 0, word, x, y, tw, rh, color, 3, 1, 0, 1.0f);
     y = (float)((double)y + D(0x5d0868));
     if (mag > D(0x5c8678)) {
@@ -1604,7 +1604,7 @@ RT3_NOINLINE void __fastcall CompanyWindow_IssueBond(uint8_t* w) {
     }
     int32_t rating = Ftol(Company_CreditRating((uint8_t*)SelectedCompany(), 0, 0));
     if (rating < 5 && !Global6d07b4Set2()) {
-        FormatText(text, GetString(0x3ce), ((const char**)0x620d00)[rating], g_620d14, 0, 0, 0, 0, 0, 0);
+        FormatText(text, GetString(0x3ce), ((const char**)rt3::Data(0x620d00))[rating], g_620d14, 0, 0, 0, 0, 0, 0);
         Message_Show(text, 1, 0);
         return;
     }

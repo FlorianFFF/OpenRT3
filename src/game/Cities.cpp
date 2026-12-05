@@ -679,11 +679,11 @@ RT3_NOINLINE void __fastcall City_ResetBuildingMix(uint8_t* c) {
     uint32_t bits = 0x3e4ccccd, bits3 = 0x3e99999a;
     float fifth = *(float*)&bits, third = *(float*)&bits3;
     if (F<int32_t>(c, 0x23e)) {
-        for (uint32_t n : rural) Obj_SetNamedAmount(c, 0, (const char*)n, fifth);
+        for (uint32_t n : rural) Obj_SetNamedAmount(c, 0, (const char*)rt3::Rdata(n), fifth);
         return;
     }
     Obj_SetNamedAmount(c, 0, (const char*)rt3::Rdata(0x5c92e8), third);
-    for (uint32_t n : town) Obj_SetNamedAmount(c, 0, (const char*)n, fifth);
+    for (uint32_t n : town) Obj_SetNamedAmount(c, 0, (const char*)rt3::Rdata(n), fifth);
 }
 RT3_REPLACE(0x420ed0, City_ResetBuildingMix);
 
@@ -737,7 +737,7 @@ RT3_REPLACE(0x421470, Collection5c9ae0_Destruct);
 
 // 0x421490. Bracket 0..4 of a value against 50 / 62.5 / 87.5 / 117.5 / 155 (0x5f3a3c..).
 RT3_NOINLINE int32_t __stdcall Bracket5(int32_t value) {
-    const float* t = (const float*)0x5f3a3c;
+    const float* t = (const float*)rt3::Data(0x5f3a3c);
     float v = (float)value;
     int32_t c = 0;
     if (!(v < t[1])) c = 1;
@@ -959,9 +959,9 @@ RT3_NOINLINE const char* __fastcall Table_NearestName(Collection* t, int, float 
     int32_t id = Table_NearestValue23a(t, 0, x, y);
     if (id) return (const char*)Collection_Get(t, 0, id) + 0x356;
     const char* s = GetString(0xd0);
-    char* d = (char*)0x62ba90;
+    char* d = (char*)rt3::Data(0x62ba90);
     while ((*d++ = *s++) != 0) {}
-    return (const char*)0x62ba90;
+    return (const char*)rt3::Data(0x62ba90);
 }
 RT3_REPLACE(0x4220b0, Table_NearestName);
 
@@ -1228,7 +1228,7 @@ RT3_NOINLINE int32_t __fastcall City_BuildIndustry(uint8_t* c, int, const char* 
     float radius = (float)F<int32_t>(c, 0x256);
     if (outId) *outId = 0;
     int32_t era = Bracket5(Ftol(F<float>(c, 0x25e)));
-    float typical = *(float*)(0x5ee1e0 + (weighted + era * 2) * 4);
+    float typical = *(float*)rt3::Data(0x5ee1e0 + (weighted + era * 2) * 4);
     int32_t passes = checkOnly || F<int32_t>(g_world, 0x46c3c) ? 0xf : 10;
     int32_t shore = 0;
     for (int32_t pass = 1; pass <= passes; ++pass) {
@@ -1314,19 +1314,19 @@ RT3_REPLACE(0x422ee0, City_BuildIndustry);
 // 0x4234e0. Production rate of slot i, from the type tables 0x5ee1b0 /
 // 0x5ee138, the era tables 0x5f33e0 / 0x5f33cc and size +0x25e.
 RT3_NOINLINE float __fastcall Obj_ProductionRate(void* o, int, int32_t i) {
-    const float* typeTbl = (const float*)0x5ee1b0;
+    const float* typeTbl = (const float*)rt3::Data(0x5ee1b0);
     int32_t era = F<int32_t>(g_world, 0x2d);
     int32_t type = F<int32_t>(o, 0x23e);
     if (type) {
-        double v = (double)typeTbl[type + i * 2] * ((const float*)0x5f33e0)[era];
+        double v = (double)typeTbl[type + i * 2] * ((const float*)rt3::Data(0x5f33e0))[era];
         v = (double)F<float>(o, 0x25e) / D(0x5c85d8) * v;
         v = v * F<float>(g_world, 0xbde);
         v = v * (double)F<int32_t>(o, 0x242);
         return (float)(v * D(0x5c8918));
     }
     int32_t b = Bracket5((int32_t)F<float>(o, 0x25e));
-    double v = (double)((const float*)0x5ee138)[b + i * 5] * typeTbl[F<int32_t>(o, 0x23e) + i * 2];
-    v = v * ((const float*)0x5f33cc)[era];
+    double v = (double)((const float*)rt3::Data(0x5ee138))[b + i * 5] * typeTbl[F<int32_t>(o, 0x23e) + i * 2];
+    v = v * ((const float*)rt3::Data(0x5f33cc))[era];
     v = (double)F<float>(o, 0x25e) / D(0x5c85d8) * v;
     v = v * F<float>(g_world, 0xbde);
     return (float)(v * D(0x5c8d68));

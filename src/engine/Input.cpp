@@ -635,7 +635,7 @@ RT3_NOINLINE float __fastcall Fade_Step_Impl() {
     g = (float)d;
     if (!(d >= *(const float*)rt3::Rdata(0x5c8598))) return *(const float*)rt3::Rdata(0x5ddb78);
     if ((double)g <= *(const double*)rt3::Rdata(0x5c85b8)) return g;
-    if (*(const float*)0x625464 == *(const float*)rt3::Rdata(0x5c9b08)) return *(const float*)rt3::Rdata(0x5ddb78);
+    if (*(const float*)rt3::Data(0x625464) == *(const float*)rt3::Rdata(0x5c9b08)) return *(const float*)rt3::Rdata(0x5ddb78);
     return g;
 }
 

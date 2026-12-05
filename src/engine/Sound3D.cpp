@@ -158,7 +158,7 @@ static inline void AilLock() { imp::AIL_lock(); }
 static inline void AilUnlock() { imp::AIL_unlock(); }
 
 // 3D providers: 0xd97bc0, 16-byte {handle, name, enabled, -}, count 0xd97dc0 (max 32).
-static inline uint8_t* Provider(int32_t i) { return (uint8_t*)0xd97bc0 + i * 16; }
+static inline uint8_t* Provider(int32_t i) { return (uint8_t*)rt3::Data(0xd97bc0) + i * 16; }
 
 static inline uint32_t Listener(uint8_t* s) {
     if (!F<uint32_t>(s, 0x2c)) F<uint32_t>(s, 0x2c) = imp::AIL_open_3D_listener(*F<uint32_t*>(s, 0x28));
@@ -332,7 +332,7 @@ static int32_t PutA(uint8_t b, StreamFn flush) {
     g_da7dd4 = pos;
     int32_t r = 1;
     if (pos == 0x8000 && flush) {
-        r = flush((uint8_t*)0xd97dc8, pos);
+        r = flush((uint8_t*)rt3::Data(0xd97dc8), pos);
         g_da7dd4 = 0;
     }
     return r;
@@ -349,7 +349,7 @@ static int32_t __cdecl StreamB_PutImpl(uint32_t b, StreamFn flush) {
     g_dafde4 = pos;
     int32_t r = 1;
     if (pos == 0x8000 && flush) {
-        r = flush((uint8_t*)0xda7de0, pos);
+        r = flush((uint8_t*)rt3::Data(0xda7de0), pos);
         g_dafde4 = 0;
     }
     return r;
@@ -368,7 +368,7 @@ static int32_t __cdecl StreamA_PutPendingImpl(StreamFn flush, uint8_t* c, int32_
         ++pos;
         g_da7dd4 = pos;
         if (pos == 0x8000) {
-            flush((uint8_t*)0xd97dc8, pos);
+            flush((uint8_t*)rt3::Data(0xd97dc8), pos);
             pos = 0;
             g_da7dd4 = 0;
         }
@@ -382,8 +382,8 @@ static int32_t __cdecl StreamA_GetImpl(StreamFn refill) {
     int32_t left = g_d9fdc8;
     if (left <= 0) {
         if (!refill) return -1;
-        g_da7dd0 = (uint8_t*)0xd9fdd0;
-        left = refill((uint8_t*)0xd9fdd0, 0x8000);
+        g_da7dd0 = (uint8_t*)rt3::Data(0xd9fdd0);
+        left = refill((uint8_t*)rt3::Data(0xd9fdd0), 0x8000);
         if (left == -1) {
             g_d9fdc8 = 0;
             return -1;
@@ -404,8 +404,8 @@ static int32_t __cdecl StreamB_ReadImpl(int32_t n, StreamFn refill, uint8_t* dst
         int32_t left = g_db7de8;
         if (left <= 0) {
             if (!refill) return i;
-            g_dafde0 = (uint8_t*)0xdafde8;
-            left = refill((uint8_t*)0xdafde8, 0x8000);
+            g_dafde0 = (uint8_t*)rt3::Data(0xdafde8);
+            left = refill((uint8_t*)rt3::Data(0xdafde8), 0x8000);
             if (left == -1) {
                 g_db7de8 = 0;
                 return i;
@@ -593,12 +593,12 @@ RT3_REPLACE(0x569380, Sound_Open3DProvider);
 // 0x569400. Enumerates the Miles 3D providers, disabling the blacklisted ones
 // (names containing 0x5de458 / 0x5de450 / 0x5de44c).
 RT3_NOINLINE void __fastcall Sound_EnumProviders() {
-    for (int k = 0; k < 0x80; ++k) ((uint32_t*)0xd97bc0)[k] = 0;
+    for (int k = 0; k < 0x80; ++k) ((uint32_t*)rt3::Data(0xd97bc0))[k] = 0;
     auto enumerate = ((int32_t(__stdcall*)(uint32_t*, void*, void*))imp::AIL_enumerate_3D_providers);
     uint32_t next = 0;
     int32_t& count = g_d97dc0;
     count = 0;
-    if (!enumerate(&next, (void*)0xd97bc0, (void*)0xd97bc4)) return;
+    if (!enumerate(&next, (void*)rt3::Data(0xd97bc0), (void*)rt3::Data(0xd97bc4))) return;
     while (count < 0x20) {
         F<int32_t>(Provider(count), 8) = 1;
         const char* name = F<const char*>(Provider(count), 4);
@@ -1224,7 +1224,7 @@ uint32_t __fastcall Sound3D_Play(uint8_t* s, int, const char* name, float x, flo
     ((void(__stdcall*)(uint32_t, uint32_t))imp::AIL_set_3D_sample_effects_level)(smp, 0);
     imp::AIL_set_3D_sample_occlusion(smp, 0);
     imp::AIL_set_3D_sample_distances(smp, F<uint32_t>(res, 0x34), F<uint32_t>(res, 0x30));
-    float v = (float)((double)*(const float*)0x624d5c * F<float>(s, 0x58) * F<float>(res, 0x28));
+    float v = (float)((double)*(const float*)rt3::Data(0x624d5c) * F<float>(s, 0x58) * F<float>(res, 0x28));
     ((void(__stdcall*)(uint32_t, uint32_t))imp::AIL_set_3D_sample_volume)(smp, Bits(v));
     Sound_RegisterEos(Snd(), 0, smp, 1);
     if (!paused) imp::AIL_start_3D_sample(smp);
@@ -1832,14 +1832,14 @@ RT3_REPLACE(0x56bca0, Tree_Init);
 // without callbacks, -4 for a bad header.
 RT3_NOINLINE int32_t __fastcall Lzss_Unpack(StreamFn read, StreamFn write) {
     if (!read || !write) return -3;
-    int32_t n = read((uint8_t*)0xd9fdd0, 0x8000);
+    int32_t n = read((uint8_t*)rt3::Data(0xd9fdd0), 0x8000);
     g_d9fdc8 = n;
     if (n <= 0) return -2;
     if (g_d9fddc != 0x10 || g_d9fdde != 0x91) return -4;
     g_d9fdc8 = n - 0x10;
-    g_da7dd0 = (uint8_t*)0xd9fde0;
+    g_da7dd0 = (uint8_t*)rt3::Data(0xd9fde0);
     g_da7dd4 = 0;
-    g_da7dd8 = (uint8_t*)0xd97dc8;
+    g_da7dd8 = (uint8_t*)rt3::Data(0xd97dc8);
     uint8_t win[0x200];
     memset(win, 0, sizeof win);
     uint32_t r = 0x1be, flags = 0;
@@ -1872,7 +1872,7 @@ RT3_NOINLINE int32_t __fastcall Lzss_Unpack(StreamFn read, StreamFn write) {
         }
     }
     if (g_da7dd4 > 0) {
-        write((uint8_t*)0xd97dc8, g_da7dd4);
+        write((uint8_t*)rt3::Data(0xd97dc8), g_da7dd4);
         g_da7dd4 = 0;
     }
     return 1;
@@ -1884,7 +1884,7 @@ RT3_REPLACE(0x56be10, Lzss_Unpack);
 // in the heap. 1 when done, -2 for an empty input, -3 without callbacks.
 RT3_NOINLINE int32_t __fastcall Lzss_Pack(StreamFn read, StreamFn write) {
     if (!read || !write) return -3;
-    int32_t n = read((uint8_t*)0xd9fdd0, 0x8000);
+    int32_t n = read((uint8_t*)rt3::Data(0xd9fdd0), 0x8000);
     g_d9fdc8 = n;
     if (n <= 0) return -2;
     g_d97dcc = 0;
@@ -1894,8 +1894,8 @@ RT3_NOINLINE int32_t __fastcall Lzss_Pack(StreamFn read, StreamFn write) {
     memset(c, 0, 0x4e);
     g_da7dd4 = 0x10;
     g_d97dc8 = 0xbabe;
-    g_da7dd0 = (uint8_t*)0xd9fdd0;
-    g_da7dd8 = (uint8_t*)0xd97dc8;
+    g_da7dd0 = (uint8_t*)rt3::Data(0xd9fdd0);
+    g_da7dd8 = (uint8_t*)rt3::Data(0xd97dc8);
     Tree_InitImpl(c);
     uint8_t* text = F<uint8_t*>(c, 0x38);
     memset(text, 0, 0x200);
@@ -1940,7 +1940,7 @@ RT3_NOINLINE int32_t __fastcall Lzss_Pack(StreamFn read, StreamFn write) {
         for (int32_t k = 0; k < pending; ++k) PutA(c[0x3c + k], write);
     }
     if (g_da7dd4 > 0) {
-        write((uint8_t*)0xd97dc8, g_da7dd4);
+        write((uint8_t*)rt3::Data(0xd97dc8), g_da7dd4);
         g_da7dd4 = 0;
     }
     static const uint32_t bufs[] = { 0x24, 0x28, 0x2c, 0x38 };
@@ -1982,7 +1982,7 @@ RT3_REPLACE(0x56c370, StreamB_Read);
 // without callbacks.
 RT3_NOINLINE int32_t __fastcall Rle_Pack(StreamFn read, StreamFn write) {
     if (!read || !write) return -3;
-    int32_t n = read((uint8_t*)0xdafde8, 0x8000);
+    int32_t n = read((uint8_t*)rt3::Data(0xdafde8), 0x8000);
     g_db7de8 = n;
     if (n <= 0) return -2;
     g_da7de8 = 0;
@@ -1990,8 +1990,8 @@ RT3_NOINLINE int32_t __fastcall Rle_Pack(StreamFn read, StreamFn write) {
     g_dafde4 = 0x10;
     g_da7de0 = 0xbabe;
     g_da7dec = 0x920010;
-    g_dafde0 = (uint8_t*)0xdafde8;
-    g_db7dec = (uint8_t*)0xda7de0;
+    g_dafde0 = (uint8_t*)rt3::Data(0xdafde8);
+    g_db7dec = (uint8_t*)rt3::Data(0xda7de0);
     uint8_t buf[0x100];
     int32_t len = StreamB_ReadImpl(0x100, read, buf);
     while (len > 0) {
@@ -2023,7 +2023,7 @@ RT3_NOINLINE int32_t __fastcall Rle_Pack(StreamFn read, StreamFn write) {
         }
     }
     if (g_dafde4 > 0) {
-        write((uint8_t*)0xda7de0, g_dafde4);
+        write((uint8_t*)rt3::Data(0xda7de0), g_dafde4);
         g_dafde4 = 0;
     }
     return 1;
@@ -2034,14 +2034,14 @@ RT3_REPLACE(0x56c3e0, Rle_Pack);
 // empty input, -3 without callbacks, -4 for a bad header.
 RT3_NOINLINE int32_t __fastcall Rle_Unpack(StreamFn read, StreamFn write) {
     if (!read || !write) return -3;
-    int32_t n = read((uint8_t*)0xdafde8, 0x8000);
+    int32_t n = read((uint8_t*)rt3::Data(0xdafde8), 0x8000);
     g_db7de8 = n;
     if (n <= 0) return -2;
     if (g_dafdf4 != 0x10 || g_dafdf6 != 0x92) return -4;
     g_db7de8 = n - 0x10;
-    g_dafde0 = (uint8_t*)0xdafdf8;
+    g_dafde0 = (uint8_t*)rt3::Data(0xdafdf8);
     g_dafde4 = 0;
-    g_db7dec = (uint8_t*)0xda7de0;
+    g_db7dec = (uint8_t*)rt3::Data(0xda7de0);
     uint8_t buf[0x100];
     int32_t len = StreamB_ReadImpl(0x100, read, buf);
     while (len > 0) {
@@ -2062,7 +2062,7 @@ RT3_NOINLINE int32_t __fastcall Rle_Unpack(StreamFn read, StreamFn write) {
         }
     }
     if (g_dafde4 > 0) {
-        write((uint8_t*)0xda7de0, g_dafde4);
+        write((uint8_t*)rt3::Data(0xda7de0), g_dafde4);
         g_dafde4 = 0;
     }
     return 1;

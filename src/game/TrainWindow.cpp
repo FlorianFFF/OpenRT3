@@ -351,7 +351,7 @@ namespace {
 uint32_t Message497(const char* text, uint32_t px = 0xbf800000) {
     return Dialog_RunMessage(text, 1, px, 0xbf800000, 0, nullptr, 0, 0.0f, 0, 0x1e, 0, nullptr, nullptr, 0, 0, nullptr, 0);
 }
-uint8_t* const kOrders497 = (uint8_t*)0x6d3ae8;
+#define kOrders497 ((uint8_t*)rt3::Data(0x6d3ae8))  // (evaluated at use: the data may move at startup)
 int32_t StopRow497(uint8_t* d) { return F<int32_t>(Widget_FindChild(d, 0, 0x2aff), 0x1d6); }
 bool OwnTrain497(uint8_t* t) { return F<int32_t>(t, 0x51) == Obj_Get21(g_world); }
 }
@@ -367,23 +367,23 @@ void __fastcall TrainList_FilterCb(int32_t v, int32_t x) {
         uint8_t* t = (uint8_t*)Collection_Get(c, 0, Collection_IdAt(c, 0, (uint32_t)i, 1));
         const uint32_t slot = F<uint32_t>(t, 0x25);
         if (slot >= 0x2000) continue;
-        uint8_t* mark = (uint8_t*)(0x6d1aa8 + slot);
+        uint8_t* mark = (uint8_t*)rt3::Data(0x6d1aa8 + slot);
         if (F<int32_t>(t, 0x51) != Obj_Get21(g_world)) {
             *mark = 0;
             continue;
         }
         uint8_t* e = (uint8_t*)Obj_Ref388(Obj_City41(t));
         if (F<int32_t>(e, 0x126) != x && x != 0x3e8) {
-            *(uint8_t*)(0x6d1aa8 + F<uint32_t>(t, 0x25)) = 0;
+            *(uint8_t*)rt3::Data(0x6d1aa8 + F<uint32_t>(t, 0x25)) = 0;
             continue;
         }
         if (F<int32_t>(Widget_FindChild(g_6d3ac8, 0, 0x275a), 0x1d6) <= 0) {
-            *(uint8_t*)(0x6d1aa8 + F<uint32_t>(t, 0x25)) = 1;
+            *(uint8_t*)rt3::Data(0x6d1aa8 + F<uint32_t>(t, 0x25)) = 1;
             continue;
         }
         const int32_t age = (int32_t)TreeView_SelectedData(Widget_FindChild(g_6d3ac8, 0, 0x275a));
         const int32_t years = F<uint16_t>(g_world, 0xd) - F<int32_t>(t, 0xd4);
-        *(uint8_t*)(0x6d1aa8 + F<uint32_t>(t, 0x25)) = years >= age ? 1 : 0;
+        *(uint8_t*)rt3::Data(0x6d1aa8 + F<uint32_t>(t, 0x25)) = years >= age ? 1 : 0;
     }
     ListView_Refresh(Widget_FindChild(g_6d3ac8, 0, 0x275d), 0, 0);
     UpgradeDialog_UpdateCostText();
@@ -402,20 +402,20 @@ void __fastcall TrainList_AgeFilterCb(int32_t on, int32_t years) {
         uint8_t* t = (uint8_t*)Collection_Get(c, 0, Collection_IdAt(c, 0, (uint32_t)i, 1));
         if (F<uint32_t>(t, 0x25) >= 0x2000) continue;
         if (F<int32_t>(t, 0x51) != Obj_Get21(g_world)) {
-            *(uint8_t*)(0x6d1aa8 + F<uint32_t>(t, 0x25)) = 0;
+            *(uint8_t*)rt3::Data(0x6d1aa8 + F<uint32_t>(t, 0x25)) = 0;
             continue;
         }
         if (on && F<uint16_t>(g_world, 0xd) - F<int32_t>(t, 0xd4) < years) {
-            *(uint8_t*)(0x6d1aa8 + F<uint32_t>(t, 0x25)) = 0;
+            *(uint8_t*)rt3::Data(0x6d1aa8 + F<uint32_t>(t, 0x25)) = 0;
             continue;
         }
         if (F<int32_t>(Widget_FindChild(g_6d3ac8, 0, 0x2759), 0x1d6) <= 0) {
-            *(uint8_t*)(0x6d1aa8 + F<uint32_t>(t, 0x25)) = 1;
+            *(uint8_t*)rt3::Data(0x6d1aa8 + F<uint32_t>(t, 0x25)) = 1;
             continue;
         }
         const int32_t kind = (int32_t)TreeView_SelectedData(Widget_FindChild(g_6d3ac8, 0, 0x2759));
         uint8_t* e = (uint8_t*)Obj_Ref388(Obj_City41(t));
-        *(uint8_t*)(0x6d1aa8 + F<uint32_t>(t, 0x25)) = F<int32_t>(e, 0x126) == kind || kind == 0x3e8 ? 1 : 0;
+        *(uint8_t*)rt3::Data(0x6d1aa8 + F<uint32_t>(t, 0x25)) = F<int32_t>(e, 0x126) == kind || kind == 0x3e8 ? 1 : 0;
     }
     ListView_Refresh(Widget_FindChild(g_6d3ac8, 0, 0x275d), 0, 0);
     UpgradeDialog_UpdateCostText();
@@ -483,7 +483,7 @@ void __fastcall Dialog_AddFilterToggle(uint8_t* d, int, int32_t idx, float x, fl
     Window_AddChild(F<uint8_t*>(d, 0x86), 0, b, 0);
     Window_SendEvent5(F<uint8_t*>(d, 0x86), 0, 0x7a, F<uint16_t>(def, 0), 0x510e30, 0, 0);
     crt::free(F<void*>(def, 0x43));
-    Window_SendEvent5(F<uint8_t*>(d, 0x86), 0, 0x74, idx + 0x2774, ((const uint8_t*)0x6d1aa8)[idx] ? 1 : 0, 0, 0);
+    Window_SendEvent5(F<uint8_t*>(d, 0x86), 0, 0x74, idx + 0x2774, ((const uint8_t*)rt3::Data(0x6d1aa8))[idx] ? 1 : 0, 0, 0);
 }
 RT3_REPLACE(0x511050, Dialog_AddFilterToggle);
 
@@ -498,7 +498,7 @@ RT3_NOINLINE void __fastcall TrainList_UpdateButtons(uint8_t* w) {
     uint8_t* r = nullptr;
     char text[0x1f8];
     if (!none) {
-        r = (uint8_t*)Array33_At((void*)0x6d3ae8, 0, (int32_t)TreeView_SelectedData(Widget_FindChild(w, 0, 0x2aff)));
+        r = (uint8_t*)Array33_At((void*)rt3::Data(0x6d3ae8), 0, (int32_t)TreeView_SelectedData(Widget_FindChild(w, 0, 0x2aff)));
         if ((int8_t)r[0x28] < 0) FormatText(text, GetString(0x54c), 0, 0, 0, 0, 0, 0, 0, 0);
         else {
             uint8_t* st = (uint8_t*)Collection_Get(g_stations, 0, F<uint16_t>(r, 0x29));
@@ -553,8 +553,8 @@ RT3_NOINLINE void __fastcall UpgradeDialog_SendTrains(uint8_t* d) {
     buf[4] = (uint32_t)Obj_Get21(g_world);
     buf[3] = (uint32_t)Global6d40e4();
     uint8_t* out = (uint8_t*)buf + 0x14;
-    for (int32_t i = 0; i < count; ++i, out += 0x33) memcpy(out, Array33_At((void*)0x6d3ae8, 0, i), 0x33);
-    for (int32_t i = count; i > 0; --i) TrainOrders_Remove((uint8_t*)0x6d3ae8, 0, 0);
+    for (int32_t i = 0; i < count; ++i, out += 0x33) memcpy(out, Array33_At((void*)rt3::Data(0x6d3ae8), 0, i), 0x33);
+    for (int32_t i = count; i > 0; --i) TrainOrders_Remove((uint8_t*)rt3::Data(0x6d3ae8), 0, 0);
     uint8_t* gs = g_session;
     Net_Send(gs, 0, (const char*)gs + 0x8f48, 0x16, size, (const uint8_t*)buf, 5, 0);
     crt::free(buf);
@@ -692,7 +692,7 @@ RT3_NOINLINE void __fastcall TrainBuy_Init(uint8_t* w) {
             }
         }
         Window_SendEvent5(w, 0, 0x66, 0x2759, 0, 0, 0);
-        memset((void*)0x6d1aa8, 0, 0x2000);
+        memset((void*)rt3::Data(0x6d1aa8), 0, 0x2000);
         Window_SendEvent5(w, 0, 0x7e, 0x275d, 0x511050, 0, 0);
         Window_SendEvent5(w, 0, 0x7f, 0x275d, 0x50f6b0, 0, 0);
         Window_SendEvent5(w, 0, 0x7a, 0x275d, 0x510e30, 0, 0);
@@ -809,7 +809,7 @@ int32_t __fastcall ConsistDialog_HandleEvent(uint8_t* d, int, uint32_t* msg) {
         if (id >= 0x2774 && id <= 0x27d8) {
             const uint32_t train = F<uint32_t>(F<uint8_t*>(msg, 0x2c), 0x82);
             if (train < 0x2000) {
-                uint8_t& tick = *(uint8_t*)(0x6d1aa8 + train);
+                uint8_t& tick = *(uint8_t*)rt3::Data(0x6d1aa8 + train);
                 tick = tick == 0;
             }
             g_6d3ae0 = 1;
@@ -932,7 +932,7 @@ int32_t __fastcall ConsistDialog_HandleEvent(uint8_t* d, int, uint32_t* msg) {
     if (hook::As<int32_t>(g_6d3acc)) {
         if (!IsMultiplayer()) {
             for (int32_t i = 0; i < 0x2000; ++i) {
-                if (!*(uint8_t*)(0x6d1aa8 + i)) continue;
+                if (!*(uint8_t*)rt3::Data(0x6d1aa8 + i)) continue;
                 uint8_t* t = (uint8_t*)Collection_Get(g_trains, 0, (uint32_t)i);
                 if (!t || !OwnTrain497(t)) continue;
                 Train_ReplaceEngine(t, 0, TrainList_Selected(), 0);
@@ -945,7 +945,7 @@ int32_t __fastcall ConsistDialog_HandleEvent(uint8_t* d, int, uint32_t* msg) {
         F<uint32_t>(req, 4) = TrainList_Selected();
         int32_t n = 0;
         for (int32_t i = 0; i < 0x2000; ++i) {
-            if (!*(uint8_t*)(0x6d1aa8 + i)) continue;
+            if (!*(uint8_t*)rt3::Data(0x6d1aa8 + i)) continue;
             uint8_t* t = (uint8_t*)Collection_Get(g_trains, 0, (uint32_t)i);
             if (!t || !OwnTrain497(t)) continue;
             F<uint16_t>(req, 0xa + n * 2) = (uint16_t)i;
@@ -1014,7 +1014,7 @@ RT3_NOINLINE void __fastcall ConsistEditor_Run(uint8_t* owner, uint8_t* train, u
     if (g_6d3ae4) return;
     g_6d3ae4 = 1;
     g_6d3adc = 0;
-    *(uint8_t*)0x6d3ae2 = 0;
+    *(uint8_t*)rt3::Data(0x6d3ae2) = 0;
     g_6d3ad0 = 0, g_6d3ad4 = 0, hook::As<uint32_t>(g_6d3ad8) = 0;
     g_622b24 = -1;
     if (!IsMultiplayer()) {
@@ -1027,7 +1027,7 @@ RT3_NOINLINE void __fastcall ConsistEditor_Run(uint8_t* owner, uint8_t* train, u
     g_6d1aa0 = a2;
     g_6d3aa8 = a3;
     hook::As<uint32_t>(g_6d1aa4) = 0;
-    uint8_t* work = (uint8_t*)0x6d3ae8;
+    uint8_t* work = (uint8_t*)rt3::Data(0x6d3ae8);
     OrderList_Init(work);
     uint8_t* src = orders;
     if (train) {
@@ -1041,7 +1041,7 @@ RT3_NOINLINE void __fastcall ConsistEditor_Run(uint8_t* owner, uint8_t* train, u
     if (src) {
         for (int32_t i = 0; i < F<int32_t>(src, 4); ++i) TrainOrders_Insert(work, 0, i, (uint8_t*)Array33_At(src, 0, i));
         g_6d3af0 = F<int32_t>(src, 8);
-        *(uint8_t*)0x6d3af4 = src[0xc];
+        *(uint8_t*)rt3::Data(0x6d3af4) = src[0xc];
     }
     if (!owner) View_SetToolMode(g_gameWindow, 0, (uint32_t)(0), 0);
     uint8_t* w = ((uint8_t*)crt::operator_new(0x80));

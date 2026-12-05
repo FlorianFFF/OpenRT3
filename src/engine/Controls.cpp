@@ -531,7 +531,7 @@ RT3_NOINLINE uint8_t* __fastcall Scene_Construct(uint8_t* s) {
     ((uint8_t*)(uintptr_t)Obj_Get1c(F<uint8_t*>(s, 0x95)))[5] = 0x20;
     Texture_SetCcba20((const char*)rt3::Rdata(0x5de0a4));
     bool fog = !F<uint8_t>(g_engine, 0x114251) && F<int32_t>(F<uint8_t*>(s, 0x4d), 4) == 2;
-    F<uint8_t*>(s, 0x99) = Scene_NewObject((const char*)rt3::Rdata(0x5de088), (const char*)(fog ? 0x5de098 : 0x5de080));
+    F<uint8_t*>(s, 0x99) = Scene_NewObject((const char*)rt3::Rdata(0x5de088), (const char*)rt3::Rdata(fog ? 0x5de098 : 0x5de080));
     ((uint8_t*)(uintptr_t)Obj_Get1c(F<uint8_t*>(s, 0x99)))[5] = 0x20;
     F<uint8_t*>(s, 0x9d) = Scene_NewObject((const char*)rt3::Rdata(0x5de06c), (const char*)rt3::Rdata(0x5de07c));
     uint8_t* o = (uint8_t*)crt::operator_new(0xd9);
@@ -551,10 +551,10 @@ RT3_NOINLINE uint8_t* __fastcall Scene_Construct(uint8_t* s) {
     F<uint32_t>(s, 0x19) = 0;
     F<uint32_t>(s, 0x3741) = 0;
     s[0x3745] = 1;
-    uint16_t* dist = (uint16_t*)0x6d9098;
+    uint16_t* dist = (uint16_t*)rt3::Data(0x6d9098);
     for (int32_t i = 0; i < 0x418; ++i)
         for (int32_t j = 0; j < 0x418; ++j) *dist++ = (uint16_t)Ftol(Scene_TableDistance(i, j));
-    uint16_t* clamp = (uint16_t*)0xc33d38;
+    uint16_t* clamp = (uint16_t*)rt3::Data(0xc33d38);
     for (int32_t v = -0x60; v < 0x176a0; v += 3) *clamp++ = (uint16_t)(v <= 0 ? 0 : v);
     Scene_ApplyLighting(s);
     Render_RestoreTarget(F<uint8_t*>(s, 0x2d));
@@ -627,7 +627,7 @@ RT3_NOINLINE uint8_t* __fastcall Widget_Canvas(uint8_t* g, int, int32_t w, int32
         memset(px, 0, (size_t)(w * h * 4));
         Texture_SetPixels(F<uint8_t*>(g, 0xe6), 0, px);
     }
-    if (((const uint8_t*)0x62583b)[F<int32_t>(g, 0xea) << 4]) Cursor_Set(g_cursorManager, 0, 0, 0, 0);
+    if (((const uint8_t*)rt3::Data(0x62583b))[F<int32_t>(g, 0xea) << 4]) Cursor_Set(g_cursorManager, 0, 0, 0, 0);
     return F<uint8_t*>(g, 0xe6);
 }
 RT3_REPLACE(0x55ec00, Widget_Canvas);
@@ -897,7 +897,7 @@ RT3_REPLACE(0x55f3f0, MovieWidget_HandleEvent);
 // with texture filtering off meanwhile (+0x114227); then the debug frames.
 void __fastcall Movie_Draw(uint8_t* w) {
     if (!Widget_IsVisible(w) || g_d97970) return;
-    auto playing = [&]() { return *(const uint8_t*)(0x625837 + F<int32_t>(w, 0xea) * 16) != 0; };
+    auto playing = [&]() { return *(const uint8_t*)rt3::Data(0x625837 + F<int32_t>(w, 0xea) * 16) != 0; };
     using BinkFn = int32_t(__stdcall*)(void*);
     if (F<uint8_t*>(w, 0xf2) && playing()) {
         while (((int32_t(__stdcall*)(void*))imp::BinkWait)(F<uint8_t*>(w, 0xf2))) {

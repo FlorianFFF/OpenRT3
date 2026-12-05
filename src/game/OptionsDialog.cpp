@@ -171,7 +171,7 @@ void __fastcall Sound_Speakers(uint8_t* s, int, int32_t type, int32_t noApply);
 #define RT3_BRUSH_INT(addr, name, table) \
     void __fastcall name(uint8_t* o, int, int32_t i) { \
         F<int32_t>(o, 0x78) = i; \
-        const float r = (float)((double)((const int32_t*)table)[i] + D(0x5c8628)); \
+        const float r = (float)((double)((const int32_t*)rt3::Rdata(table))[i] + D(0x5c8628)); \
         Scene_SetBrushRadius((uint8_t*)Engine_Renderer(hook::As<void*>(g_engine)), 0, r); \
     } \
     RT3_REPLACE(addr, name);
@@ -322,7 +322,7 @@ static inline int32_t Ftol(double v) {
 // from the options' entry 1 / 2 (+0xac array) through table 0x622990 (-1: 0).
 static void Window_SelectOption(uint8_t* w, int32_t entry, uint32_t id) {
     int32_t k = Obj_ArrayAc(hook::As<void*>(g_app), 0, entry);
-    uint32_t v = k == -1 ? 0 : ((const uint32_t*)0x622990)[k];
+    uint32_t v = k == -1 ? 0 : ((const uint32_t*)rt3::Data(0x622990))[k];
     Window_SendEvent5(w, 0, 0x66, id, v, 0, 0);
 }
 
@@ -345,7 +345,7 @@ static void EditorToolWindow_Open(uint8_t* w, uint32_t vtbl, uint32_t sizeIdx, u
     int32_t i = hook::Global<int32_t>(sizeIdx);
     F<uint32_t>(w, 0) = vtbl;
     F<int32_t>(w, 0x78) = i;
-    float r = (float)((double)((const int32_t*)sizes)[i] + D(0x5c8628));
+    float r = (float)((double)((const int32_t*)rt3::Rdata(sizes))[i] + D(0x5c8628));
     Scene_SetBrushRadius((uint8_t*)Engine_Renderer(g_engine), 0, r);
 }
 
@@ -369,7 +369,7 @@ uint32_t Message478(uint32_t text, int32_t type) {
 // target appended), kind 1 the rtf viewer (rtffile, cut at its "%1, then
 // appended). Null when no handler is registered.
 static char* __cdecl Shell_OpenCommandImpl(int32_t kind, const char* target) {
-    char* out = (char*)0x6d14d8;
+    char* out = (char*)rt3::Data(0x6d14d8);
     const char* key = kind == 0 ? (const char*)rt3::Rdata(0x5d1634) : kind == 1 ? (const char*)rt3::Rdata(0x5d1650) : nullptr;
     if (!key) return nullptr;
     uint32_t reg[3];
@@ -397,7 +397,7 @@ static char* __cdecl Shell_OpenCommandImpl(int32_t kind, const char* target) {
 // (+0xac) or clears flag 0x10 where it differs; then redraws that rectangle
 // in the overview and refreshes the terrain 20 cells around it.
 RT3_NOINLINE void __fastcall MapBrush_PaintFlag10(uint8_t* d, int, float x, float y) {
-    const int32_t radius = (int32_t)((const float*)0x62281c)[F<int32_t>(d, 0x98)];
+    const int32_t radius = (int32_t)((const float*)rt3::Data(0x62281c))[F<int32_t>(d, 0x98)];
     const float r = (float)radius;
     const int32_t want = F<int32_t>(d, 0xac) == 1;
     bool changed = false;
@@ -441,7 +441,7 @@ RT3_REPLACE(0x4fc280, MapBrush_PaintFlag10);
 RT3_NOINLINE void __fastcall MapBrush_PaintBit3(uint8_t* b, int, float x, float y) {
     const int32_t cx = Ftol((double)x * Fl(0x5c8568));
     const int32_t cy = Ftol((double)y * Fl(0x5c8568));
-    const int32_t r = Ftol((double)*(const float*)(0x622800 + F<int32_t>(b, 0x98) * 4) * Fl(0x5c8568));
+    const int32_t r = Ftol((double)*(const float*)rt3::Data(0x622800 + F<int32_t>(b, 0x98) * 4) * Fl(0x5c8568));
     const int32_t on = F<int32_t>(b, 0xb0) == 0 ? 1 : 0;
     bool changed = false;
     const int32_t x0 = cx - r - 1 < 0 ? 0 : cx - r - 1;
@@ -476,7 +476,7 @@ RT3_NOINLINE void __fastcall MapEditor_Stroke(uint8_t* d, int, float x, float y,
     const float dist = (float)Distance2D(g_622844, g_622848, x, y);
     if (!first) {
         if (dist < D(0x5c8668)) return;
-        if (dist > Fl(0x5c8780) && (double)((const float*)0x6227ac)[F<int32_t>(d, 0x98)] * Fl(0x5c85f8) < dist) return;
+        if (dist > Fl(0x5c8780) && (double)((const float*)rt3::Data(0x6227ac))[F<int32_t>(d, 0x98)] * Fl(0x5c85f8) < dist) return;
     }
     if (F<int32_t>(d, 0x8c) != 3 && F<int32_t>(d, 0x8c) != 4)
         for (int32_t row = F<int32_t>(d, 0x108); row <= F<int32_t>(d, 0x110); ++row) {
@@ -488,12 +488,12 @@ RT3_NOINLINE void __fastcall MapEditor_Stroke(uint8_t* d, int, float x, float y,
     float step = size < 3 ? 4.0f : size < 4 ? 3.0f : 2.0f;
     if (F<int32_t>(d, 0x90) == 4) step = step + step;
     if (!F<int32_t>(d, 0x8c)) step = (float)(step * D(0x5c8578));
-    const float strength = ((const float*)0x622790)[F<int32_t>(d, 0x9c)];
+    const float strength = ((const float*)rt3::Data(0x622790))[F<int32_t>(d, 0x9c)];
     if (strength <= D(0x5d0800))
         step = (float)(step * D(0x5c8680));
     else if (strength <= D(0x5d1478))
         step = (float)(step * D(0x5c85a0));
-    const float radius = ((const float*)0x6227ac)[size];
+    const float radius = ((const float*)rt3::Data(0x6227ac))[size];
     const double unit = radius < D(0x5c86b8) ? D(0x5c86b8) : (double)radius;
     int32_t n = Ftol((double)len / unit * step);
     if (n < 1) n = 1;
@@ -517,7 +517,7 @@ RT3_NOINLINE void __fastcall MapEditor_Stroke(uint8_t* d, int, float x, float y,
         ys[F<int32_t>(d, 0xf0)] = (float)(((double)a * g_622848 + (double)b * y) / fn);
         ++F<int32_t>(d, 0xf0);
     }
-    float r = ((const float*)0x6227ac)[F<int32_t>(d, 0x98)];
+    float r = ((const float*)rt3::Data(0x6227ac))[F<int32_t>(d, 0x98)];
     const int32_t tool = F<int32_t>(d, 0x90), sub = F<int32_t>(d, 0xb4);
     if (((tool == 4 && (sub == 0 || sub == 1 || sub == 2)) || (tool == 5 && F<int32_t>(d, 0x94) == 2)) && !hook::As<uint8_t*>(g_6d132c)) {
         // Cache the terrain types of the vertex grid.
@@ -535,8 +535,8 @@ RT3_NOINLINE void __fastcall MapEditor_Stroke(uint8_t* d, int, float x, float y,
             }
     }
     if (F<int32_t>(d, 0x90) == 4 && (F<int32_t>(d, 0xb4) == 0 || F<int32_t>(d, 0xb4) == 2 || F<int32_t>(d, 0xb4) == 1))
-        r = ((const float*)0x6227e4)[F<int32_t>(d, 0x98)];
-    MapEditor_PaintPath(d, 0, F<int32_t>(d, 0xf0), F<float*>(d, 0xf4), F<float*>(d, 0xf8), r, ((const float*)0x622790)[F<int32_t>(d, 0x9c)], F<int32_t>(d, 0x88), F<int32_t>(d, 0xa0), F<uint32_t>(d, 0x80), F<int32_t>(d, 0x8c) == 0, erase);
+        r = ((const float*)rt3::Data(0x6227e4))[F<int32_t>(d, 0x98)];
+    MapEditor_PaintPath(d, 0, F<int32_t>(d, 0xf0), F<float*>(d, 0xf4), F<float*>(d, 0xf8), r, ((const float*)rt3::Data(0x622790))[F<int32_t>(d, 0x9c)], F<int32_t>(d, 0x88), F<int32_t>(d, 0xa0), F<uint32_t>(d, 0x80), F<int32_t>(d, 0x8c) == 0, erase);
     g_622844 = x;
     g_622848 = y;
 }
@@ -627,7 +627,7 @@ int32_t __fastcall TerritoryBrush_HandleEvent(uint8_t* d, int, uint32_t* msg) {
     if (!F<int32_t>(d, 0x7c)) return 1;
     float x, y;
     Scene_FocusFlagIs1(&x, &y);
-    const float r = (float)((const int32_t*)0x622854)[F<int32_t>(d, 0x78)];
+    const float r = (float)((const int32_t*)rt3::Data(0x622854))[F<int32_t>(d, 0x78)];
     Map_MarkTiles(g_map, 0, x, y, r, (uint8_t)F<int32_t>(d, 0x80));
     overlay();
     return 1;
@@ -799,8 +799,8 @@ RT3_REPLACE(0x4fd650, OptionsDialog_ShowSliders);
 RT3_NOINLINE void __fastcall OptionsDialog_ShowGraphics(uint8_t* w) {
     Window_SendEvent5(w, 0, 0x8b, 0x7546, 0, 0, 0);
     for (int32_t i = 0; i < 4; ++i) {
-        const char* desc = GetString(((const int32_t*)0x6228dc)[i * 2]);
-        const char* name = GetString(((const int32_t*)0x6228d8)[i * 2]);
+        const char* desc = GetString(((const int32_t*)rt3::Data(0x6228dc))[i * 2]);
+        const char* name = GetString(((const int32_t*)rt3::Data(0x6228d8))[i * 2]);
         Window_SendEvent5(w, 0, 0x88, 0x7546, (uint32_t)(uintptr_t)name, (uint32_t)i, (uint32_t)(uintptr_t)desc);
     }
     int32_t q = F<int32_t>(g_app, 0x10c);
@@ -812,7 +812,7 @@ RT3_NOINLINE void __fastcall OptionsDialog_ShowGraphics(uint8_t* w) {
     const int32_t sel[2] = { 0x311, 0x315 };
     for (int k = 0; k < 2; ++k) {
         Window_SendEvent5(w, 0, 0x8b, lists[k], 0, 0, 0);
-        for (const int32_t* id = (const int32_t*)0x6229fc; id < (const int32_t*)0x622a08; ++id)
+        for (const int32_t* id = (const int32_t*)rt3::Data(0x6229fc); id < (const int32_t*)rt3::Data(0x622a08); ++id)
             Window_SendEvent5(w, 0, 0x88, lists[k], (uint32_t)(uintptr_t)GetString(*id), 0, 0);
         Window_SendEvent5(w, 0, 0x66, lists[k], F<uint32_t>(g_app, sel[k]), 0, 0);
     }
@@ -824,7 +824,7 @@ RT3_REPLACE(0x4fd730, OptionsDialog_ShowGraphics);
 RT3_NOINLINE void __fastcall Window_FillList759e(uint8_t* w) {
     Window_SendEvent5(w, 0, 0x8b, 0x759e, 0, 0, 0);
     for (int32_t i = 0; i < 5; ++i)
-        Window_SendEvent5(w, 0, 0x88, 0x759e, (uint32_t)(uintptr_t)GetString(((const int32_t*)0x622a08)[i]), (uint32_t)i, 0);
+        Window_SendEvent5(w, 0, 0x88, 0x759e, (uint32_t)(uintptr_t)GetString(((const int32_t*)rt3::Data(0x622a08))[i]), (uint32_t)i, 0);
     Window_SendEvent5(w, 0, 0x66, 0x759e, F<uint32_t>(g_engine, 0x11474e), 0, 0);
 }
 RT3_REPLACE(0x4fd8d0, Window_FillList759e);
@@ -845,12 +845,12 @@ RT3_REPLACE(0x4fd940, OptionsDialog_ShowSwitches);
 RT3_NOINLINE void __fastcall OptionsDialog_ShowGeneral(uint8_t* w) {
     Window_SendEvent5(w, 0, 0x8b, 0x7548, 0, 0, 0);
     for (int32_t i = 0; i < 6; ++i)
-        Window_SendEvent5(w, 0, 0x88, 0x7548, (uint32_t)(uintptr_t)GetString(((const int32_t*)0x6228f8)[i]), (uint32_t)i, 0);
+        Window_SendEvent5(w, 0, 0x88, 0x7548, (uint32_t)(uintptr_t)GetString(((const int32_t*)rt3::Data(0x6228f8))[i]), (uint32_t)i, 0);
     Window_SendEvent5(w, 0, 0x66, 0x7548, F<uint32_t>(g_app, 0xf4), 0, 0);
     Window_SendEvent5(w, 0, 0x8b, 0x7591, 0, 0, 0);
     for (int32_t i = 0; i < 3; ++i) {
-        const char* desc = GetString(((const int32_t*)0x622914)[i * 2]);
-        const char* name = GetString(((const int32_t*)0x622910)[i * 2]);
+        const char* desc = GetString(((const int32_t*)rt3::Data(0x622914))[i * 2]);
+        const char* name = GetString(((const int32_t*)rt3::Data(0x622910))[i * 2]);
         Window_SendEvent5(w, 0, 0x88, 0x7591, (uint32_t)(uintptr_t)name, (uint32_t)i, (uint32_t)(uintptr_t)desc);
     }
     uint8_t* o = g_app;
@@ -884,7 +884,7 @@ RT3_NOINLINE void __fastcall OptionsDialog_ShowSound(uint8_t* w) {
     Window_SendEvent5(w, 0, 0x8b, 0x754f, 0, 0, 0);
     Window_SendEvent5(w, 0, 0x88, 0x754f, (uint32_t)(uintptr_t)GetString(0x584), 0x63, 0);
     for (int32_t i = 0; i < 6; ++i)
-        Window_SendEvent5(w, 0, 0x88, 0x754f, (uint32_t)(uintptr_t)GetString(((const int32_t*)0x6229e4)[i]), (uint32_t)i, 0);
+        Window_SendEvent5(w, 0, 0x88, 0x754f, (uint32_t)(uintptr_t)GetString(((const int32_t*)rt3::Data(0x6229e4))[i]), (uint32_t)i, 0);
     Window_SendEvent5(w, 0, 0x68, 0x754f, (uint32_t)Sound_GetSpeakers(g_sound), 0, 0);
     for (uint32_t id = 0x7549; id < 0x754f; id += 2) Window_SendEvent5(w, 0, 0x73, id, 0xb, 0, 0);
     const float ten = *(const float*)rt3::Rdata(0x5c85f8);
@@ -908,7 +908,7 @@ RT3_NOINLINE void __fastcall OptionsDialog_ShowEngine(uint8_t* w) {
     Window_SendEvent5(w, 0, 0x66, 0x7573, F<uint32_t>(g_engine, 0x114736), 0, 0);
     Window_SendEvent5(w, 0, 0x8b, 0x7574, 0, 0, 0);
     for (int32_t i = 0; i < 3; ++i)
-        Window_SendEvent5(w, 0, 0x88, 0x7574, (uint32_t)(uintptr_t)GetString(((const int32_t*)0x622928)[i]), (uint32_t)i, 0);
+        Window_SendEvent5(w, 0, 0x88, 0x7574, (uint32_t)(uintptr_t)GetString(((const int32_t*)rt3::Data(0x622928))[i]), (uint32_t)i, 0);
     Window_SendEvent5(w, 0, 0x66, 0x7574, F<uint32_t>(g_engine, 0x1146b3), 0, 0);
     bool eq = (double)F<float>(g_engine, 0x1146af) == *(const double*)rt3::Rdata(0x5c8628);
     Window_SendEvent5(w, 0, 0x74, 0x7575, eq ? 1 : 0, 0, 0);
@@ -936,12 +936,12 @@ RT3_REPLACE(0x4fdf20, OptionsDialog_ShowValues);
 RT3_NOINLINE void __fastcall OptionsDialog_ShowLists7587(uint8_t* w) {
     Window_SendEvent5(w, 0, 0x8b, 0x7587, 0, 0, 0);
     for (int32_t i = 0; i < 0x19; ++i)
-        Window_SendEvent5(w, 0, 0x88, 0x7587, (uint32_t)(uintptr_t)GetString(((const int32_t*)0x620dd8)[i]), (uint32_t)i, 0);
+        Window_SendEvent5(w, 0, 0x88, 0x7587, (uint32_t)(uintptr_t)GetString(((const int32_t*)rt3::Data(0x620dd8))[i]), (uint32_t)i, 0);
     uint8_t* o = g_app;
     Window_SendEvent5(w, 0, 0x66, 0x7587, F<int32_t>(o, 0x233) ? F<uint32_t>(o, 0x237) + 1 : 0, 0, 0);
     Window_SendEvent5(w, 0, 0x8b, 0x7588, 0, 0, 0);
     for (int32_t i = 0; i < 0xa; ++i)
-        Window_SendEvent5(w, 0, 0x88, 0x7588, (uint32_t)(uintptr_t)GetString(((const int32_t*)0x620e3c)[i]), (uint32_t)i, 0);
+        Window_SendEvent5(w, 0, 0x88, 0x7588, (uint32_t)(uintptr_t)GetString(((const int32_t*)rt3::Data(0x620e3c))[i]), (uint32_t)i, 0);
     o = g_app;
     Window_SendEvent5(w, 0, 0x66, 0x7588, F<int32_t>(o, 0x23b) ? F<uint32_t>(o, 0x23f) + 1 : 0, 0, 0);
     Window_SendEvent5(w, 0, 0x74, 0x7589, F<uint32_t>(g_app, 0x247), 0, 0);
@@ -1012,7 +1012,7 @@ RT3_REPLACE(0x4fe270, Options_SetResolutionCb);
 // state.
 void __fastcall Options_SetDetail0Cb(int32_t v) {
     if (v == -1 || g_6d135d) return;
-    Options_SetDetail(g_app, 0, 0, ((const int32_t*)0x6211d0)[v], 1);
+    Options_SetDetail(g_app, 0, 0, ((const int32_t*)rt3::Data(0x6211d0))[v], 1);
     Options_Save(g_app, 0, 1);
     uint8_t* c = g_cursorManager;
     const uint32_t on = Obj_Get18(c) || Obj_Zero18And14(c) ? 1 : 0;
@@ -1028,7 +1028,7 @@ RT3_REPLACE(0x4fe2d0, Options_SetDetail0Cb);
 // level table 0x6211d0; the dialog's sliders are refreshed with 0x6d135c set.
 void __fastcall Options_SetDetail1Cb(int32_t v) {
     if (v == -1 || g_6d135d) return;
-    Options_SetDetail(g_app, 0, 1, ((const int32_t*)0x6211d0)[v], 1);
+    Options_SetDetail(g_app, 0, 1, ((const int32_t*)rt3::Data(0x6211d0))[v], 1);
     g_6d135c = 1;
     OptionsDialog_ShowSliders2(g_optionsWindow);
     g_6d135c = 0;
@@ -1038,7 +1038,7 @@ RT3_REPLACE(0x4fe3b0, Options_SetDetail1Cb);
 
 void __fastcall Options_SetDetail2Cb(int32_t v) {
     if (v == -1 || g_6d135d) return;
-    Options_SetDetail(g_app, 0, 2, ((const int32_t*)0x6211d0)[v], 1);
+    Options_SetDetail(g_app, 0, 2, ((const int32_t*)rt3::Data(0x6211d0))[v], 1);
     g_6d135c = 1;
     OptionsDialog_ShowSliders(g_optionsWindow);
     g_6d135c = 0;
@@ -1143,7 +1143,7 @@ RT3_NOINLINE void __fastcall OptionsDialog_ShowVideo(uint8_t* w) {
     }
     OptionsDialog_FillResolutions(w);
     Window_SendEvent5(w, 0, 0x8b, 0x7557, 0, 0, 0);
-    for (const int32_t* id = (const int32_t*)0x622964; id < (const int32_t*)0x62298c; ++id)
+    for (const int32_t* id = (const int32_t*)rt3::Data(0x622964); id < (const int32_t*)rt3::Data(0x62298c); ++id)
         Window_SendEvent5(w, 0, 0x88, 0x7557, (uint32_t)(uintptr_t)GetString(*id), 0, 0);
     Window_SelectOption(w, 0, 0x7557);
 }
@@ -1157,11 +1157,11 @@ RT3_REPLACE(0x4fe770, OptionsDialog_ShowVideo);
 RT3_NOINLINE void __fastcall OptionsDialog_ShowDisplay(uint8_t* w) {
     Window_SendEvent5(w, 0, 0x8b, 0x755a, 0, 0, 0);
     for (int32_t i = 0; i < 5; ++i)
-        Window_SendEvent5(w, 0, 0x88, 0x755a, (uint32_t)(uintptr_t)GetString(((const int32_t*)0x622940)[i]), (uint32_t)i, 0);
+        Window_SendEvent5(w, 0, 0x88, 0x755a, (uint32_t)(uintptr_t)GetString(((const int32_t*)rt3::Data(0x622940))[i]), (uint32_t)i, 0);
     Window_SendEvent5(w, 0, 0x6a, 0x755a, (uint32_t)Obj_ArrayAc(hook::As<void*>(g_app), 0, 10), 0, 0);
     Window_SendEvent5(w, 0, 0x8b, 0x755b, 0, 0, 0);
     for (int32_t i = 0; i < 4; ++i)
-        Window_SendEvent5(w, 0, 0x88, 0x755b, (uint32_t)(uintptr_t)GetString(((const int32_t*)0x622954)[i]), (uint32_t)i, 0);
+        Window_SendEvent5(w, 0, 0x88, 0x755b, (uint32_t)(uintptr_t)GetString(((const int32_t*)rt3::Data(0x622954))[i]), (uint32_t)i, 0);
     Window_SendEvent5(w, 0, 0x66, 0x755b, (uint32_t)Obj_ArrayAc(hook::As<void*>(g_app), 0, 11), 0, 0);
     if (g_engine[0x114226]) {
         Window_SendEvent5(w, 0, 0x73, 0x7558, 0x1f, 0, 0);
@@ -1184,7 +1184,7 @@ RT3_REPLACE(0x4fe960, OptionsDialog_ShowDisplay);
 // switch +0x1146b8 on box 0x7568.
 RT3_NOINLINE void __fastcall OptionsDialog_FillList755f(uint8_t* w) {
     Window_SendEvent5(w, 0, 0x8b, 0x755f, 0, 0, 0);
-    for (const int32_t* id = (const int32_t*)0x622964; id < (const int32_t*)0x62298c; ++id)
+    for (const int32_t* id = (const int32_t*)rt3::Data(0x622964); id < (const int32_t*)rt3::Data(0x62298c); ++id)
         Window_SendEvent5(w, 0, 0x88, 0x755f, (uint32_t)(uintptr_t)GetString(*id), 0, 0);
     Window_SelectOption(w, 1, 0x755f);
     OptionsDialog_ShowSliders2(w);
@@ -1196,7 +1196,7 @@ RT3_REPLACE(0x4feb20, OptionsDialog_FillList755f);
 // 0x88), selects the current entry (options entry 2) and shows the sliders.
 RT3_NOINLINE void __fastcall OptionsDialog_FillList7569(uint8_t* w) {
     Window_SendEvent5(w, 0, 0x8b, 0x7569, 0, 0, 0);
-    for (const int32_t* id = (const int32_t*)0x622964; id < (const int32_t*)0x62298c; ++id)
+    for (const int32_t* id = (const int32_t*)rt3::Data(0x622964); id < (const int32_t*)rt3::Data(0x62298c); ++id)
         Window_SendEvent5(w, 0, 0x88, 0x7569, (uint32_t)(uintptr_t)GetString(*id), 0, 0);
     Window_SelectOption(w, 2, 0x7569);
     OptionsDialog_ShowSliders(w);
@@ -1249,7 +1249,7 @@ void __fastcall OptionsDialog_OnSlider(uint8_t* sl, int32_t v) {
         if (v > 0) crt::sprintf(text, (const char*)rt3::Rdata(0x5d0b18), v * 10);
         else FormatText(text, GetString(8), 0, 0, 0, 0, 0, 0, 0, 0);
     };
-    auto speedText = [&]() { crt::sprintf(text, (const char*)rt3::Rdata(0x5d0b18), Ftol((double)((const float*)0x5f34b0)[v] * Fl(0x5c8c28) + D(0x5c85b8))); };
+    auto speedText = [&]() { crt::sprintf(text, (const char*)rt3::Rdata(0x5d0b18), Ftol((double)((const float*)rt3::Data(0x5f34b0))[v] * Fl(0x5c8c28) + D(0x5c85b8))); };
     auto number = [&]() { Num_Format(text, 1, (double)v, 10, 1, 0, 0); };
     auto detail = [&](int32_t which, int32_t level, bool list755f) {
         Options_SetDetail(g_app, 0, which, level, 1);

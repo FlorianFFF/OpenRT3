@@ -1422,7 +1422,7 @@ RT3_REPLACE(0x52f1e0, Ray_HitsTriangle);
 // each LOD's threshold (+0xc); forced by engine +0x1146c2. +0x5c bit 2 = tiny.
 int32_t __fastcall SceneObj_SelectLod(uint8_t* o, int, float x, float y, float z) {
     if (!F<void*>(o, 4)) return 0;
-    const uint16_t* tab = (const uint16_t*)0x6d9098;
+    const uint16_t* tab = (const uint16_t*)rt3::Data(0x6d9098);
     auto cell = [](float v) { int32_t i = (int32_t)v; return (uint16_t)((i < 0 ? -i : i) >> 6); };
     uint32_t a = cell(x);
     uint32_t b = cell(z);

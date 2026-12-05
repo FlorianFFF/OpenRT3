@@ -576,11 +576,11 @@ void CampaignVoice462(uint8_t* d, const char* file) {
 }
 // One of the narration clips table[Rand(0, n)] in pattern 0x5d05a8.
 void CampaignClip462(char* buf, uint32_t table, int32_t n) {
-    FormatText(buf, (const char*)rt3::Rdata(0x5d05a8), *(const char* const*)(table + Rand(0, n) * 4), 0, 0, 0, 0, 0, 0, 0);
+    FormatText(buf, (const char*)rt3::Rdata(0x5d05a8), *(const char* const*)rt3::Data(table + Rand(0, n) * 4), 0, 0, 0, 0, 0, 0, 0);
 }
 // The next idle tip (0x621d80 by +0x81, pattern 0x5d04ec), cycling 0..3.
 void CampaignTip462(uint8_t* d, char* buf) {
-    crt::sprintf(buf, (const char*)rt3::Rdata(0x5d04ec), *(const char* const*)(0x621d80 + F<int32_t>(d, 0x81) * 4));
+    crt::sprintf(buf, (const char*)rt3::Rdata(0x5d04ec), *(const char* const*)rt3::Data(0x621d80 + F<int32_t>(d, 0x81) * 4));
     CampaignVoice462(d, buf);
     if (++F<int32_t>(d, 0x81) > 3) F<int32_t>(d, 0x81) = 0;
 }
@@ -984,7 +984,7 @@ void __fastcall Boat_Update(uint8_t* b, int, int32_t now) {
     bool gearSet = false;
     if (BoatKey('w')) {
         if (int32_t gear = F<int32_t>(b, 0x430)) {
-            float g = ((const float*)0x621a08)[gear < 0 ? -gear : gear];
+            float g = ((const float*)rt3::Data(0x621a08))[gear < 0 ? -gear : gear];
             if (gear < 0) g = -g;
             gearStep = g;
             gearSet = true;
@@ -1178,7 +1178,7 @@ int32_t __fastcall IndustryWindow_HandleEvent(uint8_t* w, int, uint32_t* ev) {
         g_6cfd0c = ev[9];
         g_6cfd10 = ev[10];
         int32_t id = (int32_t)ev[1];
-        const uint32_t* stations = (const uint32_t*)0x6a083c;
+        const uint32_t* stations = (const uint32_t*)rt3::Data(0x6a083c);
         if (id >= 0xbd24 && id <= 0xbd2d) {
             if (Collection_IsValid(g_stations, 0, stations[id])) {
                 uint8_t* st = (uint8_t*)Collection_Get(g_stations, 0, stations[ev[1]]);
@@ -1243,7 +1243,7 @@ int32_t __fastcall IndustryWindow_HandleEvent(uint8_t* w, int, uint32_t* ev) {
         View_SetToolMode(g_gameWindow, 0, 0, -1);
         return 0;
     case 0xbd1d:
-        *(uint8_t*)0x6cfd0a = !*(uint8_t*)0x6cfd0a;
+        *(uint8_t*)rt3::Data(0x6cfd0a) = !*(uint8_t*)rt3::Data(0x6cfd0a);
         IndustryWindow_Refresh(w);
         return 0;
     case 0xbd2e:
@@ -1442,7 +1442,7 @@ RT3_REPLACE(0x4b8440, Bulldoze_Destruct);
 // the radius from the table entry plus 0x5c8628 (float or int tables).
 RT3_NOINLINE void __fastcall Brush_SetSizeF621cc8(uint8_t* o, int, int32_t i) {
     F<int32_t>(o, 0x78) = i;
-    const float r = (float)((double)((const float*)0x621cc8)[i] + D(0x5c8628));
+    const float r = (float)((double)((const float*)rt3::Data(0x621cc8))[i] + D(0x5c8628));
     Scene_SetBrushRadius((uint8_t*)Engine_Renderer(hook::As<void*>(g_engine)), 0, r);
 }
 RT3_REPLACE(0x4b8470, Brush_SetSizeF621cc8);
@@ -1504,7 +1504,7 @@ int32_t __fastcall Bulldozer_HandleEvent(uint8_t* d, int, uint32_t* msg) {
     }
     const int32_t check = F<int32_t>(d, 0x7c) == 0;
     const uint32_t company = (uint32_t)Obj_Get21(g_world);
-    const float r = (float)((double)((const float*)0x621cc8)[F<int32_t>(d, 0x78)] + D(0x5c8628));
+    const float r = (float)((double)((const float*)rt3::Data(0x621cc8))[F<int32_t>(d, 0x78)] + D(0x5c8628));
     float cost;
     char text[0x3e8];
     if (Map_Bulldoze(g_map, 0, x, y, r, company, check, &cost, text)) {
@@ -1529,7 +1529,7 @@ uint8_t* __fastcall Bulldoze_Construct(uint8_t* w) {
     int32_t size = g_621cc4;
     F<uint32_t>(w, 0) = 0x5d02b4;
     F<int32_t>(w, 0x78) = size;
-    float radius = (float)((double)((const float*)0x621cc8)[size] + D(0x5c8628));
+    float radius = (float)((double)((const float*)rt3::Data(0x621cc8))[size] + D(0x5c8628));
     Scene_SetBrushRadius((uint8_t*)Engine_Renderer(hook::As<void*>(g_engine)), 0, radius);
     F<int32_t>(w, 0x7c) = 0;
     Window_Load(w, 0, BitsF(0x3ecf5c29), BitsF(0x3f34e81b), (const char*)rt3::Rdata(0x5d02c0));
@@ -1580,8 +1580,8 @@ void __fastcall Campaign_ScenarioHoverCb(int32_t id, int, int32_t on, int32_t, i
     Window_SendEvent5(g_6cfd1c, 0, 0x6c, (uint32_t)(i + 0xc372), state, 0, 0);
     char medal[0x100], text[0x200];
     FormatText(medal, (const char*)rt3::Rdata(0x5c87a8), 0, 0, 0, 0, 0, 0, 0, 0);
-    if (const uint8_t b = g_newGame[0xc6 + i]) FormatText(medal, GetString(((const int32_t*)0x621d6c)[b]), 0, 0, 0, 0, 0, 0, 0, 0);
-    const int32_t name = ((const int32_t*)0x621d30)[i];
+    if (const uint8_t b = g_newGame[0xc6 + i]) FormatText(medal, GetString(((const int32_t*)rt3::Data(0x621d6c))[b]), 0, 0, 0, 0, 0, 0, 0, 0);
+    const int32_t name = ((const int32_t*)rt3::Data(0x621d30))[i];
     if (i == g_newGame[0xc4]) {
         const char* n = GetString(name);
         FormatText(text, GetString(0xba3), medal, n, 0, 0, 0, 0, 0, 0);
@@ -1822,15 +1822,15 @@ int32_t __fastcall CampaignScreen_HandleEvent(uint8_t* d, int, uint32_t* msg) {
                 Window_SendEvent5(d, 0, 0x8c, 0xc351, msg[1] - 0xc347, 0, 0);
                 d[0x7f] = 1;
                 const uint8_t sc = g_newGame[0xc4];
-                crt::sprintf(buf, (const char*)rt3::Rdata(0x5d058c), sc + 1, *(const char* const*)(0x5f3d18 + sc * 4));
+                crt::sprintf(buf, (const char*)rt3::Rdata(0x5d058c), sc + 1, *(const char* const*)rt3::Data(0x5f3d18 + sc * 4));
                 CampaignVoice462(d, buf);
                 g_624308 = -1;
                 F<int32_t>(d, 0x89) = ClockMs();
             } else {
                 FormatText(buf, (const char*)rt3::Rdata(0x5c87a8), 0, 0, 0, 0, 0, 0, 0, 0);
                 if (const uint8_t state = g_newGame[0xc6 + k])
-                    FormatText(buf, GetString(*(const int32_t*)(0x621d6c + state * 4)), 0, 0, 0, 0, 0, 0, 0, 0);
-                const char* title = GetString(*(const int32_t*)(0x621d30 + k * 4));
+                    FormatText(buf, GetString(*(const int32_t*)rt3::Data(0x621d6c + state * 4)), 0, 0, 0, 0, 0, 0, 0, 0);
+                const char* title = GetString(*(const int32_t*)rt3::Data(0x621d30 + k * 4));
                 FormatText(text, GetString(0xba3), buf, title, 0, 0, 0, 0, 0, 0);
                 Window_SendEvent5(d, 0, 0x6f, 0xc392, (uint32_t)(uintptr_t)text, 0, 0);
                 Window_SendEvent5(d, 0, 0x6c, g_newGame[0xc4] + 0xc372, 0, 0, 0);
@@ -1893,7 +1893,7 @@ int32_t __fastcall CampaignScreen_HandleEvent(uint8_t* d, int, uint32_t* msg) {
         } else if (stage == 2) {
             const int32_t r = Rand(0, 3);
             if (r == 1) d[0x80] = 1;
-            FormatText(buf, (const char*)rt3::Rdata(0x5d05a8), *(const char* const*)(0x621da8 + r * 4), 0, 0, 0, 0, 0, 0, 0);
+            FormatText(buf, (const char*)rt3::Rdata(0x5d05a8), *(const char* const*)rt3::Data(0x621da8 + r * 4), 0, 0, 0, 0, 0, 0, 0);
         } else {
             if (d[0x80])
                 F<int32_t>(d, 0x99) = 1;
@@ -1926,7 +1926,7 @@ RT3_REPLACE(0x4b90d0, CampaignScreen_HandleEvent);
 RT3_NOINLINE uint32_t __fastcall CargoTypes_NthFlagged(int32_t n) {
     Collection* types = g_cargoTypes;
     for (int32_t i = 0; i < Collection_Count(types); ++i) {
-        if (!((const uint8_t*)0x6cfd38)[Collection_IdAt(types, 0, i, 0)]) continue;
+        if (!((const uint8_t*)rt3::Data(0x6cfd38))[Collection_IdAt(types, 0, i, 0)]) continue;
         if (n == 0) return Collection_IdAt(types, 0, i, 0);
         --n;
     }
@@ -1967,7 +1967,7 @@ RT3_NOINLINE void __fastcall TrainOrders_UpdateButtons(uint8_t* w) {
         row = 3;
         for (int32_t i = 0; i < Collection_Count(g_cargoTypes); ++i) {
             uint32_t id = Collection_IdAt(g_cargoTypes, 0, i, 0);
-            if (!((const uint8_t*)0x6cfd38)[id]) continue;
+            if (!((const uint8_t*)rt3::Data(0x6cfd38))[id]) continue;
             if (id == F<uint32_t>(g_6cfe04, 0x24)) break;
             ++row;
         }
@@ -2047,7 +2047,7 @@ void __fastcall TrainOrders_CargoTooltip(int32_t id, int, int32_t, int32_t) {
     char text[0x1e0];
     text[0] = 0;
     int32_t k = id - 0x7f58;
-    if (k < 3) FormatText(text, GetString(((const int32_t*)0x621e04)[k]), 0, 0, 0, 0, 0, 0, 0, 0);
+    if (k < 3) FormatText(text, GetString(((const int32_t*)rt3::Data(0x621e04))[k]), 0, 0, 0, 0, 0, 0, 0, 0);
     else {
         uint32_t cargo = CargoTypes_NthFlagged(k - 3);
         uint8_t* rec = (uint8_t*)Collection_Get(g_cargoTypes, 0, cargo);
@@ -2299,7 +2299,7 @@ RT3_NOINLINE void __fastcall IndustryEditor_BuildCargoPanel(uint8_t* w) {
         F<uint16_t>(def, 0) = id;
         F<uint16_t>(def, 0x5f) = kind;
         if (flags) F<uint32_t>(def, 0x2f) = flags;
-        String_Assign(&F<char*>(def, 0x43), (const char*)image);
+        String_Assign(&F<char*>(def, 0x43), (const char*)rt3::Rdata(image));
         scrollbar(def);
         crt::free(F<void*>(def, 0x43));
     };
@@ -2402,7 +2402,7 @@ RT3_NOINLINE void __fastcall IndustryEditor_Build(uint8_t* w) {
     static const int32_t ranges[][2] = { { 0x7d0e, 0xfff0 }, { 0x7d96, 0x7dc7 }, { 0x7d64, 0x7d95 }, { 0x7dc8, 0x7e8f },
                                          { 0x7e90, 0x7f57 }, { 0x7f58, 0x801f }, { 0x8020, 0x8051 } };
     for (auto& r : ranges) Window_DeleteChildren(w, 0, r[0], r[1], 0);
-    uint8_t* shown = (uint8_t*)0x6cfd38;
+    uint8_t* shown = (uint8_t*)rt3::Data(0x6cfd38);
     memset(shown, 0, 200);
     g_6cfe14 = 0;
     auto cargo = [] { return g_cargoTypes; };
@@ -2792,7 +2792,7 @@ RT3_REPLACE(0x4bc1d0, ChangeHeight_Destruct);
 // 0x4bc210. Selects water level preset idx (+0x78; table 0x621e24) for the renderer.
 RT3_NOINLINE void __fastcall Obj_SetWaterPreset(uint8_t* o, int, int32_t idx) {
     F<int32_t>(o, 0x78) = idx;
-    float v = (float)((double)((const int32_t*)0x621e24)[idx] + *(const double*)rt3::Rdata(0x5c8628));
+    float v = (float)((double)((const int32_t*)rt3::Data(0x621e24))[idx] + *(const double*)rt3::Rdata(0x5c8628));
     Scene_SetBrushRadius((uint8_t*)Engine_Renderer(hook::As<void*>(g_engine)), 0, v);
 }
 RT3_REPLACE(0x4bc210, Obj_SetWaterPreset);
@@ -2801,7 +2801,7 @@ RT3_REPLACE(0x4bc210, Obj_SetWaterPreset);
 void __fastcall Obj_GetDims(uint8_t* o, int, int32_t* a, int32_t* b, float* c) {
     *a = F<int32_t>(o, 0x80);
     *b = F<int32_t>(o, 0x84);
-    *c = (float)((const int32_t*)0x621e24)[F<int32_t>(o, 0x78)];
+    *c = (float)((const int32_t*)rt3::Data(0x621e24))[F<int32_t>(o, 0x78)];
 }
 RT3_REPLACE(0x4bc260, Obj_GetDims);
 
@@ -2869,7 +2869,7 @@ int32_t __fastcall TerrainTools_HandleEvent(uint8_t* w, int, uint32_t* ev) {
         }
         if (ev[1] == 0xfb0) {
             char* names[0x18] = {};
-            for (int32_t k = 0; k < 0x18; ++k) String_Assign(&names[k], GetString(((const int32_t*)0x621e60)[k]));
+            for (int32_t k = 0; k < 0x18; ++k) String_Assign(&names[k], GetString(((const int32_t*)rt3::Data(0x621e60))[k]));
             int32_t sel = 0;
             if (Dialog_RunMessage(GetString(0xe4e), 2, 0xbf800000, 0xbf800000, 0, nullptr, 0, 0.0f, 0, 0, 0x18, (const char**)names, &sel, 0, 0, nullptr, 0) == 0x3f2) {
                 int32_t band = 0;
@@ -2893,14 +2893,14 @@ int32_t __fastcall TerrainTools_HandleEvent(uint8_t* w, int, uint32_t* ev) {
     F<uint32_t>(w, 0x88) = ev[10];
     dz = (float)(dz * *(const double*)rt3::Rdata(0x5d06a0));
     float mult = (g_input[0xa8c] & 3) ? 3.0f : 1.0f;
-    int32_t r = ((const int32_t*)0x621e24)[F<int32_t>(w, 0x78)];
+    int32_t r = ((const int32_t*)rt3::Data(0x621e24))[F<int32_t>(w, 0x78)];
     int32_t tool = F<int32_t>(g_gameWindow, 0x8c);
     switch (tool) {
     case 0xe:
         if (!(dz == *(const float*)rt3::Rdata(0x5c8598))) {
             float amount = (float)((double)mult * dz * *(const double*)rt3::Rdata(0x5c8880));
             int32_t y = TerrainTools_Round(F<float>(w, 0x84));
-            Map_RaiseAround(g_map, 0, TerrainTools_Round(F<float>(w, 0x80)), y, ((const int32_t*)0x621e24)[F<int32_t>(w, 0x78)], amount, 0);
+            Map_RaiseAround(g_map, 0, TerrainTools_Round(F<float>(w, 0x80)), y, ((const int32_t*)rt3::Data(0x621e24))[F<int32_t>(w, 0x78)], amount, 0);
         }
         break;
     case 0xf:
@@ -2912,7 +2912,7 @@ int32_t __fastcall TerrainTools_HandleEvent(uint8_t* w, int, uint32_t* ev) {
         float step = (float)*(const double*)&kStep[tool - 0xf][first];
         Scene_FocusFlagIs1(&F<float>(w, 0x80), &F<float>(w, 0x84));
         float amount = step * mult;
-        r = ((const int32_t*)0x621e24)[F<int32_t>(w, 0x78)];
+        r = ((const int32_t*)rt3::Data(0x621e24))[F<int32_t>(w, 0x78)];
         int32_t y = TerrainTools_Round(F<float>(w, 0x84));
         int32_t x = TerrainTools_Round(F<float>(w, 0x80));
         if (tool == 0xf) Map_SmoothAround(g_map, 0, x, y, r, amount);
@@ -2924,10 +2924,10 @@ int32_t __fastcall TerrainTools_HandleEvent(uint8_t* w, int, uint32_t* ev) {
         uint64_t bits = first ? 0x4014000000000000ull : 0x3ff199999999999aull;
         float scale = (float)*(const double*)&bits;
         Scene_FocusFlagIs1(&F<float>(w, 0x80), &F<float>(w, 0x84));
-        float v = (float)((const int32_t*)0x621e40)[F<int32_t>(w, 0x78)];
+        float v = (float)((const int32_t*)rt3::Data(0x621e40))[F<int32_t>(w, 0x78)];
         float amount = (float)((double)v * scale * mult);
         if (tool == 0x13) amount = -(float)((double)v * scale * mult);
-        r = ((const int32_t*)0x621e24)[F<int32_t>(w, 0x78)];
+        r = ((const int32_t*)rt3::Data(0x621e24))[F<int32_t>(w, 0x78)];
         int32_t y = TerrainTools_Round(F<float>(w, 0x84));
         Map_RaiseAround(g_map, 0, TerrainTools_Round(F<float>(w, 0x80)), y, r, amount, 0);
         break;
@@ -2935,7 +2935,7 @@ int32_t __fastcall TerrainTools_HandleEvent(uint8_t* w, int, uint32_t* ev) {
     default:
         return 1;
     }
-    r = ((const int32_t*)0x621e24)[F<int32_t>(w, 0x78)];
+    r = ((const int32_t*)rt3::Data(0x621e24))[F<int32_t>(w, 0x78)];
     int32_t y = TerrainTools_Round(F<float>(w, 0x84));
     Map_RefreshBuildingsAround(hook::As<uint8_t*>(g_buildingTypes), 0, TerrainTools_Round(F<float>(w, 0x80)), y, r);
     return 1;
@@ -2951,7 +2951,7 @@ uint8_t* __fastcall ChangeHeight_Construct(uint8_t* w) {
     int32_t size = g_621e20;
     F<uint32_t>(w, 0) = 0x5d0690;
     F<int32_t>(w, 0x78) = size;
-    float radius = (float)((double)((const int32_t*)0x621e24)[size] + D(0x5c8628));
+    float radius = (float)((double)((const int32_t*)rt3::Data(0x621e24))[size] + D(0x5c8628));
     Scene_SetBrushRadius((uint8_t*)Engine_Renderer(hook::As<void*>(g_engine)), 0, radius);
     F<int32_t>(w, 0x7c) = 0;
     Window_Load(w, 0, BitsF(0x3ecf5c29), BitsF(0x3f34e81b), (const char*)rt3::Rdata(0x5d06a8));
@@ -2973,7 +2973,7 @@ RT3_REPLACE(0x4bcbf0, ChangeTrees_Destruct);
 
 RT3_NOINLINE void __fastcall Brush_SetSizeF621ecc(uint8_t* o, int, int32_t i) {
     F<int32_t>(o, 0x78) = i;
-    const float r = (float)((double)((const float*)0x621ecc)[i] + D(0x5c8628));
+    const float r = (float)((double)((const float*)rt3::Data(0x621ecc))[i] + D(0x5c8628));
     Scene_SetBrushRadius((uint8_t*)Engine_Renderer(hook::As<void*>(g_engine)), 0, r);
 }
 RT3_REPLACE(0x4bcc20, Brush_SetSizeF621ecc);
@@ -3018,7 +3018,7 @@ uint8_t* __fastcall ChangeTrees_Construct(uint8_t* w) {
     MapTool_SetMode(w, 0, g_6cfe1c);
     int32_t size = g_621ec0;
     F<int32_t>(w, 0x78) = size;
-    float radius = (float)((double)((const float*)0x621ecc)[size] + D(0x5c8628));
+    float radius = (float)((double)((const float*)rt3::Data(0x621ecc))[size] + D(0x5c8628));
     Scene_SetBrushRadius((uint8_t*)Engine_Renderer(hook::As<void*>(g_engine)), 0, radius);
     F<uint32_t>(w, 0x7c) = g_621ec8;
     F<uint32_t>(w, 0x80) = g_621ec4;
@@ -3028,7 +3028,7 @@ uint8_t* __fastcall ChangeTrees_Construct(uint8_t* w) {
     Scene_PushBusy((uint8_t*)Engine_Renderer(hook::As<void*>(g_engine)));
     char buf[0x12c];
     int32_t i = 0;
-    for (const uint8_t* rec = (const uint8_t*)0x5ef3ec; rec < (const uint8_t*)0x5f072c; rec += 0xb0, ++i) {
+    for (const uint8_t* rec = (const uint8_t*)rt3::Data(0x5ef3ec); rec < (const uint8_t*)rt3::Data(0x5f072c); rec += 0xb0, ++i) {
         crt::sprintf(buf, GetString(F<int32_t>((void*)rec, -4 + 0)));
         memcpy(buf + strlen(buf), (const void*)rt3::Rdata(0x5c9ce8), 2);
         strcat(buf, GetString(F<int32_t>((void*)rec, 0)));
@@ -3113,15 +3113,15 @@ int32_t __fastcall HeightBrush_HandleEvent(uint8_t* d, int, uint32_t* msg) {
     const float d2 = dy * dy + dx * dx;
     if (!(d2 > D(0x5c86b8))) return 0;
     const float dist = (float)crt::sqrt(d2);
-    const float r = ((const float*)0x621ecc)[F<int32_t>(d, 0x78)];
+    const float r = ((const float*)rt3::Data(0x621ecc))[F<int32_t>(d, 0x78)];
     const double rr = (double)r < D(0x5c85b8) ? D(0x5c85b8) : (double)r;
     float t = (float)(dist / rr);
     if (BitsF(0x3f800000) < t) t = 1.0f;
     t = (float)(t * D(0x5c8660));
-    t = t * ((const float*)0x621ee8)[F<int32_t>(d, 0x80)];
+    t = t * ((const float*)rt3::Data(0x621ee8))[F<int32_t>(d, 0x80)];
     if (mode == 2 || mode == 3) {
         const float sign = (float)(mode == 2 ? 1 : -1);
-        Terrain_AdjustLevel(g_map, 0, x, y, r, sign * ((const float*)0x621f04)[F<int32_t>(d, 0x80)]);
+        Terrain_AdjustLevel(g_map, 0, x, y, r, sign * ((const float*)rt3::Data(0x621f04))[F<int32_t>(d, 0x80)]);
     } else {
         if (erase) t = t + t;
         const int32_t force = (F<uint8_t>(g_input, 0xa8c) & 3) != 0;

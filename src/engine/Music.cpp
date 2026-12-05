@@ -1110,8 +1110,8 @@ RT3_NOINLINE void __fastcall Music_Stop(uint8_t* m, int, uint32_t notify) {
     StreamPause(F<void*>(m, 0), 1);
     StreamClose(F<void*>(m, 0));
     for (int i = 0; i < 10; ++i)
-        if (((void**)0xd973b8)[i] == F<void*>(m, 0)) {
-            ((void**)0xd973b8)[i] = nullptr;
+        if (((void**)rt3::Data(0xd973b8))[i] == F<void*>(m, 0)) {
+            ((void**)rt3::Data(0xd973b8))[i] = nullptr;
             break;
         }
     F<void*>(m, 0) = nullptr;
@@ -1125,8 +1125,8 @@ RT3_REPLACE(0x557cd0, Music_Stop);
 void __stdcall Handles_Forget(uint32_t h) {
     ++g_ccb9f0;
     for (int32_t i = 0; i < 10; ++i)
-        if (((uint32_t*)0xd973b8)[i] == h) {
-            ((uint32_t*)0xd973b8)[i] = 0;
+        if (((uint32_t*)rt3::Data(0xd973b8))[i] == h) {
+            ((uint32_t*)rt3::Data(0xd973b8))[i] = 0;
             break;
         }
     if (auto fn = hook::Global<void(__fastcall*)(uint32_t)>(0xd973e0)) fn(h);
@@ -1176,8 +1176,8 @@ RT3_NOINLINE int32_t __fastcall Music_Play(uint8_t* m, int, const char* file, vo
     if (!s) return 0;
     Music_SetVolume(m, 0, F<float>(m, 0x104));
     for (int i = 0; i < 10; ++i)
-        if (!((void**)0xd973b8)[i]) {
-            ((void**)0xd973b8)[i] = F<void*>(m, 0);
+        if (!((void**)rt3::Data(0xd973b8))[i]) {
+            ((void**)rt3::Data(0xd973b8))[i] = F<void*>(m, 0);
             break;
         }
     imp::AIL_start_stream(F<void*>(m, 0));

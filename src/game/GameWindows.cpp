@@ -854,7 +854,7 @@ RT3_NOINLINE uint32_t __fastcall FileDialog_Run(char* name, int32_t kind) {
     }
     char base[0x310], path[0x320];
     strcpy(base, name);
-    strcat(name, ((const char**)0x5f3d58)[kind]);
+    strcat(name, ((const char**)rt3::Data(0x5f3d58))[kind]);
     if (!save) {
         FormatText(path, (const char*)rt3::Rdata(0x5c9d00), Options_SaveFolder(g_app), name, 0, 0, 0, 0, 0, 0);
         if (!File_Exists(path)) {
@@ -1351,8 +1351,8 @@ int32_t __fastcall GameView_HandleEvent(uint8_t* d, int, uint32_t* msg) {
         Status_SetMessage(g_windowManager, 0, text);
         return 1;
     };
-    static const int32_t* const kDx = (const int32_t*)0x624b28;
-    static const int32_t* const kDy = (const int32_t*)0x624b48;
+    static const int32_t* const kDx = (const int32_t*)rt3::Data(0x624b28);
+    static const int32_t* const kDy = (const int32_t*)rt3::Data(0x624b48);
     if (!F<int32_t>(opts, 0x70) && !F<int32_t>(opts, 0x184)) {
         if (!Global6d07b4Set2()) return 1;
         if (!here) {
@@ -1372,7 +1372,7 @@ int32_t __fastcall GameView_HandleEvent(uint8_t* d, int, uint32_t* msg) {
                 if ((int32_t)Terrain_CellCount(m, 0, cx, cy) <= 0) continue;
                 // QUIRK: the high byte is compared with -1 after zero extension (never true).
                 const uint32_t high = (uint8_t)Map_CellHigh(g_map, 0, cx, cy);
-                FormatText(e, (const char*)rt3::Rdata(0x5d0e9c), GetString(*(const int32_t*)(0x5ef3e8 + high * 0xb0)), nullptr, nullptr, nullptr, nullptr, nullptr,
+                FormatText(e, (const char*)rt3::Rdata(0x5d0e9c), GetString(*(const int32_t*)rt3::Data(0x5ef3e8 + high * 0xb0)), nullptr, nullptr, nullptr, nullptr, nullptr,
                            nullptr, nullptr);
                 strcat(text, e);
                 return status();
@@ -1907,8 +1907,8 @@ RT3_NOINLINE void __fastcall HighScores_Draw(void*, int, float, float y, float w
                     x = headX[k];
                     cw = headW[k];
                 } else {
-                    uint8_t* rec = (uint8_t*)0x6d0830 + (t * 10 + i) * 0x6a;
-                    uint8_t* rec0 = (uint8_t*)0x6d0830 + i * 0x6a;
+                    uint8_t* rec = (uint8_t*)rt3::Data(0x6d0830) + (t * 10 + i) * 0x6a;
+                    uint8_t* rec0 = (uint8_t*)rt3::Data(0x6d0830) + i * 0x6a;
                     char num[0x100];
                     switch (k) {
                     case 0:
@@ -1987,7 +1987,7 @@ int32_t __fastcall Jukebox_HandleEvent(uint8_t* j, int, uint32_t* msg) {
     F<uint32_t>(j, 0x78) |= 1u << (r & 31);
     char frame[0x204];
     char* file = frame + 4;
-    FormatText(file, (const char*)rt3::Rdata(0x5d05a8), *(const char* const*)(0x62207c + r * 4), 0, 0, 0, 0, 0, 0, 0);
+    FormatText(file, (const char*)rt3::Rdata(0x5d05a8), *(const char* const*)rt3::Data(0x62207c + r * 4), 0, 0, 0, 0, 0, 0, 0);
     const float vol = (float)((double)F<float>(g_engine, 0x114702) * D(0x5c8640));
     Music_SetVolume(g_6d1094, 0, vol);
     void* digital = (void*)(uintptr_t)Sound_Get2c(g_sound);
@@ -2010,8 +2010,8 @@ RT3_NOINLINE int32_t __fastcall HighScores_Add(int32_t list, const char* name, c
                                   int32_t quiet) {
     int32_t score = list ? (a2 + (a3 + (a4 + a1 * 10) * 2) * 2) * 5 : (a5 + a1 * 4 + 1) * 10;
     HighScores_Load();
-    int32_t* counts = (int32_t*)0x6d0828;
-    uint8_t* recs = (uint8_t*)0x6d0830 + list * 0x424;
+    int32_t* counts = (int32_t*)rt3::Data(0x6d0828);
+    uint8_t* recs = (uint8_t*)rt3::Data(0x6d0830) + list * 0x424;
     int32_t rank = 0;
     if (counts[list] > 0)
         while (rank < counts[list] && score < F<int32_t>(recs + rank * 0x6a, 0x52)) ++rank;
@@ -2035,7 +2035,7 @@ RT3_NOINLINE int32_t __fastcall HighScores_Add(int32_t list, const char* name, c
     counts[list] = n < 10 ? n : 10;
     int32_t s = StreamOpen((const char*)rt3::Rdata(0x5d0fbc), 0, 200000, 0);
     if (s != -1) {
-        StreamWrite(s, (const void*)0x6d0828, 0x850, 0);
+        StreamWrite(s, (const void*)rt3::Data(0x6d0828), 0x850, 0);
         StreamClose(s);
     }
     g_6d108c = list;
@@ -2051,10 +2051,10 @@ RT3_REPLACE(0x4e1650, HighScores_Add);
 RT3_NOINLINE void HighScores_Load() {
     const char* path = (const char*)rt3::Rdata(0x5d0fbc);
     if (!FileExists(path)) {
-        memset((void*)0x6d0828, 0, 0x850);
+        memset((void*)rt3::Data(0x6d0828), 0, 0x850);
         int32_t s = StreamOpen(path, 0, 200000, 0);
         if (s != -1) {
-            StreamWrite(s, (const void*)0x6d0828, 0x850, 0);
+            StreamWrite(s, (const void*)rt3::Data(0x6d0828), 0x850, 0);
             StreamClose(s);
         }
         if (FileExists(path)) {
@@ -2065,10 +2065,10 @@ RT3_NOINLINE void HighScores_Load() {
             HighScores_Add(0, (const char*)rt3::Rdata(0x5d0fd8), GetString(0x49e), 0, 0, 0, 0, 0, 1);
         }
     }
-    memset((void*)0x6d0828, 0, 0x850);
+    memset((void*)rt3::Data(0x6d0828), 0, 0x850);
     int32_t s = StreamOpen(path, 1, 200000, 0);
     if (s == -1) return;
-    StreamRead(s, (void*)0x6d0828, 0x850, 0, 1);
+    StreamRead(s, (void*)rt3::Data(0x6d0828), 0x850, 0, 1);
     StreamClose(s);
 }
 RT3_REPLACE(0x4e1840, HighScores_Load);
@@ -2120,7 +2120,7 @@ RT3_REPLACE(0x4e1a70, HighScores_Destruct);
 // 0x4e1af0. Reload the scores, optionally add a result, then show and release
 // the modal score dialog. Callbacks may replace the dialog and app globals.
 RT3_NOINLINE void __fastcall HighScores_Show(int32_t value, int32_t extra, int32_t keepHighlight) {
-    memset((void*)0x6d0828, 0, 0x850);
+    memset((void*)rt3::Data(0x6d0828), 0, 0x850);
     HighScores_Load();
     if (!keepHighlight) g_6d1088 = 0;
     if (value >= 0) {
@@ -2186,7 +2186,7 @@ RT3_REPLACE(0x4e1d30, CompanyWindow_DrawCb);
 // ring so the last choice sits in front: position (event 0x99) and scale
 // (event 0xa9: 1.2 / 1.0 / 0.9 / 0.8, 1.03 for the front slot when there is none).
 RT3_NOINLINE void __fastcall PortraitWindow_Layout(uint8_t* w) {
-    int32_t n = *(const int32_t*)(0x6220a0 + F<int32_t>(w, 0x78) * 0xd);
+    int32_t n = *(const int32_t*)rt3::Data(0x6220a0 + F<int32_t>(w, 0x78) * 0xd);
     if (F<int32_t>(w, 0x80) == n) return;
     auto swapFrame = [&](uint32_t name) {
         if (F<void*>(w, 0xb2d)) Pack_Release(g_pack, 0, F<void*>(w, 0xb2d));

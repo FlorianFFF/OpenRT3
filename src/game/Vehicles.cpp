@@ -755,7 +755,7 @@ RT3_REPLACE(0x40b720, Vehicles_Destruct);
 // +0x14 sample, +0x1c name) alive: re-finds its sample, else starts it again paused
 // and looping at volume 0.
 RT3_NOINLINE void __stdcall AmbientSound_Ensure(int32_t i) {
-    uint8_t* e = (uint8_t*)0x5ed238 + i * 32;
+    uint8_t* e = (uint8_t*)rt3::Data(0x5ed238) + i * 32;
     if (F<uint32_t>(e, 0)) {
         uint8_t* p = (uint8_t*)Sound_LookupSample(Snd(), 0, F<uint32_t>(e, 0), 1);
         F<uint8_t*>(e, 0x14) = p;
@@ -771,7 +771,7 @@ RT3_REPLACE(0x40b760, AmbientSound_Ensure);
 
 // 0x40b7d0. Stops and clears the eight ambient sound slots (0x5ed238, 0x20 bytes).
 void __fastcall Ambient_StopSlots() {
-    for (uint8_t* s = (uint8_t*)0x5ed238; s < (uint8_t*)0x5ed338; s += 0x20) {
+    for (uint8_t* s = (uint8_t*)rt3::Data(0x5ed238); s < (uint8_t*)rt3::Data(0x5ed338); s += 0x20) {
         if (uint32_t key = F<uint32_t>(s, 0)) {
             int32_t smp = Sound_LookupSample(SoundSys(), 0, key, 1);
             F<int32_t>(s, 0x14) = smp;
@@ -794,7 +794,7 @@ RT3_NOINLINE void __fastcall Ambient_Start(void*) {
     for (int32_t i = 0; i < 8; ++i) AmbientSound_Ensure(i);
     for (uint32_t a = 0x5ed08c; a < 0x5ed23c; a += 0x1b) {
         int32_t r = Rand(0, 1000);
-        int32_t max = *(const int32_t*)(a - 4);
+        int32_t max = *(const int32_t*)rt3::Data(a - 4);
         int32_t v;
         __asm {
             fild r
@@ -804,7 +804,7 @@ RT3_NOINLINE void __fastcall Ambient_Start(void*) {
             call Rt3_Ftol
             mov v, eax
         }
-        *(int32_t*)a = v;
+        *(int32_t*)rt3::Data(a) = v;
     }
     Sound_ListenerDir(Snd(), 0, 0.0f, 0.0f, 1.0f, 0.0f, 1.0f, 0.0f);
     Sound_ListenerPos(Snd(), 0, 0.0f, 0.0f, 0.0f);
@@ -886,7 +886,7 @@ RT3_NOINLINE void Ambient_Update() {
             }
         if (Fl(0x5c85b4) > total) total = 1.0f;
     }
-    float* T = (float*)0x5ed240; // T[k * 8]: the eight loops' target volumes
+    float* T = (float*)rt3::Data(0x5ed240); // T[k * 8]: the eight loops' target volumes
     double tt = total;
     T[6 * 8] = (float)(water / tt);
     T[7 * 8] = (float)(trees / tt);
@@ -929,7 +929,7 @@ RT3_NOINLINE void Ambient_Update() {
         int32_t step = dt < 0x64 ? dt : 0x64;
         for (int32_t k = 0; k < 0x10; ++k) {
             if (!on[k] || played) continue;
-            uint8_t* e = (uint8_t*)0x5ed088 + k * 0x1b;
+            uint8_t* e = (uint8_t*)rt3::Data(0x5ed088) + k * 0x1b;
             float r = (float)(crt::fabs((double)alt - F<float>(e, 0x10)) / D(0x5c8c48) / F<float>(e, 0xc));
             if (r > Fl(0x5c85f8)) continue;
             int32_t& counter = F<int32_t>(e, 4);
@@ -1022,7 +1022,7 @@ RT3_NOINLINE void Ambient_Update() {
     float stepV = (float)(el / D(0x5c8be8));
     double stepD = stepV;
     for (int k = 0; k < 8; ++k) {
-        uint8_t* s = (uint8_t*)0x5ed244 + k * 0x20; // current volume; target at -4
+        uint8_t* s = (uint8_t*)rt3::Data(0x5ed244) + k * 0x20; // current volume; target at -4
         float& cur = F<float>(s, 0);
         float target = F<float>(s, -4);
         if (crt::fabs((double)target - cur) <= stepD)

@@ -311,10 +311,10 @@ RT3_REPLACE(0x55d390, SysInfo_Zero);
 void __fastcall SysInfo_Nop() { __asm nop }
 RT3_REPLACE(0x55d3a0, SysInfo_Nop);
 
-const char* __fastcall SysInfo_CpuVendor() { return (const char*)0xd973f8; }
+const char* __fastcall SysInfo_CpuVendor() { return (const char*)rt3::Data(0xd973f8); }
 RT3_REPLACE(0x55d3b0, SysInfo_CpuVendor);
 
-const char* __fastcall SysInfo_CpuName() { return (const char*)0xd97405; }
+const char* __fastcall SysInfo_CpuName() { return (const char*)rt3::Data(0xd97405); }
 RT3_REPLACE(0x55d3c0, SysInfo_CpuName);
 
 RT3_NOINLINE uint32_t __fastcall SysInfo_CpuSignature() { return g_d9743b; }
@@ -337,14 +337,14 @@ RT3_REPLACE(0x55d430, SysInfo_TotalMemory);
 
 // 0x55d440. Refreshes the memory status (0xd97548) and returns the free physical memory.
 uint32_t __fastcall SysInfo_FreeMemory() {
-    imp::GlobalMemoryStatus((void*)0xd97548);
+    imp::GlobalMemoryStatus((void*)rt3::Data(0xd97548));
     return g_d97554;
 }
 RT3_REPLACE(0x55d440, SysInfo_FreeMemory);
 
 // 0x55d460. Whether the OS is not NT-based (clears the 0xd97768 buffer first).
 uint8_t __fastcall SysInfo_IsWin9x() {
-    for (int k = 0; k < 0x40; ++k) ((uint32_t*)0xd97768)[k] = 0;
+    for (int k = 0; k < 0x40; ++k) ((uint32_t*)rt3::Data(0xd97768))[k] = 0;
     uint32_t v[0x27] = {};
     v[0] = 0x9c;
     if (!imp::GetVersionExA(v)) return 0;
@@ -357,14 +357,14 @@ RT3_REPLACE(0x55d460, SysInfo_IsWin9x);
 // Professional Edition) or else 2000, and servers .Net (minor 2) or 2000 plus their
 // edition, then the service pack in parentheses. Null when GetVersionExA fails.
 char* Os_VersionName() {
-    char* out = (char*)0xd97868;
+    char* out = (char*)rt3::Data(0xd97868);
     memset(out, 0, 0x100);
     OSVERSIONINFOEXA vi;
     memset(&vi, 0, sizeof vi);
     vi.dwOSVersionInfoSize = 0x9c;
     if (!(((BOOL(WINAPI*)(OSVERSIONINFOA*))imp::GetVersionExA))((OSVERSIONINFOA*)&vi)) return nullptr;
     if (vi.dwPlatformId == 1) {
-        strcpy(out, (const char*)(vi.dwMinorVersion < 10 ? 0x5ddf5c : vi.dwMinorVersion < 90 ? 0x5ddf50 : 0x5ddf44));
+        strcpy(out, (const char*)rt3::Rdata(vi.dwMinorVersion < 10 ? 0x5ddf5c : vi.dwMinorVersion < 90 ? 0x5ddf50 : 0x5ddf44));
         return out;
     }
     if (vi.dwPlatformId != 2) return out;
@@ -373,15 +373,15 @@ char* Os_VersionName() {
             strcpy(out, (const char*)rt3::Rdata(0x5ddfc8)); // Windows NT 4.0
         } else if (vi.dwMinorVersion == 1) {
             strcpy(out, (const char*)rt3::Rdata(0x5de010)); // Windows XP
-            strcat(out, (const char*)(vi.wSuiteMask & 0x200 ? 0x5de000 : 0x5ddfe8));
+            strcat(out, (const char*)rt3::Rdata(vi.wSuiteMask & 0x200 ? 0x5de000 : 0x5ddfe8));
         } else {
             strcpy(out, (const char*)rt3::Rdata(0x5ddfd8)); // Windows 2000
         }
     } else if (vi.wProductType == 3) {
         if (vi.dwMajorVersion >= 5) {
-            strcpy(out, (const char*)(vi.dwMinorVersion == 2 ? 0x5ddfb8 : 0x5ddfd8));
+            strcpy(out, (const char*)rt3::Rdata(vi.dwMinorVersion == 2 ? 0x5ddfb8 : 0x5ddfd8));
             if ((int8_t)vi.wSuiteMask < 0) strcat(out, (const char*)rt3::Rdata(0x5ddfa4)); // DataCenter Server
-            else if (vi.wSuiteMask & 2) strcat(out, (const char*)(vi.dwMajorVersion == 4 ? 0x5ddf90 : 0x5ddf7c));
+            else if (vi.wSuiteMask & 2) strcat(out, (const char*)rt3::Rdata(vi.dwMajorVersion == 4 ? 0x5ddf90 : 0x5ddf7c));
             else if (vi.wSuiteMask == 0x400) strcat(out, (const char*)rt3::Rdata(0x5ddf70)); // Web Server
             else strcat(out, (const char*)rt3::Rdata(0x5ddf68)); // Server
         }
@@ -402,7 +402,7 @@ RT3_REPLACE(0x55d4c0, Os_VersionName);
 const char* __fastcall SysInfo_DisplayName() {
     uint8_t dd[0x1a8] = {};
     *(uint32_t*)dd = 0x1a8;
-    char* out = (char*)0xd97448;
+    char* out = (char*)rt3::Data(0xd97448);
     out[0] = 0;
     auto enumDev = imp::EnumDisplayDevicesA;
     if (!enumDev(nullptr, 0, dd, 0)) return out;
@@ -432,7 +432,7 @@ RT3_REPLACE(0x55d980, Sys_Call5c81d0);
 // searched over the first `code` entries; entry 0 as the fallback).
 const char* __fastcall Error_Message(uint32_t code) {
     for (uint32_t i = 0; i < code; ++i)
-        if (code == ((const uint32_t*)0x6257f8)[i * 2]) return GetString(((const int32_t*)0x6257fc)[i * 2]);
+        if (code == ((const uint32_t*)rt3::Data(0x6257f8))[i * 2]) return GetString(((const int32_t*)rt3::Data(0x6257fc))[i * 2]);
     return GetString(g_6257fc);
 }
 RT3_REPLACE(0x55d990, Error_Message);
@@ -463,9 +463,9 @@ RT3_REPLACE(0x55d9c0, File_Version);
 // features (SSE2 sets 0xd9743f, passed to the CRT) and the CPU name (0xd97405).
 // 0xd97437 ends up 0xf (the original reuses that register).
 void SysInfo_Init() {
-    memset((void*)0xd973f8, 0, 0x4b);
-    memset((void*)0xd97548, 0, 0x20);
-    imp::GlobalMemoryStatus((void*)0xd97548);
+    memset((void*)rt3::Data(0xd973f8), 0, 0x4b);
+    memset((void*)rt3::Data(0xd97548), 0, 0x20);
+    imp::GlobalMemoryStatus((void*)rt3::Data(0xd97548));
     g_d9743b = (uint32_t)SysInfo_CpuMhz();
     if (!Cpu_HasCpuid()) return;
     int r[4];
@@ -510,8 +510,8 @@ void SysInfo_Init() {
     g_d97423 = family;
     if (family == 0xf) g_d97423 = ((sig & 0xff00000) | 0xf0000) >> 16;
     g_d97427 = sig >> 4 & 0xf;
-    strcpy((char*)0xd973f8, vendor);
-    Cpu_Name_Impl((char*)0xd97405, (const char*)0xd973f8, hook::As<int32_t>(g_d97427), hook::As<int32_t>(g_d97423));
+    strcpy((char*)rt3::Data(0xd973f8), vendor);
+    Cpu_Name_Impl((char*)rt3::Data(0xd97405), (const char*)rt3::Data(0xd973f8), hook::As<int32_t>(g_d97427), hook::As<int32_t>(g_d97423));
     g_d97437 = 0xf;
 }
 RT3_REPLACE(0x55da40, SysInfo_Init);

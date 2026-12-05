@@ -116,7 +116,7 @@ int32_t __fastcall Sound2D_Command(uint8_t* s, int, uint8_t* node, int32_t* ctx)
 char* __fastcall FormatText(char*, const char*, const char*, const char*, const char*, const char*,
                             const char*, const char*, const char*, const char*);
 
-static StreamRecord* const g_streams = reinterpret_cast<StreamRecord*>(0xccb880);
+#define g_streams (reinterpret_cast<StreamRecord*>(rt3::Data(0xccb880)))  // (evaluated at use: the data may move at startup)
 static const int kStreams = 10;
 static const int kOpenRead = 0x8000;
 
@@ -810,7 +810,7 @@ RT3_NOINLINE uint32_t __fastcall Sound_Get3DProvider(int32_t n) {
     g_ccba08 = 0;
     auto enumerate = imp::AIL_enumerate_3D_providers;
     for (int32_t i = 0; i <= n; ++i)
-        if (!enumerate(&next, name, (uint32_t*)0xccba08)) return 0;
+        if (!enumerate(&next, name, (uint32_t*)rt3::Data(0xccba08))) return 0;
     return g_ccba08;
 }
 RT3_REPLACE(0x5314b0, Sound_Get3DProvider);
@@ -924,7 +924,7 @@ RT3_REPLACE(0x531880, Sound_ReleaseTimer);
 
 // 0x5318b0. Waits until the sound thread clears 0xccb9f0.
 void __fastcall Sound_WaitIdle() {
-    while (*(volatile int32_t*)0xccb9f0) {}
+    while (*(volatile int32_t*)rt3::Data(0xccb9f0)) {}
 }
 RT3_REPLACE(0x5318b0, Sound_WaitIdle);
 

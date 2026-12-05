@@ -19,8 +19,8 @@ namespace rt3 {
 void __fastcall MapEditor_Stroke(uint8_t* d, int, float x, float y, int32_t first, int32_t erase);
 
 template <typename T> static inline T& F(void* o, uint32_t off) { return *(T*)((uint8_t*)o + off); }
-static const int32_t* const kDirX = (const int32_t*)0x624b28;
-static const int32_t* const kDirY = (const int32_t*)0x624b48;
+#define kDirX ((const int32_t*)rt3::Data(0x624b28))  // (evaluated at use: the data may move at startup)
+#define kDirY ((const int32_t*)rt3::Data(0x624b48))
 void* __fastcall Engine_Get1C(void* e);
 uint32_t* __fastcall Terrain_ExtractTexture(uint8_t* t, int, float x0, float y0, float x1, float y1, int32_t* outW, int32_t* outH);
 void __fastcall Render_GetSize4(uint8_t* r, int, int32_t* w, int32_t* h);
@@ -200,7 +200,7 @@ void __fastcall ColourDialog_SliderCb(uint8_t* w, int32_t v) {
     Num_Format(num, 1, (double)v, 10, 1, 0, 0);
     const int32_t str = id == 0x294c ? 0xdf : id == 0x294e ? 0xe0 : 0xe1;
     FormatText(text, GetString(str), num, 0, 0, 0, 0, 0, 0, 0);
-    *(uint8_t*)(0x6d1300 + ((int32_t)F<uint16_t>(w, 4) - 0x294c) / 2) = (uint8_t)v;
+    *(uint8_t*)rt3::Data(0x6d1300 + ((int32_t)F<uint16_t>(w, 4) - 0x294c) / 2) = (uint8_t)v;
     const uint32_t rgb = ((uint32_t)g_6d1300 << 16) | ((uint32_t)g_6d1301 << 8) | g_6d1302;
     F<uint32_t>(g_6d1334, 0x80) = rgb;
     Window_SendEvent5(g_6d1334, 0, 0x6f, (uint32_t)F<uint16_t>(w, 4) - 1, (uint32_t)(uintptr_t)text, 0, 0);
@@ -483,7 +483,7 @@ int32_t __fastcall MapEditor_HandleEvent(uint8_t* d, int, uint32_t* msg) {
             if (F<int32_t>(d, 0x8c) != 1 || !F<int32_t>(d, 0xa4)) return 1;
             if (!Scene_FocusFlagIs1(&x, &y)) goto overview17;
             uint8_t* buf = ((uint8_t*)crt::malloc((size_t)(F<int32_t>(world, 0x2159) * F<int32_t>(world, 0x2155))));
-            MapEditor_FillPaint(d, 0, x, y, ((const float*)0x622790)[F<int32_t>(d, 0x9c)], F<int32_t>(d, 0x88), F<int32_t>(d, 0xa0),
+            MapEditor_FillPaint(d, 0, x, y, ((const float*)rt3::Data(0x622790))[F<int32_t>(d, 0x9c)], F<int32_t>(d, 0x88), F<int32_t>(d, 0xa0),
                                 F<uint32_t>(d, 0x80), g_622758, ~(msg[8] >> 2) & 1, buf, 0);
             uint8_t* w = g_map;
             if (F<int32_t>(w, 0x2175) == 0x17)
@@ -505,7 +505,7 @@ int32_t __fastcall MapEditor_HandleEvent(uint8_t* d, int, uint32_t* msg) {
         if (id >= 0x2711 && id <= 0x2730) {
             if (F<int32_t>(d, 0x8c) == 4 || F<int32_t>(d, 0x8c) == 5) {
                 F<int32_t>(d, 0xd8 + F<int32_t>(d, 0xa8) * 8) = id - 0x2711;
-                ((int32_t*)0x622770)[F<int32_t>(d, 0xa8) * 2] = (int32_t)msg[1] - 0x2711;
+                ((int32_t*)rt3::Data(0x622770))[F<int32_t>(d, 0xa8) * 2] = (int32_t)msg[1] - 0x2711;
                 return show();
             }
             F<int32_t>(d, 0x88) = 0;
@@ -627,7 +627,7 @@ int32_t __fastcall MapEditor_HandleEvent(uint8_t* d, int, uint32_t* msg) {
         for (int32_t i = 0; i < 4; ++i) {
             const int32_t iy = Ftol(y);
             const float v = Grid_Darkness(g_map, 0, Ftol(x), iy, i);
-            ((float*)0x622728)[i] = v;
+            ((float*)rt3::Data(0x622728))[i] = v;
             Window_SendEvent5(d, 0, 0x6a, i + 0x2922, (uint32_t)Ftol((double)v * Fl_207(0x5c8c28)), 0, 0);
         }
         return show();
@@ -640,13 +640,13 @@ int32_t __fastcall MapEditor_HandleEvent(uint8_t* d, int, uint32_t* msg) {
         g_6d1302 = F<uint8_t>(d, 0x80);
         // QUIRK: the three sliders read bytes i / 2 (red, red, green), not i.
         for (int32_t i = 0; i < 3; ++i)
-            Window_SendEvent5(d, 0, 0x6a, i + 0x294c, ((const uint8_t*)0x6d1300)[i / 2], 0, 0);
+            Window_SendEvent5(d, 0, 0x6a, i + 0x294c, ((const uint8_t*)rt3::Data(0x6d1300))[i / 2], 0, 0);
         return show();
     }
     if (F<int32_t>(d, 0x8c) == 1) {
         // The fill tool paints once, undoably.
         memcpy(F<void*>(d, 0x118), F<void*>(d, 0x114), (size_t)(F<int32_t>(d, 0xfc) * F<int32_t>(d, 0x100) * 4));
-        MapEditor_FillPaint(d, 0, x, y, ((const float*)0x622790)[F<int32_t>(d, 0x9c)], F<int32_t>(d, 0x88), F<int32_t>(d, 0xa0),
+        MapEditor_FillPaint(d, 0, x, y, ((const float*)rt3::Data(0x622790))[F<int32_t>(d, 0x9c)], F<int32_t>(d, 0x88), F<int32_t>(d, 0xa0),
                             F<uint32_t>(d, 0x80), g_622758, ~(msg[8] >> 2) & 1, nullptr, 1);
         Editor_PushUndo(d);
         return 0;
@@ -692,9 +692,9 @@ paint:
     if (!Scene_FocusFlagIs1(&x, &y)) return 0;
     switch (F<int32_t>(d, 0x90)) {
     case 3: {
-        const float r = ((const float*)0x6227c8)[F<int32_t>(d, 0x98)];
-        Terrain_PaintBrush(g_map, 0, x, y, r, ((const float*)0x622790)[F<int32_t>(d, 0x9c)],
-                           F<int32_t>(d, 0x8c) == 0, F<int32_t>(d, 0xbc), (const float*)0x622728, (const float*)0x622738,
+        const float r = ((const float*)rt3::Data(0x6227c8))[F<int32_t>(d, 0x98)];
+        Terrain_PaintBrush(g_map, 0, x, y, r, ((const float*)rt3::Data(0x622790))[F<int32_t>(d, 0x9c)],
+                           F<int32_t>(d, 0x8c) == 0, F<int32_t>(d, 0xbc), (const float*)rt3::Data(0x622728), (const float*)rt3::Data(0x622738),
                            g_6d1338);
         uint8_t* w = g_map;
         const int32_t mode = F<int32_t>(w, 0x2175);
@@ -789,14 +789,14 @@ uint8_t* __fastcall MapEditorWindow_Construct(uint8_t* w) {
     g_6d1302 = w[0x80];
     for (uint32_t id = 0x294c; id < 0x2951; id += 2) {
         Window_SendEvent5(w, 0, 0x84, id, 0x4f6070, 0, 0);
-        Window_SendEvent5(w, 0, 0x6a, id, ((uint8_t*)0x6d1300)[(id - 0x294c) / 2], 0, 0);
+        Window_SendEvent5(w, 0, 0x6a, id, ((uint8_t*)rt3::Data(0x6d1300))[(id - 0x294c) / 2], 0, 0);
     }
     for (int32_t k = 0; k < 4; ++k) {
         uint32_t lo = 0x2922 + k, hi = 0x2936 + k;
         Window_SendEvent5(w, 0, 0x84, lo, 0x4f5960, 0, 0);
         Window_SendEvent5(w, 0, 0x84, hi, 0x4f59f0, 0, 0);
-        Window_SendEvent5(w, 0, 0x6a, lo, (uint32_t)Ftol((D(0x5c8770) - ((const float*)0x622728)[k]) * D(0x5c85d8)), 0, 0);
-        Window_SendEvent5(w, 0, 0x6a, hi, (uint32_t)Ftol((D(0x5c8770) - ((const float*)0x622738)[k]) * D(0x5c85d8)), 0, 0);
+        Window_SendEvent5(w, 0, 0x6a, lo, (uint32_t)Ftol((D(0x5c8770) - ((const float*)rt3::Data(0x622728))[k]) * D(0x5c85d8)), 0, 0);
+        Window_SendEvent5(w, 0, 0x6a, hi, (uint32_t)Ftol((D(0x5c8770) - ((const float*)rt3::Data(0x622738))[k]) * D(0x5c85d8)), 0, 0);
     }
     Window_SendEvent5(w, 0, 0x84, 0x2921, 0x4f61c0, 0, 0);
     Window_SendEvent5(w, 0, 0x6a, 0x2921, F<uint32_t>(w, 0xc4) - 1, 0, 0);
@@ -1119,7 +1119,7 @@ RT3_NOINLINE void __fastcall MapEditor_PaintPath(uint8_t* d, int, int32_t cnt, f
                             seen[iy * F<int32_t>(w, 0x2155) + ix] = 1;
                             int32_t layerMode = 0, paint = 1;
                             if ((uint32_t)F<int32_t>(d, 0x8c) <= 3) {
-                                const float* t = (const float*)(0x5f3500 + F<int32_t>(d, 0xa0) * 0x24);
+                                const float* t = (const float*)rt3::Data(0x5f3500 + F<int32_t>(d, 0xa0) * 0x24);
                                 for (int32_t k = 0; k < 4; ++k) weights[k] = t[k];
                                 layerMode = ((const int32_t*)t)[8];
                             } else if ((uint32_t)F<int32_t>(d, 0x8c) <= 5) {
@@ -1132,21 +1132,21 @@ RT3_NOINLINE void __fastcall MapEditor_PaintPath(uint8_t* d, int, int32_t cnt, f
                                     sum += wt;
                                     if (wt > top) {
                                         top = wt;
-                                        layerMode = *(const int32_t*)(0x5f3520 + F<int32_t>(d, 0xd8 + c * 8) * 0x24);
+                                        layerMode = *(const int32_t*)rt3::Data(0x5f3520 + F<int32_t>(d, 0xd8 + c * 8) * 0x24);
                                     }
                                 }
                                 if (sum > 0) {
                                     for (int32_t c = 0; c < 3; ++c) {
                                         if (F<int32_t>(d, 0xd8 + c * 8) >= 0x1f) continue;
                                         const float share = (float)F<int32_t>(d, 0xdc + c * 8) / (float)sum;
-                                        const float* t = (const float*)(0x5f3500 + F<int32_t>(d, 0xd8 + c * 8) * 0x24);
+                                        const float* t = (const float*)rt3::Data(0x5f3500 + F<int32_t>(d, 0xd8 + c * 8) * 0x24);
                                         for (int32_t k = 0; k < 4; ++k) weights[k] = (float)((double)share * t[k] + weights[k]);
                                     }
                                 } else {
                                     paint = 0;
                                 }
                             }
-                            if (paint) Terrain_PaintLayers(world(), 0, ix, iy, alpha, layerMode, weights, (const float*)0x6d133c);
+                            if (paint) Terrain_PaintLayers(world(), 0, ix, iy, alpha, layerMode, weights, (const float*)rt3::Data(0x6d133c));
                         }
                     }
                     if (F<int32_t>(d, 0x90) == 5) {
@@ -1515,12 +1515,12 @@ RT3_NOINLINE void __fastcall MapEditor_FillPaint(uint8_t* ed, int, float x, floa
                 for (int32_t cx = 0; cx < W; ++cx) {
                     if (!row[cx]) continue;
                     if (F<int32_t>(ed, 0x90) == 3)
-                        Terrain_PaintLayers(g_map, 0, cx, cy, strength, F<int32_t>(ed, 0xbc), (const float*)0x622728,
-                                            (const float*)0x622738);
+                        Terrain_PaintLayers(g_map, 0, cx, cy, strength, F<int32_t>(ed, 0xbc), (const float*)rt3::Data(0x622728),
+                                            (const float*)rt3::Data(0x622738));
                     else {
                         uint32_t p = (uint32_t)F<int32_t>(ed, 0xa0) * 36;
-                        Terrain_PaintLayers(g_map, 0, cx, cy, strength, *(int32_t*)(0x5f3520 + p), (const float*)(0x5f3500 + p),
-                                            (const float*)(0x5f3510 + p));
+                        Terrain_PaintLayers(g_map, 0, cx, cy, strength, *(int32_t*)rt3::Data(0x5f3520 + p), (const float*)rt3::Data(0x5f3500 + p),
+                                            (const float*)rt3::Data(0x5f3510 + p));
                     }
                 }
         }

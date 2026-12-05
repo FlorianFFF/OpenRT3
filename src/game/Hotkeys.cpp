@@ -428,7 +428,7 @@ static uint8_t* __cdecl Models_FindByNameImpl(const char* name) {
     buf[0x7f] = 0;
     uint32_t h = Crc32String(buf, 1);
     for (uint32_t b = 0x6acd78; b <= 0x6ad96c; b += 0xc)
-        for (uint8_t* n = *(uint8_t**)b; n; n = F<uint8_t*>(n, 0))
+        for (uint8_t* n = *(uint8_t**)rt3::Data(b); n; n = F<uint8_t*>(n, 0))
             if (h == F<uint32_t>(n, 0x90)) return n;
     return nullptr;
 }
@@ -439,7 +439,7 @@ static uint8_t* __cdecl Models_FindByNameImpl(const char* name) {
 // the model pool 0x6acd6c (or frees it when outside the pool). A model not in its
 // bucket is left alone.
 static void __cdecl Models_UnlinkImpl(uint8_t* m, int32_t recycle) {
-    uint8_t* b = (uint8_t*)0x6acd78 + F<int32_t>(m, 0xc) * 0xc;
+    uint8_t* b = (uint8_t*)rt3::Data(0x6acd78) + F<int32_t>(m, 0xc) * 0xc;
     uint8_t* head = F<uint8_t*>(b, 0);
     if (m == head) {
         uint8_t* next = F<uint8_t*>(head, 0);
@@ -482,7 +482,7 @@ static void __cdecl Record_DisplayNameImpl(char* out, uint8_t* rec) {
     if (F<uint8_t>(rec, 0x94) & 2) strcat(out, GetString(0xdf0));
     if (F<uint8_t>(rec, 0x94) & 1) strcat(out, GetString(0xdf1));
     for (uint32_t i = 0; i < 0x5b; ++i) {
-        uint8_t* e = (uint8_t*)0x5f0a34 + i * 0x10;
+        uint8_t* e = (uint8_t*)rt3::Data(0x5f0a34) + i * 0x10;
         if (F<int32_t>(rec, 0xc) != F<int32_t>(e, 0)) continue;
         int32_t id = F<int32_t>(e, 4);
         strcat(out, id && (uint8_t)HasString(id) ? GetString(F<int32_t>(e, 4)) : F<const char*>(e, 8));
@@ -665,7 +665,7 @@ RT3_REPLACE(0x45e940, Effects_SpawnForModel);
 // unless muted (0xccba14).
 RT3_NOINLINE void __fastcall Ui_PlaySound(int32_t id, int, uint32_t pan) {
     if (id <= 1 || g_ccba14 || id <= 0 || id >= 0x41) return;
-    const uint32_t* e = (const uint32_t*)(0x5f0828 + id * 8);
+    const uint32_t* e = (const uint32_t*)rt3::Data(0x5f0828 + id * 8);
     Sound_Play2D(Snd(), 0, (const char*)e[1], FromBits(e[0]), pan, 0, 0, nullptr);
 }
 RT3_REPLACE(0x45ea20, Ui_PlaySound);
@@ -721,7 +721,7 @@ RT3_REPLACE(0x45ec00, Text_SplitPlus);
 RT3_NOINLINE int32_t __cdecl NamedValue_FindImpl(const char* name) {
     if (!*name) return 0xff;
     for (uint32_t i = 0; i < 0x5b; ++i) {
-        uint8_t* e = (uint8_t*)0x5f0a34 + i * 0x10;
+        uint8_t* e = (uint8_t*)rt3::Data(0x5f0a34) + i * 0x10;
         int32_t id = F<int32_t>(e, 4);
         const char* s = id && (uint8_t)HasString(id) ? GetString(F<int32_t>(e, 4)) : F<const char*>(e, 8);
         if (!crt::stricmp(name, s)) return F<int32_t>(e, 0);
@@ -773,13 +773,13 @@ RT3_REPLACE(0x45ed70, RepackFlags);
 RT3_NOINLINE uint32_t __fastcall LookupSingleFlag(int32_t key, int32_t mask) {
     uint32_t i = 0;
     for (; i < 0x5b; ++i)
-        if (((const int32_t*)0x5f0a34)[i * 4] == key) break;
+        if (((const int32_t*)rt3::Data(0x5f0a34))[i * 4] == key) break;
     if (i >= 0x5b) return 0;
     int32_t bits = 0;
     for (int32_t m = mask; m; m >>= 1)
         if (m & 1) ++bits;
     if (bits > 1) return 0;
-    return ((const uint32_t*)0x5f0a30)[i * 4];
+    return ((const uint32_t*)rt3::Data(0x5f0a30))[i * 4];
 }
 RT3_REPLACE(0x45ed90, LookupSingleFlag);
 
@@ -836,7 +836,7 @@ RT3_NOINLINE int32_t __cdecl Models_AddCopyImpl(int32_t slot, int32_t key, const
     F<int32_t>(m, 8) = F<int32_t>(src, 8);
     strcpy((char*)m + 0x10, (const char*)src + 0x10);
     Models_UnlinkImpl(src, 1);
-    uint8_t* b = (uint8_t*)0x6acd78 + slot * 0xc;
+    uint8_t* b = (uint8_t*)rt3::Data(0x6acd78) + slot * 0xc;
     if (slot != 0xff) {
         for (uint8_t* o = F<uint8_t*>(b, 0); o; o = F<uint8_t*>(o, 0)) {
             if (F<int32_t>(o, 0x94) != key) continue;
@@ -882,7 +882,7 @@ int32_t __fastcall Records_Dispatch(uint8_t* r) {
     int32_t id = F<int32_t>(r, 8);
     if (id == 0xff) return 1;
     uint32_t variant = 1;
-    for (uint8_t* n = *(uint8_t**)(0x6acd78 + id * 0xc); n; n = F<uint8_t*>(n, 0)) {
+    for (uint8_t* n = *(uint8_t**)rt3::Data(0x6acd78 + id * 0xc); n; n = F<uint8_t*>(n, 0)) {
         if (!(F<uint32_t>(n, 0x98) & mask)) continue;
         uint32_t v = F<uint32_t>(r, 0x20);
         variant = ((v & 3) != 0 ? 1u : 0u) | (v >> 4 & 2) | (v & 4);
@@ -910,17 +910,17 @@ RT3_NOINLINE uint8_t* Models_NextInOrder() {
         hook::As<void*>(g_6acd74) = h;
         Heap_Init((MaxHeap*)h, 0, 0x400);
         for (uint32_t b = 0x6acd78; b <= 0x6ad96c; b += 0xc)
-            for (uint8_t* m = *(uint8_t**)b; m; m = F<uint8_t*>(m, 0))
+            for (uint8_t* m = *(uint8_t**)rt3::Data(b); m; m = F<uint8_t*>(m, 0))
                 if (F<int32_t>(g_app, 0x28f) || !F<int32_t>(m, 4))
                     Heap_Push(g_6acd74, 0, 0x7ffffffe - F<int32_t>(m, 0x9c), (int32_t)(uintptr_t)m);
     }
     uint8_t* m = (uint8_t*)(uintptr_t)Heap_PopMax(g_6acd74);
     if (m) {
-        Record_DisplayNameImpl((char*)0x6ad980, m);
-        strcpy((char*)0x6ada00, (const char*)m + 0x10);
+        Record_DisplayNameImpl((char*)rt3::Data(0x6ad980), m);
+        strcpy((char*)rt3::Data(0x6ada00), (const char*)m + 0x10);
         g_6ad978 = F<int32_t>(m, 4);
         g_6ad97c = F<int32_t>(m, 8);
-        return (uint8_t*)0x6ad978;
+        return (uint8_t*)rt3::Data(0x6ad978);
     }
     if (MaxHeap* h = g_6acd74) {
         Heap_Destroy2(h);
@@ -935,7 +935,7 @@ RT3_REPLACE(0x45f250, Models_NextInOrder);
 // 0x45f370. Finds the entry with key +0xa0 in the hash buckets 0x6acd78..0x6ad960
 // (stride 12): outputs its +0xc and repacked flags +0x94. 1 if found.
 int32_t __fastcall Buckets_Find(int32_t key, int32_t* value, uint32_t* flags) {
-    for (uint8_t** b = (uint8_t**)0x6acd78; b <= (uint8_t**)0x6ad960; b += 3) {
+    for (uint8_t** b = (uint8_t**)rt3::Data(0x6acd78); b <= (uint8_t**)rt3::Data(0x6ad960); b += 3) {
         for (uint8_t* e = *b; e; e = *(uint8_t**)e) {
             if (F<int32_t>(e, 0xa0) != key) continue;
             *value = F<int32_t>(e, 0xc);
@@ -1036,7 +1036,7 @@ RT3_NOINLINE uint32_t __fastcall Models_Add(int32_t a, int32_t b, uint32_t key, 
     else if (mode == 3) k = key3, s = sub3;
     else if (mode == 4) k = key4, s = sub4;
     if (!k) k = key, s = sub;
-    uint8_t* buckets = (uint8_t*)0x6acd78;
+    uint8_t* buckets = (uint8_t*)rt3::Data(0x6acd78);
     if (k != 0xff) {
         if (!LookupSingleFlag((int32_t)k, (int32_t)s)) return 0;
         for (uint8_t* n = F<uint8_t*>(buckets, k * 0xc); n; n = F<uint8_t*>(n, 0))
@@ -1085,13 +1085,13 @@ RT3_REPLACE(0x45f6d0, Models_Add);
 // to bucket 0xff: unlinks it (back into the pool, or freed) and adds a copy
 // with the same name, v, value and id. 0 when there is none.
 RT3_NOINLINE uint32_t __fastcall Models_Move(uint32_t key, uint32_t sub) {
-    uint8_t* m = F<uint8_t*>((uint8_t*)0x6acd78, key * 0xc);
+    uint8_t* m = F<uint8_t*>((uint8_t*)rt3::Data(0x6acd78), key * 0xc);
     for (; m; m = F<uint8_t*>(m, 0))
         if (F<uint32_t>(m, 0x94) == sub) break;
     if (!m) return 0;
     uint8_t copy[0xa4];
     memcpy(copy, m, sizeof copy);
-    uint8_t* b = (uint8_t*)0x6acd78 + F<int32_t>(m, 0xc) * 0xc;
+    uint8_t* b = (uint8_t*)rt3::Data(0x6acd78) + F<int32_t>(m, 0xc) * 0xc;
     uint8_t* head = F<uint8_t*>(b, 0);
     bool unlinked = false;
     if (m == head) {
@@ -1158,7 +1158,7 @@ RT3_NOINLINE void Models_Shutdown() {
         crt::operator_delete(m);
         g_6acd70 = nullptr;
     }
-    for (uint32_t b = 0x6acd78; b <= 0x6ad96c; b += 0xc) memset((void*)b, 0, 0xc);
+    for (uint32_t b = 0x6acd78; b <= 0x6ad96c; b += 0xc) memset((void*)rt3::Data(b), 0, 0xc);
     if (MaxHeap* h = g_6acd74) {
         Heap_Destroy2(h);
         crt::operator_delete(h);
@@ -1366,7 +1366,7 @@ RT3_NOINLINE void __fastcall Names_ApplyRegionVariants(Collection* c, int, char*
     }
     for (int32_t i = 0; i < Collection_Count(c); ++i) {
         uint8_t* e = (uint8_t*)Collection_Get(c, 0, Collection_IdAt(c, 0, i, 0));
-        for (const char* const* row = (const char* const*)0x5f0fe8; (uint32_t)row < 0x5f2ad0; row += 7) {
+        for (const char* const* row = (const char* const*)rt3::Data(0x5f0fe8); (uint32_t)row < (uint32_t)rt3::Data(0x5f2ad0); row += 7) {
             if ((char)ToUpper(row[0][0]) != (char)ToUpper(key[0])) continue;
             if (crt::stricmp(row[0], key)) continue;
             if (crt::stricmp(row[1], (const char*)e + 0x2a2)) continue;
@@ -1557,7 +1557,7 @@ RT3_NOINLINE void __fastcall EngineTypes_Load(Collection* t) {
         do {
             int32_t special = 0;
             for (uint32_t b : base)
-                if (!crt::stricmp(file, (const char*)b)) {
+                if (!crt::stricmp(file, (const char*)rt3::Rdata(b))) {
                     special = 1;
                     break;
                 }
@@ -1633,7 +1633,7 @@ RT3_NOINLINE void __fastcall EngineTypes_Load(Collection* t) {
                         if (uint32_t c = F<uint32_t>(r, 0x72))
                             if (uint8_t* e = (uint8_t*)Collection_Get(g_carTypes, 0, c)) name = (const char*)e + 0x45;
                         FormatText(text, GetString(k ? 0x1b4 : 0x1b3), name, 0, 0, 0, 0, 0, 0, 0);
-                        uint8_t* slot = (uint8_t*)(uintptr_t)((k ? 0x619ae0 : 0x616f7a) + id * 0x6e);
+                        uint8_t* slot = (uint8_t*)rt3::Data((k ? 0x619ae0 : 0x616f7a) + id * 0x6e);
                         StrCopyN((char*)slot, text, 0x46);
                         F<uint32_t>(slot, 0x47) = id;
                     }

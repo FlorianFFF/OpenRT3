@@ -538,7 +538,7 @@ static void SyncGroups(uint8_t* o, const uint32_t* ids, int32_t full, int32_t mo
 static inline uint8_t* Packs() { return g_pack; }
 
 static inline void Format0(char* dst, uint32_t fmt, const char* a1 = nullptr) {
-    FormatText(dst, (const char*)fmt, a1, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr);
+    FormatText(dst, (const char*)rt3::Rdata(fmt), a1, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr);
 }
 
 // Loads a whole pack file by id into a new buffer (0 if empty).
@@ -597,7 +597,7 @@ namespace {
 inline int32_t CarHas(const char* name, const char* suffix = nullptr) { return NameTable_ContainsName(g_pack, 0, name, 0, suffix); }
 inline const char* CarNum(char* buf, int32_t n) { return Num_Format(buf, 1, (double)n, 10, 1, 0, 0); }
 inline void CarFormat(char* dst, uint32_t fmt, const char* a1, const char* a2 = nullptr) {
-    FormatText(dst, (const char*)fmt, a1, a2, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr);
+    FormatText(dst, (const char*)rt3::Rdata(fmt), a1, a2, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr);
 }
 inline uint8_t* CarModel(const char* name, const char* model, const char* tex) {
     uint8_t* p = (uint8_t*)crt::operator_new(0x23a);
@@ -695,11 +695,11 @@ static void TreeTypes_BuildSpots() {
     };
     static const int32_t kJitter[4][2] = { { 500, 500 }, { 50, 15 }, { 40, 40 }, { 5, 5 } };
     Loading_Pump(g_app, 0, 1, 0);
-    const int32_t* ndx = (const int32_t*)0x624b28;
-    const int32_t* ndy = (const int32_t*)0x624b48;
+    const int32_t* ndx = (const int32_t*)rt3::Data(0x624b28);
+    const int32_t* ndy = (const int32_t*)rt3::Data(0x624b48);
     for (int32_t g = 0; g < 4; ++g) {
         uint8_t* tbl = (uint8_t*)crt::malloc(0x3600);
-        ((uint8_t**)0x6acd20)[g] = tbl;
+        ((uint8_t**)rt3::Data(0x6acd20))[g] = tbl;
         memset(tbl, 0, 0x3600);
         float px[6] = {}, py[6] = {};
         const float* base = (const float*)kBase[g];
@@ -876,7 +876,7 @@ static void __cdecl Attach_SumVectorsImpl(float* out, int32_t mode, int32_t obj)
     int32_t* iv;
     float* fv;
     if (mode == 0) {
-        scale = *(float*)0x5cb4ac;
+        scale = *(float*)rt3::Rdata(0x5cb4ac);
         iv = (int32_t*)(e + 0x34);
         fv = (float*)(e + 4);
     } else {
@@ -1110,7 +1110,7 @@ RT3_NOINLINE void __fastcall Terrain_PaintPoints(uint8_t* t, int, float x, float
                 kind %= 0x1c;
                 int32_t k = kind * 7 + variant;
                 if (!Map_CellLow3(Map(), 0, tx, ty) || force) Terrain_AddPoints(t, 0, tx, ty, (uint8_t)k, 1);
-                if (((const uint8_t*)0x688058)[k] == 3)
+                if (((const uint8_t*)rt3::Data(0x688058))[k] == 3)
                     while ((int32_t)Terrain_CellCount(t, 0, tx, ty) > 4) Terrain_DecCellCount(t, 0, tx, ty, 1);
             }
     }
@@ -1185,8 +1185,8 @@ RT3_NOINLINE void __fastcall TreeTypes_Load(uint8_t* r) {
     Loading_Pump(g_app, 0, 0, 0);
     F<int32_t>(r, 0x2169) = 1;
     F<int32_t>(r, 0x216d) = 0;
-    for (int32_t i = 0; i < 0xc4; ++i) ((uint8_t*)0x688058)[i] = ((const uint8_t*)0x5ef3e4)[i / 7 * 0xb0];
-    for (uint8_t* rec = (uint8_t*)0x5ee8e0; rec + 0x1b < (uint8_t*)0x5ef26a; rec += 0x45) {
+    for (int32_t i = 0; i < 0xc4; ++i) ((uint8_t*)rt3::Data(0x688058))[i] = ((const uint8_t*)rt3::Data(0x5ef3e4))[i / 7 * 0xb0];
+    for (uint8_t* rec = (uint8_t*)rt3::Data(0x5ee8e0); rec + 0x1b < (uint8_t*)rt3::Data(0x5ef26a); rec += 0x45) {
         F<int32_t>(rec, 0x10) = 0;
         for (int32_t k = 0; k < 7; ++k) {
             rec[0x14 + k] = 0;
@@ -1232,11 +1232,11 @@ RT3_NOINLINE void __fastcall TreeTypes_Load(uint8_t* r) {
         int32_t size = (int8_t)u[1] - 0x31;
         int32_t idx = 0;
         for (int32_t k = 0; k < 0x23; ++k)
-            if (!crt::stricmp(species, *(const char**)(0x5ee8e0 + k * 0x45))) {
+            if (!crt::stricmp(species, *(const char**)rt3::Data(0x5ee8e0 + k * 0x45))) {
                 idx = k;
                 break;
             }
-        uint8_t* rec = (uint8_t*)0x5ee8e0 + idx * 0x45;
+        uint8_t* rec = (uint8_t*)rt3::Data(0x5ee8e0) + idx * 0x45;
         ++F<int32_t>(rec, 0x10);
         uint8_t n = rec[0x14 + size]++;
         F<uint16_t>(rec, 0x1b + (size * 3 + n) * 2) = (uint16_t)count;
@@ -1403,7 +1403,7 @@ RT3_REPLACE(0x455650, NamedObj_Destructor);
 RT3_NOINLINE void __fastcall Obj_PlaceAtCell(uint8_t* o, int, float cx, float cz, int32_t lift) {
     float z = (float)((double)cz * Fl_188(0x5c8700));
     float x = (float)((double)cx * Fl_188(0x5c8700));
-    double h = Terrain_HeightAt((uint8_t*)Engine_Get1C(*(void**)0x6d4024), 0, x, z);
+    double h = Terrain_HeightAt((uint8_t*)Engine_Get1C(*(void**)rt3::Data(0x6d4024)), 0, x, z);
     float y = (float)(h + (float)lift);
     if (IsMultiplayer()) y = SnapInt(y);
     Obj_MoveTo(o, 0, x, y, z);
@@ -1508,7 +1508,7 @@ RT3_REPLACE(0x455a50, Obj_CloseCurrent);
 void __fastcall Obj_DropToGround(uint8_t* o, int, int32_t lift) {
     float x, y, z;
     SceneObj_GetPos(o, 0, (uint32_t*)&x, (uint32_t*)&y, (uint32_t*)&z);
-    double h = Terrain_HeightAt((uint8_t*)Engine_Get1C(*(void**)0x6d4024), 0, x, z);
+    double h = Terrain_HeightAt((uint8_t*)Engine_Get1C(*(void**)rt3::Data(0x6d4024)), 0, x, z);
     float ny = (float)(h + (float)lift);
     if (IsMultiplayer()) ny = SnapInt(ny);
     Obj_MoveTo(o, 0, x, ny, z);
@@ -1566,11 +1566,11 @@ RT3_NOINLINE void __fastcall WorldModel_Init(uint8_t* o, int, const char* name, 
     o[0x20] |= 1;
     for (int32_t i = 0; i < 0x21; ++i) {
         const char* m = F<const char*>(o, 0x20a);
-        if (!m || crt::stricmp(*(const char**)(0x5f0720 + i * 8), m)) continue;
+        if (!m || crt::stricmp(*(const char**)rt3::Data(0x5f0720 + i * 8), m)) continue;
         uint8_t* mdl = F<uint8_t*>(o, 0x14);
         if (mdl && F<int32_t>(mdl, 0x14) >= 1) {
             uint8_t* mesh = F<uint8_t*>(mdl, 0xc);
-            float limit = *(const float*)(0x5f0724 + i * 8);
+            float limit = *(const float*)rt3::Data(0x5f0724 + i * 8);
             if (!(F<float>(mesh, 0x10) < limit)) F<float>(mesh, 0x10) = limit;
         }
         break;
@@ -3527,7 +3527,7 @@ RT3_REPLACE(0x45b560, Obj_SaveNamedPair);
 RT3_NOINLINE void __fastcall Obj_AttachGroundSound(uint8_t* o, int, int32_t kind) {
     float x, y, z;
     SceneObj_GetPos(o, 0, (uint32_t*)&x, (uint32_t*)&y, (uint32_t*)&z);
-    void* engine = *(void**)0x6d4024;
+    void* engine = *(void**)rt3::Data(0x6d4024);
     float h = (float)Terrain_HeightAt((uint8_t*)Engine_Get1C(engine), 0, x, z);
     Building_AttachSound(o, 0, kind, (uint8_t*)Engine_Get1C(engine), x, h, z);
     if (uint8_t* ch = F<uint8_t*>(o, 0x24a)) Channel_SetLoop(ch, 0, 0);
@@ -4138,7 +4138,7 @@ RT3_NOINLINE int32_t __fastcall Vehicle_AttachEngineSound(uint8_t* o, int, const
     if (!id) return 0;
     uint8_t* e = (uint8_t*)Collection_Get(g_6ada84, 0, id);
     uint8_t* p = NewChannel();
-    uint8_t* ch = p ? Channel_Setup(p, 0, ((const char**)0x5f3a60)[F<int32_t>(e, 0x83)], grid, x, y, z, -1, 1, -1.0f)
+    uint8_t* ch = p ? Channel_Setup(p, 0, ((const char**)rt3::Data(0x5f3a60))[F<int32_t>(e, 0x83)], grid, x, y, z, -1, 1, -1.0f)
                     : nullptr;
     F<uint8_t*>(o, 0x336) = ch;
     Channel_SetRange(ch, 0, 0x42b80000, 0x45b80000);
@@ -4157,7 +4157,7 @@ RT3_NOINLINE void __fastcall Vehicle_SelectSound(uint8_t* v, int, int32_t kind) 
     uint8_t* t = (uint8_t*)Collection_Get(g_6ada84, 0, id);
     uint8_t* ch = F<uint8_t*>(v, 0x336);
     if (!ch) return;
-    if (kind == 0) Channel_SetName(ch, 0, ((const char* const*)0x5f3a60)[F<int32_t>(t, 0x83)]);
+    if (kind == 0) Channel_SetName(ch, 0, ((const char* const*)rt3::Data(0x5f3a60))[F<int32_t>(t, 0x83)]);
     else if (kind == 1) Channel_SetName(ch, 0, (const char*)rt3::Rdata(0x5cb680));
     else if (kind == 2) Channel_SetName(ch, 0, (const char*)rt3::Rdata(0x5cb664));
 }
@@ -4213,7 +4213,7 @@ void __fastcall Vehicle_UpdateHorn(uint8_t* v, int, int32_t) {
                 } else {
                     scale = 1.0f;
                     uint8_t* type = (uint8_t*)Obj_CityRef(Obj_Train390(v));
-                    const char* w = ((const char* const*)0x5f3a84)[F<int32_t>(type, 0x87)];
+                    const char* w = ((const char* const*)rt3::Data(0x5f3a84))[F<int32_t>(type, 0x87)];
                     char* d = name;
                     while ((*d++ = *w++) != 0) {}
                 }

@@ -913,7 +913,7 @@ RT3_NOINLINE int32_t __fastcall Track_BuildCost(uint8_t* t, int, uint32_t compan
     }
     case 1:
         if (t[0x219] != 0xff)
-            extra = (float)(((double)((const float*)0x621a34)[(int8_t)t[0x219]] - D(0x5c8770)) * ((double)f40 * Fl_205(0x5c86a0)));
+            extra = (float)(((double)((const float*)rt3::Data(0x621a34))[(int8_t)t[0x219]] - D(0x5c8770)) * ((double)f40 * Fl_205(0x5c86a0)));
         break;
     case 2:
         if (t[0x251] != 0xff) extra = (float)((double)f41 * Fl_205(0x5c86a0) * D(0x5c9ab8));
@@ -944,7 +944,7 @@ RT3_NOINLINE int32_t __fastcall Track_BuildCost(uint8_t* t, int, uint32_t compan
     if (extra < Fl_205(0x5c8598)) extra = 0.0f;
     int32_t r = Ftol((double)(float)cost + extra);
     r = Ftol((double)(float)r * f3d);
-    r = Ftol((double)(float)r * ((const float*)0x5f3390)[F<int32_t>(g_world, 0x2d)]);
+    r = Ftol((double)(float)r * ((const float*)rt3::Data(0x5f3390))[F<int32_t>(g_world, 0x2d)]);
     if (rec) {
         double blend = Obj_DifficultyBlend(rec);
         r = Ftol(blend * (float)r);
@@ -1888,7 +1888,7 @@ RT3_NOINLINE void __fastcall Track_MakeEnd(uint8_t* t, int, int32_t flip) {
     float b = (float)Effect_Blend(t, 0, flip ? 0.0f : 1.0f);
     uint32_t hb;
     memcpy(&hb, &h, 4);
-    Track_SetMode(t, 0, 0xb, (const char*)(t[0x218] == 4 ? 0x5cb198 : 0x5cb1ac), hb, 0, b, 1, -1, -1, 0, 0);
+    Track_SetMode(t, 0, 0xb, (const char*)rt3::Rdata(t[0x218] == 4 ? 0x5cb198 : 0x5cb1ac), hb, 0, b, 1, -1, -1, 0, 0);
 }
 RT3_REPLACE(0x48ec70, Track_MakeEnd);
 

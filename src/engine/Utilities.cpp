@@ -54,7 +54,7 @@ uint32_t __fastcall TimedQueue_Pop(uint8_t* q);
 void* __fastcall Pool_Alloc(int32_t* p);
 void __fastcall ModelSet_Free(uint8_t* s);
 void __fastcall SoundCache_Clear(uint8_t* s);
-template <typename T> static inline T& G(uint32_t a) { return *(T*)a; }
+template <typename T> static inline T& G(uint32_t a) { return *(T*)rt3::Data(a); }
 void __fastcall Obj_GetXY10(uint8_t* o, int, uint32_t* a, uint32_t* b);
 void* __fastcall Engine_Get1C(void* e);
 double __fastcall Terrain_HeightAt(uint8_t* r, int, float x, float z);
@@ -538,7 +538,7 @@ RT3_NOINLINE void* __stdcall Sound_LoadWav(const char* name, int32_t, int32_t* s
     NameTable_Seek(g_pack, 0, id, 0);
     void* p = crt::malloc(n);
     NameTable_Read(g_pack, 0, p, n);
-    imp::AIL_WAV_info(p, (void*)0xd9798c);
+    imp::AIL_WAV_info(p, (void*)rt3::Data(0xd9798c));
     if (size) *size = n;
     return p;
 }
@@ -617,7 +617,7 @@ void* __fastcall SoundCache_Load(uint8_t* s, int, const char* name, void* info) 
         while (F<int32_t>(s, 0xc) + size > F<int32_t>(s, 0x10)) F<int32_t>(s, 0xc) -= TimedQueue_Pop(s);
         F<int32_t>(s, 0xc) += size;
         e = (uint8_t*)Pool_Alloc(F<int32_t*>(s, 0));
-        memcpy(e + 0x14, (const void*)0xd9798c, 36);
+        memcpy(e + 0x14, (const void*)rt3::Data(0xd9798c), 36);
         F<uint32_t>(e, 0) = key;
         F<void*>(e, 0x10) = data;
         F<int32_t>(e, 4) = size;
@@ -1105,8 +1105,8 @@ void __fastcall TerrainPatch_Triangulate(uint8_t* g, int, int32_t x0, int32_t y0
         *o = (int16_t)v;
         ++o;
     };
-    int32_t* listA = (int32_t*)0xd979b0; // top / bottom edge
-    int32_t* listB = (int32_t*)0xd97a30; // right / left edge
+    int32_t* listA = (int32_t*)rt3::Data(0xd979b0); // top / bottom edge
+    int32_t* listB = (int32_t*)rt3::Data(0xd97a30); // right / left edge
     int32_t done = 0;
     while (F<int32_t>(g, 0x1f41c) > done) {
         int32_t x = q[0], y = q[1];
@@ -1229,7 +1229,7 @@ void __fastcall Particles_Draw(uint8_t* p, int, int32_t i, float x, float y, flo
     int32_t alpha = (int32_t)(argb >> 24) - p[0xd8];
     if (alpha <= 0) return;
     double cx = (double)dx * F<float>(e, 0x18) + x;
-    const float* uv = (const float*)(0x625a98 + F<int32_t>(p, (i + 2) * 16) * 16);
+    const float* uv = (const float*)rt3::Data(0x625a98 + F<int32_t>(p, (i + 2) * 16) * 16);
     double cy = (double)dy * F<float>(e, 0x18) + y;
     float size = F<float>(e, 0x1c);
     uint32_t col = (argb & 0xffffff) | ((uint32_t)alpha << 24);
@@ -1255,7 +1255,7 @@ uint8_t* __fastcall Object_InitFromCollision(uint8_t* o, int, const char* name, 
     uint8_t* cf = Pack_AcquireCollision(g_pack, 0, name);
     uint8_t* mesh = F<uint8_t*>(F<uint8_t*>(cf, 0), 0xc);
     if (F<int32_t>(mesh, 8)) memcpy(o, F<uint8_t*>(mesh, 0), 0xc);
-    memcpy(o + 0x18, (const void*)0x625ae8, 0xc0);
+    memcpy(o + 0x18, (const void*)rt3::Data(0x625ae8), 0xc0);
     Pack_Release(g_pack, 0, cf);
     return o;
 }
@@ -1337,16 +1337,16 @@ int32_t __fastcall Particle_Advance(uint8_t* p, int, float dt) {
         float b = (float)(Fl_190(0x5c85b4) - F<float>(p, 0x28));
         if ((a < b || a == b) && !g_d93998 && !g_d97af4) {
             double w = Fl_190(0x5c85b4) - (double)a / b;
-            const float wind = *(const float*)0x625ba8;
-            F<float>(p, 0x18) = (float)((double)*(const float*)0x625bb8 * F<float>(p, 0x24));
-            F<float>(p, 0x1c) = (float)((double)*(const float*)0x625bbc * F<float>(p, 0x24));
-            F<float>(p, 0x20) = (float)((double)*(const float*)0x625bc0 * F<float>(p, 0x24));
+            const float wind = *(const float*)rt3::Data(0x625ba8);
+            F<float>(p, 0x18) = (float)((double)*(const float*)rt3::Data(0x625bb8) * F<float>(p, 0x24));
+            F<float>(p, 0x1c) = (float)((double)*(const float*)rt3::Data(0x625bbc) * F<float>(p, 0x24));
+            F<float>(p, 0x20) = (float)((double)*(const float*)rt3::Data(0x625bc0) * F<float>(p, 0x24));
             F<float>(p, 0) = (float)(((double)wind * F<float>(p, 0x18) * w + F<float>(p, 0xc)) * s + F<float>(p, 0));
             F<float>(p, 4) = (float)(((double)wind * w * F<float>(p, 0x1c) + F<float>(p, 0x10)) * s + F<float>(p, 4));
             F<float>(p, 8) = (float)(((double)wind * F<float>(p, 0x20) * w + F<float>(p, 0x14)) * s + F<float>(p, 8));
-            const float gust = *(const float*)0x625bb0;
-            if ((gust > Fl_190(0x5c8598) && F<float>(p, 0x24) < *(const float*)0x625bb4) ||
-                (gust < Fl_190(0x5c8598) && F<float>(p, 0x24) > *(const float*)0xd97af0))
+            const float gust = *(const float*)rt3::Data(0x625bb0);
+            if ((gust > Fl_190(0x5c8598) && F<float>(p, 0x24) < *(const float*)rt3::Data(0x625bb4)) ||
+                (gust < Fl_190(0x5c8598) && F<float>(p, 0x24) > *(const float*)rt3::Data(0xd97af0)))
                 F<float>(p, 0x24) = (float)((double)gust * Fl_190(0x5cadc0) + F<float>(p, 0x24));
         } else {
             F<float>(p, 0) = (float)(s * F<float>(p, 0xc) + F<float>(p, 0));
@@ -1368,7 +1368,7 @@ RT3_REPLACE(0x565f40, Particle_Advance);
 RT3_NOINLINE void __stdcall Points_RotateAxis(float angle, float* pts) {
     float m[16] = {};
     m[0] = m[5] = m[10] = m[15] = 1.0f;
-    (RT3_D3DX(D3DXMatrixRotationAxis, 0x56df7d))(m, (const void*)0xd97b98, angle);
+    (RT3_D3DX(D3DXMatrixRotationAxis, 0x56df7d))(m, (const void*)rt3::Data(0xd97b98), angle);
     for (int k = 0; k < 4; ++k) {
         float in[3] = { pts[k * 3], pts[k * 3 + 1], pts[k * 3 + 2] }, out[4];
         (RT3_D3DX(D3DXVec3TransformCoord, 0x56cd3c))(out, in, m);
@@ -1404,8 +1404,8 @@ void __fastcall Particle_ToBillboard(uint8_t* p, int, uint32_t* out, int32_t* co
     uint32_t color = (uint32_t)Ftol(a) << 24 | F<uint32_t>(p, 0x70);
     float c[3];
     for (int i = 0; i < 3; ++i) c[i] = (float)((double)at[i] + F<float>(p, i * 4));
-    float* q = (float*)0xd97b38;
-    const float* cam = (const float*)0xd97abc;
+    float* q = (float*)rt3::Data(0xd97b38);
+    const float* cam = (const float*)rt3::Data(0xd97abc);
     // Corner k, component i comes from camera float idx[k][i] (0xd97abc + 4 idx).
     static const int idx[4][3] = { { 9, 2, 11 }, { 6, 4, 7 }, { 5, 8, 3 }, { 1, 10, 0 } };
     double s = F<float>(p, 0x44);
@@ -1786,7 +1786,7 @@ RT3_REPLACE(0x567520, ModelSet_FreeThunk);
 // reference angle idx (0x625be0).
 RT3_NOINLINE float __fastcall Angle_PickFacing(uint8_t idx, float a) {
     const double pi = *(const float*)rt3::Rdata(0x5c8760), twoPi = *(const float*)rt3::Rdata(0x5c8768);
-    float ref = ((const float*)0x625be0)[idx];
+    float ref = ((const float*)rt3::Data(0x625be0))[idx];
     double d1 = (double)ref - a;
     if (d1 < 0) d1 = -d1;
     float b = (float)((double)a + pi);
@@ -1866,7 +1866,7 @@ RT3_NOINLINE void __fastcall QuadGrid_Weld(uint8_t* t, int, int32_t x0, int32_t 
                         if (uint8_t* nb = cellAt(i, j)) Quad_FindJoin(cell, nb, &a, &b, &best);
                     }
                 if (!a) break;
-                uint8_t* grid = (uint8_t*)Engine_Get1C(*(void**)0x6d4024);
+                uint8_t* grid = (uint8_t*)Engine_Get1C(*(void**)rt3::Data(0x6d4024));
                 double mx = ((double)F<float>(b, 0) + F<float>(a, 0)) * *(const double*)rt3::Rdata(0x5c8628);
                 float fx = (float)mx;
                 double mz = ((double)F<float>(a, 8) + F<float>(b, 8)) * *(const double*)rt3::Rdata(0x5c8628);
@@ -2119,7 +2119,7 @@ RT3_NOINLINE void __fastcall Water_BuildQuads(uint8_t* g) {
                     baseX = (float)(x * 0x5c + 0x2e);
                     baseZ = (float)(y * 0x5c + 0x2e);
                 }
-                double level = *(const float*)(0x625c40 + ((word >> 6) & 7) * 4);
+                double level = *(const float*)rt3::Data(0x625c40 + ((word >> 6) & 7) * 4);
                 uint16_t k7 = word & 7;
                 if (k7 == 5 || k7 == 4) {
                     uint8_t* map = F<uint8_t*>(g, 0x24);
@@ -2180,13 +2180,13 @@ RT3_NOINLINE void __fastcall Water_BuildQuads(uint8_t* g) {
                 float p3 = (float)(rv - az);
                 float p4 = (float)(az + rv);
                 if (foamX) {
-                    best = (float)((double)*(const float*)(0x625be0 + ((cw >> 3) & 7) * 4) + *(const float*)rt3::Rdata(0x5c8760));
+                    best = (float)((double)*(const float*)rt3::Data(0x625be0 + ((cw >> 3) & 7) * 4) + *(const float*)rt3::Rdata(0x5c8760));
                     q[0x32] = 2;
                     q[0x31] = 2;
                 }
                 uint16_t cw2 = *(uint16_t*)cp;
                 if (cw2 & 0x400) {
-                    best = (float)((double)*(const float*)(0x625be0 + ((cw2 >> 3) & 7) * 4) + *(const float*)rt3::Rdata(0x5c8760));
+                    best = (float)((double)*(const float*)rt3::Data(0x625be0 + ((cw2 >> 3) & 7) * 4) + *(const float*)rt3::Rdata(0x5c8760));
                     q[0x34] = 2;
                     q[0x33] = 2;
                 }

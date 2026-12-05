@@ -189,7 +189,7 @@ static inline uint32_t FBits(float f) { return *(uint32_t*)&f; }
 
 // Font table (0x625468, 40 bytes per font): +0 localized face string id, +4 default
 // face, +8 pack bitmap-font name, +0xc point size, +0x10 weight, +0x20 extra spacing.
-static inline uint8_t* FontRec(int32_t idx) { return (uint8_t*)0x625468 + idx * 40; }
+static inline uint8_t* FontRec(int32_t idx) { return (uint8_t*)rt3::Data(0x625468) + idx * 40; }
 
 // 0x553aa0 / 0x5549b0 / 0x565da0. Release the pack resources held in 0xd93990 /
 // 0xd9399c / 0xd97ab0.
@@ -274,11 +274,11 @@ RT3_REPLACE(0x5500b0, Scroll_Visible);
 // fixed-width digits when the style says so; 0 for control characters and '|'.
 RT3_NOINLINE double __fastcall Font_GlyphAdvance(uint8_t* f, int, uint8_t ch) {
     if (ch == 0xf || ch == 0x7c || ch == 0xa || ch == 0xd) return *(const float*)rt3::Rdata(0x5c8598);
-    const uint8_t* style = (const uint8_t*)0x625480 + F<int32_t>(f, 0xc) * 40;
+    const uint8_t* style = (const uint8_t*)rt3::Data(0x625480) + F<int32_t>(f, 0xc) * 40;
     if (F<int32_t>((void*)style, 0) && ch >= '0' && ch <= '9')
         return ((double)F<float>((void*)style, 4) + F<float>(f, 0x30)) * F<float>(f, 0x14);
     double w = Slider_StepA((uint8_t*)Table_Entry(F<uint8_t*>(f, 0x18), 0, ch));
-    return (w + F<float>((void*)((const uint8_t*)0x625488 + F<int32_t>(f, 0xc) * 40), 0)) * F<float>(f, 0x14);
+    return (w + F<float>((void*)((const uint8_t*)rt3::Data(0x625488) + F<int32_t>(f, 0xc) * 40), 0)) * F<float>(f, 0x14);
 }
 RT3_REPLACE(0x5500d0, Font_GlyphAdvance);
 
@@ -631,7 +631,7 @@ void __fastcall Font_DrawLine(uint8_t* f, int, const uint8_t* text, float x, flo
         uint32_t c = color;
         if (*link && (flags & 0x40)) c = 0xff00ff00;
         if (ch == '|') cx = (float)((double)x - D(0x5ca2a0));
-        if (*(const int32_t*)(0x62547c + F<int32_t>(f, 0xc) * 0x28)) {
+        if (*(const int32_t*)rt3::Data(0x62547c + F<int32_t>(f, 0xc) * 0x28)) {
             cy = y;
             float rx = (float)(((double)y - F<float>(f, 0x80)) * D(0x5c8750) + F<float>(f, 0x7c));
             float ry = (float)((double)F<float>(f, 0x80) - ((double)cx - F<float>(f, 0x7c)) * D(0x5ddc78));
@@ -815,7 +815,7 @@ void __fastcall Font_DrawText(uint8_t* f, int, const char* text, float x, float 
         double w = (double)sw;
         int32_t px = Ftol(((double)F<float>(f, 0x24) * F<float>(f, 0x14) + D(0x5c9b10) / w * D(0x5c8628)) * w);
         if (px < 1) px = 1;
-        int32_t cap = *(const int32_t*)(0x62548c + F<int32_t>(f, 0xc) * 0x28);
+        int32_t cap = *(const int32_t*)rt3::Data(0x62548c + F<int32_t>(f, 0xc) * 0x28);
         if (cap > 1 && sw <= 0x400) --cap;
         if (px > cap) px = cap;
         double nn = (double)px + Fl(0x5c8d48);
@@ -862,7 +862,7 @@ uint8_t* __fastcall Font_Construct(uint8_t* t, int, int32_t key) {
     F<float>(t, 0x14) = 1.0f;
     F<int32_t>(t, 0xc) = idx;
     if (g_6d4034) F<int32_t>(t, 0x10) = 0;
-    crt::sprintf((char*)0xd93858, F<const char*>(FontRec(idx), 8));
+    crt::sprintf((char*)rt3::Data(0xd93858), F<const char*>(FontRec(idx), 8));
     F<uint32_t>(t, 0x68) = 0;
     for (int32_t o = 0x40; o <= 0x5c; o += 4) F<uint32_t>(t, o) = 0;
     F<float>(t, 0x60) = -1.0f;
@@ -885,14 +885,14 @@ RT3_NOINLINE void __fastcall Font_DrawTextBox(uint8_t* f, int, const char* text,
     F<float>(f, 0x14) = scale;
     F<float>(f, 0x7c) = x;
     F<float>(f, 0x80) = y;
-    bool turned = *(const int32_t*)(0x62547c + F<int32_t>(f, 0xc) * 0x28) != 0;
+    bool turned = *(const int32_t*)rt3::Data(0x62547c + F<int32_t>(f, 0xc) * 0x28) != 0;
     if (g_6d3ff8 && !F<int32_t>(f, 0x40) && !F<int32_t>(f, 0x68)) {
         if (turned)
             Ui_FrameRect(0xff00ff80, 0, x, (float)((double)y - w), h, w, 1.0f, 3);
         else
             Ui_FrameRect(0xff00ff80, 0, x, y, w, h, 1.0f, 3);
     }
-    if (*(const int32_t*)(0x62547c + F<int32_t>(f, 0xc) * 0x28)) {
+    if (*(const int32_t*)rt3::Data(0x62547c + F<int32_t>(f, 0xc) * 0x28)) {
         w = (float)(w * D(0x5c8750));
         h = (float)(h * D(0x5ddc78));
     }
@@ -1630,7 +1630,7 @@ void __fastcall Particle_EmitQuads(uint8_t* pd, int, float* out, int32_t* count)
     float wz = (float)((x * m[2] + z * m[10]) + y * m[6] + m[14]);
     *count += 6;
     uint32_t col = F<uint32_t>(part, 8);
-    auto g = [](uint32_t a) { return (double)*(const float*)a; };
+    auto g = [](uint32_t a) { return (double)*(const float*)rt3::Rdata(a); };
     auto put = [&](float* v, double cx, double cy, double cz, uint32_t c, uint32_t u, uint32_t w) {
         v[0] = (float)cx;
         v[1] = (float)cy;

@@ -685,15 +685,15 @@ RT3_NOINLINE int32_t __fastcall Event_Check(uint8_t* ev, int, uint32_t trigger, 
                         // The variable's scope flags, read only for a variable (not a
                         // constant) and only once the scope exists: a constant's value
                         // is no index into the table.
-                        auto vf = [idx](uint8_t bit) { return (((const uint8_t*)0x6103fd)[idx * 0x6e] & bit) != 0; };
+                        auto vf = [idx](uint8_t bit) { return (((const uint8_t*)rt3::Data(0x6103fd))[idx * 0x6e] & bit) != 0; };
                         if (!F<int32_t>(c, 5)) value = idx;
                         else if (co && vf(1)) value = F<int32_t>(co, idx * 4 + 0x35b);
                         else if (pl && vf(2)) value = F<int32_t>(pl, idx * 4 + 0x2ab);
                         else if (terr && vf(4)) value = F<int32_t>(terr, idx * 4 + 0x3b5);
                         else value = F<int32_t>(g_world, idx * 4 + 0x8a);
-                        int32_t var = F<int32_t>((void*)0x5f3d98, type * 0x81);
+                        int32_t var = F<int32_t>((void*)rt3::Data(0x5f3d98), type * 0x81);
                         int32_t r = RuleVar_Get(var, terr, co, pl, value, idx, F<int32_t>(c, 0xe), F<int32_t>(c, 0x12));
-                        int32_t kind = F<int32_t>((void*)0x5f3de4, type * 0x81);
+                        int32_t kind = F<int32_t>((void*)rt3::Data(0x5f3de4), type * 0x81);
                         if (kind == 0 || kind == 2 || kind == 3) {
                             ok = r == value;
                         } else {
@@ -1146,7 +1146,7 @@ RT3_REPLACE(0x433b80, RunDebugValidation);
 // the derived rates +0x71.. (1 - rate) and +0x7d...
 RT3_NOINLINE void __fastcall Economy_UpdateEraFactors(uint8_t* o) {
     int32_t year = F<uint16_t>(o, 0xd);
-    const int32_t* tab = (const int32_t*)0x5f3978; // tab[i*2] = year of entry i-1, tab[i*2+1] = value
+    const int32_t* tab = (const int32_t*)rt3::Data(0x5f3978); // tab[i*2] = year of entry i-1, tab[i*2+1] = value
     double v;
     int32_t i = 0;
     while (i < 0x15 && !(year <= tab[i * 2 + 2])) ++i;
@@ -1426,7 +1426,7 @@ RT3_NOINLINE int32_t __fastcall World_SetSpeed(uint8_t* w, int, int32_t speed, i
     if (uint8_t* view = g_gameWindow) Window_SendEvent5(view, 0, 0x74, speed + 0x80c, 1, 0, 0);
     if (announce) {
         char text[0x120];
-        const char* name = GetString(((const int32_t*)0x5ee278)[F<int32_t>(w, 0x19)]);
+        const char* name = GetString(((const int32_t*)rt3::Data(0x5ee278))[F<int32_t>(w, 0x19)]);
         FormatText(text, GetString(0x14d), name, 0, 0, 0, 0, 0, 0, 0);
         StatusLine_Set(g_windowManager, 0, text, 0xbb8);
     }
@@ -1558,13 +1558,13 @@ RT3_NOINLINE void __fastcall World_EconomyTick(uint8_t* w, int, int32_t force) {
     if (g_newGame[0x82]) return;
     if (F<int32_t>(g_app, 0x27b) && CountHumanPlayers() <= 1) {
         int32_t idx = next + 5 * (next >= F<int32_t>(w, 0x2d) ? 1 : 0);
-        const char* text = GetString(*(const int32_t*)(0x620c74 + idx * 8));
+        const char* text = GetString(*(const int32_t*)rt3::Data(0x620c74 + idx * 8));
         int32_t idx2 = next + 5 * (next >= F<int32_t>(w, 0x2d) ? 1 : 0);
-        News_Add(g_news, 0, GetString(*(const int32_t*)(0x620c70 + idx2 * 8)), text, 0, 0);
+        News_Add(g_news, 0, GetString(*(const int32_t*)rt3::Data(0x620c70 + idx2 * 8)), text, 0, 0);
     } else {
         int32_t idx = next + 5 * (next >= F<int32_t>(w, 0x2d) ? 1 : 0);
         char buf[0x204];
-        strcpy(buf, GetString(*(const int32_t*)(0x620c70 + idx * 8)));
+        strcpy(buf, GetString(*(const int32_t*)rt3::Data(0x620c70 + idx * 8)));
         Log_Add(g_messageLog, 0, buf, 2, 0, 0);
     }
     World_SetDifficulty(w, 0, next);
@@ -2480,7 +2480,7 @@ RT3_NOINLINE void __fastcall World_SetupPlayers(uint8_t* w) {
         if (!g_session || !g_6ce9bc) {
             int32_t keep = F<int32_t>(p, 0x1dd);
             int32_t clear = g_newGame[0xc5] || g_session ? 1 : 0;
-            const uint8_t* per = (const uint8_t*)0x5f2d29 + pi * 0x27;
+            const uint8_t* per = (const uint8_t*)rt3::Data(0x5f2d29) + pi * 0x27;
             const char* desc = GetString(F<int32_t>((void*)per, 0x22));
             const char* name = GetString(F<int32_t>((void*)per, 0x1e));
             Player_Init(p, 0, k + 1, per[0], name, desc, pi, clear);
@@ -2558,7 +2558,7 @@ RT3_NOINLINE void __fastcall World_CreatePlayers(uint8_t* w) {
         uint8_t pick = g_newGame[0x87 + i];
         const uint8_t* slot = w + 0x69d8 + (pick < 100 ? pick - 1 : pick - 100) * 9;
         int32_t pi = (int8_t)slot[0];
-        const uint8_t* per = (const uint8_t*)0x5f2d29 + pi * 0x27;
+        const uint8_t* per = (const uint8_t*)rt3::Data(0x5f2d29) + pi * 0x27;
         const char* desc = GetString(F<int32_t>((void*)per, 0x22));
         const char* name = GetString(F<int32_t>((void*)per, 0x1e));
         Player_Init(p, 0, (int32_t)id, per[0], name, desc, pi, 1);
@@ -2687,7 +2687,7 @@ RT3_NOINLINE void __fastcall World_CheatPrompt(uint8_t* w) {
     Obj_Incc60(g_windowManager);
     Dialog_RunMessage(GetString(0xb6a), 0xb, 0xbf800000, 0xbf800000, 0, nullptr, 0, 0.0f, (uint32_t)(uintptr_t)code, 100, 0, nullptr, nullptr, 0, 0, nullptr, 0);
     for (int32_t i = 0; i < 0x1a; ++i) {
-        const int32_t* e = (const int32_t*)(0x5ee2c8 + i * 0x14);
+        const int32_t* e = (const int32_t*)rt3::Data(0x5ee2c8 + i * 0x14);
         const char* text = e[0] ? GetString(e[0]) : (const char*)(uintptr_t)e[1];
         if (crt::stricmp(code, text)) continue;
         uint32_t kind = (uint32_t)e[2];

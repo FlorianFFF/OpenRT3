@@ -222,7 +222,7 @@ RT3_REPLACE(0x4760a0, Obj_SetSlot2ab);
 // (stride 0x27); after 100 probes the probed slot is taken anyway.
 RT3_NOINLINE int32_t ClaimRandomSlot() {
     int32_t r = SimRand(0, 0x28);
-    uint8_t* t = (uint8_t*)0x5f2d28;
+    uint8_t* t = (uint8_t*)rt3::Data(0x5f2d28);
     for (int32_t probes = 0;; ++probes) {
         if (probes > 100) t[r * 0x27] = 0;
         if (!t[r * 0x27]) break;
@@ -609,7 +609,7 @@ RT3_NOINLINE void __fastcall Player_MarginCheck(uint8_t* p) {
             if (F<int32_t>(p, 0) == Obj_Get25(g_world) && !F<int32_t>(p, 0x296)) {
                 int32_t month = g_world[0xf] % 12;
                 char text[0x2c0];
-                const char* m = GetString(((const int32_t*)0x624390)[month]);
+                const char* m = GetString(((const int32_t*)rt3::Data(0x624390))[month]);
                 FormatText(text, GetString(0x11f), m, 0, 0, 0, 0, 0, 0, 0);
                 World_AddNamedEntry(g_world, 0, text, 0, 1, -1, -1, -1, -1);
                 if (!IsMultiplayer() && F<int32_t>(g_world, 0x19) > 4)

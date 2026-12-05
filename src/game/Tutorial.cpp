@@ -186,7 +186,7 @@ static int32_t TutorialBlink(bool match) {
     return (ClockMs() / 350) & 1 ? 1 : 0;
 }
 
-static inline int32_t TutorialStep() { return ((const int32_t*)0x622b48)[g_6d3b50 * 0x10]; }
+static inline int32_t TutorialStep() { return ((const int32_t*)rt3::Data(0x622b48))[g_6d3b50 * 0x10]; }
 
 
 
@@ -221,7 +221,7 @@ void __fastcall TutorialPanel_DrawCb(void*, int, float x, float y, float w, floa
     char frame[0x3f0];
     char* next = frame + 8;
     FormatText(next, GetString(0xe06), 0, 0, 0, 0, 0, 0, 0, 0);
-    const uint8_t* page = (const uint8_t*)(0x622b48 + g_6d3b50 * 0x40);
+    const uint8_t* page = (const uint8_t*)rt3::Data(0x622b48 + g_6d3b50 * 0x40);
     if (F<uint32_t>((void*)page, 4)) {
         const char* tip = GetString(0xe07);
         const float lw = (float)((double)w - D(0x5d1528));
@@ -229,7 +229,7 @@ void __fastcall TutorialPanel_DrawCb(void*, int, float x, float y, float w, floa
         TextLink_Draw(g_dialogWindow, g_6d3b40, next, x, ly, lw, BitsF(0x3d2aaaab), 3, 0, 1, tip, 0xc79e, 0xff4fd54f,
                       0xff7fff7f);
     }
-    const int32_t kind = *(const int32_t*)(0x622b48 + g_6d3b50 * 0x40);
+    const int32_t kind = *(const int32_t*)rt3::Data(0x622b48 + g_6d3b50 * 0x40);
     if (kind == 0x1fe) {
         const float lw = (float)((double)w - D(0x5d1528));
         const float ly = (float)((double)y + h - D(0x5d19f0));
@@ -263,7 +263,7 @@ RT3_REPLACE(0x516380, Track_NodeNear);
 // 0x5163b0. Index of the tutorial step (0x622b48, 0x40 bytes each) with id v; 0 if none.
 RT3_NOINLINE int32_t __stdcall Tutorial_IndexOf(float v) {
     int32_t i = 0;
-    for (const int32_t* p = (const int32_t*)0x622b48; p < (const int32_t*)0x624308; p += 0x10, ++i)
+    for (const int32_t* p = (const int32_t*)rt3::Data(0x622b48); p < (const int32_t*)rt3::Data(0x624308); p += 0x10, ++i)
         if ((float)*p == v) return i;
     return 0;
 }
@@ -325,7 +325,7 @@ RT3_REPLACE(0x516610, Tutorial_Is1ea);
 
 // 0x516640. The selected scenario goal (0x6d3b50, 64-byte records at
 // 0x622b48) is kind 0x3c while 0x6d3b4c is set.
-RT3_NOINLINE int32_t Scenario_GoalIs3c() { return g_6d3b4c && *(const int32_t*)(0x622b48 + (hook::As<uint32_t>(g_6d3b50) << 6)) == 0x3c; }
+RT3_NOINLINE int32_t Scenario_GoalIs3c() { return g_6d3b4c && *(const int32_t*)rt3::Data(0x622b48 + (hook::As<uint32_t>(g_6d3b50) << 6)) == 0x3c; }
 RT3_REPLACE(0x516640, Scenario_GoalIs3c);
 
 // 0x516670. Closes one level of the map pointer overlay (0x6d3b64): deletes
@@ -338,7 +338,7 @@ RT3_NOINLINE void MapPointers_Close() {
     g_622b30 = -1;
     Window_DeleteChildren(g_dialogWindow, 0, 0xc79f, 0xc79f, 0);
     Window_DeleteChildren(g_dialogWindow, 0, 0xc79c, 0xc7ff, 0);
-    FreeAndNull((void**)0x6d3b48);
+    FreeAndNull((void**)rt3::Data(0x6d3b48));
     PreviewModels_Free();
 }
 RT3_REPLACE(0x516670, MapPointers_Close);
@@ -353,7 +353,7 @@ RT3_REPLACE(0x516670, MapPointers_Close);
 // fits 0x5d1a08) to the pointer window 0x6d3b44.
 // QUIRK: the fit is measured on the unformatted text.
 RT3_NOINLINE void __fastcall Tutorial_ShowStep(int32_t step) {
-    const uint8_t* t = (const uint8_t*)0x622b48 + step * 64;
+    const uint8_t* t = (const uint8_t*)rt3::Data(0x622b48) + step * 64;
     const char* text = GetString(F<int32_t>((void*)t, 0x3c));
     int32_t pic = F<int32_t>((void*)t, 0x28);
     float px = (float)(F<float>((void*)t, 0x2c) / D(0x5ca2c8));
@@ -402,7 +402,7 @@ RT3_NOINLINE void __fastcall Tutorial_ShowStep(int32_t step) {
     char out[0x7c4];
     int32_t kind = F<int32_t>((void*)t, 0);
     FormatText(out, text, kind == 0x64 || kind == 0x29e || kind == 0x2bc ? name : nullptr, 0, 0, 0, 0, 0, 0, 0);
-    String_Assign((char**)0x6d3b48, out);
+    String_Assign((char**)rt3::Data(0x6d3b48), out);
     if (pic >= 0) Tutorial_ShowPicture(pic, 0, px, py);
     float w = BitsF(0x3e99999a);
     for (;;) {
@@ -474,7 +474,7 @@ RT3_REPLACE(0x516ba0, MapPointers_Delete);
 RT3_NOINLINE void Tutorial_Advance() {
     if (!g_6d3b4c) return;
     int32_t& step = g_6d3b50;
-    auto kind = [&] { return *(int32_t*)(0x622b48 + step * 64); };
+    auto kind = [&] { return *(int32_t*)rt3::Data(0x622b48 + step * 64); };
     ++step;
     g_6d3b58 = 0;
     if (kind() == 0x226 && !Global6d10a8Set()) ++step;
@@ -482,8 +482,8 @@ RT3_NOINLINE void Tutorial_Advance() {
     if (kind() == 0x50 && Obj_Get21(hook::As<void*>(g_world))) ++step;
     if (kind() == 0x5a && Obj_Get21(hook::As<void*>(g_world))) ++step;
     g_622b38 = g_622b34;
-    g_622b34 = *(uint32_t*)(0x622b7c + step * 64);
-    g_622b3c = *(uint32_t*)(0x622b80 + step * 64);
+    g_622b34 = *(uint32_t*)rt3::Data(0x622b7c + step * 64);
+    g_622b3c = *(uint32_t*)rt3::Data(0x622b80 + step * 64);
     if (step > 0 && ClockMs() - g_6d3b54 > 50) {
         Ui_PlaySound(3, 0, 0x3f000000);
         g_6d3b54 = ClockMs();
@@ -497,7 +497,7 @@ RT3_REPLACE(0x516be0, Tutorial_Advance);
 // it in 0x6d3b5c) and 0x17c (a second, different one) advance; at any other
 // step it is refused with message 0xe03 (0).
 RT3_NOINLINE int32_t __fastcall Tutorial_OnBuildingPlaced(int32_t id) {
-    int32_t kind = *(int32_t*)(0x622b48 + g_6d3b50 * 64);
+    int32_t kind = *(int32_t*)rt3::Data(0x622b48 + g_6d3b50 * 64);
     if (kind == 0x172) {
         g_6d3b5c = id;
         Tutorial_Advance();
@@ -523,7 +523,7 @@ RT3_REPLACE(0x516d00, Tutorial_OnBuildingPlaced);
 // flag 0x6d3b58 (0x1f4), the camera zoomed out past 10000 (0x69 / 0x339)
 // or the panel 0x6cfe00 open (0x186).
 int32_t __fastcall TutorialWindow_HandleEvent(void*, int, uint32_t* msg) {
-    auto goal = []() { return *(const int32_t*)(0x622b48 + (hook::As<uint32_t>(g_6d3b50) << 6)); };
+    auto goal = []() { return *(const int32_t*)rt3::Data(0x622b48 + (hook::As<uint32_t>(g_6d3b50) << 6)); };
     auto noModal = []() { return F<int32_t>(g_windowManager, 0xc64) <= 0; };
     auto trackAt = []() {
         return Grid_NearestNodeWithin(g_tracks, 0, BitsF(0x41e00000), BitsF(0x43c20000), -1, BitsF(0x4039999a), 1, 0, 0) != -1 &&
@@ -748,7 +748,7 @@ RT3_NOINLINE uint8_t* __fastcall WinLose_Construct(uint8_t* w) {
             if (strlen(text) > 0x6e) f[0x2c] = 1;
         }
     } else {
-        Window_SendEvent5(w, 0, 0x6f, 0xb98e, (uint32_t)(uintptr_t)GetString(((const int32_t*)0x62430c)[outcome]), 0, 0);
+        Window_SendEvent5(w, 0, 0x6f, 0xb98e, (uint32_t)(uintptr_t)GetString(((const int32_t*)rt3::Data(0x62430c))[outcome]), 0, 0);
     }
     for (int32_t i = 0; i < 4; ++i) Window_SendEvent5(w, 0, g_6d3b80 == i ? 0x6d : 0x86, 0xb990 + i, 3, 0, 0);
     bool won = g_6d3b80 != 0;

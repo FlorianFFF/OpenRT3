@@ -134,7 +134,7 @@ void __fastcall Newspaper_DrawRules(uint8_t* w);
 #define RT3_BRUSH_INT(addr, name, table) \
     void __fastcall name(uint8_t* o, int, int32_t i) { \
         F<int32_t>(o, 0x78) = i; \
-        const float r = (float)((double)((const int32_t*)table)[i] + D(0x5c8628)); \
+        const float r = (float)((double)((const int32_t*)rt3::Rdata(table))[i] + D(0x5c8628)); \
         Scene_SetBrushRadius((uint8_t*)Engine_Renderer(hook::As<void*>(g_engine)), 0, r); \
     } \
     RT3_REPLACE(addr, name);
@@ -149,7 +149,7 @@ void* __fastcall Table_FindField14Prev(Collection* t, int, int32_t v);
         if (!g_6d1334) return; \
         const int32_t i = F<uint16_t>(w, 4) - first; \
         const float f = (float)((double)v / D(0x5c85d8)); \
-        ((float*)table)[i] = f; \
+        ((float*)rt3::Data(table))[i] = f; \
         char text[0x190]; \
         Num_Format(text, 1, (double)f * Fl(0x5c8c28), 10, 1, 0, 0); \
         Window_SendEvent5(g_6d1334, 0, 0x6f, i + label, (uint32_t)(uintptr_t)text, 0, 0); \
@@ -291,7 +291,7 @@ static void EditorToolWindow_Open(uint8_t* w, uint32_t vtbl, uint32_t sizeIdx, u
     int32_t i = hook::Global<int32_t>(sizeIdx);
     F<uint32_t>(w, 0) = vtbl;
     F<int32_t>(w, 0x78) = i;
-    float r = (float)((double)((const int32_t*)sizes)[i] + D(0x5c8628));
+    float r = (float)((double)((const int32_t*)rt3::Data(sizes))[i] + D(0x5c8628));
     Scene_SetBrushRadius((uint8_t*)Engine_Renderer(g_engine), 0, r);
 }
 
@@ -894,13 +894,13 @@ RT3_REPLACE(0x4f3d90, PickerWindow_Build);
 // tracks, and applies the tab's colouring (1 slope, with the camera hold
 // while it lasts; 2 wear; 3 a company's boom / trains / track group; 4 profit).
 RT3_NOINLINE void __fastcall TrackPicker_SetTab(uint8_t* w, int, int32_t tab, int32_t value) {
-    if (value == -1) value = ((int32_t*)0x6d12dc)[tab];
+    if (value == -1) value = ((int32_t*)rt3::Data(0x6d12dc))[tab];
     int32_t old = F<int32_t>(w, 0x78);
     if (tab == old && value == F<int32_t>(w, 0x7c)) return;
     F<int32_t>(w, 0x78) = tab;
     g_6d12d8 = tab;
     F<int32_t>(w, 0x7c) = value;
-    ((int32_t*)0x6d12dc)[F<int32_t>(w, 0x78)] = value;
+    ((int32_t*)rt3::Data(0x6d12dc))[F<int32_t>(w, 0x78)] = value;
     PickerWindow_Build(w);
     if (!F<int32_t>(w, 0x78)) Overview_SetMode(g_map, 0, 3, F<int32_t>(w, 0x7c), 0, 0, nullptr, 0, 0, 99999, 99999);
     else Overview_SetMode(g_map, 0, 7, 0, 0, 0, nullptr, 0, 0, 99999, 99999);
@@ -1044,7 +1044,7 @@ RT3_NOINLINE void __fastcall CityEditor_Show(uint8_t* w) {
         Window_SendEvent5(w, 0, 0xa7, id, F<int32_t>(c, 0x242) ? 0xffffffffu : 0xffafafafu, 0, 0);
         char a[0x20], b[0x20], text[0x160];
         char* sb = Num_Format(b, 1, (double)F<int32_t>(c, 0x242), 10, 1, 0, 0);
-        const char* type = GetString(((const int32_t*)0x620ce8)[F<int32_t>(c, 0x272)]);
+        const char* type = GetString(((const int32_t*)rt3::Data(0x620ce8))[F<int32_t>(c, 0x272)]);
         char* sa = Num_Format(a, 1, (double)Ftol(F<float>(c, 0x25a)), 10, 1, 0, 0);
         FormatText(text, GetString(0xe6), sa, type, sb, 0, 0, 0, 0, 0);
         Window_SendEvent5(w, 0, 0x6e, id - 0x64, (uint32_t)(uintptr_t)text, 0, 0);
@@ -1112,7 +1112,7 @@ int32_t __fastcall RegionBrush_HandleEvent(uint8_t* d, int, uint32_t* msg) {
     if (!F<int32_t>(d, 0x7c)) return 1;
     float x, y;
     Scene_FocusFlagIs1(&x, &y);
-    const float r = (float)((const int32_t*)0x6226e8)[F<int32_t>(d, 0x78)];
+    const float r = (float)((const int32_t*)rt3::Data(0x6226e8))[F<int32_t>(d, 0x78)];
     Map_MarkBlocks0(g_map, 0, x, y, r, (uint8_t)F<int32_t>(d, 0x80));
     overlay();
     return 1;
@@ -1216,7 +1216,7 @@ int32_t __fastcall TerrainBrush_HandleEvent(uint8_t* d, int, uint32_t* msg) {
     if (!F<int32_t>(d, 0x80)) return 1;
     float x, y;
     Scene_FocusFlagIs1(&x, &y);
-    const float r = (float)((const int32_t*)0x62270c)[F<int32_t>(d, 0x78)];
+    const float r = (float)((const int32_t*)rt3::Data(0x62270c))[F<int32_t>(d, 0x78)];
     Map_MarkBlocks3(g_map, 0, x, y, r, (uint8_t)F<int32_t>(d, 0x7c));
     uint8_t* map = g_map;
     if (F<int32_t>(map, 0x2175) == 0x11)
@@ -1285,7 +1285,7 @@ RT3_NOINLINE void __fastcall Map_SetWaterPreset(uint8_t* o, int, int32_t idx) {
     const double half = *(const double*)rt3::Rdata(0x5c85b8);
     float v;
     if (F<int32_t>(o, 0x8c) == 1) {
-        v = (float)((double)*(const float*)0x6227b4 + half);
+        v = (float)((double)*(const float*)rt3::Data(0x6227b4) + half);
     } else {
         int32_t style = F<int32_t>(o, 0x90);
         uint32_t table;
@@ -1294,7 +1294,7 @@ RT3_NOINLINE void __fastcall Map_SetWaterPreset(uint8_t* o, int, int32_t idx) {
         else if (style == 7) table = 0x62281c;
         else if (style == 3 || style == 2) table = 0x6227c8;
         else table = 0x6227ac;
-        v = (float)((double)((const float*)table)[idx] + half);
+        v = (float)((double)((const float*)rt3::Data(table))[idx] + half);
     }
     Scene_SetBrushRadius((uint8_t*)Engine_Renderer(hook::As<void*>(g_engine)), 0, v);
 }
@@ -1320,8 +1320,8 @@ RT3_NOINLINE void __fastcall Window_BalancePercentages(uint8_t* w) {
     g_6d1330 = 1;
     for (int32_t i = 0; i < 3; ++i) {
         Window_SendEvent5(w, 0, 0x6a, 0x2a32 + i, F<uint32_t>(w, 0xdc + i * 8), 0, 0);
-        ((uint32_t*)0x622770)[i * 2] = F<uint32_t>(w, 0xd8 + i * 8);
-        ((uint32_t*)0x622770)[i * 2 + 1] = F<uint32_t>(w, 0xdc + i * 8);
+        ((uint32_t*)rt3::Data(0x622770))[i * 2] = F<uint32_t>(w, 0xd8 + i * 8);
+        ((uint32_t*)rt3::Data(0x622770))[i * 2 + 1] = F<uint32_t>(w, 0xdc + i * 8);
     }
     g_6d1330 = 0;
 }

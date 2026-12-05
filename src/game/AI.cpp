@@ -547,7 +547,7 @@ RT3_NOINLINE void __fastcall Company_AiBuyIndustry(uint8_t* c) {
     if (Company_Stat(c, 0, 0xd, 0x2329) < D(0x5c85e0)) return;
     float limit = BitsF(0x3db851ec);
     if (uint8_t* chair = (uint8_t*)Company_Owner(c)) {
-        int32_t trait = *(const int32_t*)(0x5f2d43 + (int8_t)chair[0x291] * 0x27);
+        int32_t trait = *(const int32_t*)rt3::Data(0x5f2d43 + (int8_t)chair[0x291] * 0x27);
         float f = (float)((double)(200 - trait) / D(0x5c85d8) + D(0x5c85d0));
         f = (float)((double)f / D(0x5c85c8));
         limit = (float)((double)f * Fl_205(0x5c85c0));
@@ -2063,7 +2063,7 @@ RT3_REPLACE(0x406c10, AI_Tick);
 // kind compares the company index with world +0x21.
 RT3_NOINLINE void __fastcall Player_AiTradeStocks(uint8_t* p) {
     if (F<int32_t>(g_app, 0x297) || F<int32_t>(g_world, 0x4a7f)) return;
-    uint8_t* ai = (uint8_t*)0x5f2d2f + (int8_t)p[0x291] * 0x27;
+    uint8_t* ai = (uint8_t*)rt3::Data(0x5f2d2f) + (int8_t)p[0x291] * 0x27;
     auto trait = [&](int32_t off, double div, float s) { return (float)((double)F<int32_t>(ai, off) / div * ((double)s - 1.0) + 1.0); };
     int32_t nCo = Table_CountField3f(g_companies);
     int32_t delta[0x20] = {};

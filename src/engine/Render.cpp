@@ -65,7 +65,7 @@ int32_t __fastcall Terrain_Rows(uint8_t* r);
 int32_t __fastcall Terrain_Cols(uint8_t* r);
 int32_t __fastcall Texture_Height(uint8_t* t);
 void __fastcall Render_FogOn(uint8_t* r);
-template <typename T> static inline T& G(uint32_t a) { return *(T*)a; }
+template <typename T> static inline T& G(uint32_t a) { return *(T*)rt3::Data(a); }
 void __fastcall Obj_GetXYZ1c(uint8_t* o, int, uint32_t* x, uint32_t* y, uint32_t* z);
 void __fastcall Obj_GetXYZ4(uint8_t* o, int, uint32_t* a, uint32_t* b, uint32_t* c);
 void __fastcall Obj_GetXYZ2c(uint8_t* o, int, uint32_t* a, uint32_t* b, uint32_t* c);
@@ -2690,7 +2690,7 @@ void __fastcall Terrain_DrawChunks(uint8_t* r, int, int32_t count) {
         void* vb = F<void*>(r, 0x2663);
         float* out = nullptr;
         DevSlot<int32_t(__stdcall*)(void*, uint32_t, uint32_t, float**, uint32_t)>(vb, 0x2c)(vb, 0, 0, &out, 0x2800);
-        const float* p = (const float*)0xccd828;
+        const float* p = (const float*)rt3::Data(0xccd828);
         for (int32_t i = 0; i < count; ++i, p += 3, out += 6) {
             out[0] = p[0];
             out[1] = p[1];
@@ -3182,7 +3182,7 @@ uint8_t* __fastcall Render_Construct(uint8_t* r, int, int32_t, uint8_t fullScree
         F<int32_t>(slot, 0xc) = k;
     }
     if (!g_ccd820) Sky_BuildSunTable(r);
-    else memcpy(r + 0x840, (const void*)0xccbb68, 0x72c * 4);
+    else memcpy(r + 0x840, (const void*)rt3::Data(0xccbb68), 0x72c * 4);
     if (Eng() && F<void*>(Eng(), 0x28)) ((void(__thiscall*)(void*))rt3::Vtbl(F<void*>(Eng(), 0x28))[0x1c / 4])(F<void*>(Eng(), 0x28));
     return r;
 }
@@ -3192,7 +3192,7 @@ RT3_REPLACE(0x54bc10, Render_Construct);
 // 0xccd820), shuts the renderer down and clears engine +0xc.
 RT3_NOINLINE void __fastcall Render_SaveAndShutdown(uint8_t* r) {
     g_ccd820 = 1;
-    memcpy((void*)0xccbb68, r + 0x840, 0x72c * 4);
+    memcpy((void*)rt3::Data(0xccbb68), r + 0x840, 0x72c * 4);
     Render_Shutdown(r);
     Engine_SetC(hook::As<void*>(g_engine), 0, 0);
 }

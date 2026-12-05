@@ -262,7 +262,7 @@ void BlockCall(uint32_t fn, uint8_t* block, const char* path) {
 
 namespace {
 // strcat of the five bytes (extension and terminator) at a.
-void AppendExtension(char* name, uint32_t a) { memcpy(name + strlen(name), (const void*)a, 5); }
+void AppendExtension(char* name, uint32_t a) { memcpy(name + strlen(name), (const void*)rt3::Rdata(a), 5); }
 }
 
 namespace {
@@ -348,7 +348,7 @@ RT3_NOINLINE void __fastcall World_SaveGame(uint8_t* w, int, const char* name, u
         App_Redraw(g_app);
     };
     auto tag = [s](uint32_t v) { StreamWriteU32(s, v); };
-    auto log = [s](uint32_t label) { Save_LogProgress(s, (const char*)label); };
+    auto log = [s](uint32_t label) { Save_LogProgress(s, (const char*)rt3::Rdata(label)); };
     tag(0x32c8);
     StreamWrite(s, w + 4, 0x4f2c, 0);
     tag(0x32c9);
@@ -516,7 +516,7 @@ RT3_NOINLINE int32_t __fastcall World_Load(uint8_t* w, int, const char* name, ui
         uint8_t* ed = g_app;
         uint8_t* lobby = g_newGame;
         const uint32_t ext = F<int32_t>(ed, 0x68) ? 0x5ca9c4 : lobby[0x82] ? 0x5ca9bc : lobby[0xc5] ? 0x5ca9b4 : 0x5ca9ac;
-        memcpy(file + strlen(file), (const void*)ext, 5);
+        memcpy(file + strlen(file), (const void*)rt3::Rdata(ext), 5);
         char path[0x11c];
         const char* folder = Options_SaveFolder(g_app);
         FormatText(path, (const char*)rt3::Rdata(0x5c9d00), folder, file, 0, 0, 0, 0, 0, 0);
@@ -634,7 +634,7 @@ RT3_NOINLINE void __fastcall World_Save(uint8_t* w, int, const char* name, uint3
         bool standard = false;
         for (uint32_t p = 0x621cf0; p < 0x621d30; p += 4) {
             char std_[0x408];
-            crt::sprintf(std_, (const char*)rt3::Rdata(0x5ca9d8), *(const char**)p);
+            crt::sprintf(std_, (const char*)rt3::Rdata(0x5ca9d8), *(const char**)rt3::Data(p));
             if (!crt::stricmp(file, std_)) standard = true;
         }
         if (!standard) Dialog_RunMessage(GetString(0xfd9), 1, 0xbf800000, 0xbf800000, 0, nullptr, 0, 0.0f, 0, 0x1e, 0, nullptr, nullptr, 0, 0, nullptr, 0);
@@ -806,7 +806,7 @@ RT3_NOINLINE void __fastcall World_ExportMap(uint8_t* w, int, const char* name) 
         for (int32_t x = 0; x < F<int32_t>(g_map, 0x2155); ++x) {
             const uint8_t high = (uint8_t)Map_CellHigh(g_map, 0, x, y);
             uint8_t count;
-            if (!F<int32_t>((void*)0x5ef3e4, high * 0xb0)) {
+            if (!F<int32_t>((void*)rt3::Data(0x5ef3e4), high * 0xb0)) {
                 lowByte = (uint8_t)Map_CellLow(g_map, 0, x, y);
                 count = (uint8_t)Terrain_CellCount(g_map, 0, x, y);
             } else {

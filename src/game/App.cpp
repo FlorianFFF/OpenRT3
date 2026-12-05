@@ -461,10 +461,10 @@ static uint32_t Message_Show(const char* text, int32_t type, int32_t timeout) {
 // Detail level for setting `which` implied by a group level v: settings 10..13
 // map it through their own tables (0x6212a8, 0x621300, 0x621250, 0x621358).
 static int32_t Options_DetailFor(int32_t which, int32_t v) {
-    if (which == 0xc) return ((const int32_t*)0x621250)[v];
-    if (which == 0xa) return ((const int32_t*)0x6212a8)[v];
-    if (which == 0xb) return ((const int32_t*)0x621300)[v];
-    if (which == 0xd) return ((const int32_t*)0x621358)[v];
+    if (which == 0xc) return ((const int32_t*)rt3::Data(0x621250))[v];
+    if (which == 0xa) return ((const int32_t*)rt3::Data(0x6212a8))[v];
+    if (which == 0xb) return ((const int32_t*)rt3::Data(0x621300))[v];
+    if (which == 0xd) return ((const int32_t*)rt3::Data(0x621358))[v];
     return v;
 }
 
@@ -578,8 +578,8 @@ RT3_REPLACE(0x482160, App_Redraw);
 // values, as in the original.
 RT3_NOINLINE void __fastcall Lighting_Rebuild(uint8_t* opts) {
     int32_t set = F<int32_t>(opts, 0x2c3) != 0;
-    const uint8_t* keys = (const uint8_t*)0x620ea0 + set * 0x198;
-    const uint8_t* fixed = (const uint8_t*)0x620f64 + set * 0x198;
+    const uint8_t* keys = (const uint8_t*)rt3::Data(0x620ea0) + set * 0x198;
+    const uint8_t* fixed = (const uint8_t*)rt3::Data(0x620f64) + set * 0x198;
     auto K = [](const uint8_t* p, uint32_t off) { return *(const float*)(p + off); };
     float amb = 0.0f, ambTop = 0.0f, dif = 0.0f, difTop = 0.0f, range = 0.0f;
     for (int32_t i = 0; i < 0x90; ++i) {
@@ -869,14 +869,14 @@ RT3_REPLACE(0x458140, Camera_WorldCross);
 // follows full-screen modes when the keyboard model value is 0x91.
 RT3_NOINLINE void __fastcall Options_SetDisplayMode(uint8_t* o, int, int32_t m) {
     if (m != F<int32_t>(o, 0x10c)) {
-        if (*(uint8_t*)(0x5ee4d0 + m)) F<int32_t>(o, 0x1b7) = m;
+        if (*(uint8_t*)rt3::Data(0x5ee4d0 + m)) F<int32_t>(o, 0x1b7) = m;
         else F<int32_t>(o, 0x1bb) = m;
         F<int32_t>(o, 0x10c) = m;
         Options_Save(o, 0, 1);
         if (hook::As<HMENU*>(g_6ada8c)) Menu_UpdateChecks(hook::As<HMENU*>(g_6ada8c), 0, 0);
         if (hook::As<void*>(g_62be68)) Obj_Nudge92(hook::As<void*>(g_62be68));
     }
-    if (Models_ValueByName((const char*)rt3::Rdata(0x5ced40)) == 0x91) Keyboard_SetScrollLock(*(uint8_t*)(0x5ee4d0 + m) != 0);
+    if (Models_ValueByName((const char*)rt3::Rdata(0x5ced40)) == 0x91) Keyboard_SetScrollLock(*(uint8_t*)rt3::Data(0x5ee4d0 + m) != 0);
 }
 RT3_REPLACE(0x482c90, Options_SetDisplayMode);
 
@@ -901,9 +901,9 @@ RT3_NOINLINE const char* __fastcall Game_VersionText() {
         uint32_t lo = File_Version((const char*)rt3::Rdata(0x5cec18)) & 0xffff;
         uint32_t hi = File_Version((const char*)rt3::Rdata(0x5cec18)) >> 16;
         crt::sprintf(buf, (const char*)rt3::Rdata(0x5ced5c), hi, lo);
-        FormatText((char*)0x6cec24, GetString(0xf54), buf, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr);
+        FormatText((char*)rt3::Data(0x6cec24), GetString(0xf54), buf, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr);
     }
-    return (const char*)0x6cec24;
+    return (const char*)rt3::Data(0x6cec24);
 }
 RT3_REPLACE(0x482d80, Game_VersionText);
 
@@ -1145,9 +1145,9 @@ RT3_NOINLINE int32_t Options_ToggleFullscreen() {
     if (fs && F<int32_t>(cur, 0) >= dw && F<int32_t>(cur, 4) >= dh) {
         int32_t i = 5;
         for (; i >= 0; --i)
-            if (((const int32_t*)0x620e64)[i] < dw && ((const int32_t*)0x620e7c)[i] < dh) break;
+            if (((const int32_t*)rt3::Data(0x620e64))[i] < dw && ((const int32_t*)rt3::Data(0x620e7c))[i] < dh) break;
         if (i < 0) Engine_SetDisplayMode(eng, 0, 0x200, 0x180, 0, 1);
-        else Engine_SetDisplayMode(eng, 0, ((const int32_t*)0x620e64)[i], ((const int32_t*)0x620e7c)[i], 0, 1);
+        else Engine_SetDisplayMode(eng, 0, ((const int32_t*)rt3::Data(0x620e64))[i], ((const int32_t*)rt3::Data(0x620e7c))[i], 0, 1);
     } else
         Engine_ResetDisplay(eng, 0, fs == 0, -1);
     Menu_UpdateChecks(hook::As<HMENU*>(g_6ada8c), 0, 0);
@@ -1177,8 +1177,8 @@ RT3_NOINLINE void __fastcall Options_StepResolution(int32_t dir) {
         maxW = F<int32_t>(eng, 0x38) - 0x14;
         maxH = F<int32_t>(eng, 0x3c) - 0x1e;
     }
-    const int32_t* tw = (const int32_t*)0x620e64;
-    const int32_t* th = (const int32_t*)0x620e7c;
+    const int32_t* tw = (const int32_t*)rt3::Data(0x620e64);
+    const int32_t* th = (const int32_t*)rt3::Data(0x620e7c);
     for (int32_t tries = 0; tw[k] > maxW || th[k] > maxH;) {
         if (tries++ >= 0x32) break;
         k = (dir + 6 + k) % 6;
@@ -1396,8 +1396,8 @@ RT3_NOINLINE void __fastcall App_Run(uint8_t* a, int, void* inst) {
     g_620e98 = 0x2648;
     if (NameTable_ContainsName(g_pack, 0, (const char*)rt3::Rdata(0x5cecbc), 0, nullptr)) g_620e98 = 0x26ac;
     Hotkeys_Init(1);
-    for (uint8_t* r = (uint8_t*)0x6103a0; r < (uint8_t*)0x620b74; r += 0x6e) StrCopyN((char*)r, GetString(F<int32_t>(r, 0x62)), 0x46);
-    for (uint8_t* r = (uint8_t*)0x5f3d9c; r < (uint8_t*)0x6103a1; r += 0x81) StrCopyN((char*)r, GetString(F<int32_t>(r, 0x69)), 0x46);
+    for (uint8_t* r = (uint8_t*)rt3::Data(0x6103a0); r < (uint8_t*)rt3::Data(0x620b74); r += 0x6e) StrCopyN((char*)r, GetString(F<int32_t>(r, 0x62)), 0x46);
+    for (uint8_t* r = (uint8_t*)rt3::Data(0x5f3d9c); r < (uint8_t*)rt3::Data(0x6103a1); r += 0x81) StrCopyN((char*)r, GetString(F<int32_t>(r, 0x69)), 0x46);
     Options_ApplyGraphics(a, 0, -1, 1);
     Menu_UpdateChecks(hook::As<HMENU*>(g_6ada8c), 0, 0);
     Lighting_Rebuild(a);
@@ -1466,7 +1466,7 @@ int __stdcall Game_WinMain(void* inst, void* prev, char* cmdLine, int show) {
     ResetRand();
     Cmdline_Parse(cmdLine);
     Set_ccba28();
-    memcpy((void*)0x624b68, (const void*)rt3::Rdata(0x5ced8c), 0x12);
+    memcpy((void*)rt3::Data(0x624b68), (const void*)rt3::Rdata(0x5ced8c), 0x12);
     hook::As<int32_t>(g_6d4038) = 0x82;
     Keyboard_SaveScrollLock();
     {
@@ -1602,7 +1602,7 @@ RT3_NOINLINE int32_t __fastcall Adapter_KnownIndex() {
     char name[0x6c] = {};
     crt::strncpy(name, SysInfo_DisplayName(), 100);
     int32_t i = 0;
-    for (const char* const* e = (const char* const*)0x62142c; e < (const char* const*)0x62184c;
+    for (const char* const* e = (const char* const*)rt3::Data(0x62142c); e < (const char* const*)rt3::Data(0x62184c);
          e = (const char* const*)((const uint8_t*)e + 0x18), ++i) {
         if (!StrFind(name, e[-1], 0)) continue;
         const char* extra = e[0];
@@ -1621,7 +1621,7 @@ RT3_REPLACE(0x484af0, Obj_ArrayAc2);
 // 0x484b00. The view distance for detail level +0xb8 (table 0x6219b8), reduced on
 // big maps (more so on rough ones, whose floor top - roughness is lower).
 RT3_NOINLINE float __fastcall Map_ViewDistance(uint8_t* o) {
-    float v = ((const float*)0x6219b8)[F<int32_t>(o, 0xb8)];
+    float v = ((const float*)rt3::Data(0x6219b8))[F<int32_t>(o, 0xb8)];
     float area = 262144.0f, rough = 1.0f;
     uint8_t* m = g_map;
     if (m) {
@@ -1668,22 +1668,22 @@ RT3_NOINLINE void __fastcall Options_ApplyGraphics(uint8_t* o, int, int32_t whic
             break;
         }
         case 4:
-            Render_SetLayerValue(map, 0, 0, (float)((double)((const float*)0x621960)[v] * D(0x5c8578)));
+            Render_SetLayerValue(map, 0, 0, (float)((double)((const float*)rt3::Data(0x621960))[v] * D(0x5c8578)));
             break;
         case 5:
-            Render_SetLayerValue(map, 0, 10, (float)((double)((const float*)0x621960)[v] * D(0x5c8578)));
+            Render_SetLayerValue(map, 0, 10, (float)((double)((const float*)rt3::Data(0x621960))[v] * D(0x5c8578)));
             break;
         case 6:
-            Render_Set153c(map, 0, (uint32_t)(int32_t)((double)((const float*)0x6218a0)[v] * Fl(0x5c85f8)));
+            Render_Set153c(map, 0, (uint32_t)(int32_t)((double)((const float*)rt3::Data(0x6218a0))[v] * Fl(0x5c85f8)));
             break;
         case 7:
-            Render_Set1534(map, 0, (uint32_t)(int32_t)((double)((const float*)0x6218a0)[v] * Fl(0x5ca128)));
+            Render_Set1534(map, 0, (uint32_t)(int32_t)((double)((const float*)rt3::Data(0x6218a0))[v] * Fl(0x5ca128)));
             break;
         case 8:
-            Render_Set1540(map, 0, (uint32_t)(int32_t)((double)((const float*)0x621848)[v] * Fl(0x5cef14)));
+            Render_Set1540(map, 0, (uint32_t)(int32_t)((double)((const float*)rt3::Data(0x621848))[v] * Fl(0x5cef14)));
             break;
         case 9:
-            F<int32_t>(map, 0x1538) = (int32_t)((double)((const float*)0x6218f8)[v] * Fl(0x5ca128));
+            F<int32_t>(map, 0x1538) = (int32_t)((double)((const float*)rt3::Data(0x6218f8))[v] * Fl(0x5ca128));
             break;
         case 10:
             if (v >= 4) v = 4;
@@ -1697,7 +1697,7 @@ RT3_NOINLINE void __fastcall Options_ApplyGraphics(uint8_t* o, int, int32_t whic
             Render_SetOverviewSize(g_map, 0, (1 << ((v - 1) & 31)) << 7);
             break;
         case 11:
-            if (g_models) F<uint32_t>(g_models, 0x28) = ((const uint32_t*)0x62194c)[v];
+            if (g_models) F<uint32_t>(g_models, 0x28) = ((const uint32_t*)rt3::Data(0x62194c))[v];
             break;
         case 12:
             g_engine[0x1146ee] = (uint8_t)v;
@@ -1742,7 +1742,7 @@ RT3_NOINLINE void __fastcall Options_SetDetail(uint8_t* o, int, int32_t which, i
     } else if (which == 1) {
         if (level != -1) {
             for (int32_t s = 7; s <= 9; ++s) Options_SetDetail(o, 0, s, level, rebuild);
-            Options_SetDetail(o, 0, 0xd, ((const int32_t*)0x621358)[level], rebuild);
+            Options_SetDetail(o, 0, 0xd, ((const int32_t*)rt3::Data(0x621358))[level], rebuild);
         }
     } else if (which == 3) {
         if (uint8_t* e = g_engine) e[0x1146eb] = level > 8;
@@ -1789,17 +1789,17 @@ RT3_NOINLINE void __fastcall Options_AutoDetail(uint8_t* o) {
         cls = 2;
     } else {
         int32_t a = Adapter_KnownIndex();
-        speed = a == -1 ? 1.0f : ((const float*)(0x62143c + a * 0x18))[0];
+        speed = a == -1 ? 1.0f : ((const float*)rt3::Data(0x62143c + a * 0x18))[0];
         speed = (float)((double)speed * F<float>(g_engine, 0x1146f2));
         a = Adapter_KnownIndex();
         if (a != -1) {
-            Engine_SetCursorObject(hook::As<void*>(g_engine), 0, *(const uint32_t*)(0x621430 + a * 0x18));
-            if (*(const int32_t*)(0x621438 + a * 0x18)) F<int32_t>(g_engine, 0x114742) = 1;
+            Engine_SetCursorObject(hook::As<void*>(g_engine), 0, *(const uint32_t*)rt3::Data(0x621430 + a * 0x18));
+            if (*(const int32_t*)rt3::Data(0x621438 + a * 0x18)) F<int32_t>(g_engine, 0x114742) = 1;
         }
         cls = 0;
         for (int32_t k = 0; k < 10; ++k) {
             cls = k;
-            if (((const float*)0x6213b0)[k * 3] > speed) break;
+            if (((const float*)rt3::Data(0x6213b0))[k * 3] > speed) break;
         }
         int32_t mode = g_6cec70;
         if (mode && mode != 9) {
@@ -1807,7 +1807,7 @@ RT3_NOINLINE void __fastcall Options_AutoDetail(uint8_t* o) {
             if (cls >= 4) cls = 4;
         }
     }
-    int32_t level = ((const int32_t*)0x6211d0)[cls];
+    int32_t level = ((const int32_t*)rt3::Data(0x6211d0))[cls];
     F<int32_t>(o, 0xac) = level;
     if (level != -1) {
         for (int32_t s = 1; s < 0x11; ++s) Options_SetDetail(o, 0, s, Options_DetailFor(s, level), 1);
@@ -1825,9 +1825,9 @@ RT3_NOINLINE void __fastcall Options_AutoDetail(uint8_t* o) {
         F<int32_t>(e, 0x11473e) = 0;
         F<int32_t>(g_engine, 0x11473a) = SysInfo_IsWin9x() == 0;
         int32_t a = Adapter_KnownIndex();
-        if (a != -1) F<int32_t>(g_engine, 0x11473a) = *(const int32_t*)(0x621434 + a * 0x18);
-        F<int32_t>(g_engine, 0x11468a) = ((const int32_t*)0x6213b4)[cls * 3];
-        F<int32_t>(g_engine, 0x11468e) = ((const int32_t*)0x6213b8)[cls * 3];
+        if (a != -1) F<int32_t>(g_engine, 0x11473a) = *(const int32_t*)rt3::Data(0x621434 + a * 0x18);
+        F<int32_t>(g_engine, 0x11468a) = ((const int32_t*)rt3::Data(0x6213b4))[cls * 3];
+        F<int32_t>(g_engine, 0x11468e) = ((const int32_t*)rt3::Data(0x6213b8))[cls * 3];
         e = g_engine;
     }
     if (!e[0x11422f]) {

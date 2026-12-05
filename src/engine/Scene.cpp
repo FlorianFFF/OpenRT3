@@ -1004,14 +1004,14 @@ RT3_NOINLINE void __fastcall Terrain_BuildMesh(uint8_t* sc, int, uint8_t shift, 
     uint16_t& next = g_cc3b34;
     next = 1;
     uint32_t lastIdx = 0xffff;
-    uint16_t** slotList = (uint16_t**)0xc43b38;
-    uint8_t** texList = (uint8_t**)0xaf3530;
-    uint8_t** lodList = (uint8_t**)0xc83b38;
-    uint16_t* const idxTab = (uint16_t*)0x8f2520;
-    uint8_t* const texTab = (uint8_t*)0xb33530;
+    uint16_t** slotList = (uint16_t**)rt3::Data(0xc43b38);
+    uint8_t** texList = (uint8_t**)rt3::Data(0xaf3530);
+    uint8_t** lodList = (uint8_t**)rt3::Data(0xc83b38);
+    uint16_t* const idxTab = (uint16_t*)rt3::Data(0x8f2520);
+    uint8_t* const texTab = (uint8_t*)rt3::Data(0xb33530);
     Render_ResetTextureSlots(F<uint8_t*>(sc, 0x2d));
     F<int32_t>(sc, 0x3694) = 0;
-    uint32_t* pos = (uint32_t*)0xccd828;
+    uint32_t* pos = (uint32_t*)rt3::Data(0xccd828);
     uint32_t defType = Render_Get1554(t);
     float worldY = F<float>(sc, 0x25);
     if (left) {
@@ -1094,7 +1094,7 @@ RT3_NOINLINE void __fastcall Terrain_BuildMesh(uint8_t* sc, int, uint8_t shift, 
                         int32_t dx = F<int32_t>(sc, 0x3682) - cx;
                         int32_t dy = F<int32_t>(sc, 0x3686) - cy;
                         int32_t d = (dx < 0 ? -dx : dx) * 0x418 + (dy < 0 ? -dy : dy);
-                        int32_t near_ = ((const uint16_t*)0x6d9098)[d];
+                        int32_t near_ = ((const uint16_t*)rt3::Data(0x6d9098))[d];
                         if (near_ < 1) near_ = 1;
                         double fw = (double)(near_ >> 1);
                         double wgt;
@@ -1136,9 +1136,9 @@ done:
     Render_UnlockVb2(F<uint8_t*>(sc, 0x2d));
     Render_ResetVertexSlots(F<uint8_t*>(sc, 0x2d));
     for (uint16_t i = 1; i <= next; ++i) {
-        *((uint16_t**)0xc43b38)[i - 1] = 0;
-        *((uint8_t**)0xaf3530)[i - 1] = 0;
-        *((uint8_t**)0xc83b38)[i - 1] = 0;
+        *((uint16_t**)rt3::Data(0xc43b38))[i - 1] = 0;
+        *((uint8_t**)rt3::Data(0xaf3530))[i - 1] = 0;
+        *((uint8_t**)rt3::Data(0xc83b38))[i - 1] = 0;
     }
 }
 RT3_REPLACE(0x525ae0, Terrain_BuildMesh);
@@ -1204,8 +1204,8 @@ RT3_NOINLINE void __fastcall TerrainLod_Mark(uint8_t* self, int, int32_t levelAr
     if (dyCam < 0) dyCam = -dyCam;
     int32_t lstep = 1 << (level & 31);
     F<uint32_t>(t, 0x15e1) = (uint32_t)level;
-    const uint16_t* dist = (const uint16_t*)0x6d9098;
-    const int16_t* thrTable = (const int16_t*)0xc33d38;
+    const uint16_t* dist = (const uint16_t*)rt3::Data(0x6d9098);
+    const int16_t* thrTable = (const int16_t*)rt3::Data(0xc33d38);
     uint8_t mark = (uint8_t)(levelArg + 1);
     auto threshold = [&](uint16_t d) {
         int32_t i = Ftol((double)(int16_t)d * g_6d9090) + g_af3528;
@@ -1309,7 +1309,7 @@ RT3_NOINLINE void __fastcall TerrainLod_Build(uint8_t* self, int, int32_t levelA
                 int32_t vs = vi << (level & 31);
                 int32_t dv = vs - F<int32_t>(self, 0x3686);
                 if (dv < 0) dv = -dv;
-                const uint16_t* dp = (const uint16_t*)0x6d9098 + ((int16_t)dv + duRow);
+                const uint16_t* dp = (const uint16_t*)rt3::Data(0x6d9098) + ((int16_t)dv + duRow);
                 uint16_t d = *dp;
                 bool keep;
                 if (d > 0x2e)
@@ -1339,7 +1339,7 @@ RT3_NOINLINE void __fastcall TerrainLod_Build(uint8_t* self, int, int32_t levelA
                     F<int32_t>(out, 0xc) = (int16_t)thr;
                     out += 0x10;
                     ++F<int32_t>(self, 0x22b53);
-                    int32_t t2 = ((const int16_t*)0xc33d38)[(int16_t)thr];
+                    int32_t t2 = ((const int16_t*)rt3::Data(0xc33d38))[(int16_t)thr];
                     int32_t thr2 = Ftol((double)t2 * F<float>(self, 0x22b5b));
                     uint8_t mark = (uint8_t)(levelArg + 1);
                     r1[(int16_t)uHi] = mark;
@@ -1600,10 +1600,10 @@ RT3_NOINLINE void __fastcall Scene_SetupVisitGrid(uint8_t* s, int, uint8_t* t) {
     s[0x3749] = 1;
     uint8_t* g = (uint8_t*)crt::operator_new(0x3e83f);
     F<uint8_t*>(s, 0x65) = g ? VisitGrid_Init(g, 0, n + 1) : nullptr;
-    uint32_t* a = (uint32_t*)0x8f2520;
+    uint32_t* a = (uint32_t*)rt3::Data(0x8f2520);
     for (uint32_t k = 0; k < 0x80400; ++k) a[k] = 0;
     *(uint16_t*)(a + 0x80400) = 0;
-    uint32_t* b = (uint32_t*)0xb33530;
+    uint32_t* b = (uint32_t*)rt3::Data(0xb33530);
     for (uint32_t k = 0; k < 0x40200; ++k) b[k] = 0;
     *(uint8_t*)(b + 0x40200) = 0;
 }
@@ -2153,7 +2153,7 @@ RT3_NOINLINE void __fastcall Scene_QueueWorld(uint8_t* r, int, uint8_t* cam, uin
         int32_t dx = F<int32_t>(r, 0x3682) - cx * 16 - 8, dy = F<int32_t>(r, 0x3686) - cy * 16 - 8;
         dx = dx < 0 ? -dx : dx;
         dy = dy < 0 ? -dy : dy;
-        if ((int32_t)((const uint16_t*)0x6d9098)[dx * 0x418 + dy] > maxDist) continue;
+        if ((int32_t)((const uint16_t*)rt3::Data(0x6d9098))[dx * 0x418 + dy] > maxDist) continue;
         PtrList* l = Terrain_Cell1671(ter, 0, cx, cy);
         PtrList_Rewind(l);
         uint8_t* o = (uint8_t*)PtrList_Next(l);
@@ -2330,7 +2330,7 @@ RT3_NOINLINE void __fastcall Scene_DrawCellBoxes(uint8_t* s, int, uint8_t* c, ui
             double fz = (double)pos[2] - *(float*)&cam[2];
             int32_t ix = Ftol((fx < 0 ? -fx : fx) * D(0x5dd190));
             int32_t iz = Ftol((fz < 0 ? -fz : fz) * D(0x5dd190));
-            int32_t d = *(const uint16_t*)(uintptr_t)(0x6d9098 - (uint32_t)((ix * 0x418 + iz) << 1));
+            int32_t d = *(const uint16_t*)rt3::Data(0x6d9098 - (uint32_t)((ix * 0x418 + iz) << 1));
             if (F<int32_t>(g_engine, 0x114272)) d = 0;
             if (d >= range) continue;
             if ((*(int32_t(__fastcall**)(uint8_t*))(*(uint8_t**)o + 0xc))(o)) continue;
@@ -2927,7 +2927,7 @@ RT3_NOINLINE void __fastcall Scene_RenderFrame(uint8_t* s, int, uint8_t* cam, ui
     int32_t cz = Ftol((double)F<float>(s, 0x36a4) * Fl(0x5dcfe8));
     F<int32_t>(s, 0x3686) = cz < 0 ? -cz : cz;
     if (F<uint8_t*>(s, 0x3672) != cam) s[0x3749] = 1;
-    Render_SunDirVec(F<uint8_t*>(s, 0x2d), 0, (float*)0xccb874);
+    Render_SunDirVec(F<uint8_t*>(s, 0x2d), 0, (float*)rt3::Data(0xccb874));
     Render_SetDefaultMaterial(F<uint8_t*>(s, 0x2d), 0, 1);
     Render_PushStages(F<uint8_t*>(s, 0x2d), 0, F<const uint32_t*>(s, 0x41));
     int32_t fogDense = Scene_FogDensity(s) >= 8;
