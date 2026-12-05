@@ -1,0 +1,18 @@
+# A long text edited in a multi-line box (simcheck mature.gmc 250 --do=@tools/actions_longtext.txt):
+# the editor's city dialog (CityObj_Select, as in tools/actions_cityeditor.txt) on its first tab shows
+# the scenario description (23401), taller than its box. A click edits it modally (EditBox_RunModal:
+# +0xe8 counts the edit); while the caret is in the text the box's scroll buttons follow the caret
+# line (EditBox_ScrollStates, Widget_LinesToCaret). Words are typed at the caret; Escape gives the
+# old text back, Escape closes the dialog.
+100 autoenter 0
+102 modal 1
+120 call 41f680 f v o62b26c.1        # CityObj_Select: the second city
+125 call 4cf530 f v n0               # Editor_SetTabCb: the first tab
+130 clickid 23401                    the description
+134 type longtextoneandtwoandthree
+136 type longtextfourandfiveandsix
+138 type longtextsevenandeightnine
+140 key 1b                           Escape: the old text
+150 key 1b                           Escape closes the dialog
+160 autoenter 1
+162 modal 0
