@@ -60,12 +60,19 @@ static void Startup(HMODULE self) {
     rt3::LogOpen(log);
     int n = hook::InstallAll(ini);
     rt3::Log("rt3re: %d functions replaced", n);
-    // RT3RE_OWNDATA=1: the game's data in memory of our own (goal 5; only with every
-    // function our own, which the caller sees to).
+    // The game's data in memory of our own (goal 5), whenever every function is our own:
+    // original code (a run with rewrites switched off) works on the exe's addresses.
+    // RT3RE_OWNDATA=0 keeps the exe's data; =2 also traps every access to the pages the game's
+    // data shares with library data (slow, a diagnosis). Not in the difftests' DLL, which
+    // patches the image for its stubs.
     char own[4] = "";
-    // =2: also the pages the game's data shares with library data trap every access (slow).
-    if (GetEnvironmentVariableA("RT3RE_OWNDATA", own, sizeof own) && (own[0] == '1' || own[0] == '2'))
+    GetEnvironmentVariableA("RT3RE_OWNDATA", own, sizeof own);
+#ifndef RT3_DIFFTESTS
+    if (own[0] != '0' && hook::AllOurOwn())
         rt3::Log("rt3re: game data in our own memory: %s", hook::OwnData(own[0] == '2') ? "yes" : "FAILED");
+    else
+        rt3::Log("rt3re: game data in our own memory: no (%s)", own[0] == '0' ? "RT3RE_OWNDATA=0" : "some functions are the original's");
+#endif
     hook::TraceFromEnv(&rt3::Log);
     developer_menu::Install(ini);
     harness::Install();

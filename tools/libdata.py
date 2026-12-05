@@ -28,6 +28,7 @@ import progress  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA_LO, DATA_HI = 0x5ED000, 0xDBC8E0  # .data (with its zero-filled part) and .data1
+RDATA_LO, RDATA_HI = 0x5C8000, 0x5ECADC  # .rdata (--rdata: its addresses instead, into librdata.txt)
 
 
 def library_functions():
@@ -42,6 +43,7 @@ def library_functions():
 
 
 def main():
+    lo, hi = (RDATA_LO, RDATA_HI) if "--rdata" in sys.argv else (DATA_LO, DATA_HI)
     image = pe.PE()
     md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32)
     md.detail = True
@@ -62,9 +64,9 @@ def main():
                     v = op.mem.disp & 0xFFFFFFFF  # (an array indexed by a register)
                 elif op.type == capstone.x86.X86_OP_IMM:
                     v = op.imm & 0xFFFFFFFF
-                if v is not None and DATA_LO <= v < DATA_HI:
+                if v is not None and lo <= v < hi:
                     used[v].add((band, name))
-    out = ROOT / "out" / "gen" / "libdata.txt"
+    out = ROOT / "out" / "gen" / ("librdata.txt" if "--rdata" in sys.argv else "libdata.txt")
     out.parent.mkdir(parents=True, exist_ok=True)
     lines = []
     per = defaultdict(int)

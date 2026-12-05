@@ -204,6 +204,20 @@ bool OwnData(bool edgePages) {
     // by a library (its own data) runs that one instruction with the page open (single step);
     // one to the game's data faults as a miss, like the other pages.
     // (a diagnosis, RT3RE_OWNDATA=2: slow, one exception per library access there)
+    // RT3RE_LOCKRDATA=1 (a diagnosis): the pages of .rdata that only game code uses become
+    // inaccessible too, so a read through an exe address of a constant or a string (a pointer
+    // a table of the game's data holds) faults with its address. The pages library code uses
+    // (tools/libdata.py --rdata: 761 addresses on 21 of the 37 pages, and the imports at
+    // 0x5c8000) stay open.
+    if (GetEnvironmentVariableA("RT3RE_LOCKRDATA", nullptr, 0)) {
+        static const uint32_t kGameRdataPages[] = { 0x5cc000u, 0x5cd000u, 0x5cf000u, 0x5d1000u, 0x5d2000u, 0x5d3000u,
+                                                     0x5d4000u, 0x5d5000u, 0x5d6000u, 0x5d7000u, 0x5d8000u, 0x5d9000u,
+                                                     0x5da000u, 0x5db000u, 0x5eb000u, 0x5ec000u };
+        for (uint32_t page : kGameRdataPages) {
+            DWORD old;
+            VirtualProtect((void*)(uintptr_t)page, 0x1000, PAGE_NOACCESS, &old);
+        }
+    }
     if (edgePages) {
         for (uint32_t page : kEdgePages) {
             DWORD old;
@@ -214,10 +228,14 @@ bool OwnData(bool edgePages) {
     return true;
 }
 
+static bool g_allOurOwn;
+bool AllOurOwn() { return g_allOurOwn; }
+
 int InstallAll(const char* iniPath) {
     bool coverage = GetEnvironmentVariableA("RT3RE_COVERAGE", nullptr, 0) != 0;
-    int n = 0;
+    int n = 0, total = 0;
     for (Entry* e = g_head; e; e = e->next) {
+        ++total;
         // Default on (or "default" under [replace]); "name=0" keeps the original.
         if (!GetPrivateProfileIntA("replace", e->name, DefaultOn(iniPath), iniPath)) {
             if (coverage) AddProbe(e);
@@ -235,6 +253,7 @@ int InstallAll(const char* iniPath) {
         if (WriteJmp(e->addr, coverage ? MakeCountingStub(e) : e->impl)) ++n;
     }
     if (g_numProbes) AddVectoredExceptionHandler(1, ProbeHit);
+    g_allOurOwn = total > 0 && n == total;
     return n;
 }
 

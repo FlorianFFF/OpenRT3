@@ -92,8 +92,14 @@ depends on them too. String pointers stay exe addresses for now.
      mapped (as a number to a helper, in a table, a loop or a cast of a `uint32_t`) found no more.
    - Objects keep the exe address of their vtable and of their static record (0x5ef3e0 +
      k * 0xb0), as saved games hold them; such records are read through `rt3::Data`.
-   - Left: the switch is on only when asked for (a run with single rewrites off needs the exe's
-     addresses); strings that data tables point to stay exe addresses in `.rdata`.
+   - On by default since 2026-12-05 whenever every function is our own (`hook::AllOurOwn`), off
+     with `RT3RE_OWNDATA=0` and in runs with some rewrites off (original code needs the exe's
+     addresses). Proof on that build: difftests 860, the 36 standard checks, a LAN game in all four
+     pairings (3,000 frames) and the dropped-guest check.
+   - Left: strings and constants that tables of the game's data point to are exe addresses in
+     `.rdata`. `RT3RE_LOCKRDATA=1` locks the 16 pages of `.rdata` that only game code uses
+     (`tools/libdata.py --rdata` lists what library code uses), so each place that still reads
+     through such a pointer faults with its address; the first one is found (0x5d2168).
 
 ## The multiplayer functions no check had run
 

@@ -44,6 +44,8 @@ void* Find(uint32_t addr);
 // Writes all enabled JMPs. Called once from DllMain. A switched-off entry's
 // rewrite gets a JMP to the original (direct calls from rewritten code).
 int InstallAll(const char* iniPath);
+// Whether InstallAll put every registered rewrite in place (no function left the original's).
+bool AllOurOwn();
 
 // Moves the game's data into memory of our own (rt3::Data); hook.cpp. Only when every
 // function is our own.
