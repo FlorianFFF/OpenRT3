@@ -1,0 +1,7 @@
+# A tunnel-like track run turning into a crossing (simcheck mature.gmc 200 --do=@tools/actions_crossing.txt),
+# as when a crossing is built on it: Track_SetState (0x48f4c0) gives the run's piece at index 2465 of the
+# track collection 0x6cfca8 (id 2466 near cell 220 / 31, run kind 1, state 1, variant 0: a variant 3 piece
+# never becomes a crossing; found from each piece's +0x226 / +0x218 / +0x219) the state 4 with the
+# change spread along the run. Old state 1 and new state 4
+# re-model the piece and its run (Track_Propagate, Group_ReplaceModel, Group_SetObject).
+50 call 48f4c0 f i o6cfca8.2465 n0 n4 n0 n1 n1

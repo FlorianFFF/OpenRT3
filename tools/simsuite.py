@@ -72,6 +72,7 @@ mature.gmc 600 --sound --quit --do=@tools/actions_soundcache.txt
 mature.gmc 500 --do=@tools/actions_dbcs.txt
 mature.gmc 200 --do=@tools/actions_electrify.txt
 mature.gmc 300 --do=@tools/actions_effects.txt
+mature.gmc 200 --do=@tools/actions_crossing.txt
 """
 VERDICT = re.compile(r"MATCH|DIFFER|FAILED|TOO NOISY|exception")
 
