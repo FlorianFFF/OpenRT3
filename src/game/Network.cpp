@@ -3264,6 +3264,16 @@ RT3_NOINLINE void __fastcall Net_DropOldMessages(uint8_t* s, int, uint8_t* e, in
 }
 RT3_REPLACE(0x46b910, Net_DropOldMessages);
 
+// Not in the original (for the second BUGFIX in NetMsg_SessionEvent): the name of the
+// new host of a "host changed" event (4), from the event's own player record (+8), where
+// the original takes the first player flagged as host (Net_FindFlaggedPlayer), which can
+// still be the one who left. Hosting a game (Net_Host) sends the event without a record:
+// then as the original (this PC is the only player, flagged as host).
+RT3_NOINLINE const char* __fastcall Net_NewHostName(uint8_t* msg) {
+    if (const uint8_t* p = F<uint8_t*>(msg, 8)) return (const char*)p + 8;
+    return (const char*)Net_FindFlaggedPlayer() + 8;
+}
+
 // Not in the original (for the BUGFIX in NetMsg_SessionEvent): as Net_DropOldMessages
 // with stamp 0 (drops every stored message of entry e), but keeps those that player
 // `sender` (+0x18 of a message) sent, in their order and under their minute. A kept
@@ -4829,7 +4839,16 @@ int32_t __fastcall NetMsg_SessionEvent(uint8_t* msg) {
         if (Net_FindFlaggedPlayer()) Obj_SetName8f48(g_session, 0, (const char*)Net_FindFlaggedPlayer() + 8);
         break;
     case 4: {
-        Obj_SetName8f48(g_session, 0, (const char*)Net_FindFlaggedPlayer() + 8);
+        // BUGFIX, ALTERED FROM THE ORIGINAL (game-breaking bug: after the host leaves, a
+        // client's requests to the host go to the player who left). The original line:
+        //     Obj_SetName8f48(g_session, 0, (const char*)Net_FindFlaggedPlayer() + 8);
+        // (docs/known_bugs.md, "Fixed on purpose"): it takes the first player of the list
+        // flagged as host (+0x50). The old host's record is still in the list, and still
+        // flagged, until the batch with its "left" event (6) is done (Net_FinishReceived).
+        // When this event comes in the same batch and the old host is before the new one in
+        // the list, the name stays the old host's, and every request to the host (train
+        // purchases, building, stock) is lost. The event's own record is the new host.
+        Obj_SetName8f48(g_session, 0, Net_NewHostName(msg));
         if (!g_world || !hook::As<void*>(g_messageLog)) break;
         // BUGFIX, ALTERED FROM THE ORIGINAL (game-breaking bug: desync after the host
         // leaves a game of three or more players). The original line:

@@ -66967,6 +66967,7 @@ GENFAKE(GenFakeb460_26, GC(26, 4, 1, 2), 16)
 namespace rt3 {
 int32_t __fastcall NetMsg_SessionEvent(uint8_t* msg);
 void __fastcall Net_DropMessagesNotFrom(uint8_t* s, int, uint8_t* e, uint32_t sender);
+const char* __fastcall Net_NewHostName(uint8_t* msg);
 void __fastcall TrainPanel_TooltipCb(int32_t id, int, int32_t, int32_t);
 }
 
@@ -66984,6 +66985,14 @@ static void __fastcall FakeB460NotFrom(uint8_t* s, int, uint8_t* e, uint32_t sen
     EXPECT_EQ(*(const uint32_t*)(p + 4), sender, "kept the messages of another player");
     rt3::Net_DropOldMessages(s, 0, e, 1);
 }
+// The second BUGFIX: the new host's name from the event's own record, where the original
+// takes the first flagged player. Checked, then as the original's call.
+static int g_b460HostName;
+static const char* __fastcall FakeB460HostName(uint8_t* msg) {
+    ++g_b460HostName;
+    EXPECT_EQ(4, *(const int32_t*)(msg + 0x10), "new host name at another event");
+    return (const char*)rt3::Net_FindFlaggedPlayer() + 8;
+}
 
 // Watched globals of the b460 callbacks (pointer ones get a buffer).
 static const uint32_t kb460Ptr[] = { 0x6cd8d8, 0x6cec78, 0x6acd34, 0x6d40d0, 0x6d401c, 0x6cfcbc, 0x6d0818 };
@@ -67000,6 +67009,8 @@ DIFFTEST(game_SmallCallbacksb460) {
     t.Add(0x46b910, (void*)&rt3::Net_DropOldMessages, (void*)&GenFakeb460_6);
     t.Add(0, (void*)&rt3::Net_DropMessagesNotFrom, (void*)&FakeB460NotFrom);
     g_b460NotFrom = 0;
+    t.Add(0, (void*)&rt3::Net_NewHostName, (void*)&FakeB460HostName);
+    g_b460HostName = 0;
     t.Add(0x46d610, (void*)&rt3::Obj_SetDateMinutes, (void*)&GenFakeb460_7);
     t.Add(0x46d980, (void*)&rt3::Profiles_IndexOf, (void*)&GenFakeb460_8);
     t.Add(0x46f410, (void*)&rt3::CancelMouseAction, (void*)&GenFakeb460_9);
@@ -67127,6 +67138,7 @@ DIFFTEST(game_SmallCallbacksb460) {
     for (int i = 0; i < NI; ++i) *(uint32_t*)kb460Int[i] = savedI[i];
 
     EXPECT_EQ(1, g_b460NotFrom > 0, "no event with another PC as the host");
+    EXPECT_EQ(1, g_b460HostName > 0, "no host change event");
 }
 
 namespace rt3 {
