@@ -796,12 +796,18 @@ RT3_REPLACE(0x51f510, Engine_SetCursorObject);
 // 0x4b23d0. Adds a train to table c for `owner`: a new record copied from a local
 // whose only initialised part is its stop cursor, then Train_Init; returns its id.
 // The original never clears the local, so the bytes neither part writes come
-// from the stack. Compared on a bought train (original vs rewrite), those are
-// only +0x1d5..+0x1d7, the padding after the byte +0x1d4, which nothing reads
-// (it is only saved; simcheck clears it in every run, harness NormalizePadding).
-// Train_Init keeps the low bits of +0x1ce from the record: 0 there in the
-// original too. Here the local starts zeroed.
+// from the stack: the padding +0x1d5..+0x1d7 (nothing reads it; it is only saved,
+// simcheck clears it in every run, harness NormalizePadding), the low bits of
+// +0x1ce that Train_Init keeps, and the byte +0x8b (Train_Init writes +0x88..+0x8a).
 RT3_NOINLINE uint32_t __fastcall Trains_Create(Collection* c, int, int32_t owner) {
+    // BUGFIX, ALTERED FROM THE ORIGINAL (game-breaking bug: desync when a PC handles a
+    // train purchase inside a dialog). The original line:
+    //     uint8_t local[0x1d8];
+    // (docs/known_bugs.md, "Fixed on purpose"): the new train's byte +0x8b, in the trains
+    // checksum (0x46e250) and read by Train_Run, is whatever the stack held. A PC that
+    // runs the network message (0x17, NetMsg_BuyTrain) in the main loop had 0 there; one
+    // that runs it in a dialog's loop (the train window, a message box) had another value,
+    // until the train reaches a station (Train_UpdateApproachFactor clears it).
     uint8_t local[0x1d8] = {};
     Cursor33_Construct(local);
     uint32_t id = Collection_Allocate(
