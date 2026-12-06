@@ -149,6 +149,10 @@ def launch(role, side, script, frames, timeout):
             spec += ";heapcheck=1"
         if a == f"--{role}-watchrec":  # what writes the host record's table pointer (WatchRecord)
             spec += ";watchrec=1"
+        # --lockrace=<ms> (every PC) / --<role>-lockrace=<ms>: widens the window of the race of
+        # the network's two locks after a host leaves ("LOCKRACE", src/harness.cpp RaceEnterCs)
+        if a.startswith(("--lockrace=", f"--{role}-lockrace=")):
+            spec += ";lockrace=" + str(int(a.split("=")[1]))
     env = dict(os.environ, RT3RE_HARNESS=spec,
                RT3RE_INI=str(ini), RT3RE_LOG=f"mp_{role}.log", RT3RE_COVERAGE="1")
     # --owndata: a rewrite player keeps the game's data in memory of its own (src/hook/hook.cpp

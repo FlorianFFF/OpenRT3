@@ -1831,9 +1831,19 @@ void __fastcall Net_FinishReceived(uint8_t* net, int, uint32_t* list) {
     auto leave = imp::LeaveCriticalSection;
     for (uint8_t* m = (uint8_t*)(uintptr_t)list[0]; m; m = F<uint8_t*>(m, 0)) {
         if (F<int32_t>(m, 0x10) == 6) {
+            // BUGFIX, ALTERED FROM THE ORIGINAL (game-breaking bug: the game hangs for good
+            // after the host leaves). The original takes the command lock 0x6d406c, then the
+            // player lock 0x6d4090; DirectPlay's thread takes them the other way round when it
+            // hears of a new host (0x523380, 0xffff000d: 0x6d4090, then 0x6d406c in
+            // CmdQueue_Broadcast), and as a joining player (Net_PlayerJoined). When both come at
+            // once each thread waits for the other. Here both in DirectPlay's order. The original:
+            //     enter((void*)rt3::Data(0x6d406c));
+            //     ++g_6d4084;
+            //     enter((void*)rt3::Data(0x6d4090));
+            //     ++g_6d40a8;
+            enter((void*)rt3::Data(0x6d4090));
             enter((void*)rt3::Data(0x6d406c));
             ++g_6d4084;
-            enter((void*)rt3::Data(0x6d4090));
             ++g_6d40a8;
             uint32_t* p = F<uint32_t*>(m, 8);
             if (--F<int32_t>(p, 0x4c) == 0) {
