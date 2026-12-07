@@ -153,7 +153,13 @@ def launch(role, side, script, frames, timeout):
         # the network's two locks after a host leaves ("LOCKRACE", src/harness.cpp RaceEnterCs)
         if a.startswith(("--lockrace=", f"--{role}-lockrace=")):
             spec += ";lockrace=" + str(int(a.split("=")[1]))
-    env = dict(os.environ, RT3RE_HARNESS=spec,
+        # --<role>-conndrop=<k>:<ms>: once that PC starts to join, its first k DirectPlay
+        # datagrams go out, then for ms milliseconds none arrives anywhere (a connect with
+        # lost packets; "DROP" lines, src/harness.cpp DropSendTo)
+        if a.startswith(f"--{role}-conndrop="):
+            k, ms = a.split("=")[1].split(":")
+            spec += f";conndrop={int(k)}:{int(ms)}"
+    env =dict(os.environ, RT3RE_HARNESS=spec,
                RT3RE_INI=str(ini), RT3RE_LOG=f"mp_{role}.log", RT3RE_COVERAGE="1")
     # --owndata: a rewrite player keeps the game's data in memory of its own (src/hook/hook.cpp
     # OwnData; only with every function rewritten).
