@@ -64,9 +64,9 @@ function at a time, so the game stays playable the whole way through.
 
 ```
 Phase 1  Replace every game function in the running game ........ ✅
-Phase 2  Prove it: difftests, simcheck, mpcheck, coverage ........ 🟡
+Phase 2  Prove it: difftests, simcheck, mpcheck, coverage ........ 🟡  ← we are here
 Phase 3  Run in our own process (OpenRT3.exe) .................... ✅
-Phase 4  Move the game's global data into our own code ........... 🟡  ← we are here
+Phase 4  Move the game's global data into our own code ........... ✅
 Phase 5  Replace the linked-in libraries (CRT, D3DX, GameSpy) .... ⏳
 Phase 6  Free of the original exe: only the game data is needed .. ⏳
 Phase 7  Modernized version (see below) .......................... ⏳
