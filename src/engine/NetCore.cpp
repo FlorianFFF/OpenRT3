@@ -1953,13 +1953,13 @@ int32_t __fastcall Net_HandleMessage(int32_t ctx, uint32_t type, uint8_t* msg) {
         if (F<const char*>(msg, 4) && Net_FindByName(F<const char*>(msg, 4))) {
             g_6d40d8 = 0;
             F<int32_t>(msg, 0x10) = 4;
-            F<uint32_t>(msg, 0xc) = 0x6d40d8;
+            F<uint32_t>(msg, 0xc) = (uint32_t)(uintptr_t)rt3::Data(0x6d40d8);  // (the reply DirectPlay copies: our copy of 0x6d40d8)
             r = 1;
         }
         if (g_6d4110) {
             g_6d40d8 = 0xa;
             F<int32_t>(msg, 0x10) = 4;
-            F<uint32_t>(msg, 0xc) = 0x6d40d8;
+            F<uint32_t>(msg, 0xc) = (uint32_t)(uintptr_t)rt3::Data(0x6d40d8);  // (the reply DirectPlay copies: our copy of 0x6d40d8)
             r = 1;
         }
         --g_6d40a8;
