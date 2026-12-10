@@ -58,6 +58,9 @@ makes the rewrite differ from the original on purpose: it goes under "Fixed on p
 | A train order request (multiplayer message 0x41, as the train window sends it) whose stop names station 0: `NetMsg_InsertOrder` inserts it on every PC and the game then reads through a null station record (address 4). The game's own window never sends station 0, but a faulty or hostile client could crash every PC this way. | the original host crashes (seen in `tools/mpcheck.py` with the original on both PCs) | kept as in the original; the two-player script uses station 1 |
 | A sell request for a train that does not exist (message 0x37, relayed as 0x38): `NetMsg_SellTrain` (0x513050) asks the train collection to remove it, and `Trains_Remove` (0x4b2430) reads through the null train (address 0x41). The game's own train window only sells a train that is there. | every PC crashes. Seen once (2026-12-05, rewrite host, original guest): the guest's own track-count bug (below, "Desync when a station or track piece is built") put the game at "Out of Sync", the host's second station was not built, so its train's route ("Washington DC" twice) was not valid and no train was bought; the guest's script then sold "the host's first train". Both PCs crashed at the same place, the original guest as well (0x4b2451 in 0x513062). Logs: `out/mp_failures/20261205_145423`. Also 3 of 3 runs of `mp_host_mapsource.txt` with `mp_client_play.txt` for 3,000 frames (original on both PCs, 2026-12-05): that host script builds no train, so the guest's sell request at its frame 2694 always names a missing one; the check runs 600 frames, before that request. 2026-12-07, 40 runs of `mp_host_play.txt` with `mp_client_play.txt` (all four pairings 10 times): the original host crashed this way in 4 of 20 runs, the rewrite host in none of 20. In one (original on both) the companies checksum differed on 1900-2-1 first (the track-count bug's check). In the other three (one original on both, two with a rewrite guest) the host's first station click came before its own company existed: a company is founded by a request to the host (0x19, also from the host itself, through DirectPlay), which the host sends to everyone to run at a later game minute (0x1a, `NetMsg_NewCompany` 0x470da0), while the script clicks the station 18 frames after confirming the company. The click got "You can't place a station without starting a company first!", the host's track was laid without that station (14 pieces instead of 19), its route was not valid and it bought no train. A race between the script and the network, as in the four-player games; 3 of 20 against 0 of 20 is within chance, and a rewrite host did the same in one of the 4 runs with lost connect packets (the player-id row above: "You can't place a station without starting a company first!", 14 pieces, crash at the same place). Once more on 2026-12-07 with the rewrite on both PCs (1 of 40 pair runs; the same box, crash at the same place). Logs: `out/mp_failures/pairs_20261207`, `out/mp_failures/conndrop_20261207/k6_*`, `out/mp_failures/pairs2_20261207/r02_rewrite_rewrite_*`; with the original on both once more in 40 later runs (`out/mp_failures/pairs3_20261207/r08_orig_orig_*`, crash at 0x4A77B0, the same box) and again in the next 40 (`out/mp_failures/pairs4_20261207/r01_orig_orig_*`; with an original host and a rewrite guest, `out/mp_failures/pairs6_20261207/r05_orig_rewrite_*`) | kept as in the original; a test script that sells a train when none was bought |
 | `Table9_Append` (0x468c10) does not check the size of the lists of weekly checks (two of 512 entries in each player's record, up to its message table pointer, +0x2580). | None is known in the released game: the weekly check is off there (0x6cd8ec is 0), so the lists stay empty. Of the direct writes to 0x6cd8ec and 0x6cd918, those found do not turn it on; writes through a computed address would not be found. The harness turns the check on, and then a client about a year or more behind overwrote that pointer and crashed (see Fixed) | open; kept as in the original |
+| Editing a train's stops changes the stations' count of trains heading there (+0x5c1) on this PC only: `TrainOrders_SetCurrent` (0x4b2f00) moves one count from the old current stop to the new one (`Table_MoveRef` 0x4819b0) for every order list, also the train window's list of a train still being bought. The count is rebuilt from the trains only at the month end (`Stations_CountTargets` 0x481910 in `World_EndOfMonth`). In between, an AI train that arrives (`Train.cpp` arrival, `AiTrain_NextOrder` 0x409770) picks its next stop with `Company_PickTrainOrder` (0x408380), which reads the count. | AI companies run in multiplayer (the host buys their trains, message 0x75), so a PC whose player edits stops could send an AI train elsewhere: a desync of the trains check. From the code; not yet seen in a game | open (found by the LLM bot's guard, 2026-12-08) |
+| The bulldozer's cost check (`Map_Bulldoze` with checkOnly) writes to track pieces (+0x201 bit 5, +0x59 and +0x5f-0x61): `Tracks_HighlightRun` marks the pieces it would remove and `Track_SetHighlight` tints them red. | none: the mark and the tint are display state. Both readers of the mark (`Map_Bulldoze`, `Records.cpp` 0x13 / 0x11) clear every mark first (`Tracks_ClearHighlights`); no sync check reads the mark or the tint (the track check 0x46e030 reads position, height, links, owner, state, id and length) | explained, as in the original (the LLM bot's guard compares raw records) |
+| Reading a train's name changes its record (+0x69 to +0x80): `Train_DisplayName` (0x4a9360) rewrites the name buffer +0x69 as "Train N" (N its rank + 1) each time it is read, unless the train has a name of its own; +0x6f is a digit of it. | none: no sync check reads the name (the trains check 0x46e250 reads +0x51 to +0x65 and later fields) and the simulation does not use it | explained, as in the original (the LLM bot's guard) |
 
 ## Fixed on purpose (the rewrite differs from the original)
 
@@ -81,6 +84,7 @@ original has none and shows how it goes on.
 | **Desync when a client falls more than about 500 game days behind the host.** Each PC keeps the messages that wait for their game minute in a table with room for 512 minutes (made in `Net_PlayerJoined`). The host's clock message (0x67) takes about one place a day. When the table is full, `Hash_Insert` drops the next new minute without an error, and all its messages with it. If one is the month's new buildings (0x72, `NetMsg_PlaceBuildings`), the client never gets them. The buildings (0x46de80) and the random seed (0x46de40) then differ from the host's. The released game does not check this, so it shows no pause. | The table has no limit (size 0, as the game's other tables without one): each entry comes from the heap. Proven with and without the fix (see below). An original guest can still lose messages: **every guest needs the rewrite**. |
 | **Desync when one company or player has a reliability bonus.** A scenario event can give a company, a player or a territory a bonus (effects 0x55, and 0x56 + the engine kind) that changes how often trains break down. `Train_RunningCost` (0x4ac460) gives the chance of a breakdown of every train (`Train_TickWear`), on every PC. It takes the bonuses of the company and the player **of this PC** (`Obj_Get21` / `Obj_Get25`), not of the train's company. So the PCs have different chances for the same train, and one can have a breakdown that another does not. The released game does not check this, so it shows no pause. | In multiplayer (a network session, `g_session`), the bonuses of the train's company, and of the player it belongs to, count. In single player the original code runs: there the result is as in the original, for the trains of other companies too. Proven with and without the fix (see below). An original host or guest still takes its own bonuses: **every player needs the rewrite**. |
 | **Crash of the host when a guest drops out while the game starts.** While the world loads, the host waits for every player in `World_SetupPlayers` (0x437220) and runs the session there (`Session_Update`). The guest's leave is queued as a network notice (`NetMsg_SessionEvent` / `LogLine460`: the world is not running yet) and `NetMessage_ShowNext` (0x469b00) runs its box ("Player ... has left the game") in the middle of the loading. That box runs the app's events and frames. The lobby posts the switch to the game view (input event 0xcc) on every event while its exit count is 5, not once (`MpDialog_HandleEvent`, 0x4f03f0), so the box runs a second switch: `App_SetScreen` deletes the world that is still loading and starts a new one, and the loader goes on in freed memory. The original crashed in 8 of 8 such games: mostly writing to a missing player record at 0x4374c4, else in the heap. | `NetMessage_ShowNext` leaves a queued notice in its queue while a world loads (a world exists and the app still shows the loading screen, +8 == 4); the box shows once the game view is there. Proof: see "Proof: a guest drops out at the start" |
+| **Desync and crash when a track preview fails: it deletes real track on one PC.** A drag of the track tool (`TrackTool_Update` 0x50dce0 -> `TrackNet_ExtendTo` 0x4a04c0 -> `TrackNet_BuildLine` 0x49d380, mode 0: a preview, run on the dragging PC only) starts from the piece pressed on: pressing on a highlighted piece makes that real piece the drag's anchor (+0x125). The run's first piece is the piece it starts from (the anchor, or the track end that the walk along existing track reaches), reshaped. When that piece fails (another company's or a closed territory, `noTerritory`; its shape, `shapeFailed`; special terrain, `special`) `TrackNet_BuildLine` deletes it with the table's delete (method 2), in a preview too. The preview's undo (`Tracks_UndoPendingEdit`) cannot bring a deleted piece back, and the drag ends. Real track, with its map cells and its company's count, is then gone on that PC only: the track (0x46e030), companies (0x46dbd0) and map (0x46db90) checks differ, and the original host crashed at 0x48e68e reading the deleted piece (+0x216). Found by the LLM bot (two desyncs 2026-12-07/08, its own previews from real track). | A preview deletes only the pieces it laid itself (unplaced: +0x216 clear) and keeps placed track, as `TrackNet_RemovePiece` already does; the undo puts its shape back. A build still deletes the piece, as the original: every PC builds alike. Needed on the PC that drags. Proof: "Proof: a failed track preview" |
 | **Crash when a texture's image fails to load.** `Texture_Load` (0x543080) removes an image that fails to load: its slot becomes empty and the image count (+4) goes down, but the slots are not moved up. `Texture_Upload` (0x5435d0) then walks slots 0 to count - 1 as if they were packed and reads through the empty slot (+0x20 of a null image, at 0x543837). Seen with the dev menu's "no compressed textures" switch (0x9c63) and a new display mode (the options window's resolution list): the original crashed in 8 of 8 runs. | In both of `Texture_Upload`'s loops over the slots an empty slot is skipped (the levels end there). With the fix the rewrite played to the end in 3 of 3 runs; the standard suite matches the original (proof below) |
 
 ### Proof: the save transfer
@@ -741,6 +745,61 @@ The DirectPlay callback (0x523380), "new host" (0xffff000d), on DirectPlay's thr
         --g_6d40a8;
         LeaveCriticalSection(0x6d4090);
         ...
+```
+
+### Proof: a failed track preview
+
+On The Great Race the first piece of a drag never failed by itself near the host's track (about 50 mouse drags from
+track ends and 2,160 harness previews, original on both PCs, every check matched, 2026-12-10). So the failure was forced
+on purpose: the harness action `probe <piece> <radius> <count> noterritory` does on the host what a press on that piece
+and one mouse move do (`TrackTool_Update`: anchor, centre and corners, `TrackNet_ExtendTo` in preview mode) and then the
+release's undo, towards 8 points around it (and 8 at half the distance), for every piece; during that one frame, on the
+host only, the host's company may build in no territory (its 25 rights, company +0x1d9f, put back in the same frame).
+Nothing else differs between the PCs. `mpcheck --host=<h> --client=<c>`, the host script laying three lines from its
+station first (`out/mp_failures/preview_20261210/host9.txt`), 7,000 frames:
+
+| Host (drags) / guest | Runs | Real pieces gone | Result |
+|---|---|---|---|
+| original / original | 4 | 19 each | track, companies and map checks differ on 1900-6-15; the host crashes at 0x48e68e (+0x216 of a deleted piece) |
+| original / rewrite | 3 | 19 each | the same |
+| rewrite / rewrite | 5 | 0 | in sync (45-47 checks) |
+| rewrite / original | 4 | 0 | in sync |
+
+The last four (one original / original, two rewrite / rewrite, one rewrite / original) ran on the build that was
+committed. On it the difftests pass (864; `game_TrackNetBuildLine` leaves out the original's delete of a placed piece
+in a preview and fails if the rewrite asks for one) and the 47 checks of the standard suite match (two frame
+comparisons were too noisy between the original's own runs once, `messingbeforeai.gmc 3000` and the merger check;
+both matched when run again). Without the forced territory the rewrite's previews are unchanged: the fix only skips the delete of a placed piece in
+a preview. Logs: `out/mp_failures/preview_20261210` (`b<n>_<host>_<guest>`; "PROBE" lines: each point, and each piece
+that went, with its +0x216).
+
+### The original code: a failed track preview
+
+`TrackNet_BuildLine` (0x49d380), the exits for a failed piece; for the run's first piece `esi` is the piece the run
+starts from, in a preview (mode 0) as in a build:
+
+```cpp
+noTerritory:
+    ebx = fr.i(0x10);
+    if (F<uint16_t>(BlTrack(net, esi), 0x22e) == company) BlVirt2(net, esi);  // BUG: in a preview, real track
+    goto leave;
+shapeFailed:
+    ebx = fr.i(0x10);
+    BlVirt2(net, esi);                                                        // the same
+    goto leave;
+special:
+    ebx = fr.i(0x10);
+    BlVirt2(net, esi);                                                        // the same
+    Tracks_ApplyPendingKinds(net);
+    goto leave;
+```
+
+The press in the track tool's event handler makes the piece under the mouse the anchor:
+
+```cpp
+    uint8_t* p = (uint8_t*)Collection_Get(g_tracks, 0, F<uint32_t>(t, 0x78));  // the highlighted piece
+    F<int32_t>(netNow(), 0x118) = 1;                                          // a drag
+    F<uint32_t>(netNow(), 0x125) = F<uint32_t>(p, 0x202);                     // anchor = that real piece
 ```
 
 ## Fixed

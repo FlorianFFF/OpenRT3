@@ -3158,6 +3158,18 @@ RT3_NOINLINE int32_t __fastcall TrackNet_BuildLine(Collection* net, int, float x
     };
     auto map = [] { return g_map; };
     auto cellFlag = [&](double x, double y) { return Map_CellFlag(map(), 0, Ftol(x * Fl_207(0x5c8568)), Ftol(y * Fl_207(0x5c8568)), 2); };
+    // BUGFIX, ALTERED FROM THE ORIGINAL (game-breaking bug: a failed preview deleted real track on one PC only,
+    // a desync of the track, companies and map checks, then a crash). The run's first piece is the piece the run
+    // starts from (the one pressed on, TrackTool anchor +0x125, or the track end the walk along existing track
+    // reached), reshaped; when that piece fails (noTerritory, shapeFailed, special, tooSteep) the original deleted
+    // it, also in a preview. Now a preview deletes only the pieces it laid itself (unplaced: +0x216 clear) and
+    // keeps placed track, as TrackNet_RemovePiece does; the tool's undo of the preview (Tracks_UndoPendingEdit)
+    // puts its shape back. A build still deletes it, as the original: every PC builds alike.
+    // docs/known_bugs.md, "A failed track preview deletes the piece it started from".
+    auto dropPiece = [&](int32_t id) {
+        if (!build && id != -1 && BlTrack(net, id)[0x216]) return;  // (-1: no piece, the original's delete of it does nothing)
+        BlVirt2(net, id);
+    };
     fr.i(0x188) = 0;
     fr.i(0x78) = 1;
     RunDebugValidation();
@@ -3714,20 +3726,24 @@ undoAll:
     goto done;
 noTerritory:
     ebx = fr.i(0x10);
-    if (F<uint16_t>(BlTrack(net, esi), 0x22e) == company) BlVirt2(net, esi);
+    // if (F<uint16_t>(BlTrack(net, esi), 0x22e) == company) BlVirt2(net, esi);  (the original; BUGFIX above)
+    if (F<uint16_t>(BlTrack(net, esi), 0x22e) == company) dropPiece(esi);
     goto leave;
 shapeFailed:
     ebx = fr.i(0x10);
-    BlVirt2(net, esi);
+    // BlVirt2(net, esi);  (the original; BUGFIX above)
+    dropPiece(esi);
     goto leave;
 special:
     ebx = fr.i(0x10);
-    BlVirt2(net, esi);
+    // BlVirt2(net, esi);  (the original; BUGFIX above)
+    dropPiece(esi);
     Tracks_ApplyPendingKinds(net);
     goto leave;
 tooSteep:
     F<int32_t>(n, 0x135) = 1;
-    BlVirt2(net, esi);
+    // BlVirt2(net, esi);  (the original; BUGFIX above)
+    dropPiece(esi);
     ebx = fr.i(0x10);
     goto leave;
 

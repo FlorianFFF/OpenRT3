@@ -54134,7 +54134,19 @@ float __fastcall FakeB403Total(Collection* c, int, uint32_t co) { return 123.5f 
 void __fastcall FakeB403Debug(const char* t, int32_t a, int32_t b, int32_t c, int32_t d, int32_t e, int32_t f, int32_t g, int32_t h, int32_t i) {
     Logf("debug [%s] %d %d %d", t, a, b, i);
 }
-void __fastcall FakeB403NetRemove(Collection* net, int, int32_t id) { Logf("vremove %d", id); }
+int32_t g_b403Mode, g_b403Side, g_b403KeptPlaced;
+// The marked BUGFIX in TrackNet_BuildLine: a preview (mode not 1 / 2) keeps a placed piece (+0x216 set),
+// where the original deletes it. That delete is left out of the log (this fake deletes nothing, so both
+// runs go on alike), and the rewrite must never ask for it.
+void __fastcall FakeB403NetRemove(Collection* net, int, int32_t id) {
+    const bool build = (uint8_t)g_b403Mode == 1 || (uint8_t)g_b403Mode == 2;
+    if (!build && id >= 0 && id < 16 && g_b403Pc[id][0x216]) {
+        if (g_b403Side == 1) EXPECT_EQ(0, 1, "a preview deletes placed piece %d", id);
+        else ++g_b403KeptPlaced;
+        return;
+    }
+    Logf("vremove %d", id);
+}
 int32_t __fastcall FakeB403Busy(uint8_t* t) { return B403Pc(t) == 3; }
 void* g_b403NetVt[8] = { nullptr, nullptr, (void*)&FakeB403NetRemove, nullptr, nullptr, nullptr, nullptr, nullptr };
 void* g_b403PcVt[8] = { nullptr, nullptr, nullptr, nullptr, nullptr, (void*)&FakeB403Busy, nullptr, nullptr };
@@ -54254,6 +54266,7 @@ DIFFTEST(game_TrackNetBuildLine) {
                     if (!g_b403Pc[k][0x270]) g_b403Pc[k][0x216] = 1;
             const float radius = 0.5f + rnd(100) / 50.0f;
             int32_t got = 7, ret = 0;
+            g_b403Mode = mode, g_b403Side = s;
             logs[s] = t.Run([&] {
                 if (s) ret = rt3::TrackNet_BuildLine((Collection*)g_b403Net, 0, x0, y0, start, x1, y1, mode, company, kind, p9, radius, end, &got);
                 else
@@ -54270,6 +54283,7 @@ DIFFTEST(game_TrackNetBuildLine) {
         CompareLogs(logs[0], logs[1], "tracknet build line", it);
     }
     for (int i = 0; i < n; ++i) *(uint32_t*)gl[i] = saved[i];
+    EXPECT_EQ(g_b403KeptPlaced > 0, true, "no run where the original deleted a placed piece in a preview");
 }
 
 namespace rt3 {

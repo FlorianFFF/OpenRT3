@@ -74,6 +74,10 @@ def parse_actions(text):
         modal 0|1             whether actions also run inside modal dialogs of a loaded game (default 0)
         cities                  log every city's id, cell and name (harness "C" lines)
         tracks                  log every track piece's id, cell and owner (harness "T" lines)
+        probe <piece> <radius> <count>   the track tool's drag from that piece, as a person's press and one
+                                mouse move, to <count> points around it (and as many at half the radius),
+                                each cleaned up as a released preview ("PROBE" lines; src/harness.cpp). With "noterritory" after
+                                <count>: the company may build in no region during that frame (this PC only)
         wheel <ticks>         mouse wheel at the mouse position (signed, notches of 120)
         type <text>             letters and digits as key presses, all in that frame. For a text box:
                                 with modal 1 after the command that opens it, else in the same frame
@@ -150,6 +154,8 @@ def parse_actions(text):
             out.append(f"{f}:cm:{t[2]}:{t[3]}")
         elif cmd == "cellclick":
             out += [f"{f}:cd:{t[2]}:{t[3]}", f"{f + 2}:cu:{t[2]}:{t[3]}"]
+        elif cmd == "probe":
+            out.append(f"{f}:probe:{int(t[2])}:{float(t[3])}:{int(t[4])}" + (":1" if t[5:6] == ["noterritory"] else ""))
         elif cmd == "celldrag":
             x0, y0, x1, y1, n = float(t[2]), float(t[3]), float(t[4]), float(t[5]), int(t[6])
             out.append(f"{f}:cd:{x0}:{y0}")

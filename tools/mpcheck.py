@@ -127,6 +127,11 @@ def launch(role, side, script, frames, timeout):
         spec += ";tracklog=2"
     elif "--tracklog3" in sys.argv:  # and each count of a track piece during a placement ("CT" lines)
         spec += ";tracklog=3"
+    # --harness=<opts> (every PC) / --<role>-harness=<opts>: more harness options, ";"-separated as in
+    # RT3RE_HARNESS (e.g. lobbyready=1: a PC puts its own "accept" light back on after the host changes the map)
+    for a in sys.argv:
+        if a.startswith(("--harness=", f"--{role}-harness=")):
+            spec += ";" + a.split("=", 1)[1]
     if role != "host":
         # (all on port 9000 cannot be on one machine; src/harness.cpp SetPort)
         spec += f";mpport={port + roles().index(role)}"
@@ -153,6 +158,10 @@ def launch(role, side, script, frames, timeout):
         # the network's two locks after a host leaves ("LOCKRACE", src/harness.cpp RaceEnterCs)
         if a.startswith(("--lockrace=", f"--{role}-lockrace=")):
             spec += ";lockrace=" + str(int(a.split("=")[1]))
+        # --trackwatch (every PC) / --<role>-trackwatch: "TW" lines when the track tool's drag state or the
+        # track table's count changes (src/harness.cpp TrackWatch)
+        if a in ("--trackwatch", f"--{role}-trackwatch"):
+            spec += ";trackwatch=1"
         # --<role>-conndrop=<k>:<ms>: once that PC starts to join, its first k DirectPlay
         # datagrams go out, then for ms milliseconds none arrives anywhere (a connect with
         # lost packets; "DROP" lines, src/harness.cpp DropSendTo)
