@@ -745,7 +745,14 @@ RT3_NOINLINE void Player_FoundCompanyDialog() {
     int32_t count = F<int32_t>(g_world, 0x41);
     int32_t pick = (Obj_Get25(g_world) * 0x11 + count) % 0x28;
     StrCopyN((char*)rt3::Data(0x6cebd8), GetString(((const int32_t*)rt3::Data(0x5f2c58))[pick]), 0x32);
-    ++F<int32_t>(g_world, 0x41);
+    // BUGFIX, ALTERED FROM THE ORIGINAL (game-breaking bug: a desync). The counter is the world's (+0x41: the next
+    // stock name of a company founded without one, an AI's, Company_Init), but this dialog runs on one PC only. In
+    // multiplayer the original advanced it there, so the PCs' counters parted, the next AI company got another name
+    // on each PC, and a player founding a company under a name only some PCs gave the AI company was founded on the
+    // others only (the clash check of NetMsg_CompanyAnswer runs on every PC). In multiplayer the dialog now only
+    // reads the counter; in single player it advances it as the original. docs/known_bugs.md, "Fixed on purpose".
+    // ++F<int32_t>(g_world, 0x41);  (the original)
+    if (!IsMultiplayer()) ++F<int32_t>(g_world, 0x41);
     uint32_t extraBits = 0x3ea3d70a;
     uint32_t r = Dialog_RunMessage(GetString(0x23e), 2, 0xbf800000, 0xbf800000, 0x47c3a0, (void(__fastcall*)(uint8_t*, int, uint32_t, uint32_t, uint32_t, float))0x47c590,
                                    0, *(const float*)&extraBits, 0, 0x1e, 0, nullptr, nullptr, 0, 0, nullptr, 0);

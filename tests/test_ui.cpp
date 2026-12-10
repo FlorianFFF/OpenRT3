@@ -52805,9 +52805,17 @@ DIFFTEST(game_EventPanelFoundCompany) {
             *(int32_t*)0x6cec18 = 9;
             logs[s] = t.Run([&] {
                 if (dialog) {
+                    const int32_t counter = *(int32_t*)(world + 0x41);
                     if (s) rt3::Player_FoundCompanyDialog();
                     else ((void(*)())0x47d080)();
-                    Logf("dlg %d %d %d [%s] %d", *(int32_t*)0x5f2c48, *(int32_t*)0x6cec14, *(int32_t*)0x6cec18, (const char*)0x6cebd8, *(int32_t*)(world + 0x41));
+                    // The marked BUGFIX in Player_FoundCompanyDialog: in multiplayer the rewrite leaves the world's
+                    // name counter +0x41 as it is, where the original advances it; in single player both advance it.
+                    int32_t after = *(int32_t*)(world + 0x41);
+                    if (FakeB393Mp()) {
+                        if (s) EXPECT_EQ(after, counter, "the dialog advanced the name counter in multiplayer");
+                        after = counter;
+                    }
+                    Logf("dlg %d %d %d [%s] %d", *(int32_t*)0x5f2c48, *(int32_t*)0x6cec14, *(int32_t*)0x6cec18, (const char*)0x6cebd8, after);
                     for (int k = 0; k < 4; ++k) Logf("sh %d %d", k, *(int32_t*)(g_b393Pl + 0x15d + k * 4));
                 } else if (draw) {
                     if (s) rt3::EventPanel_Draw(g_b393Panel, 0, x, y, w, h);
