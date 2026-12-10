@@ -47,6 +47,7 @@ makes the rewrite differ from the original on purpose: it goes under "Fixed on p
 | `EffectGroup_Rocket` / `EffectGroup_Fireworks` take their flags in EAX, which the harness's `call` cannot set. | coverage | open: needs a harness option |
 | `MapEditor_FillPaint` / `Map_FloodFill`: the map editor window's fill shape (+0x8c = 1) is not reached by the editor scripts. | coverage | open: find the button that sets it |
 | The train list filter callbacks (`TrainList_FilterCb`, `TrainList_AgeFilterCb`) fault when called with the train list open: they belong to another dialog (children 0x2759 / 0x275a). Same fault in the original. | `tools/actions_windows.txt` (calls removed) | open: find their dialog |
+| In the standard suite of 2026-12-10 (47 checks, after the lobby fix), `After_00.gmc 3000` reported "REWRITE DIFFERS in 12 writes; first: write #208238" once. Run twice more right after, on the same build, it matched both times, as in all 24 suite runs before. The fixes of that day are in the track tool's preview and the multiplayer lobby, which this single-player check does not run. The runs' logs were not kept. | `simsuite.py` | open: cause not found |
 
 ## Bugs of the original game
 
@@ -85,6 +86,7 @@ original has none and shows how it goes on.
 | **Desync when one company or player has a reliability bonus.** A scenario event can give a company, a player or a territory a bonus (effects 0x55, and 0x56 + the engine kind) that changes how often trains break down. `Train_RunningCost` (0x4ac460) gives the chance of a breakdown of every train (`Train_TickWear`), on every PC. It takes the bonuses of the company and the player **of this PC** (`Obj_Get21` / `Obj_Get25`), not of the train's company. So the PCs have different chances for the same train, and one can have a breakdown that another does not. The released game does not check this, so it shows no pause. | In multiplayer (a network session, `g_session`), the bonuses of the train's company, and of the player it belongs to, count. In single player the original code runs: there the result is as in the original, for the trains of other companies too. Proven with and without the fix (see below). An original host or guest still takes its own bonuses: **every player needs the rewrite**. |
 | **Crash of the host when a guest drops out while the game starts.** While the world loads, the host waits for every player in `World_SetupPlayers` (0x437220) and runs the session there (`Session_Update`). The guest's leave is queued as a network notice (`NetMsg_SessionEvent` / `LogLine460`: the world is not running yet) and `NetMessage_ShowNext` (0x469b00) runs its box ("Player ... has left the game") in the middle of the loading. That box runs the app's events and frames. The lobby posts the switch to the game view (input event 0xcc) on every event while its exit count is 5, not once (`MpDialog_HandleEvent`, 0x4f03f0), so the box runs a second switch: `App_SetScreen` deletes the world that is still loading and starts a new one, and the loader goes on in freed memory. The original crashed in 8 of 8 such games: mostly writing to a missing player record at 0x4374c4, else in the heap. | `NetMessage_ShowNext` leaves a queued notice in its queue while a world loads (a world exists and the app still shows the loading screen, +8 == 4); the box shows once the game view is there. Proof: see "Proof: a guest drops out at the start" |
 | **Desync and crash when a track preview fails: it deletes real track on one PC.** A drag of the track tool (`TrackTool_Update` 0x50dce0 -> `TrackNet_ExtendTo` 0x4a04c0 -> `TrackNet_BuildLine` 0x49d380, mode 0: a preview, run on the dragging PC only) starts from the piece pressed on: pressing on a highlighted piece makes that real piece the drag's anchor (+0x125). The run's first piece is the piece it starts from (the anchor, or the track end that the walk along existing track reaches), reshaped. When that piece fails (another company's or a closed territory, `noTerritory`; its shape, `shapeFailed`; special terrain, `special`) `TrackNet_BuildLine` deletes it with the table's delete (method 2), in a preview too. The preview's undo (`Tracks_UndoPendingEdit`) cannot bring a deleted piece back, and the drag ends. Real track, with its map cells and its company's count, is then gone on that PC only: the track (0x46e030), companies (0x46dbd0) and map (0x46db90) checks differ, and the original host crashed at 0x48e68e reading the deleted piece (+0x216). Found by the LLM bot (two desyncs 2026-12-07/08, its own previews from real track). | A preview deletes only the pieces it laid itself (unplaced: +0x216 clear) and keeps placed track, as `TrackNet_RemovePiece` already does; the undo puts its shape back. A build still deletes the piece, as the original: every PC builds alike. Needed on the PC that drags. Proof: "Proof: a failed track preview" |
+| **A game never starts for a player when the host chose another map after the players joined.** The lobby gives each joining player a scenario slot (`NewGame_ClaimSlot` 0x4eda30: the first free slot whose row is marked human, picks at 0x6cec7c+0x87) by the rows of the map shown then. Choosing another map (`MpDialog_HandleEvent`, Done 0xe2b) loads its rows but keeps the picks. When the game starts, `World_SetupPlayers` (0x437220) skips every slot the scenario does not use, so a player picked into such a slot is never sent one (`Net_SendSlot`): it waits on the loading screen ("Waiting on host..."), the others wait for it in the game ("Waiting on other players..."), and nobody plays. Seen with East Coast, USA (slots 0-2) chosen after three players joined The Great Race: the picks stayed slots 0, 2 and 3. Leaving that wait also runs the start crash below (0x439652) on an original PC. Found by the LLM bot (its tools change the map after everyone joined). | On the host, after the new map is loaded, the human picks are taken again by the new map's rows, one per human, as a join takes them (`NewGame_ReclaimHumanSlots`, not in the original), then the AI slots are redone; the start sends the picks to every PC. Needed on the host. Proof: "Proof: a map chosen after the players joined" |
 | **Crash when a texture's image fails to load.** `Texture_Load` (0x543080) removes an image that fails to load: its slot becomes empty and the image count (+4) goes down, but the slots are not moved up. `Texture_Upload` (0x5435d0) then walks slots 0 to count - 1 as if they were packed and reads through the empty slot (+0x20 of a null image, at 0x543837). Seen with the dev menu's "no compressed textures" switch (0x9c63) and a new display mode (the options window's resolution list): the original crashed in 8 of 8 runs. | In both of `Texture_Upload`'s loops over the slots an empty slot is skipped (the levels end there). With the fix the rewrite played to the end in 3 of 3 runs; the standard suite matches the original (proof below) |
 
 ### Proof: the save transfer
@@ -800,6 +802,50 @@ The press in the track tool's event handler makes the piece under the mouse the 
     uint8_t* p = (uint8_t*)Collection_Get(g_tracks, 0, F<uint32_t>(t, 0x78));  // the highlighted piece
     F<int32_t>(netNow(), 0x118) = 1;                                          // a drag
     F<uint32_t>(netNow(), 0x125) = F<uint32_t>(p, 0x202);                     // anchor = that real piece
+```
+
+### Proof: a map chosen after the players joined
+
+`mpcheck --players=3 --harness=lobbyready=1`, 2026-12-10: the host waits for both guests in the lobby of the default
+map, then chooses East Coast, USA (its map list, the fourth row, Done) and starts; every PC puts its own "accept" light
+back on after the map change (harness `lobbyready`). The host logs the picks before the start (`text 6cec7c.87`).
+Script: `out/mp_failures/lobbymap_20261210/host3p3.txt`.
+
+| Host / guests | Games | Picks | Result |
+|---|---|---|---|
+| original / original | 3 | slots 0, 2, 3 | the second guest never got a slot; its leave box crashed it at 0x439652 |
+| rewrite / original | 3 | slots 0, 1, 2 | all three started, in sync |
+| rewrite / rewrite | 3 | slots 0, 1, 2 | all three started, in sync |
+
+With the map chosen before the guests joined, the three original PCs started (picks 0, 1, 2). East Coast's slot 3 is
+not in use (world +0x69d8, 9 bytes per slot: slot 3's in-use flags +2 / +3 clear). Logs:
+`out/mp_failures/lobbymap_20261210`.
+
+### The original code: a map chosen after the players joined
+
+`MpDialog_HandleEvent` (0x4f03f0), Done in the map list:
+
+```cpp
+        case 0xe2b:
+            if (cfg()[0x10]) {
+                g_6226d4 = 0;
+                g_6ce9bc = 0;
+                Window_SetMode1(d, 0, 0);
+                MpScenarioPanel_Update(d, 0, (const char*)cfg() + 0x11, (const char*)cfg() + 0x44, 1);  // the new map's rows
+                g_6226d4 = 1;                                    // BUG: the players' slot picks stay the old map's
+                Session_StartWorkerMode(5);
+            }
+```
+
+`World_SetupPlayers` (0x437220), on the host at the start:
+
+```cpp
+    for (int32_t k = 0; k < 0x10; ++k) {
+        uint8_t* slot = w + 0x69da + k * 9;
+        if (!slot[0] && !slot[1]) continue;                  // a slot the scenario does not use: skipped
+        ...
+        if (k && human && g_session && g_6d40dc) {
+            int32_t ok = Net_SendSlot(k, nextSlot++);         // so a player picked into it gets none
 ```
 
 ## Fixed

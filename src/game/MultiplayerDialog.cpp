@@ -2407,6 +2407,24 @@ uint8_t* __fastcall MpDialog_Construct(uint8_t* d) {
 }
 RT3_REPLACE(0x4efe80, MpDialog_Construct);
 
+// Not in the original (the BUGFIX in MpDialog_HandleEvent, 0xe2b): the host takes the human players' scenario
+// slots again for the map just chosen. The lobby gives each player a slot when it joins (NewGame_ClaimSlot) by the
+// rows of the map shown then; a map chosen afterwards kept those picks, and a player whose slot the new map does not
+// use was never given one at the start (World_SetupPlayers skips it): the game never started. The same number of
+// humans claims again, each the first free slot with a human row, as a join does; then the AI slots are redone.
+static void NewGame_ReclaimHumanSlots() {
+    uint8_t* ng = g_newGame;
+    int32_t humans = 0;
+    for (int32_t k = 0; k < 0x10; ++k)
+        if (ng[0x87 + k] && ng[0x87 + k] < 100) {
+            ++humans;
+            ng[0x87 + k] = 0;
+        }
+    F<uint16_t>(ng, 0x79) = 0;
+    for (int32_t i = 0; i < humans; ++i) NewGame_ClaimSlot(0, 0);
+    NewGame_RefreshAiSlots(nullptr);
+}
+
 // 0x4f03f0 (vtable +4; Ghidra lists its body as 0x4f0400). Event handler of
 // the multiplayer dialog d (+0x7c page: 0xe11 games / 0xe12 lobby / 0xe13
 // game setup, +0x80 next refresh). While 0x6cd90c counts the exit (to 5:
@@ -2652,6 +2670,10 @@ int32_t __fastcall MpDialog_HandleEvent(uint8_t* d, int, uint32_t* msg) {
                 g_6ce9bc = 0;
                 Window_SetMode1(d, 0, 0);
                 MpScenarioPanel_Update(d, 0, (const char*)cfg() + 0x11, (const char*)cfg() + 0x44, 1);
+                // BUGFIX, ALTERED FROM THE ORIGINAL (game-breaking bug: after the host chose another map in the lobby,
+                // a player whose slot the new map does not use never got one, and the game never started). The
+                // original has no step here; it goes on with g_6226d4 = 1. docs/known_bugs.md, "Fixed on purpose".
+                if (hosting) NewGame_ReclaimHumanSlots();
                 g_6226d4 = 1;
                 Session_StartWorkerMode(5);
             } else {
