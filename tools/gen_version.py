@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def git(*a):
     r = subprocess.run(["git", *a], cwd=ROOT, capture_output=True, text=True)
-    return r.stdout.strip() if r.returncode == 0 else ""
+    return r.stdout.rstrip() if r.returncode == 0 else ""
 
 
 def main():
