@@ -55,7 +55,7 @@ function at a time, so the game stays playable the whole way through.
 | Own process (`OpenRT3.exe`) | ✅ | loads the game image itself and runs our code in it |
 | Constants, tables and strings in our own code | ✅ | read from our own copy of the game's read-only data, made from your RT3.exe at build time; virtual calls take their entries from the copy too (objects keep the exe vtable address, which saved games hold); string addresses kept in tables are read through the copy; the tables in the game's writable data move with the globals (below). With the game-only pages of the exe's read-only data locked (`RT3RE_LOCKRDATA=2` logs each read), the 42 standard checks and a LAN game with the rewrite on both PCs read nothing from them ([docs/imagedeps.md](docs/imagedeps.md)) |
 | Game globals in our own code | ✅ | the game's writable data (globals and tables) lives in memory of our own, a copy made before the game runs, whenever every function is the rewrite's (the normal game; `RT3RE_OWNDATA=0` turns it off); the game image's pages are locked, so a missed address faults at once. The 42 standard checks, the difftests and a LAN game in all four original/rewrite pairings pass this way. Runs with some functions left the original's (the checks' original runs, bisects) keep the exe's addresses, which original code needs |
-| D3DX 8, GameSpy SDK, C runtime, libjpeg | ⏳ | still run from the game image |
+| D3DX 8, GameSpy SDK, C runtime, libjpeg | 🟡 | in this repository they still run from the game image. A development version replaces them and runs without the original exe (since 2026-12-11); it is to follow here later |
 | Internet play through the Railty3Server | 🟡 | host, list, join and play as the launcher does (`-h` / `-c`): all four pairings of original and rewrite in sync with the server's code run locally, and short games of all four pairings listed and played through the live server (2026-12-03: each listed, joined by the guest, 5 of 5 weekly checks in sync, its entry gone after quitting; again 2026-12-05: the rewrite on both PCs and a rewrite host with an original guest through the live server, all four pairings through the server's code run locally, all in sync). Both players were on one PC: joining from another network is not tested yet (it needs a second PC on another connection, e.g. a laptop on a phone's mobile data). The old GameSpy lobby is only tested with a local stand-in for its servers (`tools/gsserver.py`) |
 
 ✅ done · 🟡 partial · 🔍 untested · ⏳ planned
@@ -67,9 +67,9 @@ Phase 1  Replace every game function in the running game ........ ✅
 Phase 2  Prove it: difftests, simcheck, mpcheck, coverage ........ 🟡  ← we are here
 Phase 3  Run in our own process (OpenRT3.exe) .................... ✅
 Phase 4  Move the game's global data into our own code ........... ✅
-Phase 5  Replace the linked-in libraries (CRT, D3DX, GameSpy) .... ⏳
-Phase 6  Free of the original exe: only the game data is needed .. ⏳
-Phase 7  Modernized version (see below) .......................... ⏳
+Phase 5  Replace the linked-in libraries (CRT, D3DX, GameSpy) .... 🟡  works in development, not here yet
+Phase 6  Free of the original exe: only the game data is needed .. 🟡  works in development, not here yet
+Phase 7  Modernized version (see below) .......................... 🟡  in development, separate from this repository
 Later    Matching decomp: byte-identical build with MSVC 7.0 ........ 🟡  started (docs/matching.md)
 ```
 
