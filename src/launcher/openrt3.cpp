@@ -20,6 +20,7 @@
 #include <string.h>
 #include <intrin.h>
 #include "launcher/game_exe.h"
+#include "openrt3_version.h"  // (out/gen, tools/gen_version.py)
 
 namespace {
 
@@ -37,7 +38,7 @@ void Fail(const char* fmt, ...) {
     va_start(ap, fmt);
     vsnprintf(msg, sizeof msg, fmt, ap);
     va_end(ap);
-    MessageBoxA(nullptr, msg, "OpenRT3", MB_ICONERROR);
+    MessageBoxA(nullptr, msg, OPENRT3_NAME, MB_ICONERROR);
     ExitProcess(1);
 }
 
@@ -99,6 +100,7 @@ int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int) {
     char dir[MAX_PATH];
     GetModuleFileNameA(nullptr, dir, MAX_PATH);
     if (char* slash = strrchr(dir, '\\')) slash[1] = 0;
+    SetEnvironmentVariableA("OPENRT3_TITLE", OPENRT3_NAME " (build " OPENRT3_BUILD ")");  // (for rt3re.dll's log)
     if (!rt3game::FindGameExe(dir, g_gameExe, sizeof g_gameExe))
         Fail("No RT3.exe version 1.06 (without copy protection) found in %s", dir);
 

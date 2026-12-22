@@ -58,6 +58,8 @@ static void Startup(HMODULE self) {
     char log[MAX_PATH] = "rt3re.log";
     GetEnvironmentVariableA("RT3RE_LOG", log, MAX_PATH);
     rt3::LogOpen(log);
+    char title[128] = "";  // (which build this is: src/launcher/openrt3.cpp)
+    if (GetEnvironmentVariableA("OPENRT3_TITLE", title, sizeof title)) rt3::Log("%s", title);
     int n = hook::InstallAll(ini);
     rt3::Log("rt3re: %d functions replaced", n);
     // The game's data in memory of our own (goal 5), whenever every function is our own:

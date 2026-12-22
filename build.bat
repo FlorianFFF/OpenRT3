@@ -18,6 +18,9 @@ if not exist out\obj mkdir out\obj
 if not exist out\objt mkdir out\objt
 rem The game's read-only data, copied from RT3.exe for src\core\rdata.cpp (not in the repository).
 python tools\gen_rdata.py || exit /b 1
+rem The name and version the build shows (log, the exe's properties).
+python tools\gen_version.py || exit /b 1
+rc /nologo /fo out\openrt3.res out\gen\openrt3.rc || exit /b 1
 set CFLAGS=/nologo /O2 /MT /W3 /EHsc /std:c++17 /Zi /Isrc /Iout\gen /D_CRT_SECURE_NO_WARNINGS /MP /arch:IA32 /fp:precise
 rem D3DX 8 (src\core\d3dx8.h): rt3re.dll calls the copy in the game image. With
 rem RT3_LINK_D3DX=1 it links an SDK's d3dx8.lib instead (RT3_DX81SDK, else next to this
@@ -38,7 +41,7 @@ cl %CFLAGS% %D3DX_DEF% /LD src\dllmain.cpp src\harness.cpp src\drawtrace.cpp %LI
 cl %CFLAGS% /DRT3_DIFFTESTS /LD tests\*.cpp %LIB_SRC% /Foout\objt\ /Fdout\rt3re_test.pdb /Fe:out\rt3re_test.dll /link /MAP:out\rt3re_test.map user32.lib version.lib || exit /b 1
 cl %CFLAGS% src\launcher\launcher.cpp /Foout\obj\ /Fe:out\rt3re.exe || exit /b 1
 rem Standalone: loads RT3.exe's image at 0x400000 itself (see openrt3.cpp).
-cl %CFLAGS% src\launcher\openrt3.cpp /Foout\obj\ /Fe:out\OpenRT3.exe /link /BASE:0x10000 /FIXED /DYNAMICBASE:NO /SAFESEH:NO /SUBSYSTEM:WINDOWS user32.lib || exit /b 1
+cl %CFLAGS% src\launcher\openrt3.cpp out\openrt3.res /Foout\obj\ /Fe:out\OpenRT3.exe /link /BASE:0x10000 /FIXED /DYNAMICBASE:NO /SAFESEH:NO /SUBSYSTEM:WINDOWS user32.lib || exit /b 1
 copy /y out\OpenRT3.exe "%GAME%" >nul
 copy /y out\rt3re.dll "%GAME%" >nul
 copy /y out\rt3re_test.dll "%GAME%" >nul
