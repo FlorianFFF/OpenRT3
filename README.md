@@ -174,7 +174,7 @@ committed. To regenerate it (Ghidra 11.3.2 headless, about 10 minutes):
 
 ```
 analyzeHeadless <tmp-proj-dir> RT3H -import RT3.exe -scriptPath reversing_notes/tools ^
-    -postScript DecompAll.java rebuild/decomp
+    -postScript DecompAll.java OpenRT3/decomp
 ```
 
 `python tools/progress.py` writes [docs/progress.md](docs/progress.md).

@@ -41,7 +41,7 @@ def main():
             done.add(int(m.group(1), 16))
     note_text = ""
     if notes:
-        for p in (ROOT.parent / "full_reverse").glob("*.md"):
+        for p in (ROOT.parent / "reversing_notes" / "full_reverse").glob("*.md"):
             note_text += p.read_text(encoding="utf-8", errors="replace")
     for arg in args:
         a = int(arg, 16)

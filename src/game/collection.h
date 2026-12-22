@@ -4,7 +4,7 @@
 // these. Objects are addressed by a 1-based slot ID (slot 0 is never used); a
 // bitmap marks free slots, and the lowest free slot is always reused first
 // (so ID assignment depends on the exact order of creates/deletes: the "H"
-// desync surface in full_reverse/README.md).
+// desync surface in reversing_notes/full_reverse/README.md).
 //
 // Up to three ordered views can be kept in addition to slot order. Each is a
 // doubly linked list over slot IDs, sorted ascending by a 32-bit key (ties go
